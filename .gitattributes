@@ -1,0 +1,2 @@
+store-listing/** filter=lfs diff=lfs merge=lfs -text
+store/screenshots/** filter=lfs diff=lfs merge=lfs -text
