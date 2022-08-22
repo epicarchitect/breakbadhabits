@@ -5,11 +5,11 @@ plugins {
 
 android {
     namespace = "epicarchitect.epicstore.compose"
-    compileSdk = 32
+    compileSdk = 33
 
     defaultConfig {
         minSdk = 21
-        targetSdk = 32
+        targetSdk = 33
     }
 
     buildFeatures.compose = true
@@ -18,5 +18,5 @@ android {
 
 dependencies {
     api(project(":epic-store"))
-    api("androidx.compose.runtime:runtime:1.2.1")
+    api("androidx.compose.foundation:foundation:1.2.1")
 }
