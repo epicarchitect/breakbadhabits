@@ -1,6 +1,5 @@
 package breakbadhabits.android.app.feature
 
-import breakbadhabits.android.app.log
 import breakbadhabits.android.app.repository.HabitsRepository
 import breakbadhabits.android.app.utils.TikTik
 import kotlinx.coroutines.CoroutineScope
@@ -13,8 +12,6 @@ class HabitAbstinenceTimeFeature(
     habitsRepository: HabitsRepository,
     habitId: Int
 ) {
-
-    init { log("init, habitId:$habitId") }
 
     val state = combine(
         habitsRepository.lastByTimeHabitEventByHabitIdFlow(habitId),
