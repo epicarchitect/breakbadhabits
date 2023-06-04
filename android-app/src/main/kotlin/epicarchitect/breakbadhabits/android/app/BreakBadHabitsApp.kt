@@ -5,6 +5,7 @@ import epicarchitect.breakbadhabits.android.app.icons.HabitIconProvider
 import epicarchitect.breakbadhabits.database.main.MainDatabaseFactory
 import epicarchitect.breakbadhabits.di.declaration.impl.AppModuleImpl
 import epicarchitect.breakbadhabits.di.declaration.impl.database.MainDatabaseModuleExternal
+import epicarchitect.breakbadhabits.di.declaration.impl.foundation.CoroutinesModuleExternal
 import epicarchitect.breakbadhabits.di.declaration.impl.foundation.FoundationModuleExternal
 import epicarchitect.breakbadhabits.di.declaration.impl.foundation.FoundationModuleImpl
 import epicarchitect.breakbadhabits.di.declaration.impl.foundation.IdentificationModuleExternal
@@ -16,6 +17,8 @@ import epicarchitect.breakbadhabits.di.declaration.impl.ui.FormatModuleExternal
 import epicarchitect.breakbadhabits.di.declaration.impl.ui.UiModuleExternal
 import epicarchitect.breakbadhabits.di.declaration.impl.ui.UiModuleImpl
 import epicarchitect.breakbadhabits.di.holder.AppModuleHolder
+import epicarchitect.breakbadhabits.foundation.coroutines.AndroidCoroutineDispatchers
+import epicarchitect.breakbadhabits.foundation.coroutines.CoroutineDispatchers
 import epicarchitect.breakbadhabits.foundation.identification.android.AndroidIdGenerator
 import epicarchitect.breakbadhabits.habits.widget.android.HabitsAppWidgetProvider
 import epicarchitect.breakbadhabits.ui.format.DurationFormatter
@@ -51,6 +54,9 @@ fun setupAppModuleHolder(app: Application) {
         external = object : FoundationModuleExternal {
             override val identificationModuleExternal = object : IdentificationModuleExternal {
                 override val idGenerator = AndroidIdGenerator(app)
+            }
+            override val coroutinesModuleExternal = object : CoroutinesModuleExternal {
+                override val coroutineDispatchers = AndroidCoroutineDispatchers()
             }
         }
     )
