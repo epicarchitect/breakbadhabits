@@ -5,6 +5,5 @@ plugins {
 dependencies {
     commonMainApi(projects.multiplatform.foundation.controllers)
     commonMainApi(projects.multiplatform.foundation.viewmodel)
-    commonMainApi(projects.multiplatform.logic.habits)
-    commonMainApi(projects.multiplatform.logic.datetime)
+    commonMainApi(projects.multiplatform.di.declaration)
 }
