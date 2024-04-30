@@ -1,7 +1,7 @@
 package epicarchitect.breakbadhabits.newarch.habits
 
+import epicarchitect.breakbadhabits.database.IdGenerator
 import epicarchitect.breakbadhabits.foundation.icons.Icon
-import epicarchitect.breakbadhabits.foundation.identification.IdGenerator
 import epicarchitect.breakbadhabits.newarch.time.AppTime
 import epicarchitect.breakbadhabits.sqldelight.main.MainDatabase
 import epicarchitect.breakbadhabits.validator.CorrectHabitNewName
