@@ -2,6 +2,7 @@ package epicarchitect.breakbadhabits.defaultDependencies.habits.tracks.creation
 
 import androidx.compose.ui.text.intl.Locale
 import epicarchitect.breakbadhabits.features.habits.tracks.creation.HabitTrackCreationResources
+import epicarchitect.breakbadhabits.validator.IncorrectHabitTrackEventCount
 
 
 class RussianHabitTrackCreationResources : HabitTrackCreationResources {
@@ -11,6 +12,11 @@ class RussianHabitTrackCreationResources : HabitTrackCreationResources {
     override fun finishDescription() = "Вы всегда сможете изменить или удалить это событие."
     override fun finishButton() = "Записать событие"
     override fun habitNameLabel(habitName: String) = "Привычка: $habitName"
+    override fun trackEventCountError(reason: IncorrectHabitTrackEventCount.Reason) = when (reason) {
+        IncorrectHabitTrackEventCount.Reason.Empty -> {
+            "Поле не может быть пустым"
+        }
+    }
 }
 
 class EnglishHabitTrackCreationResources : HabitTrackCreationResources {
@@ -20,6 +26,11 @@ class EnglishHabitTrackCreationResources : HabitTrackCreationResources {
     override fun finishDescription() = "You can always change or delete this event."
     override fun finishButton() = "Save event"
     override fun habitNameLabel(habitName: String) = "Habit: $habitName"
+    override fun trackEventCountError(reason: IncorrectHabitTrackEventCount.Reason) = when (reason) {
+        IncorrectHabitTrackEventCount.Reason.Empty -> {
+            "Cant be empty"
+        }
+    }
 }
 
 class LocalizedHabitTrackCreationResources(locale: Locale) : HabitTrackCreationResources by (
