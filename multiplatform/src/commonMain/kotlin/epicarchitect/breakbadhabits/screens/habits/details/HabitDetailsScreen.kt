@@ -1,96 +1,241 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.screens.root.LocalRootNavController
+import epicarchitect.breakbadhabits.habits.HabitIcons
+import epicarchitect.breakbadhabits.habits.habitProgress
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.premium.PremiumState
+import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.abstinence_chart_premium_description
+import epicarchitect.breakbadhabits.resources.abstinence_chart_title
+import epicarchitect.breakbadhabits.resources.common_learn_more
+import epicarchitect.breakbadhabits.resources.risk_map_description
+import epicarchitect.breakbadhabits.resources.risk_map_title
+import epicarchitect.breakbadhabits.screens.premium.PremiumOfferHistogramKey
+import epicarchitect.breakbadhabits.screens.premium.PremiumOfferRiskMapKey
+import epicarchitect.breakbadhabits.screens.premium.rememberPremiumOfferState
+import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.uikit.SimpleScrollableScreen
+import epicarchitect.breakbadhabits.screens.root.push
+import epicarchitect.breakbadhabits.uikit.AdaptiveContent
+import epicarchitect.breakbadhabits.uikit.AppBackButton
+import epicarchitect.breakbadhabits.uikit.AppTopBar
+import epicarchitect.breakbadhabits.uikit.PremiumOfferCard
+import org.jetbrains.compose.resources.stringResource
+import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDetailsScreen(habitId: Int) {
+fun HabitDetailsScreen(habitId: Uuid) {
     val state = rememberHabitDetailsScreenState(habitId) ?: return
-    val density = LocalDensity.current
-    val navController = LocalRootNavController.current
+    val premiumState by PremiumStore.premiumState.collectAsState()
+    val isPremium = premiumState is PremiumState.Active
+    val premiumLoaded = premiumState != PremiumState.Loading
+    val riskMapOffer = rememberPremiumOfferState(PremiumOfferRiskMapKey)
+    val histogramOffer = rememberPremiumOfferState(PremiumOfferHistogramKey)
+    val navBackStack = LocalNavBackStack.current
+    val navigationBarBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+    val listState = rememberLazyListState()
 
-    val scrollState = rememberScrollState()
-    val showNameInAppBar by remember {
-        derivedStateOf {
-            with(density) {
-                scrollState.value.toDp() > 80.dp
+    if (state.habitEventRecords.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .navigationBarsPadding()
+        ) {
+            HabitDetailsTopBar(
+                title = state.habit.name,
+                titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
+                onBack = { navBackStack.removeLastOrNull() },
+                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) }
+            )
+
+            AdaptiveContent(
+                modifier = Modifier.weight(1f)
+            ) {
+                HabitDetailsEmptyState(
+                    modifier = Modifier.fillMaxSize(),
+                    onRecordSlip = {
+                        navBackStack.push(
+                            RootRoute.HabitEventRecordEditing(
+                                habitEventRecordId = null,
+                                habitId = state.habit.id
+                            )
+                        )
+                    }
+                )
+            }
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(
+            bottom = navigationBarBottom
+        ),
+        state = listState
+    ) {
+        item(key = "top_bar") {
+            HabitDetailsTopBar(
+                title = state.habit.name,
+                titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
+                onBack = { navBackStack.removeLastOrNull() },
+                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) }
+            )
+        }
+
+        item(key = "content") {
+            AdaptiveContent {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Spacer(Modifier.height(12.dp))
+
+                    state.abstinence?.let { abstinence ->
+                        HabitStageCard(
+                            progress = habitProgress(abstinence),
+                            duration = abstinence,
+                            onRecordSlip = {
+                                navBackStack.push(
+                                    RootRoute.HabitEventRecordEditing(
+                                        habitEventRecordId = null,
+                                        habitId = state.habit.id
+                                    )
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+
+                    if (state.habitEventRecords.isNotEmpty()) {
+                        HabitDetailsCalendarCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            state = state
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+
+                    if (premiumLoaded) {
+                        state.riskMap?.let { riskMap ->
+                            if (isPremium) {
+                                HabitDetailsRiskMapCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp),
+                                    riskMap = riskMap
+                                )
+                                Spacer(Modifier.height(12.dp))
+                            } else if (riskMapOffer.visible) {
+                                PremiumOfferCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp),
+                                    title = stringResource(Res.string.risk_map_title),
+                                    description = stringResource(Res.string.risk_map_description),
+                                    actionText = stringResource(Res.string.common_learn_more),
+                                    onClick = {
+                                        navBackStack.push(
+                                            RootRoute.Paywall
+                                        )
+                                    },
+                                    onDismiss = riskMapOffer::dismiss
+                                )
+                                Spacer(Modifier.height(12.dp))
+                            }
+                        }
+                    }
+
+                    if (premiumLoaded &&
+                        state.abstinenceHistogramValues.size > 2
+                    ) {
+                        if (isPremium) {
+                            HabitDetailsHistogramCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                state = state
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        } else if (histogramOffer.visible) {
+                            PremiumOfferCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                title = stringResource(Res.string.abstinence_chart_title),
+                                description = stringResource(Res.string.abstinence_chart_premium_description),
+                                actionText = stringResource(Res.string.common_learn_more),
+                                onClick = {
+                                    navBackStack.push(
+                                        RootRoute.Paywall
+                                    )
+                                },
+                                onDismiss = histogramOffer::dismiss
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+                }
             }
         }
     }
+}
 
-    SimpleScrollableScreen(
-        title = if (showNameInAppBar) state.habit.name else "",
-        scrollState = scrollState,
-        onBackClick = navController::popBackStack,
+@Composable
+private fun HabitDetailsTopBar(
+    title: String,
+    titleIcon: ImageVector,
+    onBack: () -> Unit,
+    onEdit: () -> Unit
+) {
+    AppTopBar(
+        title = title,
+        titleIcon = titleIcon,
+        navigationIcon = {
+            AppBackButton(onClick = onBack)
+        },
         actions = {
-            IconButton(
-                onClick = {
-                    navController.navigate(RootRoute.HabitEditing(habitId))
-                }
-            ) {
+            IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = null
                 )
             }
         }
-    ) {
-        Spacer(Modifier.height(16.dp))
-
-        HabitDetailsHeaderSection(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            state = state
-        )
-
-        if (state.habitEventRecords.isNotEmpty()) {
-            Spacer(Modifier.height(16.dp))
-            HabitDetailsCalendarCard(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-                state = state
-            )
-        }
-
-        if (state.abstinenceHistogramValues.size > 2) {
-            Spacer(Modifier.height(16.dp))
-            HabitDetailsHistogramCard(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-                state = state
-            )
-        }
-
-        if (state.statistics.isNotEmpty()) {
-            Spacer(Modifier.height(16.dp))
-            HabitDetailsStatisticsCard(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-                state = state
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-    }
+    )
 }

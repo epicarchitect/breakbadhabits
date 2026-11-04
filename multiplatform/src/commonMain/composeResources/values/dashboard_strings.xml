@@ -1,0 +1,8 @@
+<resources>
+    <string name="dashboard_empty_title">You have no bad habits!.. Or do you?</string>
+    <string name="dashboard_empty_hint">To add a habit, tap the “+” button in the top left corner.</string>
+    <string name="dashboard_habit_limit_title">More habits with Premium</string>
+    <string name="dashboard_habit_limit_dialog_title">More habits available in Premium</string>
+    <string name="dashboard_habit_limit_description">Premium lets you add more than two habits.</string>
+    <string name="dashboard_habit_limit_action">Open Premium</string>
+</resources>

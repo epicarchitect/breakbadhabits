@@ -1,0 +1,18 @@
+<resources>
+    <string name="event_record_editing_title_new">Новое событие — %1$s</string>
+    <string name="event_record_editing_title_editing">Редактирование события — %1$s</string>
+    <string name="event_record_delete_confirmation">Вы уверены, что хотите удалить это событие?</string>
+    <string name="event_record_delete_button">Удалить событие</string>
+    <string name="comment_title">Комментарий</string>
+    <string name="comment_description">Можно добавить комментарий.</string>
+    <string name="comment_error_too_long">Максимум %1$d символов.</string>
+    <string name="event_count_title">Число событий</string>
+    <string name="event_count_description">Введите, сколько было событий привычки.</string>
+    <string name="event_count_error_empty">Введите количество.</string>
+    <string name="time_range_title">Дата и время</string>
+    <string name="time_range_description">Укажите, когда произошли события привычки.</string>
+    <string name="time_range_error_future">Дата и время не могут быть позже текущего времени.</string>
+    <string name="start_label">Начало</string>
+    <string name="end_label">Конец</string>
+    <string name="input_datetime_as_range_checkbox">Указать диапазон времени</string>
+</resources>
