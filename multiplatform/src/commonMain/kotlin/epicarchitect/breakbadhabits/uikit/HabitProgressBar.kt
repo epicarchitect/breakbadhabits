@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitGoalDays
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
+import epicarchitect.breakbadhabits.habits.currentDay
 import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_progress_days
@@ -63,7 +64,7 @@ fun HabitProgressBar(
                     Text(
                         text = stringResource(
                             Res.string.habit_progress_days,
-                            progress.days,
+                            progress.currentDay,
                             HabitGoalDays
                         ),
                         style = MaterialTheme.typography.labelMedium,

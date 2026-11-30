@@ -46,6 +46,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 @Composable
@@ -167,9 +169,14 @@ private fun HabitCardContent(
 private fun TimerText(duration: Duration) {
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
-    val hasDays = duration.inWholeDays > 0 && firstSpace > 0
 
-    if (hasDays) {
+    if (firstSpace == -1) {
+        Text(
+            text = formatted,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    } else {
         Column(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(1.dp)
@@ -185,12 +192,6 @@ private fun TimerText(duration: Duration) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    } else {
-        Text(
-            text = formatted,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onBackground
-        )
     }
 }
 
@@ -230,6 +231,48 @@ private fun HabitCardFreedomPreview() {
                     iconId = 0
                 ),
                 lastEventEndTime = Clock.System.now() - 100.days
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 160, name = "HabitCard hours")
+@Composable
+private fun HabitCardHoursPreview() {
+    PreviewTheme {
+        HabitCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            habitWithLastEvent = HabitWithLastEvent(
+                habit = Habit(
+                    id = Uuid.random(),
+                    name = "Курение",
+                    iconId = 0
+                ),
+                lastEventEndTime = Clock.System.now() - 2.hours - 2.minutes - 2.seconds
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 160, name = "HabitCard seconds")
+@Composable
+private fun HabitCardSecondsPreview() {
+    PreviewTheme {
+        HabitCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            habitWithLastEvent = HabitWithLastEvent(
+                habit = Habit(
+                    id = Uuid.random(),
+                    name = "Курение",
+                    iconId = 0
+                ),
+                lastEventEndTime = Clock.System.now() - 2.seconds
             ),
             onClick = {}
         )

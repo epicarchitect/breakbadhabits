@@ -33,6 +33,7 @@ import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
+import epicarchitect.breakbadhabits.habits.currentStageDay
 import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
@@ -134,7 +135,6 @@ private fun StageRow(
     val isDone = progress.isComplete || stage.ordinal < progress.stage.ordinal
     val isCurrent = !progress.isComplete && stage == progress.stage
     val total = stage.days.count()
-    val passed = (progress.days - stage.days.first).coerceIn(0, total)
     val fraction = when {
         isCurrent -> progress.stageFraction
         isDone -> 1f
@@ -196,7 +196,7 @@ private fun StageRow(
 
                         isCurrent -> stringResource(
                             Res.string.habit_stage_days_current,
-                            passed,
+                            progress.currentStageDay,
                             total
                         )
 

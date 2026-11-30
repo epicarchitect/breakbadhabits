@@ -66,6 +66,35 @@ class HabitProgressTest {
     }
 
     @Test
+    fun currentDayStartsFromOne() {
+        assertEquals(1, habitProgress(Duration.ZERO).currentDay)
+        assertEquals(1, habitProgress(4.hours).currentDay)
+        assertEquals(2, habitProgress(1.days).currentDay)
+    }
+
+    @Test
+    fun currentDayIsClampedAtGoal() {
+        assertEquals(90, habitProgress(89.days).currentDay)
+        assertEquals(HabitGoalDays, habitProgress(90.days).currentDay)
+        assertEquals(HabitGoalDays, habitProgress(120.days).currentDay)
+    }
+
+    @Test
+    fun currentStageDayStartsFromOne() {
+        assertEquals(1, habitProgress(Duration.ZERO).currentStageDay)
+        assertEquals(7, habitProgress(6.days).currentStageDay)
+        assertEquals(1, habitProgress(7.days).currentStageDay)
+        assertEquals(1, habitProgress(21.days).currentStageDay)
+        assertEquals(14, habitProgress(34.days).currentStageDay)
+    }
+
+    @Test
+    fun currentStageDayIsClampedAtStageEnd() {
+        assertEquals(21, habitProgress(89.days).currentStageDay)
+        assertEquals(24, habitProgress(68.days).currentStageDay)
+    }
+
+    @Test
     fun incompleteProgressUsesStageTitle() {
         assertEquals(
             "habit_stage_liberation",
