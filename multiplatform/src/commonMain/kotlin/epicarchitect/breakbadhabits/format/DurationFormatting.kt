@@ -7,10 +7,14 @@ import epicarchitect.breakbadhabits.datetime.minutesPart
 import epicarchitect.breakbadhabits.datetime.secondsPart
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.duration_days
+import epicarchitect.breakbadhabits.resources.duration_days_count
+import epicarchitect.breakbadhabits.resources.duration_hours_count
+import epicarchitect.breakbadhabits.resources.duration_minutes_count
 import epicarchitect.breakbadhabits.resources.duration_hours
 import epicarchitect.breakbadhabits.resources.duration_minutes
 import epicarchitect.breakbadhabits.resources.duration_seconds
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +34,60 @@ enum class Accuracy(val order: Int) {
     HOURS(2),
     MINUTES(3),
     SECONDS(4)
+}
+
+internal enum class DurationPartUnit {
+    Days,
+    Hours,
+    Minutes
+}
+
+internal data class DurationPart(
+    val amount: Int,
+    val unit: DurationPartUnit
+)
+
+internal fun durationParts(totalMinutes: Int): List<DurationPart> {
+    val safeTotalMinutes = totalMinutes.coerceAtLeast(0)
+    val days = safeTotalMinutes / 1440
+    val hours = (safeTotalMinutes % 1440) / 60
+    val minutes = safeTotalMinutes % 60
+    return buildList {
+        if (days > 0) add(DurationPart(amount = days, unit = DurationPartUnit.Days))
+        if (hours > 0) add(DurationPart(amount = hours, unit = DurationPartUnit.Hours))
+        if (minutes > 0 || isEmpty()) {
+            add(DurationPart(amount = minutes, unit = DurationPartUnit.Minutes))
+        }
+    }
+}
+
+@Composable
+fun Duration.formattedFull(): String {
+    val parts = durationParts(inWholeMinutes.toInt())
+    var result = ""
+    for ((index, part) in parts.withIndex()) {
+        if (index > 0) result += " "
+        result += when (part.unit) {
+            DurationPartUnit.Days -> pluralStringResource(
+                Res.plurals.duration_days_count,
+                part.amount,
+                part.amount
+            )
+
+            DurationPartUnit.Hours -> pluralStringResource(
+                Res.plurals.duration_hours_count,
+                part.amount,
+                part.amount
+            )
+
+            DurationPartUnit.Minutes -> pluralStringResource(
+                Res.plurals.duration_minutes_count,
+                part.amount,
+                part.amount
+            )
+        }
+    }
+    return result
 }
 
 @Composable

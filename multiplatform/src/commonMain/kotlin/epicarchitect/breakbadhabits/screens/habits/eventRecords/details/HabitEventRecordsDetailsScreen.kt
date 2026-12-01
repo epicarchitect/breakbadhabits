@@ -24,7 +24,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -34,9 +38,8 @@ import epicarchitect.breakbadhabits.datetime.toMonthOfYear
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_empty_title
+import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
@@ -53,6 +56,8 @@ import kotlin.uuid.Uuid
 fun HabitEventRecordsDetailsScreen(habitId: Uuid) {
     val state = rememberHabitEventRecordsDetailsScreenState(habitId) ?: return
     val navBackStack = LocalNavBackStack.current
+    var showCreation by rememberSaveable { mutableStateOf(false) }
+    var editingRecordId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -77,14 +82,7 @@ fun HabitEventRecordsDetailsScreen(habitId: Uuid) {
                 },
                 actions = {
                     IconButton(
-                        onClick = {
-                            navBackStack.push(
-                                RootRoute.HabitEventRecordEditing(
-                                    habitEventRecordId = null,
-                                    habitId = habitId
-                                )
-                            )
-                        }
+                        onClick = { showCreation = true }
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
@@ -191,9 +189,28 @@ fun HabitEventRecordsDetailsScreen(habitId: Uuid) {
                     items = state.currentMonthRecords,
                     key = { it.id }
                 ) {
-                    HabitRecordItem(it)
+                    HabitRecordItem(
+                        item = it,
+                        onClick = { editingRecordId = it.id.toString() }
+                    )
                 }
             }
         }
+    }
+
+    if (showCreation) {
+        HabitEventRecordSheet(
+            habitId = habitId,
+            eventRecordId = null,
+            onDismiss = { showCreation = false }
+        )
+    }
+
+    editingRecordId?.let { recordId ->
+        HabitEventRecordSheet(
+            habitId = habitId,
+            eventRecordId = Uuid.parse(recordId),
+            onDismiss = { editingRecordId = null }
+        )
     }
 }

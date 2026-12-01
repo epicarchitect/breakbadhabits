@@ -1,18 +1,31 @@
 <resources>
-    <string name="event_record_editing_title_new">Новое событие — %1$s</string>
-    <string name="event_record_editing_title_editing">Редактирование события — %1$s</string>
+    <string name="event_record_save_short">Сохранить</string>
+    <string name="event_duration_title">Длительность</string>
+    <string name="event_duration_10_minutes">10 мин</string>
+    <string name="event_duration_15_minutes">15 мин</string>
+    <string name="event_duration_30_minutes">30 мин</string>
+    <string name="event_duration_1_hour">1 час</string>
+    <string name="event_duration_2_hours">2 часа</string>
+    <string name="event_duration_done">Готово</string>
+    <string name="event_duration_days">Дни</string>
+    <string name="event_duration_hours">Часы</string>
+    <string name="event_duration_minutes">Минуты</string>
+    <string name="event_duration_custom">Указать свое</string>
+    <string name="event_duration_error_zero">Длительность должна быть больше нуля.</string>
+    <string name="event_duration_error_future">Конец не может быть в будущем.</string>
+    <string name="event_note_add">Заметка</string>
+    <string name="event_note_placeholder">Что происходило?</string>
+    <string name="event_date_today">Сегодня</string>
+    <plurals name="event_count_unit">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
     <string name="event_record_delete_confirmation">Вы уверены, что хотите удалить это событие?</string>
     <string name="event_record_delete_button">Удалить событие</string>
-    <string name="comment_title">Комментарий</string>
-    <string name="comment_description">Можно добавить комментарий.</string>
     <string name="comment_error_too_long">Максимум %1$d символов.</string>
-    <string name="event_count_title">Число событий</string>
-    <string name="event_count_description">Введите, сколько было событий привычки.</string>
-    <string name="event_count_error_empty">Введите количество.</string>
-    <string name="time_range_title">Дата и время</string>
-    <string name="time_range_description">Укажите, когда произошли события привычки.</string>
     <string name="time_range_error_future">Дата и время не могут быть позже текущего времени.</string>
-    <string name="start_label">Начало</string>
-    <string name="end_label">Конец</string>
-    <string name="input_datetime_as_range_checkbox">Указать диапазон времени</string>
+    <string name="event_record_editing_title_new">Новая запись</string>
+    <string name="event_record_editing_title_editing">Редактирование записи</string>
 </resources>

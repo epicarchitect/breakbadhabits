@@ -1,18 +1,29 @@
 <resources>
-    <string name="event_record_editing_title_new">New event — %1$s</string>
-    <string name="event_record_editing_title_editing">Editing an event — %1$s</string>
+    <string name="event_record_save_short">Save</string>
+    <string name="event_duration_title">Duration</string>
+    <string name="event_duration_10_minutes">10 min</string>
+    <string name="event_duration_15_minutes">15 min</string>
+    <string name="event_duration_30_minutes">30 min</string>
+    <string name="event_duration_1_hour">1 hour</string>
+    <string name="event_duration_2_hours">2 hours</string>
+    <string name="event_duration_done">Done</string>
+    <string name="event_duration_days">Days</string>
+    <string name="event_duration_hours">Hours</string>
+    <string name="event_duration_minutes">Minutes</string>
+    <string name="event_duration_custom">Custom</string>
+    <string name="event_duration_error_zero">Duration must be greater than zero.</string>
+    <string name="event_duration_error_future">End can't be in the future.</string>
+    <string name="event_note_add">Note</string>
+    <string name="event_note_placeholder">What happened?</string>
+    <string name="event_date_today">Today</string>
+    <plurals name="event_count_unit">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="event_record_delete_confirmation">Are you sure you want to delete this event?</string>
     <string name="event_record_delete_button">Delete event</string>
-    <string name="comment_title">Comment</string>
-    <string name="comment_description">You can add an optional comment.</string>
     <string name="comment_error_too_long">Maximum %1$d characters.</string>
-    <string name="event_count_title">Number of events</string>
-    <string name="event_count_description">Enter how many times the habit occurred.</string>
-    <string name="event_count_error_empty">Enter a number.</string>
-    <string name="time_range_title">Date and time</string>
-    <string name="time_range_description">Select when the habit events occurred.</string>
     <string name="time_range_error_future">The date and time can't be later than the current time.</string>
-    <string name="start_label">Start</string>
-    <string name="end_label">End</string>
-    <string name="input_datetime_as_range_checkbox">Use a time range</string>
+    <string name="event_record_editing_title_new">New record</string>
+    <string name="event_record_editing_title_editing">Edit record</string>
 </resources>

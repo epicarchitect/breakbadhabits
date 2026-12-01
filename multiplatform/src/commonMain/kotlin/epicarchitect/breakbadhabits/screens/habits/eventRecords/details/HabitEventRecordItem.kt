@@ -21,31 +21,20 @@ import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_records_total_count
 import epicarchitect.breakbadhabits.screens.habits.details.previewHabitState
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LazyItemScope.HabitRecordItem(
-    item: HabitEventRecord
+    item: HabitEventRecord,
+    onClick: () -> Unit
 ) {
-    val navBackStack = LocalNavBackStack.current
-
     Card(
         modifier = Modifier
             .animateItem()
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        onClick = {
-            navBackStack.push(
-                RootRoute.HabitEventRecordEditing(
-                    habitEventRecordId = item.id,
-                    habitId = item.habitId
-                )
-            )
-        }
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier.padding(18.dp)
@@ -82,7 +71,8 @@ private fun HabitRecordItemPreview() {
         LazyColumn {
             item {
                 HabitRecordItem(
-                    item = previewHabitState().habitEventRecords.first()
+                    item = previewHabitState().habitEventRecords.first(),
+                    onClick = {}
                 )
             }
         }

@@ -19,7 +19,6 @@ import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
-import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordEditingScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
@@ -91,12 +90,6 @@ fun RootScreen() {
                     }
                     entry<RootRoute.HabitEventRecordsDetails> {
                         HabitEventRecordsDetailsScreen(it.habitId)
-                    }
-                    entry<RootRoute.HabitEventRecordEditing> {
-                        HabitEventRecordEditingScreen(
-                            habitEventRecordId = it.habitEventRecordId,
-                            habitId = it.habitId
-                        )
                     }
                 }
             )

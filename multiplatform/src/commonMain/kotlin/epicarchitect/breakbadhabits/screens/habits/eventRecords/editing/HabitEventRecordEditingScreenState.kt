@@ -6,11 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.habits.HabitEventCommentError
-import epicarchitect.breakbadhabits.habits.HabitEventCountError
 import epicarchitect.breakbadhabits.habits.HabitEventRecordTimeRangeError
 import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
@@ -26,10 +27,8 @@ class HabitEventRecordEditingScreenState(
     var timeRange by mutableStateOf(initialRecord?.timeRange() ?: defaultTimeRange)
     var timeRangeError by mutableStateOf<HabitEventRecordTimeRangeError?>(null)
     var eventCount by mutableIntStateOf(initialRecord?.eventCount ?: 1)
-    var eventCountError by mutableStateOf<HabitEventCountError?>(null)
     var comment by mutableStateOf(initialRecord?.comment ?: "")
     var commentError by mutableStateOf<HabitEventCommentError?>(null)
-    var dateTimeInputAsRange by mutableStateOf(timeRange.start != timeRange.endInclusive)
 }
 
 @Composable
@@ -37,21 +36,25 @@ fun rememberHabitEventRecordEditingState(
     eventRecordId: Uuid?,
     habitId: Uuid
 ): HabitEventRecordEditingScreenState? {
-
     val habitState = remember {
         AppDatabase.habitsDao.habitById(habitId)
     }.collectAsState(null)
 
     val habit = habitState.value ?: return null
-    val now = Clock.System.now()
-    val defaultTimeRange = now..now
 
     return if (eventRecordId == null) {
-        remember {
+        rememberSaveable(
+            habit,
+            saver = habitEventRecordEditingStateSaver(
+                habit = habit,
+                initialRecord = null
+            )
+        ) {
+            val now = Clock.System.now()
             HabitEventRecordEditingScreenState(
                 initialRecord = null,
                 habit = habit,
-                defaultTimeRange = defaultTimeRange
+                defaultTimeRange = now..now
             )
         }
     } else {
@@ -60,12 +63,60 @@ fun rememberHabitEventRecordEditingState(
         }.collectAsState(null)
         val eventRecord = eventRecordState.value ?: return null
 
-        remember {
+        rememberSaveable(
+            habit,
+            eventRecord,
+            saver = habitEventRecordEditingStateSaver(
+                habit = habit,
+                initialRecord = eventRecord
+            )
+        ) {
             HabitEventRecordEditingScreenState(
                 initialRecord = eventRecord,
                 habit = habit,
-                defaultTimeRange = defaultTimeRange
+                defaultTimeRange = eventRecord.startTime..eventRecord.endTime
             )
         }
+    }
+}
+
+internal fun habitEventRecordEditingStateSaver(
+    habit: Habit,
+    initialRecord: HabitEventRecord?
+): Saver<HabitEventRecordEditingScreenState, List<Any>> = Saver(
+    save = { state -> state.toSavedValues() },
+    restore = { savedValues ->
+        habitEventRecordEditingStateFromSavedValues(
+            savedValues = savedValues,
+            habit = habit,
+            initialRecord = initialRecord
+        )
+    }
+)
+
+internal fun HabitEventRecordEditingScreenState.toSavedValues(): List<Any> {
+    return listOf(
+        timeRange.start.toEpochMilliseconds(),
+        timeRange.endInclusive.toEpochMilliseconds(),
+        eventCount,
+        comment
+    )
+}
+
+internal fun habitEventRecordEditingStateFromSavedValues(
+    savedValues: List<Any>,
+    habit: Habit,
+    initialRecord: HabitEventRecord?
+): HabitEventRecordEditingScreenState {
+    val start = Instant.fromEpochMilliseconds(savedValues[0] as Long)
+    val end = Instant.fromEpochMilliseconds(savedValues[1] as Long)
+    return HabitEventRecordEditingScreenState(
+        initialRecord = initialRecord,
+        habit = habit,
+        defaultTimeRange = start..end
+    ).apply {
+        timeRange = start..end
+        eventCount = savedValues[2] as Int
+        comment = savedValues[3] as String
     }
 }

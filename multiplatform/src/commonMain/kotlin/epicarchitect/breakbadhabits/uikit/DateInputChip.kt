@@ -30,6 +30,7 @@ fun DateInputChip(
     timeZone: TimeZone,
     onValueChange: (LocalDate) -> Unit,
     onClearClick: () -> Unit,
+    showClear: Boolean,
     modifier: Modifier
 ) {
     var showPicker by remember { mutableStateOf(false) }
@@ -60,7 +61,7 @@ fun DateInputChip(
             )
         },
         label = { Text(text = label()) },
-        trailingIcon = if (selectedDate == null) {
+        trailingIcon = if (selectedDate == null || !showClear) {
             null
         } else {
             {
@@ -90,6 +91,7 @@ private fun DateInputChipPreview() {
             timeZone = TimeZone.currentSystemDefault(),
             onValueChange = {},
             onClearClick = {},
+            showClear = true,
             modifier = Modifier
         )
     }

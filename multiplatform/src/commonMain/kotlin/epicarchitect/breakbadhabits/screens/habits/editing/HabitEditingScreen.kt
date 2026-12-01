@@ -542,6 +542,7 @@ private fun LastEventSection(
                     state.lastEventTime = null
                     state.lastEventError = null
                 },
+                showClear = true,
                 modifier = Modifier
             )
 
@@ -558,6 +559,7 @@ private fun LastEventSection(
                         state.lastEventTime = null
                         state.lastEventError = null
                     },
+                    showClear = true,
                     modifier = Modifier
                 )
             }

@@ -27,12 +27,6 @@ sealed interface RootRoute : NavKey {
     ) : RootRoute
 
     @Serializable
-    data class HabitEventRecordEditing(
-        val habitEventRecordId: Uuid?,
-        val habitId: Uuid
-    ) : RootRoute
-
-    @Serializable
     data class HabitEventRecordsDetails(
         val habitId: Uuid
     ) : RootRoute

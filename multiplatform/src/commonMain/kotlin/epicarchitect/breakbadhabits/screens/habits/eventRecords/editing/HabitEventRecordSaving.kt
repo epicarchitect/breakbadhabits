@@ -1,0 +1,47 @@
+package epicarchitect.breakbadhabits.screens.habits.eventRecords.editing
+
+import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.habits.checkHabitEventComment
+import epicarchitect.breakbadhabits.habits.checkHabitEventRecordTimeRange
+import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+
+suspend fun saveHabitEventRecord(
+    state: HabitEventRecordEditingScreenState
+): Boolean {
+    if (state.commentError == null) {
+        state.commentError = checkHabitEventComment(
+            comment = state.comment,
+            maxLength = HabitsRules.maxEventCommentLength
+        )
+    }
+    if (state.commentError != null) return false
+
+    state.timeRangeError = checkHabitEventRecordTimeRange(
+        timeRange = state.timeRange,
+        currentTime = Clock.System.now()
+    )
+    if (state.timeRangeError != null) return false
+
+    if (state.initialRecord == null) {
+        AppDatabase.habitEventRecordsDao.insert(
+            id = Uuid.generateV7(),
+            habitId = state.habit.id,
+            startTime = state.timeRange.start,
+            endTime = state.timeRange.endInclusive,
+            eventCount = state.eventCount,
+            comment = state.comment.trim()
+        )
+    } else {
+        AppDatabase.habitEventRecordsDao.update(
+            id = state.initialRecord.id,
+            startTime = state.timeRange.start,
+            endTime = state.timeRange.endInclusive,
+            eventCount = state.eventCount,
+            comment = state.comment.trim()
+        )
+    }
+
+    return true
+}

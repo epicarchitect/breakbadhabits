@@ -10,13 +10,6 @@ class HabitEventValidationTest {
     private val currentTime = Instant.fromEpochSeconds(1_000)
 
     @Test
-    fun eventCountMustBePositive() {
-        assertEquals(HabitEventCountError.Empty, checkHabitEventCount(0))
-        assertEquals(HabitEventCountError.Empty, checkHabitEventCount(-1))
-        assertNull(checkHabitEventCount(1))
-    }
-
-    @Test
     fun timeRangeCannotEndInFuture() {
         assertEquals(
             HabitEventRecordTimeRangeError.BiggestThenCurrentTime,

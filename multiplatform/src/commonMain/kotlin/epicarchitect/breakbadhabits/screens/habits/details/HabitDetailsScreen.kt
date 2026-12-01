@@ -22,6 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,7 @@ import epicarchitect.breakbadhabits.resources.risk_map_description
 import epicarchitect.breakbadhabits.resources.risk_map_title
 import epicarchitect.breakbadhabits.screens.premium.PremiumOfferHistogramKey
 import epicarchitect.breakbadhabits.screens.premium.PremiumOfferRiskMapKey
+import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.premium.rememberPremiumOfferState
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
@@ -57,6 +61,7 @@ fun HabitDetailsScreen(habitId: Uuid) {
     val riskMapOffer = rememberPremiumOfferState(PremiumOfferRiskMapKey)
     val histogramOffer = rememberPremiumOfferState(PremiumOfferHistogramKey)
     val navBackStack = LocalNavBackStack.current
+    var showCreation by rememberSaveable { mutableStateOf(false) }
     val navigationBarBottom = WindowInsets.navigationBars
         .asPaddingValues()
         .calculateBottomPadding()
@@ -81,16 +86,16 @@ fun HabitDetailsScreen(habitId: Uuid) {
             ) {
                 HabitDetailsEmptyState(
                     modifier = Modifier.fillMaxSize(),
-                    onRecordSlip = {
-                        navBackStack.push(
-                            RootRoute.HabitEventRecordEditing(
-                                habitEventRecordId = null,
-                                habitId = state.habit.id
-                            )
-                        )
-                    }
+                    onRecordSlip = { showCreation = true }
                 )
             }
+        }
+        if (showCreation) {
+            HabitEventRecordSheet(
+                habitId = habitId,
+                eventRecordId = null,
+                onDismiss = { showCreation = false }
+            )
         }
         return
     }
@@ -124,14 +129,7 @@ fun HabitDetailsScreen(habitId: Uuid) {
                         HabitStageCard(
                             progress = habitProgress(abstinence),
                             duration = abstinence,
-                            onRecordSlip = {
-                                navBackStack.push(
-                                    RootRoute.HabitEventRecordEditing(
-                                        habitEventRecordId = null,
-                                        habitId = state.habit.id
-                                    )
-                                )
-                            },
+                            onRecordSlip = { showCreation = true },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
@@ -213,6 +211,13 @@ fun HabitDetailsScreen(habitId: Uuid) {
                 }
             }
         }
+    }
+    if (showCreation) {
+        HabitEventRecordSheet(
+            habitId = habitId,
+            eventRecordId = null,
+            onDismiss = { showCreation = false }
+        )
     }
 }
 
