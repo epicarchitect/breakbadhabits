@@ -38,8 +38,8 @@ android {
         applicationId = "kolmachikhin.alexander.breakbadhabits"
         minSdk = 31
         targetSdk = 37
-        versionCode = 88
-        versionName = "5.0.1"
+        versionCode = 89
+        versionName = "5.0.2"
         base.archivesName.set("breakbadhabits-$versionName")
         buildConfigField("String", "APPMETRICA_API_KEY", "\"$appMetricaApiKey\"")
     }
