@@ -122,6 +122,7 @@ fun DashboardScreen() {
     var suppressClick by remember { mutableStateOf(false) }
     var showHabitLimitDialog by remember { mutableStateOf(false) }
     val habitLimitReached = premiumLoaded &&
+            PremiumStore.purchasesAvailable &&
             !isPremium &&
             habits.size >= HabitsRules.freeHabitLimit
     val habitLimitOffer = rememberPremiumOfferState(PremiumOfferHabitLimitKey)

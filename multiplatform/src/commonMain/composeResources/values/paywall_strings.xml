@@ -6,7 +6,7 @@
     <string name="paywall_intro_offer">Intro period %1$s, then %2$s %3$s</string>
     <string name="paywall_title">Premium</string>
     <string name="paywall_feature_unlimited_title">No limits</string>
-    <string name="paywall_feature_unlimited_subtitle">Add more than two habits</string>
+    <string name="paywall_feature_unlimited_subtitle">Add more than three habits</string>
     <string name="paywall_feature_risk_title">Risk map</string>
     <string name="paywall_feature_risk_subtitle">See when you are vulnerable.</string>
     <string name="paywall_feature_histogram_title">Abstinence chart</string>

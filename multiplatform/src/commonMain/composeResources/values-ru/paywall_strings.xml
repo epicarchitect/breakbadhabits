@@ -6,7 +6,7 @@
     <string name="paywall_intro_offer">Стартовый период %1$s, затем %2$s %3$s</string>
     <string name="paywall_title">Premium</string>
     <string name="paywall_feature_unlimited_title">Без ограничений</string>
-    <string name="paywall_feature_unlimited_subtitle">Добавляйте больше двух привычек</string>
+    <string name="paywall_feature_unlimited_subtitle">Добавляйте больше трёх привычек</string>
     <string name="paywall_feature_risk_title">Карта риска</string>
     <string name="paywall_feature_risk_subtitle">Показывает, когда вы уязвимы.</string>
     <string name="paywall_feature_histogram_title">График воздержания</string>

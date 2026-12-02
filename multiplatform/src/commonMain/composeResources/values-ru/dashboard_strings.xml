@@ -3,6 +3,6 @@
     <string name="dashboard_empty_hint">Чтобы добавить привычку, нажмите кнопку «+» в левом верхнем углу.</string>
     <string name="dashboard_habit_limit_title">Больше привычек с Premium</string>
     <string name="dashboard_habit_limit_dialog_title">Больше привычек доступно в Premium</string>
-    <string name="dashboard_habit_limit_description">С Premium можно добавлять больше двух привычек.</string>
+    <string name="dashboard_habit_limit_description">С Premium можно добавлять больше трёх привычек.</string>
     <string name="dashboard_habit_limit_action">Открыть Premium</string>
 </resources>
