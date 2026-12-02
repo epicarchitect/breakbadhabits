@@ -4,6 +4,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_terms_of_use">Terms of use</string>
+    <string name="settings_source_code">Source code</string>
     <string name="settings_delete_all_data">Delete all data</string>
     <string name="settings_delete_data_dialog_title">Delete all data?</string>
     <string name="settings_delete_data_dialog_message">This will permanently delete all habits, events and widget configurations.</string>

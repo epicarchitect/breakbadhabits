@@ -4,6 +4,7 @@
     <string name="settings_title">Настройки</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
     <string name="settings_terms_of_use">Условия использования</string>
+    <string name="settings_source_code">Исходный код</string>
     <string name="settings_delete_all_data">Удалить все данные</string>
     <string name="settings_delete_data_dialog_title">Удалить все данные?</string>
     <string name="settings_delete_data_dialog_message">Все привычки, события и настройки виджетов будут удалены безвозвратно.</string>

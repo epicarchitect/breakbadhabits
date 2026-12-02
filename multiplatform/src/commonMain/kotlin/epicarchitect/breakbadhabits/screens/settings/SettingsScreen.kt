@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FileDownload
@@ -93,6 +94,7 @@ import epicarchitect.breakbadhabits.resources.settings_premium_active_descriptio
 import epicarchitect.breakbadhabits.resources.settings_premium_unlock_description
 import epicarchitect.breakbadhabits.resources.settings_privacy_policy
 import epicarchitect.breakbadhabits.resources.settings_privacy_title
+import epicarchitect.breakbadhabits.resources.settings_source_code
 import epicarchitect.breakbadhabits.resources.settings_terms_of_use
 import epicarchitect.breakbadhabits.resources.settings_title
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
@@ -107,6 +109,7 @@ import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
+import epicarchitect.breakbadhabits.url.SOURCE_CODE_URL
 import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
 import epicarchitect.breakbadhabits.url.openUrl
 import kotlinx.coroutines.Dispatchers
@@ -430,6 +433,28 @@ fun SettingsScreen() {
                             },
                             content = {
                                 Text(text = stringResource(Res.string.settings_terms_of_use))
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        )
+                        SettingsDivider()
+                        ListItem(
+                            modifier = Modifier.clickable {
+                                openUrl(SOURCE_CODE_URL)
+                            },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Filled.Code,
+                                    contentDescription = null
+                                )
+                            },
+                            content = {
+                                Text(text = stringResource(Res.string.settings_source_code))
                             },
                             trailingContent = {
                                 Icon(
