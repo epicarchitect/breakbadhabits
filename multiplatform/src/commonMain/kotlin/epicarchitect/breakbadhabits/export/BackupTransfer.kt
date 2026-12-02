@@ -4,10 +4,10 @@ import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.database.AppSettings
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
-import epicarchitect.breakbadhabits.infrastructure.appVersion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,7 +27,7 @@ internal suspend fun exportBackup() {
         BackupFile(
             format = BACKUP_FORMAT,
             formatVersion = BACKUP_FORMAT_VERSION,
-            appVersion = appVersion,
+            appVersion = AppBuildConfig.versionName,
             exportedAt = Clock.System.now().epochSeconds,
             timeZone = AppTimeZone.id,
             data = BackupData(

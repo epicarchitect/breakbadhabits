@@ -13,9 +13,9 @@ import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
 import epicarchitect.breakbadhabits.infrastructure.Application
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.infrastructure.appVersion
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
+import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.widget.updateHabitsAppWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,8 +39,10 @@ class BreakBadHabitsApp : Application() {
         DataExporter = AndroidDataExporter(
             context = this
         )
-        appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
         AnalyticsOperator.setUserProperty(TargetStore, BuildConfig.TARGET_STORE)
+        applicationScope.launch {
+            RemoteConfigStore.refresh()
+        }
         observeHabitWidgets()
     }
 

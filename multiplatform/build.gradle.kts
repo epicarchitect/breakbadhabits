@@ -48,13 +48,18 @@ kotlin {
             implementation(libs.jetbrains.navigation3Ui)
             implementation(libs.jetbrains.serializationJson)
             implementation(libs.android.roomRuntime)
+            implementation(libs.ktor.clientCore)
+            implementation(libs.ktor.clientContentNegotiation)
+            implementation(libs.ktor.serializationKotlinxJson)
         }
         androidMain.dependencies {
             implementation(libs.android.activityCompose)
             implementation(libs.jetbrains.composeUiTooling)
+            implementation(libs.ktor.clientOkHttp)
         }
         iosMain.dependencies {
             implementation(libs.android.sqliteBundled)
+            implementation(libs.ktor.clientDarwin)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

@@ -58,9 +58,9 @@ import epicarchitect.breakbadhabits.export.exportBackup
 import epicarchitect.breakbadhabits.export.rememberBackupImportLauncher
 import epicarchitect.breakbadhabits.export.restoreBackup
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.Platform
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
@@ -108,6 +108,8 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
+import epicarchitect.breakbadhabits.appupdate.rememberShouldShowAppUpdateOffer
 import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
 import epicarchitect.breakbadhabits.url.SOURCE_CODE_URL
 import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
@@ -120,6 +122,7 @@ import kotlin.time.Clock
 @Composable
 fun SettingsScreen() {
     val navBackStack = LocalNavBackStack.current
+    val shouldShowAppUpdateOffer = rememberShouldShowAppUpdateOffer()
     var analyticsEnabled by remember {
         mutableStateOf(AnalyticsOperator.isEnabled)
     }
@@ -284,7 +287,7 @@ fun SettingsScreen() {
             )
         }
 
-        if (AppPlatform != Platform.Ios) {
+        if (AppBuildConfig.platform != AppPlatform.Ios) {
             item(key = "premium") {
                 AdaptiveContent {
                     Card(
@@ -338,6 +341,22 @@ fun SettingsScreen() {
                             }
                         )
                     }
+                }
+            }
+        }
+
+        if (shouldShowAppUpdateOffer) {
+            item(key = "update") {
+                AdaptiveContent {
+                    AppUpdateOfferCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 16.dp,
+                                top = 8.dp,
+                                end = 16.dp
+                            )
+                    )
                 }
             }
         }

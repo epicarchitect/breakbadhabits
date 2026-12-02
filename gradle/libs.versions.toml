@@ -11,6 +11,7 @@ jetbrains-composeMaterialIconsExtended = "1.7.3"
 jetbrains-navigation3 = "1.2.0"
 jetbrains-serializationJson = "1.13.0"
 jetbrains-datetime = "0.8.0"
+ktor = "3.6.2"
 android-activityCompose = "1.14.0-alpha03"
 android-navigation3Runtime = "1.2.2"
 epicarchitect-epicCalendar = "1.1.0"
@@ -34,6 +35,11 @@ jetbrains-kotlinDatetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", 
 jetbrains-kotlinCoroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "jetbrains-coroutinesCore" }
 jetbrains-navigation3Ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "jetbrains-navigation3" }
 jetbrains-serializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "jetbrains-serializationJson" }
+ktor-clientCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-clientContentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serializationKotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-clientOkHttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-clientDarwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 android-activityCompose = { module = "androidx.activity:activity-compose", version.ref = "android-activityCompose" }
 android-navigation3Runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "android-navigation3Runtime" }
 epicarchitect-epicCalendarCompose = { module = "io.github.epicarchitect:epic-calendar-compose", version.ref = "epicarchitect-epicCalendar" }

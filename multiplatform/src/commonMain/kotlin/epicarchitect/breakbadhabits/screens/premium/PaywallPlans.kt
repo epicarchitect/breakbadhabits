@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.Platform
+import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.premium.PremiumProduct
 import epicarchitect.breakbadhabits.premium.PremiumProductId
 import epicarchitect.breakbadhabits.premium.premiumYearSavings
@@ -81,14 +81,14 @@ import kotlin.time.Clock
 @Composable
 internal fun PaywallPlans(
     state: PaywallScreenState,
-    platform: Platform,
+    platform: AppPlatform,
     modifier: Modifier
 ) {
     Column(
         modifier = modifier.padding(top = 8.dp)
     ) {
         if (state.purchasesAvailable.not()) {
-            if (platform == Platform.Ios) {
+            if (platform == AppPlatform.Ios) {
                 PaywallUnavailableNotice(
                     title = Res.string.paywall_ios_title,
                     message = Res.string.paywall_ios_message

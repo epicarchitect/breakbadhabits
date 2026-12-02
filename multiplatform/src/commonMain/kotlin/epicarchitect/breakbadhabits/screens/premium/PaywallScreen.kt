@@ -57,10 +57,9 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.Platform
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.infrastructure.appVersion
 import epicarchitect.breakbadhabits.premium.PremiumProduct
 import epicarchitect.breakbadhabits.premium.PremiumProductId
 import epicarchitect.breakbadhabits.premium.PremiumState
@@ -136,7 +135,7 @@ fun PaywallScreen() {
     PaywallScreenContent(
         state = state,
         isPremium = isPremium,
-        platform = AppPlatform,
+        platform = AppBuildConfig.platform,
         onClose = { navBackStack.removeLastOrNull() }
     )
 }
@@ -144,7 +143,7 @@ fun PaywallScreen() {
 @Composable
 private fun PaywallScreenPreview(
     state: PaywallScreenState,
-    platform: Platform
+    platform: AppPlatform
 ) {
     PaywallScreenContent(
         state = state,
@@ -158,7 +157,7 @@ private fun PaywallScreenPreview(
 private fun PaywallScreenContent(
     state: PaywallScreenState,
     isPremium: Boolean,
-    platform: Platform,
+    platform: AppPlatform,
     onClose: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -220,7 +219,7 @@ private fun PaywallScreenContent(
                 )
                 PaywallPlans(
                     state = state,
-                    platform = AppPlatform,
+                    platform = platform,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -255,6 +254,7 @@ private fun PaywallScreenContent(
     (state.actionState as? PaywallActionState.Failed)?.let { failed ->
         PaywallPurchaseErrorDialog(
             failure = failed.failure,
+            versionName = AppBuildConfig.versionName,
             onDismiss = state::dismissPurchaseError
         )
     }
@@ -310,18 +310,22 @@ private fun PaywallRestoreResultDialog(
 @Composable
 private fun PaywallPurchaseErrorDialog(
     failure: PurchaseFailure,
+    versionName: String,
     onDismiss: () -> Unit
 ) {
     PaywallAlertDialog(
         title = stringResource(Res.string.paywall_purchase_error_title),
         message = stringResource(failure.reason.messageResource()),
         onDismiss = onDismiss,
-        details = { PaywallPurchaseErrorDetails(failure = failure) }
+        details = { PaywallPurchaseErrorDetails(failure = failure, versionName = versionName) }
     )
 }
 
 @Composable
-private fun PaywallPurchaseErrorDetails(failure: PurchaseFailure) {
+private fun PaywallPurchaseErrorDetails(
+    failure: PurchaseFailure,
+    versionName: String
+) {
     val productLabel = stringResource(Res.string.paywall_purchase_error_product)
     val purchaseLabel = stringResource(Res.string.paywall_purchase_error_purchase_id)
     val orderLabel = stringResource(Res.string.paywall_purchase_error_order_id)
@@ -336,7 +340,7 @@ private fun PaywallPurchaseErrorDetails(failure: PurchaseFailure) {
         failure.invoiceId?.takeIf { it.isNotBlank() }?.let { add(invoiceLabel to it) }
         failure.errorCode?.takeIf { it.isNotBlank() }?.let { add(codeLabel to it) }
         failure.technicalMessage?.takeIf { it.isNotBlank() }?.let { add(technicalLabel to it) }
-        appVersion.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
+        versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
     }
     PaywallTechnicalDetails(rows = rows)
 }
@@ -533,7 +537,7 @@ private fun PaywallTrialPreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewTrialProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -546,7 +550,7 @@ private fun PaywallPromoPreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -559,7 +563,7 @@ private fun PaywallIntroPreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewIntroProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -572,7 +576,7 @@ private fun PaywallLoadingPreview() {
         selectedProduct = null,
         products = emptyList(),
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -585,7 +589,7 @@ private fun PaywallErrorPreview() {
         selectedProduct = null,
         products = emptyList(),
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -598,7 +602,7 @@ private fun PaywallGooglePlayPreview() {
         selectedProduct = PremiumProductId.Year,
         products = previewTrialProducts,
         purchasesAvailable = false,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -611,7 +615,7 @@ private fun PaywallIosPreview() {
         selectedProduct = null,
         products = previewTrialProducts,
         purchasesAvailable = false,
-        platform = Platform.Ios
+        platform = AppPlatform.Ios
     )
 }
 
@@ -624,7 +628,7 @@ private fun PaywallLandscapePreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -637,7 +641,7 @@ private fun PaywallLargeFontPreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -647,7 +651,7 @@ private fun PreviewPaywall(
     selectedProduct: PremiumProductId?,
     products: List<PremiumProduct>,
     purchasesAvailable: Boolean,
-    platform: Platform
+    platform: AppPlatform
 ) {
     val coroutineScope = rememberCoroutineScope()
     val state = remember(initialState, products, selectedProduct, purchasesAvailable) {
@@ -679,7 +683,7 @@ private fun PaywallYearPromoPreview() {
         selectedProduct = PremiumProductId.Year,
         products = previewYearPromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -692,7 +696,7 @@ private fun PaywallLifetimePromoPreview() {
         selectedProduct = PremiumProductId.Lifetime,
         products = previewLifetimePromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 
@@ -750,6 +754,7 @@ private fun PaywallPurchaseErrorPreview() {
                 errorCode = "PAYMENT_DECLINED",
                 technicalMessage = "The payment was declined by the issuer."
             ),
+            versionName = "5.0.4",
             onDismiss = {}
         )
     }
@@ -791,7 +796,7 @@ private fun PaywallTabletPreview() {
         selectedProduct = PremiumProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = Platform.Android
+        platform = AppPlatform.Android
     )
 }
 

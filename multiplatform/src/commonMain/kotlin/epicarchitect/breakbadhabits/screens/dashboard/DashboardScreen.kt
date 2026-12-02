@@ -86,6 +86,8 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.PremiumOfferCard
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
+import epicarchitect.breakbadhabits.appupdate.rememberShouldShowAppUpdateOffer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +101,7 @@ fun DashboardScreen() {
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
     val settings = rememberAppSettings()
+    val shouldShowAppUpdateOffer = rememberShouldShowAppUpdateOffer()
     val navBackStack = LocalNavBackStack.current
     val coroutineScope = rememberCoroutineScope()
     val hapticFeedback = LocalHapticFeedback.current
@@ -240,6 +243,19 @@ fun DashboardScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     overscrollEffect = null
                 ) {
+                    if (shouldShowAppUpdateOffer) {
+                        item(
+                            key = "app_update_offer",
+                            span = { GridItemSpan(maxLineSpan) }
+                        ) {
+                            AppUpdateOfferCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                            )
+                        }
+                    }
+
                     if (habitLimitReached && habitLimitOffer.visible) {
                         item(
                             key = "habit_limit_offer",
