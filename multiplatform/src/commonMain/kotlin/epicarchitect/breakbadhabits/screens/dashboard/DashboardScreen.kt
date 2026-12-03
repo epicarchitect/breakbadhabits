@@ -63,19 +63,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
+import epicarchitect.breakbadhabits.appupdate.rememberAppUpdateCanBeShown
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.app_name
-import epicarchitect.breakbadhabits.resources.common_learn_more
 import epicarchitect.breakbadhabits.resources.dashboard_empty_hint
 import epicarchitect.breakbadhabits.resources.dashboard_empty_title
-import epicarchitect.breakbadhabits.resources.dashboard_habit_limit_description
-import epicarchitect.breakbadhabits.resources.dashboard_habit_limit_title
-import epicarchitect.breakbadhabits.screens.premium.PremiumOfferHabitLimitKey
-import epicarchitect.breakbadhabits.screens.premium.rememberPremiumOfferState
+import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
+import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
+import epicarchitect.breakbadhabits.screens.offers.isHabitLimitReached
+import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsCanBeShown
+import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitCanBeShown
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
@@ -84,27 +84,22 @@ import epicarchitect.breakbadhabits.settings.rememberAppSettings
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppTopBar
-import epicarchitect.breakbadhabits.uikit.PremiumOfferCard
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
-import epicarchitect.breakbadhabits.appupdate.rememberShouldShowAppUpdateOffer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DashboardScreen() {
+    val navBackStack = LocalNavBackStack.current
+    val hapticFeedback = LocalHapticFeedback.current
     val state = rememberDashboardScreenState()
     val premiumState by PremiumStore.premiumState.collectAsState()
-    val isPremium = premiumState is PremiumState.Active
-    val premiumLoaded = premiumState != PremiumState.Loading
     val settings = rememberAppSettings()
-    val shouldShowAppUpdateOffer = rememberShouldShowAppUpdateOffer()
-    val navBackStack = LocalNavBackStack.current
     val coroutineScope = rememberCoroutineScope()
-    val hapticFeedback = LocalHapticFeedback.current
     val lazyGridState = rememberLazyGridState()
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val isWide = windowSizeClass.isWidthAtLeastBreakpoint(
@@ -124,11 +119,9 @@ fun DashboardScreen() {
     var orderBeforeDrag by remember { mutableStateOf(baseHabits) }
     var suppressClick by remember { mutableStateOf(false) }
     var showHabitLimitDialog by remember { mutableStateOf(false) }
-    val habitLimitReached = premiumLoaded &&
-            PremiumStore.purchasesAvailable &&
-            !isPremium &&
-            habits.size >= HabitsRules.freeHabitLimit
-    val habitLimitOffer = rememberPremiumOfferState(PremiumOfferHabitLimitKey)
+    val appUpdateCanBeShown = rememberAppUpdateCanBeShown()
+    val analyticsCanBeShown = rememberAnalyticsCanBeShown()
+    val habitLimitCanBeShown = rememberHabitLimitCanBeShown()
     LaunchedEffect(baseHabits) {
         habits = baseHabits
         orderBeforeDrag = baseHabits
@@ -180,6 +173,11 @@ fun DashboardScreen() {
                         .size(48.dp)
                         .addHabitPulse(showEmptyState),
                     onClick = {
+                        val habitLimitReached = isHabitLimitReached(
+                            habitsCount = habits.size.toLong(),
+                            premiumState = premiumState,
+                            purchasesAvailable = PremiumStore.purchasesAvailable
+                        )
                         if (habitLimitReached) {
                             showHabitLimitDialog = true
                         } else {
@@ -243,7 +241,30 @@ fun DashboardScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     overscrollEffect = null
                 ) {
-                    if (shouldShowAppUpdateOffer) {
+                    if (habitLimitCanBeShown) {
+                        item(
+                            key = "habit_limit_offer",
+                            span = { GridItemSpan(maxLineSpan) }
+                        ) {
+                            HabitLimitOfferCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    navBackStack.push(RootRoute.Paywall)
+                                },
+                            )
+                        }
+                    } else if (analyticsCanBeShown) {
+                        item(
+                            key = "analytics_offer",
+                            span = { GridItemSpan(maxLineSpan) }
+                        ) {
+                            AnalyticsOfferCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                            )
+                        }
+                    } else if (appUpdateCanBeShown) {
                         item(
                             key = "app_update_offer",
                             span = { GridItemSpan(maxLineSpan) }
@@ -252,26 +273,6 @@ fun DashboardScreen() {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 8.dp)
-                            )
-                        }
-                    }
-
-                    if (habitLimitReached && habitLimitOffer.visible) {
-                        item(
-                            key = "habit_limit_offer",
-                            span = { GridItemSpan(maxLineSpan) }
-                        ) {
-                            PremiumOfferCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(Res.string.dashboard_habit_limit_title),
-                                description = stringResource(Res.string.dashboard_habit_limit_description),
-                                actionText = stringResource(Res.string.common_learn_more),
-                                onClick = {
-                                    navBackStack.push(
-                                        RootRoute.Paywall
-                                    )
-                                },
-                                onDismiss = habitLimitOffer::dismiss
                             )
                         }
                     }
@@ -318,7 +319,7 @@ fun DashboardScreen() {
                                     onDragStopped = {
                                         saveOrder()
                                         coroutineScope.launch {
-                                            delay(150)
+                                            delay(150.milliseconds)
                                             suppressClick = false
                                         }
                                     }

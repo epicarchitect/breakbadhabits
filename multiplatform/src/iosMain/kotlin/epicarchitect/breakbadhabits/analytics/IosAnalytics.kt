@@ -1,9 +1,16 @@
 package epicarchitect.breakbadhabits.analytics
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 object IosAnalytics : AnalyticsOperator {
-    override var isEnabled: Boolean
-        get() = false
-        set(value) = Unit
+    private val isEnabledState = MutableStateFlow(false)
+    override val isEnabled: StateFlow<Boolean> = isEnabledState.asStateFlow()
+
+    override fun setEnabled(enabled: Boolean) {
+        isEnabledState.value = enabled
+    }
 
     override fun logEvent(name: String, parameters: Map<String, Any>) = Unit
 

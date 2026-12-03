@@ -109,12 +109,13 @@ import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
-import epicarchitect.breakbadhabits.appupdate.rememberShouldShowAppUpdateOffer
+import epicarchitect.breakbadhabits.appupdate.rememberAppUpdateCanBeShown
 import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
 import epicarchitect.breakbadhabits.url.SOURCE_CODE_URL
 import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
 import epicarchitect.breakbadhabits.url.openUrl
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -122,10 +123,8 @@ import kotlin.time.Clock
 @Composable
 fun SettingsScreen() {
     val navBackStack = LocalNavBackStack.current
-    val shouldShowAppUpdateOffer = rememberShouldShowAppUpdateOffer()
-    var analyticsEnabled by remember {
-        mutableStateOf(AnalyticsOperator.isEnabled)
-    }
+    val appUpdateCanBeShown = rememberAppUpdateCanBeShown()
+    val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
 
     val premiumState by PremiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
@@ -138,8 +137,7 @@ fun SettingsScreen() {
         withContext(Dispatchers.Default) {
             AppDatabase.clearAllUserDataPreservingPremium(now)
         }
-        AnalyticsOperator.isEnabled = false
-        analyticsEnabled = false
+        AnalyticsOperator.setEnabled(false)
         showDeleteDataDialog = false
     }
 
@@ -345,7 +343,7 @@ fun SettingsScreen() {
             }
         }
 
-        if (shouldShowAppUpdateOffer) {
+        if (appUpdateCanBeShown) {
             item(key = "update") {
                 AdaptiveContent {
                     AppUpdateOfferCard(
@@ -483,35 +481,34 @@ fun SettingsScreen() {
                                 )
                             }
                         )
-                        SettingsDivider()
-                        ListItem(
-                            modifier = Modifier.toggleable(
-                                value = analyticsEnabled,
-                                role = Role.Switch,
-                                onValueChange = {
-                                    analyticsEnabled = it
-                                    AnalyticsOperator.isEnabled = it
+                        if (AppBuildConfig.platform != AppPlatform.Ios) {
+                            SettingsDivider()
+                            ListItem(
+                                modifier = Modifier.toggleable(
+                                    value = analyticsEnabled,
+                                    role = Role.Switch,
+                                    onValueChange = AnalyticsOperator::setEnabled
+                                ),
+                                leadingContent = {
+                                    Icon(
+                                        imageVector = Icons.Filled.Insights,
+                                        contentDescription = null
+                                    )
+                                },
+                                content = {
+                                    Text(text = stringResource(Res.string.settings_analytics_short))
+                                },
+                                supportingContent = {
+                                    Text(text = stringResource(Res.string.settings_analytics_description))
+                                },
+                                trailingContent = {
+                                    Switch(
+                                        checked = analyticsEnabled,
+                                        onCheckedChange = null
+                                    )
                                 }
-                            ),
-                            leadingContent = {
-                                Icon(
-                                    imageVector = Icons.Filled.Insights,
-                                    contentDescription = null
-                                )
-                            },
-                            content = {
-                                Text(text = stringResource(Res.string.settings_analytics_short))
-                            },
-                            supportingContent = {
-                                Text(text = stringResource(Res.string.settings_analytics_description))
-                            },
-                            trailingContent = {
-                                Switch(
-                                    checked = analyticsEnabled,
-                                    onCheckedChange = null
-                                )
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

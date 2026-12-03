@@ -66,8 +66,8 @@ import epicarchitect.breakbadhabits.habits.checkHabitNewName
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_editing_apply
 import epicarchitect.breakbadhabits.resources.cancel
+import epicarchitect.breakbadhabits.resources.habit_editing_apply
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_title

@@ -6,10 +6,10 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface PremiumOfferInfoDao {
-    @Query("SELECT * FROM premium_offer_info")
-    fun all(): Flow<List<PremiumOfferInfo>>
+interface OfferInfoDao {
+    @Query("SELECT * FROM offer_info WHERE id = :id")
+    fun get(id: String): Flow<OfferInfo?>
 
     @Upsert
-    suspend fun save(info: PremiumOfferInfo)
+    suspend fun save(info: OfferInfo)
 }

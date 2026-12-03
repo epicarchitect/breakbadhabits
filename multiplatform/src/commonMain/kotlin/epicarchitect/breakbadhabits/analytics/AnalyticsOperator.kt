@@ -1,7 +1,11 @@
 package epicarchitect.breakbadhabits.analytics
 
+import kotlinx.coroutines.flow.StateFlow
+
 interface AnalyticsOperator {
-    var isEnabled: Boolean
+    val isEnabled: StateFlow<Boolean>
+
+    fun setEnabled(enabled: Boolean)
 
     fun logEvent(name: String, parameters: Map<String, Any> = emptyMap())
 

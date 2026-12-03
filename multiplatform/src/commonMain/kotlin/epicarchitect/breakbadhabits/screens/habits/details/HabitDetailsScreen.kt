@@ -32,24 +32,17 @@ import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
-import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.abstinence_chart_premium_description
-import epicarchitect.breakbadhabits.resources.abstinence_chart_title
-import epicarchitect.breakbadhabits.resources.common_learn_more
-import epicarchitect.breakbadhabits.resources.risk_map_description
-import epicarchitect.breakbadhabits.resources.risk_map_title
-import epicarchitect.breakbadhabits.screens.premium.PremiumOfferHistogramKey
-import epicarchitect.breakbadhabits.screens.premium.PremiumOfferRiskMapKey
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
-import epicarchitect.breakbadhabits.screens.premium.rememberPremiumOfferState
+import epicarchitect.breakbadhabits.screens.offers.HistogramOfferCard
+import epicarchitect.breakbadhabits.screens.offers.RiskMapOfferCard
+import epicarchitect.breakbadhabits.screens.offers.rememberHistogramCanBeShown
+import epicarchitect.breakbadhabits.screens.offers.rememberRiskMapCanBeShown
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
-import epicarchitect.breakbadhabits.uikit.PremiumOfferCard
-import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
@@ -58,8 +51,8 @@ fun HabitDetailsScreen(habitId: Uuid) {
     val premiumState by PremiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
-    val riskMapOffer = rememberPremiumOfferState(PremiumOfferRiskMapKey)
-    val histogramOffer = rememberPremiumOfferState(PremiumOfferHistogramKey)
+    val riskMapCanBeShown = rememberRiskMapCanBeShown()
+    val histogramCanBeShown = rememberHistogramCanBeShown()
     val navBackStack = LocalNavBackStack.current
     var showCreation by rememberSaveable { mutableStateOf(false) }
     val navigationBarBottom = WindowInsets.navigationBars
@@ -157,20 +150,16 @@ fun HabitDetailsScreen(habitId: Uuid) {
                                     riskMap = riskMap
                                 )
                                 Spacer(Modifier.height(12.dp))
-                            } else if (riskMapOffer.visible) {
-                                PremiumOfferCard(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp),
-                                    title = stringResource(Res.string.risk_map_title),
-                                    description = stringResource(Res.string.risk_map_description),
-                                    actionText = stringResource(Res.string.common_learn_more),
+                            } else if (riskMapCanBeShown) {
+                                RiskMapOfferCard(
                                     onClick = {
                                         navBackStack.push(
                                             RootRoute.Paywall
                                         )
                                     },
-                                    onDismiss = riskMapOffer::dismiss
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp)
                                 )
                                 Spacer(Modifier.height(12.dp))
                             }
@@ -188,20 +177,16 @@ fun HabitDetailsScreen(habitId: Uuid) {
                                 state = state
                             )
                             Spacer(Modifier.height(12.dp))
-                        } else if (histogramOffer.visible) {
-                            PremiumOfferCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                title = stringResource(Res.string.abstinence_chart_title),
-                                description = stringResource(Res.string.abstinence_chart_premium_description),
-                                actionText = stringResource(Res.string.common_learn_more),
+                        } else if (histogramCanBeShown) {
+                            HistogramOfferCard(
                                 onClick = {
                                     navBackStack.push(
                                         RootRoute.Paywall
                                     )
                                 },
-                                onDismiss = histogramOffer::dismiss
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
                             )
                             Spacer(Modifier.height(12.dp))
                         }

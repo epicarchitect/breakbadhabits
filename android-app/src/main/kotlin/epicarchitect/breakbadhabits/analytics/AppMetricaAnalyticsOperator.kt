@@ -8,25 +8,31 @@ import io.appmetrica.analytics.AppMetrica
 import io.appmetrica.analytics.AppMetricaConfig
 import io.appmetrica.analytics.profile.Attribute
 import io.appmetrica.analytics.profile.UserProfile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator {
     private val preferences = application.getSharedPreferences(
         "privacy_analytics",
         Context.MODE_PRIVATE
     )
+    private val isEnabledState = MutableStateFlow(
+        preferences.getLong("consent_time", 0L) > 0L
+    )
+    override val isEnabled: StateFlow<Boolean> = isEnabledState.asStateFlow()
 
-    override var isEnabled: Boolean
-        get() = preferences.getLong("consent_time", 0L) > 0L
-        set(value) {
-            preferences.edit(commit = true) {
-                if (value) {
-                    putLong("consent_time", System.currentTimeMillis())
-                } else {
-                    remove("consent_time")
-                }
+    override fun setEnabled(enabled: Boolean) {
+        preferences.edit(commit = true) {
+            if (enabled) {
+                putLong("consent_time", System.currentTimeMillis())
+            } else {
+                remove("consent_time")
             }
-            AppMetrica.setDataSendingEnabled(value)
         }
+        AppMetrica.setDataSendingEnabled(enabled)
+        isEnabledState.value = enabled
+    }
 
     init {
         val config = AppMetricaConfig.newConfigBuilder(BuildConfig.APPMETRICA_API_KEY)
@@ -42,7 +48,7 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
         AppMetrica.enableActivityAutoTracking(application)
         AppMetrica.setLocationTracking(false)
         AppMetrica.setAdvIdentifiersTracking(false)
-        AppMetrica.setDataSendingEnabled(isEnabled)
+        AppMetrica.setDataSendingEnabled(isEnabledState.value)
     }
 
     override fun logEvent(name: String, parameters: Map<String, Any>) {

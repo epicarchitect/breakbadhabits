@@ -8,6 +8,9 @@ import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.analytics.AnalyticsOperator
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator as AnalyticsOperatorHolder
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 @Composable
 fun PreviewTheme(
@@ -26,7 +29,12 @@ fun PreviewTheme(
 }
 
 private object PreviewAnalyticsOperator : AnalyticsOperator {
-    override var isEnabled = false
+    private val isEnabledState = MutableStateFlow(false)
+    override val isEnabled: StateFlow<Boolean> = isEnabledState.asStateFlow()
+
+    override fun setEnabled(enabled: Boolean) {
+        isEnabledState.value = enabled
+    }
 
     override fun logEvent(name: String, parameters: Map<String, Any>) = Unit
 

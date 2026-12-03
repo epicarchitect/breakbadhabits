@@ -87,6 +87,9 @@ class HabitEventRecordEditingStateTest {
 
         val savedValues = state.toSavedValues()
 
-        assertEquals(listOf(start.toEpochMilliseconds(), end.toEpochMilliseconds(), 1, ""), savedValues)
+        assertEquals(
+            listOf(start.toEpochMilliseconds(), end.toEpochMilliseconds(), 1, ""),
+            savedValues
+        )
     }
 }

@@ -1,17 +1,17 @@
 package epicarchitect.breakbadhabits.format
 
-import androidx.compose.runtime.Composable
-import epicarchitect.breakbadhabits.datetime.MonthOfYear
-import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.month_names
-import org.jetbrains.compose.resources.stringArrayResource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.datetime.MonthOfYear
+import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.month_names
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.stringArrayResource
 
 @Composable
 fun MonthOfYear.formatted(): String {

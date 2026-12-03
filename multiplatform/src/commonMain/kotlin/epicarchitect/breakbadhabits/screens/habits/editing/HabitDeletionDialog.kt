@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
-import epicarchitect.breakbadhabits.resources.habit_delete_confirmation
 import epicarchitect.breakbadhabits.resources.common_delete
+import epicarchitect.breakbadhabits.resources.habit_delete_confirmation
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.Dialog

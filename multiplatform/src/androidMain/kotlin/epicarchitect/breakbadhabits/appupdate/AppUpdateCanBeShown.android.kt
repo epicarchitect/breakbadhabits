@@ -11,7 +11,7 @@ import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 private const val RUSTORE_PACKAGE = "ru.vk.store"
 
 @Composable
-actual fun rememberShouldShowAppUpdateOffer(): Boolean {
+actual fun rememberAppUpdateCanBeShown(): Boolean {
     val config = RemoteConfigStore.state.collectAsState().value
     val configVersionCode = config?.ruStoreAppInfo?.versionCode
 

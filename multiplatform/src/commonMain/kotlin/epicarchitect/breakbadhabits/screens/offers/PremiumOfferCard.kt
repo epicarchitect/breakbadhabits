@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.uikit
+package epicarchitect.breakbadhabits.screens.offers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.uikit.PrimaryButton
 
 @Composable
 fun PremiumOfferCard(
@@ -32,7 +34,7 @@ fun PremiumOfferCard(
     actionText: String,
     onClick: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),

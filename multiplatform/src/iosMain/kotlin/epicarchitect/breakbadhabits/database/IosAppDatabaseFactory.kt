@@ -5,6 +5,7 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import epicarchitect.breakbadhabits.database.migrations.MIGRATION_1_2
+import epicarchitect.breakbadhabits.database.migrations.MIGRATION_2_3
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -48,6 +49,7 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
             .setQueryCoroutineContext(Dispatchers.IO)
             .addMigrations(
                 MIGRATION_1_2,
+                MIGRATION_2_3,
             )
             .addCallback(object : RoomDatabase.Callback() {
                 override suspend fun onOpen(connection: SQLiteConnection) {

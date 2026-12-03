@@ -5,4 +5,8 @@
     <string name="dashboard_habit_limit_dialog_title">More habits available in Premium</string>
     <string name="dashboard_habit_limit_description">Premium lets you add more than three habits.</string>
     <string name="dashboard_habit_limit_action">Open Premium</string>
+    <string name="dashboard_analytics_title">Help make the app more stable</string>
+    <string name="dashboard_analytics_description">Allow sending error, crash and usage reports.</string>
+    <string name="dashboard_analytics_enable">Allow</string>
+    <string name="dashboard_analytics_not_now">Not now</string>
 </resources>

@@ -24,7 +24,7 @@ interface HabitsDao {
     fun habitById(id: Uuid): Flow<Habit?>
 
     @Query("SELECT count(*) FROM habits")
-    suspend fun count(): Long
+    fun countFlow(): Flow<Long>
 
     @Query("SELECT count(*) FROM habits WHERE name = :name")
     suspend fun countWithName(name: String): Long

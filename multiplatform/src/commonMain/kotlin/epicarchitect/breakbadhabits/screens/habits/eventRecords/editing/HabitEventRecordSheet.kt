@@ -3,8 +3,8 @@ package epicarchitect.breakbadhabits.screens.habits.eventRecords.editing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +25,9 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,9 +35,9 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,20 +56,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
+import epicarchitect.breakbadhabits.format.formatted
+import epicarchitect.breakbadhabits.format.formattedFull
 import epicarchitect.breakbadhabits.habits.HabitEventCommentError
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.habits.checkHabitEventComment
 import epicarchitect.breakbadhabits.habits.limitHabitEventComment
-import epicarchitect.breakbadhabits.format.formatted
-import epicarchitect.breakbadhabits.format.formattedFull
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.comment_error_too_long
 import epicarchitect.breakbadhabits.resources.event_count_unit
 import epicarchitect.breakbadhabits.resources.event_date_today
-import epicarchitect.breakbadhabits.resources.event_record_editing_title_editing
-import epicarchitect.breakbadhabits.resources.event_record_editing_title_new
 import epicarchitect.breakbadhabits.resources.event_duration_10_minutes
 import epicarchitect.breakbadhabits.resources.event_duration_15_minutes
 import epicarchitect.breakbadhabits.resources.event_duration_1_hour
@@ -77,15 +75,17 @@ import epicarchitect.breakbadhabits.resources.event_duration_2_hours
 import epicarchitect.breakbadhabits.resources.event_duration_30_minutes
 import epicarchitect.breakbadhabits.resources.event_duration_custom
 import epicarchitect.breakbadhabits.resources.event_duration_days
-import epicarchitect.breakbadhabits.resources.event_duration_hours
-import epicarchitect.breakbadhabits.resources.event_duration_minutes
 import epicarchitect.breakbadhabits.resources.event_duration_done
 import epicarchitect.breakbadhabits.resources.event_duration_error_future
 import epicarchitect.breakbadhabits.resources.event_duration_error_zero
+import epicarchitect.breakbadhabits.resources.event_duration_hours
+import epicarchitect.breakbadhabits.resources.event_duration_minutes
 import epicarchitect.breakbadhabits.resources.event_duration_title
 import epicarchitect.breakbadhabits.resources.event_note_add
 import epicarchitect.breakbadhabits.resources.event_note_placeholder
 import epicarchitect.breakbadhabits.resources.event_record_delete_button
+import epicarchitect.breakbadhabits.resources.event_record_editing_title_editing
+import epicarchitect.breakbadhabits.resources.event_record_editing_title_new
 import epicarchitect.breakbadhabits.resources.event_record_save_short
 import epicarchitect.breakbadhabits.resources.time_range_error_future
 import epicarchitect.breakbadhabits.screens.habits.details.previewHabitState
@@ -335,7 +335,7 @@ internal fun HabitEventRecordSheetContent(
                             text = { Text(durationPresetLabel(preset)) },
                             onClick = {
                                 state.timeRange = state.timeRange.start..
-                                    (state.timeRange.start + preset.minutes)
+                                        (state.timeRange.start + preset.minutes)
                                 state.timeRangeError = null
                                 showDurationMenu = false
                             }
@@ -519,8 +519,8 @@ private fun HabitEventCustomDurationDialog(
     val futureError = stringResource(Res.string.event_duration_error_future)
     val durationMinutes =
         (daysText.toIntOrNull() ?: 0) * 1440 +
-            (hoursText.toIntOrNull() ?: 0) * 60 +
-            (minutesText.toIntOrNull() ?: 0)
+                (hoursText.toIntOrNull() ?: 0) * 60 +
+                (minutesText.toIntOrNull() ?: 0)
     val durationPreview = durationRange(
         start = start,
         duration = durationMinutes.minutes

@@ -1,8 +1,7 @@
 package epicarchitect.breakbadhabits.infrastructure
 
-import kotlin.experimental.ExperimentalNativeApi
-import kotlin.native.Platform
 import platform.Foundation.NSBundle
+import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
 actual object AppBuildConfig {

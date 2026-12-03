@@ -14,11 +14,11 @@ import kotlin.time.Instant
         Habit::class,
         HabitEventRecord::class,
         PremiumStatus::class,
-        PremiumOfferInfo::class,
+        OfferInfo::class,
         HabitWidget::class,
         AppSettings::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @ColumnTypeConverters(
@@ -34,7 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract val premiumStatusDao: PremiumStatusDao
 
-    abstract val premiumOfferInfoDao: PremiumOfferInfoDao
+    abstract val offerInfoDao: OfferInfoDao
 
     abstract val habitWidgetDao: HabitWidgetDao
 
