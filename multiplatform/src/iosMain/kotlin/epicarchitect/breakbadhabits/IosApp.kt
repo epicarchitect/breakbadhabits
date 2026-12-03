@@ -8,7 +8,9 @@ import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.premium.UnavailablePremiumStore
+import epicarchitect.breakbadhabits.review.UnavailableReviewPrompt
 import epicarchitect.breakbadhabits.screens.root.RootScreen
 import platform.UIKit.UIViewController
 
@@ -18,6 +20,7 @@ class IosAppInitializer {
         AppDatabaseFactory = IosAppDatabaseFactory()
         AnalyticsOperator = IosAnalytics
         PremiumStore = UnavailablePremiumStore
+        ReviewPrompter = UnavailableReviewPrompt
         DataExporter = IosDataExporter()
     }
 }

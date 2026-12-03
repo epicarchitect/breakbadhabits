@@ -19,6 +19,8 @@ android-room = "3.1.0-alpha04"
 android-sqlite = "2.8.0-alpha04"
 google-ksp = "2.3.14"
 rustore-pay = "11.2.0"
+rustore-review = "10.5.2"
+google-play-review = "2.0.2"
 appmetrica = "8.6.0"
 appmetricaPlugin = "2.1.0"
 
@@ -47,6 +49,8 @@ android-roomRuntime = { module = "androidx.room3:room3-runtime", version.ref = "
 android-roomCompiler = { module = "androidx.room3:room3-compiler", version.ref = "android-room" }
 android-sqliteBundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "android-sqlite" }
 rustore-pay = { module = "ru.rustore.sdk:pay", version.ref = "rustore-pay" }
+rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
+google-play-reviewKtx = { module = "com.google.android.play:review-ktx", version.ref = "google-play-review" }
 appmetrica-analytics = { module = "io.appmetrica.analytics:analytics", version.ref = "appmetrica" }
 
 [plugins]

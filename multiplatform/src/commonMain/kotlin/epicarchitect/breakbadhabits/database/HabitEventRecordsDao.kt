@@ -11,6 +11,9 @@ interface HabitEventRecordsDao {
     @Query("SELECT * FROM habit_event_records")
     suspend fun records(): List<HabitEventRecord>
 
+    @Query("SELECT count(*) FROM habit_event_records")
+    suspend fun count(): Long
+
     @Query("SELECT * FROM habit_event_records WHERE habitId = :habitId")
     fun recordsByHabitId(habitId: Uuid): Flow<List<HabitEventRecord>>
 

@@ -112,7 +112,9 @@ dependencies {
     implementation(libs.android.roomRuntime)
     implementation(libs.android.sqliteBundled)
     implementation(libs.appmetrica.analytics)
+    "googleplayImplementation"(libs.google.play.reviewKtx)
     "rustoreImplementation"(libs.rustore.pay)
+    "rustoreImplementation"(libs.rustore.review)
 }
 
 configurations.configureEach {

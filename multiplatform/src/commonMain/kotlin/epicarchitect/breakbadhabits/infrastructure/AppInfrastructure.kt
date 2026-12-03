@@ -5,6 +5,7 @@ import epicarchitect.breakbadhabits.analytics.AnalyticsOperator
 import epicarchitect.breakbadhabits.database.AppDatabaseFactory
 import epicarchitect.breakbadhabits.export.DataExporter
 import epicarchitect.breakbadhabits.premium.PremiumStore
+import epicarchitect.breakbadhabits.review.ReviewPrompt
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -15,6 +16,7 @@ lateinit var AppDatabaseFactory: AppDatabaseFactory
 lateinit var AnalyticsOperator: AnalyticsOperator
 lateinit var PremiumStore: PremiumStore
 lateinit var DataExporter: DataExporter
+lateinit var ReviewPrompter: ReviewPrompt
 
 val AppDatabase by lazy {
     AppDatabaseFactory.create(databaseName = "breakbadhabits.db")

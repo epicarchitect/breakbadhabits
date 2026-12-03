@@ -13,7 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.deeplink.MainIntentDeepLinkParser
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
+import epicarchitect.breakbadhabits.review.ReviewPlatform
 import epicarchitect.breakbadhabits.screens.root.RootScreen
 import kotlinx.coroutines.launch
 
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
         )
         window.isNavigationBarContrastEnforced = false
         protectRecentAppsPreview()
+        ReviewPrompter = ReviewPlatform.create(activity = this)
 
         if (savedInstanceState == null) {
             PurchasePlatform.handlePayIntent(intent)

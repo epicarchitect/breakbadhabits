@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavBackStack
@@ -15,6 +16,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
+import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
@@ -23,10 +25,12 @@ import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
 import epicarchitect.breakbadhabits.uikit.appNavTransition
+import kotlinx.coroutines.delay
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
+import kotlin.time.Duration.Companion.milliseconds
 
 val LocalNavBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> {
     error("LocalNavBackStack not present")
@@ -52,6 +56,19 @@ fun RootScreen() {
     LaunchedEffect(Unit) {
         for (deepLink in DeepLinkChannel) {
             navBackStack.push(deepLink)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        var previousRoute: NavKey? = null
+        snapshotFlow { navBackStack.lastOrNull() }.collect { route ->
+            if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
+                delay(200.milliseconds)
+                if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
+                    ReviewPrompter.requestReview()
+                }
+            }
+            previousRoute = route
         }
     }
 
