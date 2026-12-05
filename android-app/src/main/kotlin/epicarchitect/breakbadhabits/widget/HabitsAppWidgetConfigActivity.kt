@@ -2,12 +2,10 @@ package epicarchitect.breakbadhabits.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.R
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
@@ -26,11 +24,13 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.App_Theme)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.isStatusBarContrastEnforced = false
         window.isNavigationBarContrastEnforced = false
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         setResult(RESULT_CANCELED)
 
         val systemWidgetId = intent.getIntExtra(

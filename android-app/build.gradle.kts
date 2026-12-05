@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.android.navigation3Runtime)
     implementation(libs.android.roomRuntime)
     implementation(libs.android.sqliteBundled)
+    implementation(libs.android.fragment)
     implementation(libs.appmetrica.analytics)
     "googleplayImplementation"(libs.google.play.reviewKtx)
     "rustoreImplementation"(libs.rustore.pay)

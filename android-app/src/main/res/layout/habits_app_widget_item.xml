@@ -61,7 +61,7 @@
                 android:includeFontPadding="false"
                 android:lines="1"
                 android:textColor="@color/widget_text_stage"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 tools:text="12д 12ч" />
         </LinearLayout>
 

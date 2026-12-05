@@ -7,10 +7,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import epicarchitect.breakbadhabits.MainActivity
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -67,8 +69,12 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 widgetSystemIds.forEach { widgetSystemId ->
-                    runCatching {
+                    try {
                         AppDatabase.habitWidgetDao.deleteBySystemId(widgetSystemId)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (throwable: Exception) {
+                        Log.w("HabitsAppWidget", "Failed to delete widget $widgetSystemId", throwable)
                     }
                 }
             } finally {

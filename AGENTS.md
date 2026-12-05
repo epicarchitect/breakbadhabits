@@ -123,9 +123,9 @@
 - Все экраны работают edge-to-edge: системные бары прозрачные, фон и контент рисуются под ними;
   иначе появляются непрозрачные полосы и скачки при показе/скрытии баров. Это касается и экранов без
   скролла.
-- На Android использовать `enableEdgeToEdge` с `SystemBarStyle.dark(Color.TRANSPARENT)` и
-  `isNavigationBarContrastEnforced = false`; не задавать непрозрачные `statusBarColor`/
-  `navigationBarColor`.
+- На Android включать edge-to-edge через `WindowCompat.setDecorFitsSystemWindows(window, false)` и
+  явно задавать светлоту иконок системных баров через `WindowInsetsControllerCompat`; прозрачные
+  цвета баров задавать темой, непрозрачные `statusBarColor`/`navigationBarColor` не задавать.
 - Корневой экран заполняет всё окно. Body не обрезается по нижнему system inset: background и
   карточки проходят под navigation bar.
 - Интерактивный контент не должен оказываться под барами: для списков использовать `contentPadding`

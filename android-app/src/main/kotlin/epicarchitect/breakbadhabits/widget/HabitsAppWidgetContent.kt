@@ -11,6 +11,7 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import epicarchitect.breakbadhabits.MainActivity
@@ -54,7 +55,7 @@ internal suspend fun updateHabitsAppWidgets(
     val widgetsBySystemId = widgets.associateBy { it.systemId }
 
     systemIds.forEach { widgetSystemId ->
-        runCatching {
+        try {
             val views = when {
                 isPremium.not() -> createPremiumLockedWidget(context, widgetSystemId)
                 else -> {
@@ -74,6 +75,8 @@ internal suspend fun updateHabitsAppWidgets(
                 }
             }
             manager.updateAppWidget(widgetSystemId, views)
+        } catch (throwable: Exception) {
+            Log.w("HabitsAppWidget", "Failed to update widget $widgetSystemId", throwable)
         }
     }
 }

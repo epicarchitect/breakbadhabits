@@ -67,6 +67,7 @@ kotlin {
     }
 
     compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
         optIn.addAll(
             "kotlin.uuid.ExperimentalUuidApi"
         )
