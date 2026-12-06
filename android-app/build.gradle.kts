@@ -113,9 +113,12 @@ dependencies {
     implementation(libs.android.sqliteBundled)
     implementation(libs.android.fragment)
     implementation(libs.appmetrica.analytics)
+    debugImplementation(libs.leakcanary.android)
     "googleplayImplementation"(libs.google.play.reviewKtx)
+    "googleplayImplementation"(libs.google.play.appUpdate)
     "rustoreImplementation"(libs.rustore.pay)
     "rustoreImplementation"(libs.rustore.review)
+    "rustoreImplementation"(libs.rustore.appupdate)
 }
 
 configurations.configureEach {

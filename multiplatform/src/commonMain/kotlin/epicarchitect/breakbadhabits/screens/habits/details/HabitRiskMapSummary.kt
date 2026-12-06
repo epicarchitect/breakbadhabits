@@ -67,7 +67,7 @@ fun riskMapSummaryHighlightRanges(
     return ranges.sortedBy { it.first }
 }
 
-private fun joinLocalized(items: List<String>, conjunction: String): String = when (items.size) {
+private fun joinLocalized(items: List<String>, conjunction: String) = when (items.size) {
     0 -> ""
     1 -> items.first()
     2 -> "${items[0]} $conjunction ${items[1]}"

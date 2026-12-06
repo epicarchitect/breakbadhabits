@@ -2,10 +2,12 @@ package epicarchitect.breakbadhabits
 
 import androidx.compose.ui.window.ComposeUIViewController
 import epicarchitect.breakbadhabits.analytics.IosAnalytics
+import epicarchitect.breakbadhabits.appupdate.UnavailableAppUpdateHandler
 import epicarchitect.breakbadhabits.database.IosAppDatabaseFactory
 import epicarchitect.breakbadhabits.export.IosDataExporter
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
@@ -21,6 +23,7 @@ class IosAppInitializer {
         AnalyticsOperator = IosAnalytics
         PremiumStore = UnavailablePremiumStore
         ReviewPrompter = UnavailableReviewPrompt
+        AppUpdateHandler = UnavailableAppUpdateHandler
         DataExporter = IosDataExporter()
     }
 }

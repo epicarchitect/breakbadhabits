@@ -91,7 +91,7 @@ fun Duration.formattedFull(): String {
 }
 
 @Composable
-fun Duration.formatted(accuracy: Accuracy = Accuracy.SECONDS): String = formatted(
+fun Duration.formatted(accuracy: Accuracy = Accuracy.SECONDS) = formatted(
     accuracy = accuracy,
     daysText = stringResource(Res.string.duration_days),
     hoursText = stringResource(Res.string.duration_hours),
@@ -99,7 +99,7 @@ fun Duration.formatted(accuracy: Accuracy = Accuracy.SECONDS): String = formatte
     secondsText = stringResource(Res.string.duration_seconds)
 )
 
-suspend fun Duration.formattedText(accuracy: Accuracy): String = formatted(
+suspend fun Duration.formattedText(accuracy: Accuracy) = formatted(
     accuracy = accuracy,
     daysText = getString(Res.string.duration_days),
     hoursText = getString(Res.string.duration_hours),

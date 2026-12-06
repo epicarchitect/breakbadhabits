@@ -659,7 +659,7 @@ private fun PaywallUnavailableNotice(
 }
 
 
-private fun PremiumProductId.titleResource(): StringResource = when (this) {
+private fun PremiumProductId.titleResource() = when (this) {
     PremiumProductId.Lifetime -> Res.string.paywall_offer_lifetime
     PremiumProductId.Month -> Res.string.paywall_offer_month
     PremiumProductId.Year -> Res.string.paywall_offer_year

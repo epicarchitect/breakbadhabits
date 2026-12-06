@@ -7,21 +7,28 @@ import com.google.android.play.core.ktx.requestReview
 import com.google.android.play.core.review.ReviewManagerFactory
 import kotlin.coroutines.cancellation.CancellationException
 
-class GooglePlayReviewPrompt(
-    private val activity: ComponentActivity
-) : ReviewPrompt {
-    private val state = ReviewPromptState(activity)
+class GooglePlayReviewPrompt : AndroidReviewPrompt {
+    private var activity: ComponentActivity? = null
+
+    override fun attach(activity: ComponentActivity) {
+        this.activity = activity
+    }
+
+    override fun detach() {
+        activity = null
+    }
 
     override suspend fun requestReview() {
+        val host = activity ?: return
         try {
-            if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-            if (!state.canRequest()) return
+            if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+            if (!ReviewPromptState.canRequest()) return
 
-            state.markRequested()
+            ReviewPromptState.markRequested()
 
-            val manager = ReviewManagerFactory.create(activity)
+            val manager = ReviewManagerFactory.create(host)
             val reviewInfo = manager.requestReview()
-            manager.launchReview(activity, reviewInfo)
+            manager.launchReview(host, reviewInfo)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {

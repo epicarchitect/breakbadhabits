@@ -19,7 +19,7 @@ import epicarchitect.breakbadhabits.resources.habit_stage_rewiring_description
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitStage.description(): String = stringResource(
+fun HabitStage.description() = stringResource(
     when (this) {
         HabitStage.RESISTANCE -> Res.string.habit_stage_resistance_description
         HabitStage.ADJUSTMENT -> Res.string.habit_stage_adjustment_description

@@ -264,12 +264,12 @@ private fun Throwable.purchaseFailureReason(): PurchaseFailureReason {
     }
 }
 
-private fun Throwable.purchaseErrorCode(): String? =
+private fun Throwable.purchaseErrorCode() =
     findCause<RuStorePaymentException.RuStorePaymentNetworkException>()
         ?.code
         ?.takeIf { it.isNotBlank() }
 
-private fun String.purchaseFailureReason(): PurchaseFailureReason = when {
+private fun String.purchaseFailureReason() = when {
     this in setOf("4000002", "4000016", "4040005") ->
         PurchaseFailureReason.Unavailable
 
@@ -393,7 +393,7 @@ private fun formatWholePrice(minorUnits: Int, currencyCode: String): String {
     return "$wholeUnits".groupedDigits() + "\u00A0" + symbol
 }
 
-private fun String.groupedDigits(): String =
+private fun String.groupedDigits() =
     reversed().chunked(3).joinToString("\u00A0").reversed()
 
 private fun PromotionInfo.toPremiumPromotion(
@@ -413,7 +413,7 @@ private fun PromotionInfo.toPremiumPromotion(
     )
 }
 
-private fun Product.trialPeriodDays(): Int? = subscriptionInfo
+private fun Product.trialPeriodDays() = subscriptionInfo
     ?.periods
     ?.filterIsInstance<TrialPeriod>()
     ?.firstOrNull()

@@ -106,7 +106,6 @@ import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PremiumShimmerLabel
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.appGlow
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -406,7 +405,7 @@ private fun PaywallTechnicalDetails(rows: List<Pair<String, String>>) {
 }
 
 @Composable
-private fun PurchaseFailureReason.messageResource(): StringResource = when (this) {
+private fun PurchaseFailureReason.messageResource() = when (this) {
     PurchaseFailureReason.Network -> Res.string.paywall_purchase_error_network
     PurchaseFailureReason.PaymentDeclined -> Res.string.paywall_purchase_error_payment_declined
     PurchaseFailureReason.Unavailable -> Res.string.paywall_purchase_error_unavailable

@@ -64,8 +64,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
-import epicarchitect.breakbadhabits.appupdate.rememberAppUpdateCanBeShown
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.app_name
@@ -74,8 +74,8 @@ import epicarchitect.breakbadhabits.resources.dashboard_empty_title
 import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
 import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
 import epicarchitect.breakbadhabits.screens.offers.isHabitLimitReached
-import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsCanBeShown
-import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitCanBeShown
+import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
+import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitOfferCanBeShown
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
@@ -98,6 +98,9 @@ fun DashboardScreen() {
     val hapticFeedback = LocalHapticFeedback.current
     val state = rememberDashboardScreenState()
     val premiumState by PremiumStore.premiumState.collectAsState()
+    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
+    val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
+    val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown()
     val settings = rememberAppSettings()
     val coroutineScope = rememberCoroutineScope()
     val lazyGridState = rememberLazyGridState()
@@ -112,16 +115,16 @@ fun DashboardScreen() {
     val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
     val safeStart = safeDrawingInsets.calculateStartPadding(layoutDirection)
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
-    val baseHabits = state?.habits.orEmpty()
-        .orderedBy(settings.habitOrder) { it.habit.id.toString() }
+    val baseHabits = state?.habits.orEmpty().orderedBy(settings.habitOrder) {
+        it.habit.id.toString()
+    }
     val showEmptyState = state != null && baseHabits.isEmpty()
+
     var habits by remember { mutableStateOf(baseHabits) }
     var orderBeforeDrag by remember { mutableStateOf(baseHabits) }
     var suppressClick by remember { mutableStateOf(false) }
     var showHabitLimitDialog by remember { mutableStateOf(false) }
-    val appUpdateCanBeShown = rememberAppUpdateCanBeShown()
-    val analyticsCanBeShown = rememberAnalyticsCanBeShown()
-    val habitLimitCanBeShown = rememberHabitLimitCanBeShown()
+
     LaunchedEffect(baseHabits) {
         habits = baseHabits
         orderBeforeDrag = baseHabits
@@ -241,7 +244,7 @@ fun DashboardScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     overscrollEffect = null
                 ) {
-                    if (habitLimitCanBeShown) {
+                    if (habitLimitOfferCanBeShown) {
                         item(
                             key = "habit_limit_offer",
                             span = { GridItemSpan(maxLineSpan) }
@@ -253,7 +256,7 @@ fun DashboardScreen() {
                                 },
                             )
                         }
-                    } else if (analyticsCanBeShown) {
+                    } else if (analyticsOfferCanBeShown) {
                         item(
                             key = "analytics_offer",
                             span = { GridItemSpan(maxLineSpan) }

@@ -1,7 +1,6 @@
 package epicarchitect.breakbadhabits.infrastructure
 
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageInfo
 
 actual object AppBuildConfig {
     actual val versionName: String
@@ -17,7 +16,7 @@ actual object AppBuildConfig {
         get() = AppPlatform.Android
 
     @Suppress("DEPRECATION")
-    private val packageInfo: PackageInfo by lazy {
+    private val packageInfo by lazy {
         Application.packageManager.getPackageInfo(Application.packageName, 0)
     }
 }

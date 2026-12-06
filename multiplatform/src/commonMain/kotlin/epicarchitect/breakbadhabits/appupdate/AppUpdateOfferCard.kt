@@ -15,11 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.update_available_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.url.RUSTORE_APP_URL
-import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -29,7 +28,7 @@ fun AppUpdateOfferCard(
     Card(modifier = modifier) {
         ListItem(
             modifier = Modifier.clickable {
-                openUrl(RUSTORE_APP_URL)
+                AppUpdateHandler.requestUpdate()
             },
             leadingContent = {
                 Icon(

@@ -8,12 +8,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
+import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.deeplink.MainIntentDeepLinkParser
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
-import epicarchitect.breakbadhabits.review.ReviewPlatform
+import epicarchitect.breakbadhabits.review.AndroidReviewPrompt
 import epicarchitect.breakbadhabits.screens.root.RootScreen
 import kotlinx.coroutines.launch
 
@@ -29,7 +31,6 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         protectRecentAppsPreview()
-        ReviewPrompter = ReviewPlatform.create(activity = this)
 
         if (savedInstanceState == null) {
             PurchasePlatform.handlePayIntent(intent)
@@ -46,6 +47,19 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             PremiumStore.restorePurchases()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (ReviewPrompter as AndroidReviewPrompt).attach(this)
+        (AppUpdateHandler as AndroidAppUpdateHandler).attach(this)
+        (AppUpdateHandler as AndroidAppUpdateHandler).handle()
+    }
+
+    override fun onPause() {
+        (AppUpdateHandler as AndroidAppUpdateHandler).detach()
+        (ReviewPrompter as AndroidReviewPrompt).detach()
+        super.onPause()
     }
 
     private fun protectRecentAppsPreview() {

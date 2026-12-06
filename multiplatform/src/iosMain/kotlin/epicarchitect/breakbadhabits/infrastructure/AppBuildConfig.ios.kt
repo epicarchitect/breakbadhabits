@@ -18,7 +18,7 @@ actual object AppBuildConfig {
     actual val platform: AppPlatform
         get() = AppPlatform.Ios
 
-    private val build: String by lazy {
+    private val build by lazy {
         NSBundle.mainBundle
             .objectForInfoDictionaryKey("CFBundleVersion") as? String ?: ""
     }

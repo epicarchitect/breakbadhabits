@@ -27,7 +27,7 @@ data class HabitEventRecordsDetailsScreenState(
     val currentMonthRecords: List<HabitEventRecord>
 )
 
-internal fun Iterable<HabitEventRecord>.sortedForDisplay(): List<HabitEventRecord> =
+internal fun Iterable<HabitEventRecord>.sortedForDisplay() =
     sortedWith(
         compareByDescending<HabitEventRecord> { it.startTime }
             .thenByDescending { it.endTime }

@@ -5,7 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import kotlin.time.Instant
 
-fun Context.installTime(): Instant? = try {
+fun Context.installTime() = try {
     val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         packageManager.getPackageInfo(
             packageName,

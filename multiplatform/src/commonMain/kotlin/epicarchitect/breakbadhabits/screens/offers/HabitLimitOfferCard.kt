@@ -43,7 +43,7 @@ const val PremiumOfferHabitLimitKey = "habit_limit"
 private val PremiumOfferCooldown = 7.days
 
 @Composable
-fun rememberHabitLimitCanBeShown(): Boolean {
+fun rememberHabitLimitOfferCanBeShown(): Boolean {
     val info by remember {
         AppDatabase.offerInfoDao.get(PremiumOfferHabitLimitKey)
             .map { it ?: OfferInfo(PremiumOfferHabitLimitKey, dismissTime = null) }

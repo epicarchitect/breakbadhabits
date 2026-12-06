@@ -6,17 +6,24 @@ import ru.rustore.sdk.core.util.toSuspendResult
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 import kotlin.coroutines.cancellation.CancellationException
 
-class RuStoreReviewPrompt(
-    private val activity: ComponentActivity
-) : ReviewPrompt {
-    private val state = ReviewPromptState(activity)
+class RuStoreReviewPrompt : AndroidReviewPrompt {
+    private var activity: ComponentActivity? = null
+
+    override fun attach(activity: ComponentActivity) {
+        this.activity = activity
+    }
+
+    override fun detach() {
+        activity = null
+    }
 
     override suspend fun requestReview() {
+        val host = activity ?: return
         try {
-            if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-            if (!state.canRequest()) return
-            state.markRequested()
-            val manager = RuStoreReviewManagerFactory.create(activity)
+            if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+            if (!ReviewPromptState.canRequest()) return
+            ReviewPromptState.markRequested()
+            val manager = RuStoreReviewManagerFactory.create(host)
             val reviewInfo = manager.requestReviewFlow().toSuspendResult().getOrThrow()
             manager.launchReviewFlow(reviewInfo).toSuspendResult().getOrThrow()
         } catch (cancellation: CancellationException) {

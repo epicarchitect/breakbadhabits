@@ -45,7 +45,7 @@ const val AnalyticsOfferKey = "analytics"
 private val AnalyticsOfferCooldown = 14.days
 
 @Composable
-fun rememberAnalyticsCanBeShown(): Boolean {
+fun rememberAnalyticsOfferCanBeShown(): Boolean {
     val info by remember {
         AppDatabase.offerInfoDao.get(AnalyticsOfferKey)
             .map { it ?: OfferInfo(AnalyticsOfferKey, dismissTime = null) }

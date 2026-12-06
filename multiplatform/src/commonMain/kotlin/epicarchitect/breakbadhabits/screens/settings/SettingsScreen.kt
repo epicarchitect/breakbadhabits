@@ -109,7 +109,7 @@ import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
-import epicarchitect.breakbadhabits.appupdate.rememberAppUpdateCanBeShown
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
 import epicarchitect.breakbadhabits.url.SOURCE_CODE_URL
 import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
@@ -123,7 +123,7 @@ import kotlin.time.Clock
 @Composable
 fun SettingsScreen() {
     val navBackStack = LocalNavBackStack.current
-    val appUpdateCanBeShown = rememberAppUpdateCanBeShown()
+    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
     val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
 
     val premiumState by PremiumStore.premiumState.collectAsState()

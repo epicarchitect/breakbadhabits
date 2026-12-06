@@ -75,10 +75,10 @@ fun DatePickerDialog(
     }
 }
 
-private fun LocalDate.toUtcEpochMillis(): Long =
+private fun LocalDate.toUtcEpochMillis() =
     LocalDateTime(this, LocalTime(0, 0)).toInstant(UtcOffset.ZERO).toEpochMilliseconds()
 
-private fun utcDateFromEpochMillis(epochMilliseconds: Long): LocalDate =
+private fun utcDateFromEpochMillis(epochMilliseconds: Long) =
     Instant.fromEpochMilliseconds(epochMilliseconds).toLocalDateTime(TimeZone.UTC).date
 
 @Preview(widthDp = 360, heightDp = 600, name = "DatePickerDialog")

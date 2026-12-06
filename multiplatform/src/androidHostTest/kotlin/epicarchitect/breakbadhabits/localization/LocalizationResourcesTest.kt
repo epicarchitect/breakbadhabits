@@ -79,7 +79,7 @@ class LocalizationResourcesTest {
             }
     }
 
-    private fun resourceKeys(file: File): Set<Pair<String, String>> =
+    private fun resourceKeys(file: File) =
         document(file).documentElement
             .childNodes
             .asSequence()
@@ -88,7 +88,7 @@ class LocalizationResourcesTest {
             .map { it.tagName to it.getAttribute("name") }
             .toSet()
 
-    private fun flatResources(file: File): Map<String, String> =
+    private fun flatResources(file: File) =
         document(file).documentElement
             .childNodes
             .asSequence()
@@ -105,7 +105,7 @@ class LocalizationResourcesTest {
                 element.getAttribute("name") to value
             }
 
-    private fun pluralCategories(file: File): Map<String, Set<String>> =
+    private fun pluralCategories(file: File) =
         document(file).documentElement
             .childNodes
             .asSequence()
@@ -120,7 +120,7 @@ class LocalizationResourcesTest {
                 element.getAttribute("name") to categories
             }
 
-    private fun placeholders(value: String): Set<String> =
+    private fun placeholders(value: String) =
         Regex("%(?:\\d+\\$)?[a-zA-Z%]")
             .findAll(value)
             .map { it.value }
@@ -131,6 +131,6 @@ class LocalizationResourcesTest {
             .newDocumentBuilder()
             .parse(file)
 
-    private fun org.w3c.dom.NodeList.asSequence(): Sequence<org.w3c.dom.Node> =
+    private fun org.w3c.dom.NodeList.asSequence() =
         (0 until length).asSequence().map { item(it) }
 }

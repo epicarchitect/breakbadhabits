@@ -16,7 +16,7 @@ private val BackupJson = Json {
     prettyPrint = true
 }
 
-internal fun encodeBackup(backup: BackupFile): String = BackupJson.encodeToString(backup)
+internal fun encodeBackup(backup: BackupFile) = BackupJson.encodeToString(backup)
 
 internal fun decodeBackup(text: String, fileName: String): BackupResult {
     val normalized = text.removePrefix("\uFEFF").trim()
@@ -56,7 +56,7 @@ internal fun decodeBackup(text: String, fileName: String): BackupResult {
     }
 }
 
-private fun BackupFile.truncatedToRules(): BackupFile = copy(
+private fun BackupFile.truncatedToRules() = copy(
     data = data.copy(
         habits = data.habits.map { habit ->
             habit.copy(

@@ -38,13 +38,13 @@ actual fun LocalTime.formatted(): String {
     return DateTimeFormatter.ofPattern(pattern, locale).format(toJavaLocalTime())
 }
 
-private fun currentLocale(): Locale = try {
+private fun currentLocale() = try {
     Application.resources.configuration.locales[0]
 } catch (_: Exception) {
     Locale.getDefault()
 }
 
-private fun is24HourFormat(): Boolean = try {
+private fun is24HourFormat() = try {
     DateFormat.is24HourFormat(Application)
 } catch (_: Exception) {
     true

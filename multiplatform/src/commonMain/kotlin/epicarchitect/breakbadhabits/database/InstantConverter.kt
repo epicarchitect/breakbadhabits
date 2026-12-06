@@ -5,8 +5,8 @@ import kotlin.time.Instant
 
 class InstantConverter {
     @ColumnTypeConverter
-    fun instantToEpochSeconds(value: Instant): Long = value.epochSeconds
+    fun instantToEpochSeconds(value: Instant) = value.epochSeconds
 
     @ColumnTypeConverter
-    fun epochSecondsToInstant(value: Long): Instant = Instant.fromEpochSeconds(value)
+    fun epochSecondsToInstant(value: Long) = Instant.fromEpochSeconds(value)
 }

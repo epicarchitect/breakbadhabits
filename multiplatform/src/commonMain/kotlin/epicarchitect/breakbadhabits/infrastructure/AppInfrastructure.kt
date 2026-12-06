@@ -2,6 +2,7 @@ package epicarchitect.breakbadhabits.infrastructure
 
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.analytics.AnalyticsOperator
+import epicarchitect.breakbadhabits.appupdate.AppUpdateHandler
 import epicarchitect.breakbadhabits.database.AppDatabaseFactory
 import epicarchitect.breakbadhabits.export.DataExporter
 import epicarchitect.breakbadhabits.premium.PremiumStore
@@ -17,6 +18,7 @@ lateinit var AnalyticsOperator: AnalyticsOperator
 lateinit var PremiumStore: PremiumStore
 lateinit var DataExporter: DataExporter
 lateinit var ReviewPrompter: ReviewPrompt
+lateinit var AppUpdateHandler: AppUpdateHandler
 
 val AppDatabase by lazy {
     AppDatabaseFactory.create(databaseName = "breakbadhabits.db")

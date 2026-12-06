@@ -18,5 +18,5 @@ data class HabitWidget(
 ) {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id")
-    var id: Int = 0
+    var id = 0
 }

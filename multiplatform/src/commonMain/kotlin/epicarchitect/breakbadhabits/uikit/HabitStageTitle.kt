@@ -8,10 +8,9 @@ import epicarchitect.breakbadhabits.resources.habit_stage_consolidation
 import epicarchitect.breakbadhabits.resources.habit_stage_liberation
 import epicarchitect.breakbadhabits.resources.habit_stage_resistance
 import epicarchitect.breakbadhabits.resources.habit_stage_rewiring
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-fun HabitStage.titleResource(): StringResource = when (this) {
+fun HabitStage.titleResource() = when (this) {
     HabitStage.RESISTANCE -> Res.string.habit_stage_resistance
     HabitStage.ADJUSTMENT -> Res.string.habit_stage_adjustment
     HabitStage.REWIRING -> Res.string.habit_stage_rewiring
@@ -20,4 +19,4 @@ fun HabitStage.titleResource(): StringResource = when (this) {
 }
 
 @Composable
-fun HabitStage.title(): String = stringResource(titleResource())
+fun HabitStage.title() = stringResource(titleResource())

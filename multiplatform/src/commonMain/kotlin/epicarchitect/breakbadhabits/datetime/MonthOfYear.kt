@@ -14,9 +14,9 @@ import kotlin.time.Instant
 
 fun EpicMonth.toMonthOfYear() = MonthOfYear(year, month)
 
-fun MonthOfYear.previous(): MonthOfYear = addMonths(-1)
+fun MonthOfYear.previous() = addMonths(-1)
 
-fun MonthOfYear.next(): MonthOfYear = addMonths(1)
+fun MonthOfYear.next() = addMonths(1)
 
 fun MonthOfYear.addMonths(monthsToAdd: Int): MonthOfYear {
     if (monthsToAdd == 0) return this

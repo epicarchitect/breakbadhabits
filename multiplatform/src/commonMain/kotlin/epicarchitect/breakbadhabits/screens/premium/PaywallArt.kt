@@ -282,7 +282,7 @@ private fun RiskHeatmap() {
     }
 }
 
-private fun heatLevelColor(level: Int, scheme: ColorScheme): Color = when (level) {
+private fun heatLevelColor(level: Int, scheme: ColorScheme) = when (level) {
     1 -> scheme.primary.copy(alpha = 0.28f)
     2 -> scheme.primary.copy(alpha = 0.55f)
     3 -> scheme.primary
