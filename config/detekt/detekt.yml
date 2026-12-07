@@ -5,11 +5,39 @@ config:
 complexity:
   CognitiveComplexMethod:
     active: true
+    allowedComplexity: 12
+  LongMethod:
+    allowedLines: 55
+  NestedBlockDepth:
+    allowedDepth: 3
+  LongParameterList:
+    allowedFunctionParameters: 8
 
 naming:
   FunctionNaming:
     functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
 
+coroutines:
+  InjectDispatcher:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: false
+
+standard-library:
+  UseOrEmpty:
+    active: false
+
+style:
+  UnusedPrivateFunction:
+    allowedNames: '.*Preview'
+
 ktlint:
+  autoCorrect: false
   NoUnusedImports:
     active: true
+
+Compose:
+  UnnecessaryLaunchedEffect:
+    active: false

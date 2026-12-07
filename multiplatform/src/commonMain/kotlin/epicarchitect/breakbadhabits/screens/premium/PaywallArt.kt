@@ -28,7 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
@@ -180,20 +182,13 @@ private fun UnlimitedArt() {
         val darkBody = lerp(scheme.primary, darkenTarget, 0.38f)
         drawPath(path = leftBody, color = lightBody)
         drawPath(path = rightBody, color = darkBody)
-        val tipCenter = lerp(lightBody, darkBody, 0.5f)
-        listOf(
-            Triple(6f, 13f, lightBody),
-            Triple(25f, 10f, lightBody),
-            Triple(40f, 4f, tipCenter),
-            Triple(55f, 10f, darkBody),
-            Triple(74f, 13f, darkBody),
-        ).forEach { (tipX, tipY, tipColor) ->
-            drawCircle(
-                color = tipColor,
-                radius = if (tipX == 40f) 2f * scale else 1.8f * scale,
-                center = Offset(x(tipX), y(tipY)),
-            )
-        }
+        drawUnlimitedTips(
+            scale = scale,
+            offsetX = offsetX,
+            offsetY = offsetY,
+            lightBody = lightBody,
+            darkBody = darkBody,
+        )
 
         drawRect(
             color = lightBody.copy(alpha = 0.84f),
@@ -215,6 +210,31 @@ private fun UnlimitedArt() {
         drawPath(
             path = gemRight,
             color = lerp(scheme.primary, scheme.onPrimary, 0.16f),
+        )
+    }
+}
+
+private fun DrawScope.drawUnlimitedTips(
+    scale: Float,
+    offsetX: Float,
+    offsetY: Float,
+    lightBody: Color,
+    darkBody: Color,
+) {
+    fun x(value: Float) = value * scale + offsetX
+    fun y(value: Float) = value * scale + offsetY
+    val tipCenter = lerp(lightBody, darkBody, 0.5f)
+    listOf(
+        Triple(6f, 13f, lightBody),
+        Triple(25f, 10f, lightBody),
+        Triple(40f, 4f, tipCenter),
+        Triple(55f, 10f, darkBody),
+        Triple(74f, 13f, darkBody),
+    ).forEach { (tipX, tipY, tipColor) ->
+        drawCircle(
+            color = tipColor,
+            radius = if (tipX == 40f) 2f * scale else 1.8f * scale,
+            center = Offset(x(tipX), y(tipY)),
         )
     }
 }

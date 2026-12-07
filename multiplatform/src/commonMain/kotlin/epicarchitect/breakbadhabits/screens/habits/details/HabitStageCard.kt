@@ -50,7 +50,6 @@ import epicarchitect.breakbadhabits.uikit.title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
 
 @Composable
 fun HabitStageCard(
@@ -135,7 +134,7 @@ private fun StageRow(stage: HabitStage, progress: HabitProgress, isLast: Boolean
             done = isDone,
             current = isCurrent,
             isLast = isLast,
-            fraction = stageFraction(progress, stage, isDone, isCurrent),
+            fraction = stageFraction(progress, isDone, isCurrent),
             modifier = Modifier
                 .width(20.dp)
                 .fillMaxHeight(),
@@ -168,7 +167,7 @@ private fun StageRow(stage: HabitStage, progress: HabitProgress, isLast: Boolean
     }
 }
 
-private fun stageFraction(progress: HabitProgress, stage: HabitStage, isDone: Boolean, isCurrent: Boolean) = when {
+private fun stageFraction(progress: HabitProgress, isDone: Boolean, isCurrent: Boolean) = when {
     isCurrent -> progress.stageFraction
     isDone -> 1f
     else -> 0f

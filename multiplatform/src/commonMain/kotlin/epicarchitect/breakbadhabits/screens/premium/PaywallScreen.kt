@@ -108,6 +108,11 @@ internal fun PaywallScreenContent(
         onClose = onClose,
         modifier = modifier,
     )
+    PaywallDialogs(state)
+}
+
+@Composable
+private fun PaywallDialogs(state: PaywallScreenState) {
     state.restoreOutcome?.let { outcome ->
         PaywallRestoreResultDialog(
             outcome = outcome,

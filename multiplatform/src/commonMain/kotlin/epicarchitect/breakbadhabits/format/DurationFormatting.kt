@@ -65,11 +65,9 @@ internal fun durationParts(totalMinutes: Int): List<DurationPart> {
 
 @Composable
 fun Duration.formattedFull(): String {
-    val parts = durationParts(inWholeMinutes.toInt())
-    var result = ""
-    for ((index, part) in parts.withIndex()) {
-        if (index > 0) result += " "
-        result += when (part.unit) {
+    val texts = mutableListOf<String>()
+    for (part in durationParts(inWholeMinutes.toInt())) {
+        texts += when (part.unit) {
             DurationPartUnit.Days -> pluralStringResource(
                 Res.plurals.duration_days_count,
                 part.amount,
@@ -89,7 +87,7 @@ fun Duration.formattedFull(): String {
             )
         }
     }
-    return result
+    return texts.joinToString(separator = " ")
 }
 
 @Composable

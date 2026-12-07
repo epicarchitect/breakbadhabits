@@ -17,6 +17,25 @@ plugins {
 }
 
 subprojects {
+    afterEvaluate {
+        tasks.withType<Detekt>().configureEach {
+            source = source.matching {
+                exclude { element ->
+                    element.file.invariantSeparatorsPath.contains("/build/")
+                }
+            }
+            // detekt анализирует expect/actual из commonMain и androidMain как один модуль.
+            // https://github.com/detekt/detekt/issues/9602
+            if (name == "detektMainAndroid") {
+                source = source.matching {
+                    exclude { element ->
+                        element.file.invariantSeparatorsPath.contains("/androidMain/")
+                    }
+                }
+            }
+        }
+    }
+
     plugins.withId("com.android.application") { apply(plugin = "dev.detekt") }
     plugins.withId("org.jetbrains.kotlin.multiplatform") { apply(plugin = "dev.detekt") }
 
@@ -39,6 +58,14 @@ subprojects {
             source = fileTree(projectDir) {
                 include("src/**/*.kt")
             }
+        }
+
+        tasks.matching { it.name == "check" }.configureEach {
+            dependsOn(
+                tasks.matching { task ->
+                    task.name == "detektMain" || task.name == "detektMainAndroid"
+                },
+            )
         }
     }
 }

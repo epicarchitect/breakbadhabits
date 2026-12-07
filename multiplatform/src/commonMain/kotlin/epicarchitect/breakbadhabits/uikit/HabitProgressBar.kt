@@ -67,16 +67,7 @@ private fun HabitProgressHeader(
         ) {
             if (showStageTitle) {
                 Text(
-                    text = if (showStageNumber && progress.isComplete.not()) {
-                        stringResource(
-                            Res.string.habit_progress_stage,
-                            progress.stage.ordinal + 1,
-                            HabitStage.entries.size,
-                            progress.stage.title(),
-                        )
-                    } else {
-                        progress.title()
-                    },
+                    text = HabitProgressStageTitle(progress, showStageNumber),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -95,6 +86,19 @@ private fun HabitProgressHeader(
         Spacer(Modifier.height(4.dp))
     }
 }
+
+@Composable
+private fun HabitProgressStageTitle(progress: HabitProgress, showStageNumber: Boolean): String =
+    if (showStageNumber && progress.isComplete.not()) {
+        stringResource(
+            Res.string.habit_progress_stage,
+            progress.stage.ordinal + 1,
+            HabitStage.entries.size,
+            progress.stage.title(),
+        )
+    } else {
+        progress.title()
+    }
 
 @Composable
 private fun HabitProgressSegments(progress: HabitProgress?) {

@@ -54,24 +54,7 @@ private val rootSavedStateConfiguration = SavedStateConfiguration {
 fun RootScreen(modifier: Modifier = Modifier) {
     val navBackStack = rememberNavBackStack(rootSavedStateConfiguration, RootRoute.Dashboard)
 
-    LaunchedEffect(Unit) {
-        for (deepLink in DeepLinkChannel) {
-            navBackStack.push(deepLink)
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        var previousRoute: NavKey? = null
-        snapshotFlow { navBackStack.lastOrNull() }.collect { route ->
-            if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
-                delay(200.milliseconds)
-                if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
-                    reviewPrompter.requestReview()
-                }
-            }
-            previousRoute = route
-        }
-    }
+    RootEffects(navBackStack)
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
         AppTheme {
@@ -111,6 +94,28 @@ fun RootScreen(modifier: Modifier = Modifier) {
                     }
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun RootEffects(navBackStack: NavBackStack<NavKey>) {
+    LaunchedEffect(Unit) {
+        for (deepLink in DeepLinkChannel) {
+            navBackStack.push(deepLink)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        var previousRoute: NavKey? = null
+        snapshotFlow { navBackStack.lastOrNull() }.collect { route ->
+            if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
+                delay(200.milliseconds)
+                if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
+                    reviewPrompter.requestReview()
+                }
+            }
+            previousRoute = route
         }
     }
 }

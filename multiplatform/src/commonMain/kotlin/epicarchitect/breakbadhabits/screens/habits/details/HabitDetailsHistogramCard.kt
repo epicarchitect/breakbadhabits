@@ -194,13 +194,7 @@ private fun HistogramChart(
                 .fillMaxHeight()
                 .width(18.dp)
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            cardColor,
-                            cardColor.copy(alpha = 0.3f),
-                            Color.Transparent,
-                        ),
-                    ),
+                    Brush.horizontalGradient(listOf(cardColor, cardColor.copy(alpha = 0.3f), Color.Transparent)),
                 ),
         )
 
@@ -210,13 +204,7 @@ private fun HistogramChart(
                 .fillMaxHeight()
                 .width(18.dp)
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color.Transparent,
-                            cardColor.copy(alpha = 0.3f),
-                            cardColor,
-                        ),
-                    ),
+                    Brush.horizontalGradient(listOf(Color.Transparent, cardColor.copy(alpha = 0.3f), cardColor)),
                 ),
         )
     }

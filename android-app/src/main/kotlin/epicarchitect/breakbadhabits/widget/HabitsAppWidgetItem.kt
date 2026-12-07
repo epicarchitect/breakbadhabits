@@ -55,30 +55,43 @@ internal suspend fun updateHabitsAppWidgets(
 
     systemIds.forEach { widgetSystemId ->
         try {
-            val views = when {
-                isPremium.not() -> createPremiumLockedWidget(context, widgetSystemId)
-
-                else -> {
-                    val widget = widgetsBySystemId[widgetSystemId]
-                    if (widget == null) {
-                        createNotConfiguredWidget(context, widgetSystemId)
-                    } else {
-                        createHabitsWidget(
-                            context = context,
-                            items = habitsAppWidgetItems(
-                                widget = widget,
-                                habitsWithLastEvent = habitsWithLastEvent,
-                                currentTime = currentTime,
-                            ),
-                        )
-                    }
-                }
-            }
-            manager.updateAppWidget(widgetSystemId, views)
+            manager.updateAppWidget(
+                widgetSystemId,
+                createWidget(
+                    context = context,
+                    widgetSystemId = widgetSystemId,
+                    isPremium = isPremium,
+                    widget = widgetsBySystemId[widgetSystemId],
+                    habitsWithLastEvent = habitsWithLastEvent,
+                    currentTime = currentTime,
+                ),
+            )
         } catch (throwable: Exception) {
             Log.w("HabitsAppWidget", "Failed to update widget $widgetSystemId", throwable)
         }
     }
+}
+
+private suspend fun createWidget(
+    context: Context,
+    widgetSystemId: Int,
+    isPremium: Boolean,
+    widget: HabitWidget?,
+    habitsWithLastEvent: List<HabitWithLastEvent>,
+    currentTime: Instant,
+): RemoteViews = when {
+    isPremium.not() -> createPremiumLockedWidget(context, widgetSystemId)
+
+    widget == null -> createNotConfiguredWidget(context, widgetSystemId)
+
+    else -> createHabitsWidget(
+        context = context,
+        items = habitsAppWidgetItems(
+            widget = widget,
+            habitsWithLastEvent = habitsWithLastEvent,
+            currentTime = currentTime,
+        ),
+    )
 }
 
 internal fun habitsAppWidgetItems(

@@ -29,8 +29,7 @@ fun TimeInputChip(
     label: () -> String,
     icon: ImageVector,
     onValueChange: (LocalTime) -> Unit,
-    onClearClick: () -> Unit,
-    showClear: Boolean,
+    onClearClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
@@ -60,7 +59,7 @@ fun TimeInputChip(
                 )
             },
             label = { Text(text = label()) },
-            trailingIcon = if (selectedTime == null || !showClear) {
+            trailingIcon = if (selectedTime == null || onClearClick == null) {
                 null
             } else {
                 {
@@ -89,7 +88,6 @@ private fun TimeInputChipPreview() {
             icon = Icons.Filled.AccessTime,
             onValueChange = {},
             onClearClick = {},
-            showClear = true,
             modifier = Modifier,
         )
     }

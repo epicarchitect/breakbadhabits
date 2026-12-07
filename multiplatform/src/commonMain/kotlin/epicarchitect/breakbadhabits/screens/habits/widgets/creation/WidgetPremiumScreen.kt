@@ -136,32 +136,7 @@ private fun WidgetFacts() {
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
 
     Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.habit_widget_facts_title).uppercase(),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            Spacer(Modifier.width(9.dp))
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(1.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                Color.Transparent,
-                            ),
-                        ),
-                    ),
-            )
-        }
+        WidgetFactsHeader()
 
         WidgetFact(
             number = "1",
@@ -189,6 +164,36 @@ private fun WidgetFacts() {
         HorizontalDivider(
             color = dividerColor,
             thickness = 1.dp,
+        )
+    }
+}
+
+@Composable
+private fun WidgetFactsHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.habit_widget_facts_title).uppercase(),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Spacer(Modifier.width(9.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                            Color.Transparent,
+                        ),
+                    ),
+                ),
         )
     }
 }

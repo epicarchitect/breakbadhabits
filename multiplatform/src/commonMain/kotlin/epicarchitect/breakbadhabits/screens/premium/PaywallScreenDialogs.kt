@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
@@ -56,6 +57,7 @@ import epicarchitect.breakbadhabits.resources.paywall_restore_success_title
 import epicarchitect.breakbadhabits.resources.paywall_technical_details_hide
 import epicarchitect.breakbadhabits.resources.paywall_technical_details_show
 import epicarchitect.breakbadhabits.uikit.Dialog
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -153,37 +155,44 @@ private fun PaywallTechnicalDetails(rows: ImmutableList<Pair<String, String>>) {
         }
 
         if (expanded) {
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.60f),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(Res.string.paywall_purchase_error_support),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Spacer(Modifier.height(6.dp))
-            SelectionContainer {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    rows.forEach { (label, value) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            Text(
-                                modifier = Modifier.width(88.dp),
-                                text = label,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                            Text(
-                                modifier = Modifier.weight(1f),
-                                text = value,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+            PaywallTechnicalDetailsContent(rows)
+        }
+    }
+}
+
+@Composable
+private fun PaywallTechnicalDetailsContent(rows: ImmutableList<Pair<String, String>>) {
+    Column {
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.60f),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(Res.string.paywall_purchase_error_support),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Spacer(Modifier.height(6.dp))
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                rows.forEach { (label, value) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Text(
+                            modifier = Modifier.width(88.dp),
+                            text = label,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = value,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -191,7 +200,21 @@ private fun PaywallTechnicalDetails(rows: ImmutableList<Pair<String, String>>) {
     }
 }
 
+@Preview(widthDp = 400, heightDp = 620, name = "Paywall technical details")
 @Composable
+private fun PaywallTechnicalDetailsContentPreview() {
+    PreviewTheme {
+        PaywallTechnicalDetailsContent(
+            rows = listOf(
+                "Product" to "premium_year",
+                "Purchase ID" to "purchase-8f3c2a",
+                "Error code" to "PAYMENT_DECLINED",
+                "Technical" to "The payment was declined by the issuer.",
+            ).toImmutableList(),
+        )
+    }
+}
+
 private fun PurchaseFailureReason.messageResource() = when (this) {
     PurchaseFailureReason.Network -> Res.string.paywall_purchase_error_network
     PurchaseFailureReason.PaymentDeclined -> Res.string.paywall_purchase_error_payment_declined

@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,7 +56,6 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 fun DashboardScreen(modifier: Modifier = Modifier) {
     val navBackStack = LocalNavBackStack.current
     val state = rememberDashboardScreenState()
-    val premiumState by premiumStore.premiumState.collectAsState()
     val settings = rememberAppSettings()
     val coroutineScope = rememberCoroutineScope()
     val lazyGridState = rememberLazyGridState()
@@ -92,7 +90,7 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
                 if (
                     isHabitLimitReached(
                         habitOrderState.habits.size.toLong(),
-                        premiumState,
+                        premiumStore.premiumState.value,
                         premiumStore.purchasesAvailable,
                     )
                 ) {

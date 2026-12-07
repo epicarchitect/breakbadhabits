@@ -308,7 +308,6 @@ private fun LastEventInputs(state: HabitEditingScreenState, dateTimeZone: TimeZo
                 state.lastEventTime = null
                 state.lastEventError = null
             },
-            showClear = true,
             modifier = Modifier,
         )
         if (date != null) {
@@ -324,7 +323,6 @@ private fun LastEventInputs(state: HabitEditingScreenState, dateTimeZone: TimeZo
                     state.lastEventTime = null
                     state.lastEventError = null
                 },
-                showClear = true,
                 modifier = Modifier,
             )
         }

@@ -85,6 +85,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -297,12 +298,7 @@ private fun rememberHabitEditingSaveAction(state: HabitEditingScreenState, onSav
             return@rememberAsyncAction
         }
         val now = Clock.System.now()
-        val eventTime = state.lastEventDate?.let { date ->
-            val nowDateTime = now.toLocalDateTime(AppTimeZone)
-            val time = state.lastEventTime
-                ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(23, 59)
-            LocalDateTime(date, time).toInstant(AppTimeZone)
-        }
+        val eventTime = state.resolveLastEventTime(now)
         state.lastEventError = eventTime?.let { checkHabitEventRecordTimeRange(it..it, now) }
         if (state.lastEventError != null) {
             return@rememberAsyncAction
@@ -333,6 +329,13 @@ private fun rememberHabitEditingSaveAction(state: HabitEditingScreenState, onSav
         }
         onSave()
     }
+}
+
+private fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant? = lastEventDate?.let { date ->
+    val nowDateTime = now.toLocalDateTime(AppTimeZone)
+    val time = lastEventTime
+        ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(23, 59)
+    LocalDateTime(date, time).toInstant(AppTimeZone)
 }
 
 @Composable

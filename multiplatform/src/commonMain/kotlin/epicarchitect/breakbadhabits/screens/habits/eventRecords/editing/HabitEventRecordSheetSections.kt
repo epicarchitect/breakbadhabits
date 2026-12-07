@@ -149,8 +149,7 @@ internal fun HabitEventRecordDateTimeSection(
                     state.timeRange = newStart..(newStart + duration)
                     state.timeRangeError = null
                 },
-                onClearClick = {},
-                showClear = false,
+                onClearClick = null,
                 modifier = Modifier,
             )
             TimeInputChip(
@@ -162,8 +161,7 @@ internal fun HabitEventRecordDateTimeSection(
                     state.timeRange = newStart..(newStart + duration)
                     state.timeRangeError = null
                 },
-                onClearClick = {},
-                showClear = false,
+                onClearClick = null,
                 modifier = Modifier,
             )
         }
