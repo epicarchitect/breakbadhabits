@@ -39,8 +39,8 @@ class HabitEventRecordsSortingTest {
         )
 
         assertEquals(
-            listOf(latest, middle, old),
-            listOf(old, latest, middle).sortedForDisplay(),
+            expected = listOf(latest, middle, old),
+            actual = listOf(old, latest, middle).sortedForDisplay(),
         )
     }
 }

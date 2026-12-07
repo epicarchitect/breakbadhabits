@@ -7,7 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-private const val REMOTE_CONFIG_URL = "https://epicarchitect.github.io/break-bad-habits/config.json"
+private const val RemoteConfigUrl = "https://epicarchitect.github.io/break-bad-habits/config.json"
 
 object RemoteConfigStore {
     val state: StateFlow<RemoteConfig?>
@@ -16,7 +16,7 @@ object RemoteConfigStore {
     @Suppress("TooGenericExceptionCaught")
     suspend fun refresh() {
         try {
-            state.value = HttpClient.get(REMOTE_CONFIG_URL).body()
+            state.value = HttpClient.get(RemoteConfigUrl).body()
         } catch (throwable: Exception) {
             if (throwable is CancellationException) throw throwable
         }

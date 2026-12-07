@@ -40,10 +40,10 @@ class PaywallScreenStateTest {
         state.purchase()
         state.purchase()
 
-        assertEquals(1, monetization.purchaseCalls)
+        assertEquals(expected = 1, actual = monetization.purchaseCalls)
 
         gate.complete(Unit)
-        assertEquals(PaywallActionState.Idle, state.actionState)
+        assertEquals(expected = PaywallActionState.Idle, actual = state.actionState)
         scope.cancel()
     }
 
@@ -62,8 +62,8 @@ class PaywallScreenStateTest {
         state.purchase()
 
         val failure = state.actionState as PaywallActionState.Failed
-        assertEquals(PurchaseFailureReason.Unknown, failure.failure.reason)
-        assertEquals("broken store", failure.failure.technicalMessage)
+        assertEquals(expected = PurchaseFailureReason.Unknown, actual = failure.failure.reason)
+        assertEquals(expected = "broken store", actual = failure.failure.technicalMessage)
         scope.cancel()
     }
 
@@ -141,7 +141,7 @@ class PaywallScreenStateTest {
         state.purchase()
 
         assertTrue(state.restoreInProgress)
-        assertEquals(0, monetization.purchaseCalls)
+        assertEquals(expected = 0, actual = monetization.purchaseCalls)
         gate.complete(Unit)
         scope.cancel()
     }

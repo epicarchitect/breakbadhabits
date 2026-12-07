@@ -8,19 +8,19 @@ class HabitEventCommentValidationTest {
 
     @Test
     fun emptyCommentIsValid() {
-        assertNull(checkHabitEventComment("", maxLength = 10))
+        assertNull(checkHabitEventComment(comment = "", maxLength = 10))
     }
 
     @Test
     fun commentAtLimitIsValid() {
-        assertNull(checkHabitEventComment("1234567890", maxLength = 10))
+        assertNull(checkHabitEventComment(comment = "1234567890", maxLength = 10))
     }
 
     @Test
     fun commentOverLimitIsRejected() {
         assertEquals(
-            HabitEventCommentError.TooLong(10),
-            checkHabitEventComment("12345678901", maxLength = 10),
+            expected = HabitEventCommentError.TooLong(10),
+            actual = checkHabitEventComment(comment = "12345678901", maxLength = 10),
         )
     }
 
@@ -28,17 +28,17 @@ class HabitEventCommentValidationTest {
     fun hugeCommentIsNotKeptInStateAndLimitedValueIsValid() {
         val hugeComment = "x".repeat(10_000_000)
         val maxLength = 1_000
-        val limitedComment = limitHabitEventComment(hugeComment, maxLength)
+        val limitedComment = limitHabitEventComment(comment = hugeComment, maxLength = maxLength)
 
-        assertEquals(maxLength, limitedComment.length)
-        assertNull(checkHabitEventComment(limitedComment, maxLength))
+        assertEquals(expected = maxLength, actual = limitedComment.length)
+        assertNull(checkHabitEventComment(comment = limitedComment, maxLength = maxLength))
     }
 
     @Test
     fun sourceValueOverLimitStillReportsTooLong() {
         assertEquals(
-            HabitEventCommentError.TooLong(1_000),
-            checkHabitEventComment("x".repeat(1_001), 1_000),
+            expected = HabitEventCommentError.TooLong(1_000),
+            actual = checkHabitEventComment(comment = "x".repeat(1_001), maxLength = 1_000),
         )
     }
 }

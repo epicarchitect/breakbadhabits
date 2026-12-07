@@ -14,10 +14,10 @@ class HabitEventDurationRangeTest {
     fun durationIsAvailableWhenStartIsAtLeastTenMinutesAgo() {
         val now = start + 30.minutes
 
-        assertEquals(true, isDurationAvailable(now - 10.minutes, now))
-        assertEquals(true, isDurationAvailable(now - 11.minutes, now))
-        assertEquals(false, isDurationAvailable(now - 9.minutes, now))
-        assertEquals(false, isDurationAvailable(now, now))
+        assertEquals(expected = true, actual = isDurationAvailable(start = now - 10.minutes, now = now))
+        assertEquals(expected = true, actual = isDurationAvailable(start = now - 11.minutes, now = now))
+        assertEquals(expected = false, actual = isDurationAvailable(start = now - 9.minutes, now = now))
+        assertEquals(expected = false, actual = isDurationAvailable(start = now, now = now))
     }
 
     @Test
@@ -25,30 +25,30 @@ class HabitEventDurationRangeTest {
         val duration = 30.minutes
         val now = start + 5.minutes
 
-        val range = durationRange(start, duration)
+        val range = durationRange(start = start, duration = duration)
 
-        assertEquals(start, range.start)
-        assertEquals(start + duration, range.endInclusive)
-        assertEquals(true, range.endInclusive > now)
+        assertEquals(expected = start, actual = range.start)
+        assertEquals(expected = start + duration, actual = range.endInclusive)
+        assertEquals(expected = true, actual = range.endInclusive > now)
     }
 
     @Test
     fun customDurationRejectsZero() {
         assertEquals(
-            CustomDurationValidation.Zero,
-            validateCustomDuration(start, durationMinutes = 0, now = start + 1.hours),
+            expected = CustomDurationValidation.Zero,
+            actual = validateCustomDuration(start = start, durationMinutes = 0, now = start + 1.hours),
         )
         assertEquals(
-            CustomDurationValidation.Zero,
-            validateCustomDuration(start, durationMinutes = -1, now = start + 1.hours),
+            expected = CustomDurationValidation.Zero,
+            actual = validateCustomDuration(start = start, durationMinutes = -1, now = start + 1.hours),
         )
     }
 
     @Test
     fun customDurationRejectsEndInFuture() {
         assertEquals(
-            CustomDurationValidation.Future,
-            validateCustomDuration(start, durationMinutes = 30, now = start + 29.minutes),
+            expected = CustomDurationValidation.Future,
+            actual = validateCustomDuration(start = start, durationMinutes = 30, now = start + 29.minutes),
         )
     }
 
@@ -62,8 +62,8 @@ class HabitEventDurationRangeTest {
             ) as CustomDurationValidation.Valid
             ).range
 
-        assertEquals(start, range.start)
-        assertEquals(start + 30.minutes, range.endInclusive)
+        assertEquals(expected = start, actual = range.start)
+        assertEquals(expected = start + 30.minutes, actual = range.endInclusive)
     }
 
     @Test
@@ -75,7 +75,7 @@ class HabitEventDurationRangeTest {
             now = start + durationMinutes.minutes,
         ) as CustomDurationValidation.Valid
 
-        assertEquals(start, result.range.start)
-        assertEquals(start + durationMinutes.minutes, result.range.endInclusive)
+        assertEquals(expected = start, actual = result.range.start)
+        assertEquals(expected = start + durationMinutes.minutes, actual = result.range.endInclusive)
     }
 }

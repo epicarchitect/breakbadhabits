@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +45,7 @@ import epicarchitect.breakbadhabits.settings.rememberAppSettings
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableLazyGridState
@@ -57,15 +56,15 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
     val navBackStack = LocalNavBackStack.current
     val state = rememberDashboardScreenState()
     val settings = rememberAppSettings()
-    val coroutineScope = rememberCoroutineScope()
     val lazyGridState = rememberLazyGridState()
-    val baseHabits = state?.habits.orEmpty().orderedBy(settings.habitOrder) {
-        it.habit.id.toString()
-    }
+    val baseHabits = state?.habits.orEmpty().orderedBy(settings.habitOrder) { it.habit.id.toString() }
     val showEmptyState = state != null && baseHabits.isEmpty()
-    val habitOrderState = rememberDashboardHabitOrderState(baseHabits.toImmutableList(), coroutineScope, settings)
+    val habitOrderState = rememberDashboardHabitOrderState(
+        baseHabits = baseHabits.toImmutableList(),
+        settings = settings,
+    )
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
-        habitOrderState.move(from.key, to.key)
+        habitOrderState.move(fromKey = from.key, toKey = to.key)
     }
     var showHabitLimitDialog by remember { mutableStateOf(false) }
 
@@ -87,13 +86,12 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
         DashboardTopBar(
             showEmptyState = showEmptyState,
             onAddHabit = {
-                if (
-                    isHabitLimitReached(
-                        habitOrderState.habits.size.toLong(),
-                        premiumStore.premiumState.value,
-                        premiumStore.purchasesAvailable,
-                    )
-                ) {
+                val limitReached = isHabitLimitReached(
+                    habitsCount = habitOrderState.habits.size.toLong(),
+                    premiumState = premiumStore.premiumState.value,
+                    purchasesAvailable = premiumStore.purchasesAvailable,
+                )
+                if (limitReached) {
                     showHabitLimitDialog = true
                 } else {
                     navBackStack.push(RootRoute.HabitEditing(habitId = null))
@@ -124,9 +122,7 @@ private fun ColumnScope.DashboardContent(
     val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
     val safeStart = safeDrawingInsets.calculateStartPadding(layoutDirection)
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
 
     AdaptiveContent(
         modifier = Modifier.weight(1f),
@@ -163,7 +159,7 @@ private fun DashboardEmptyState(modifier: Modifier = Modifier) {
     val glowColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier.drawBehind {
-            val glowRadius = minOf(size.minDimension * 0.55f, 180.dp.toPx())
+            val glowRadius = minOf(a = size.minDimension * 0.55f, b = 180.dp.toPx())
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(

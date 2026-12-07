@@ -42,7 +42,10 @@ fun PremiumOfferCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+        ),
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),

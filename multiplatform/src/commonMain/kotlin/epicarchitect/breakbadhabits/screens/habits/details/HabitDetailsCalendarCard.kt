@@ -61,7 +61,7 @@ fun HabitDetailsCalendarCard(
 
         EpicCalendarPager(
             pageModifier = {
-                Modifier.drawEpicRanges(state.calendarRanges, rangeColor)
+                Modifier.drawEpicRanges(ranges = state.calendarRanges, color = rangeColor)
             },
             dayOfMonthContent = { date ->
                 CalendarDay(

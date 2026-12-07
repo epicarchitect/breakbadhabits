@@ -83,7 +83,7 @@ fun TimeInputChip(
 private fun TimeInputChipPreview() {
     PreviewTheme {
         TimeInputChip(
-            selectedTime = LocalTime(16, 16),
+            selectedTime = LocalTime(hour = 16, minute = 16),
             label = { "16:16" },
             icon = Icons.Filled.AccessTime,
             onValueChange = {},

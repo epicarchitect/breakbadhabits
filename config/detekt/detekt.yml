@@ -8,6 +8,13 @@ complexity:
     allowedComplexity: 12
   LongMethod:
     allowedLines: 55
+  NamedArguments:
+    active: true
+    allowedArguments: 1
+    ignoreMethods:
+      - 'androidx.compose.runtime.LaunchedEffect'
+      - 'androidx.compose.runtime.remember'
+      - 'kotlinx.coroutines.flow.combine'
   NestedBlockDepth:
     allowedDepth: 3
   LongParameterList:
@@ -16,6 +23,8 @@ complexity:
 naming:
   FunctionNaming:
     functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9]*'
 
 coroutines:
   InjectDispatcher:
@@ -30,6 +39,8 @@ standard-library:
     active: false
 
 style:
+  UnnecessaryFullyQualifiedName:
+    active: true
   UnusedPrivateFunction:
     allowedNames: '.*Preview'
 
@@ -47,7 +58,15 @@ ktlint:
     useTrailingCommaOnDeclarationSite: true
   NoUnusedImports:
     active: true
+  PropertyName:
+    constantNamingStyle: pascal_case
 
 Compose:
   UnnecessaryLaunchedEffect:
     active: false
+
+Custom:
+  NoComposableModifier:
+    active: true
+  NoSelfVisibilityInComposable:
+    active: true

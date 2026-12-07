@@ -27,15 +27,15 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-const val PREMIUM_OFFER_HISTOGRAM_KEY = "histogram"
+const val PremiumOfferHistogramKey = "histogram"
 
 private val PremiumOfferCooldown = 7.days
 
 @Composable
 fun rememberHistogramCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(PREMIUM_OFFER_HISTOGRAM_KEY)
-            .map { it ?: OfferInfo(PREMIUM_OFFER_HISTOGRAM_KEY, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(PremiumOfferHistogramKey)
+            .map { it ?: OfferInfo(id = PremiumOfferHistogramKey, dismissTime = null) }
     }.collectAsState(initial = null)
     val premiumState by premiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
@@ -61,7 +61,7 @@ fun HistogramOfferCard(
                 withContext(NonCancellable) {
                     AppDatabase.offerInfoDao.save(
                         OfferInfo(
-                            id = PREMIUM_OFFER_HISTOGRAM_KEY,
+                            id = PremiumOfferHistogramKey,
                             dismissTime = Clock.System.now(),
                         ),
                     )

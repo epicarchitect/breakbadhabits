@@ -30,24 +30,27 @@ fun buildRiskMapSummary(
 
     val groupTexts = if (periodGroups.size <= dayGroups.size) {
         periodGroups.map { (period, days) ->
-            val dayText = joinLocalized(days.map { labels.dayNames[it] }, labels.conjunction)
+            val dayText = joinLocalized(
+                items = days.map { labels.dayNames[it] },
+                conjunction = labels.conjunction,
+            )
             labels.zonePattern
-                .replace("%1\$s", dayText)
-                .replace("%2\$s", labels.periodNames[period])
+                .replace(oldValue = "%1\$s", newValue = dayText)
+                .replace(oldValue = "%2\$s", newValue = labels.periodNames[period])
         }
     } else {
         dayGroups.map { (day, periods) ->
             val periodText = joinLocalized(
-                periods.map { labels.periodNames[it] },
-                labels.conjunction,
+                items = periods.map { labels.periodNames[it] },
+                conjunction = labels.conjunction,
             )
             labels.zonePattern
-                .replace("%1\$s", labels.dayNames[day])
-                .replace("%2\$s", periodText)
+                .replace(oldValue = "%1\$s", newValue = labels.dayNames[day])
+                .replace(oldValue = "%2\$s", newValue = periodText)
         }
     }
 
-    return "${labels.prefix} ${joinLocalized(groupTexts, labels.conjunction)}."
+    return "${labels.prefix} ${joinLocalized(items = groupTexts, conjunction = labels.conjunction)}."
 }
 
 fun riskMapSummaryHighlightRanges(
@@ -61,7 +64,7 @@ fun riskMapSummaryHighlightRanges(
             var start = text.indexOf(word)
             while (start >= 0) {
                 ranges += start until start + word.length
-                start = text.indexOf(word, start + word.length)
+                start = text.indexOf(string = word, startIndex = start + word.length)
             }
         }
     return ranges.sortedBy { it.first }

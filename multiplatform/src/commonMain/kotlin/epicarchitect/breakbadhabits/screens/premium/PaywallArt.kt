@@ -162,24 +162,21 @@ private fun UnlimitedArt() {
             .width(72.dp)
             .height(40.dp),
     ) {
-        val scale = minOf(
-            size.width / 80f,
-            size.height / 48f,
-        )
+        val scale = minOf(a = size.width / 80f, b = size.height / 48f)
         val offsetX = (size.width - 80f * scale) / 2f
         val offsetY = (size.height - 48f * scale) / 2f
         fun x(value: Float) = value * scale + offsetX
         fun y(value: Float) = value * scale + offsetY
 
-        val leftBody = unlimitedBodyPath(scale, offsetX, offsetY, left = true)
-        val rightBody = unlimitedBodyPath(scale, offsetX, offsetY, left = false)
+        val leftBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
+        val rightBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
         val darkenTarget = if (scheme.background.luminance() < 0.5f) {
             scheme.background
         } else {
             scheme.onBackground
         }
-        val lightBody = lerp(scheme.primary, darkenTarget, 0.12f)
-        val darkBody = lerp(scheme.primary, darkenTarget, 0.38f)
+        val lightBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.12f)
+        val darkBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.38f)
         drawPath(path = leftBody, color = lightBody)
         drawPath(path = rightBody, color = darkBody)
         drawUnlimitedTips(
@@ -192,24 +189,24 @@ private fun UnlimitedArt() {
 
         drawRect(
             color = lightBody.copy(alpha = 0.84f),
-            topLeft = Offset(x(16f), y(40f)),
-            size = Size(24f * scale, 5f * scale),
+            topLeft = Offset(x = x(16f), y = y(40f)),
+            size = Size(width = 24f * scale, height = 5f * scale),
         )
         drawRect(
             color = darkBody.copy(alpha = 0.84f),
-            topLeft = Offset(x(40f), y(40f)),
-            size = Size(24f * scale, 5f * scale),
+            topLeft = Offset(x = x(40f), y = y(40f)),
+            size = Size(width = 24f * scale, height = 5f * scale),
         )
 
-        val gemLeft = unlimitedGemPath(scale, offsetX, offsetY, left = true)
-        val gemRight = unlimitedGemPath(scale, offsetX, offsetY, left = false)
+        val gemLeft = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
+        val gemRight = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
         drawPath(
             path = gemLeft,
-            color = lerp(scheme.primary, scheme.onPrimary, 0.42f),
+            color = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.42f),
         )
         drawPath(
             path = gemRight,
-            color = lerp(scheme.primary, scheme.onPrimary, 0.16f),
+            color = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.16f),
         )
     }
 }
@@ -223,18 +220,18 @@ private fun DrawScope.drawUnlimitedTips(
 ) {
     fun x(value: Float) = value * scale + offsetX
     fun y(value: Float) = value * scale + offsetY
-    val tipCenter = lerp(lightBody, darkBody, 0.5f)
+    val tipCenter = lerp(start = lightBody, stop = darkBody, fraction = 0.5f)
     listOf(
-        Triple(6f, 13f, lightBody),
-        Triple(25f, 10f, lightBody),
-        Triple(40f, 4f, tipCenter),
-        Triple(55f, 10f, darkBody),
-        Triple(74f, 13f, darkBody),
+        Triple(first = 6f, second = 13f, third = lightBody),
+        Triple(first = 25f, second = 10f, third = lightBody),
+        Triple(first = 40f, second = 4f, third = tipCenter),
+        Triple(first = 55f, second = 10f, third = darkBody),
+        Triple(first = 74f, second = 13f, third = darkBody),
     ).forEach { (tipX, tipY, tipColor) ->
         drawCircle(
             color = tipColor,
             radius = if (tipX == 40f) 2f * scale else 1.8f * scale,
-            center = Offset(x(tipX), y(tipY)),
+            center = Offset(x = x(tipX), y = y(tipY)),
         )
     }
 }
@@ -248,21 +245,21 @@ private fun unlimitedBodyPath(
     fun x(value: Float) = value * scale + offsetX
     fun y(value: Float) = value * scale + offsetY
     return Path().apply {
-        moveTo(x(40f), y(37f))
+        moveTo(x = x(40f), y = y(37f))
         if (left) {
-            lineTo(x(16f), y(37f))
-            lineTo(x(6f), y(13f))
-            lineTo(x(18f), y(23f))
-            lineTo(x(25f), y(10f))
-            lineTo(x(31f), y(23f))
+            lineTo(x = x(16f), y = y(37f))
+            lineTo(x = x(6f), y = y(13f))
+            lineTo(x = x(18f), y = y(23f))
+            lineTo(x = x(25f), y = y(10f))
+            lineTo(x = x(31f), y = y(23f))
         } else {
-            lineTo(x(64f), y(37f))
-            lineTo(x(74f), y(13f))
-            lineTo(x(62f), y(23f))
-            lineTo(x(55f), y(10f))
-            lineTo(x(49f), y(23f))
+            lineTo(x = x(64f), y = y(37f))
+            lineTo(x = x(74f), y = y(13f))
+            lineTo(x = x(62f), y = y(23f))
+            lineTo(x = x(55f), y = y(10f))
+            lineTo(x = x(49f), y = y(23f))
         }
-        lineTo(x(40f), y(4f))
+        lineTo(x = x(40f), y = y(4f))
         close()
     }
 }
@@ -276,10 +273,10 @@ private fun unlimitedGemPath(
     fun x(value: Float) = value * scale + offsetX
     fun y(value: Float) = value * scale + offsetY
     return Path().apply {
-        moveTo(x(40f), y(17f))
-        lineTo(x(if (left) 33f else 47f), y(23f))
-        lineTo(x(if (left) 36f else 44f), y(33f))
-        lineTo(x(40f), y(37f))
+        moveTo(x = x(40f), y = y(17f))
+        lineTo(x = x(if (left) 33f else 47f), y = y(23f))
+        lineTo(x = x(if (left) 36f else 44f), y = y(33f))
+        lineTo(x = x(40f), y = y(37f))
         close()
     }
 }
@@ -306,7 +303,7 @@ private fun RiskHeatmap() {
                             .weight(1f)
                             .fillMaxHeight()
                             .background(
-                                color = heatLevelColor(level, scheme),
+                                color = heatLevelColor(level = level, scheme = scheme),
                                 shape = RoundedCornerShape(2.dp),
                             ),
                     )

@@ -84,9 +84,9 @@ private suspend fun createWidget(
     habitsWithLastEvent: List<HabitWithLastEvent>,
     currentTime: Instant,
 ): RemoteViews = when {
-    isPremium.not() -> createPremiumLockedWidget(context, widgetSystemId)
+    isPremium.not() -> createPremiumLockedWidget(context = context, widgetSystemId = widgetSystemId)
 
-    widget == null -> createNotConfiguredWidget(context, widgetSystemId)
+    widget == null -> createNotConfiguredWidget(context = context, widgetSystemId = widgetSystemId)
 
     else -> createHabitsWidget(
         context = context,
@@ -140,7 +140,7 @@ internal suspend fun createHabitsWidget(
         setViewVisibility(R.id.empty_textView, View.GONE)
         setRemoteAdapter(
             R.id.habits_listView,
-            buildRemoteCollectionItems(context, items),
+            buildRemoteCollectionItems(context = context, items = items),
         )
         setPendingIntentTemplate(
             R.id.habits_listView,
@@ -166,7 +166,7 @@ internal fun createNotConfiguredWidget(
     )
     setOnClickPendingIntent(
         R.id.widget_root,
-        widgetConfigPendingIntent(context, widgetSystemId),
+        widgetConfigPendingIntent(context = context, widgetSystemId = widgetSystemId),
     )
 }
 
@@ -182,7 +182,7 @@ internal fun createPremiumLockedWidget(
     )
     setOnClickPendingIntent(
         R.id.widget_root,
-        widgetConfigPendingIntent(context, widgetSystemId),
+        widgetConfigPendingIntent(context = context, widgetSystemId = widgetSystemId),
     )
 }
 
@@ -197,14 +197,14 @@ internal suspend fun createHabitsAppWidgetItemView(
     setTextViewText(R.id.habitName_textView, item.habit.name)
     setTextViewText(
         R.id.abstinenceTime_textView,
-        item.abstinence?.let { widgetTimeText(context, it) }
+        item.abstinence?.let { widgetTimeText(context = context, duration = it) }
             ?: context.getString(R.string.widget_has_no_events),
     )
     val progress = item.progress
     if (progress != null) {
         setTextViewText(R.id.habitStage_textView, progress.stageNameText())
         setViewVisibility(R.id.habitStage_textView, View.VISIBLE)
-        setProgress(context, progress)
+        setProgress(context = context, progress = progress)
     } else {
         setViewVisibility(R.id.habitStage_textView, View.GONE)
         setViewVisibility(R.id.habitProgress_linearLayout, View.GONE)
@@ -216,7 +216,7 @@ internal suspend fun createHabitsAppWidgetItemView(
     setOnClickFillInIntent(
         R.id.root_frameLayout,
         Intent().putExtra(
-            MainActivity.EXTRA_HABIT_ID,
+            MainActivity.ExtraHabitId,
             item.habit.id.toString(),
         ),
     )

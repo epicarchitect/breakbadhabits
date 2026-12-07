@@ -138,7 +138,11 @@ private fun StageRow(
             done = isDone,
             current = isCurrent,
             isLast = isLast,
-            fraction = stageFraction(progress, isDone, isCurrent),
+            fraction = stageFraction(
+                progress = progress,
+                isDone = isDone,
+                isCurrent = isCurrent,
+            ),
             modifier = Modifier
                 .width(20.dp)
                 .fillMaxHeight(),
@@ -192,7 +196,7 @@ private fun StageRowHeader(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stage.title(),
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(weight = 1f, fill = false),
             style = MaterialTheme.typography.bodyMedium,
             color = when {
                 isCurrent -> MaterialTheme.colorScheme.onSurface
@@ -285,13 +289,14 @@ private fun StageRail(
     val primary = MaterialTheme.colorScheme.primary
 
     Box(modifier) {
-        StageRailLine(
-            done = done,
-            current = current,
-            isLast = isLast,
-            fraction = fraction,
-            primary = primary,
-        )
+        if (!isLast) {
+            StageRailLine(
+                done = done,
+                current = current,
+                fraction = fraction,
+                primary = primary,
+            )
+        }
         StageRailDot(
             done = done,
             current = current,
@@ -304,12 +309,9 @@ private fun StageRail(
 private fun BoxScope.StageRailLine(
     done: Boolean,
     current: Boolean,
-    isLast: Boolean,
     fraction: Float,
     primary: Color,
 ) {
-    if (isLast) return
-
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)

@@ -55,7 +55,7 @@ internal fun savingsAmountLabel(
     return if (amount == null || currencyCode == null) {
         null
     } else {
-        formatWholePrice(amount, currencyCode)
+        formatWholePrice(minorUnits = amount, currencyCode = currencyCode)
     }
 }
 
@@ -73,8 +73,8 @@ private fun Product.introOffer(currencyCode: String): PremiumIntroOffer? {
 
     return if (promo != null && nextPrice != null && promo.price < nextPrice) {
         PremiumIntroOffer(
-            priceLabel = formatWholePrice(promo.price, currencyCode),
-            nextPriceLabel = formatWholePrice(nextPrice, currencyCode),
+            priceLabel = formatWholePrice(minorUnits = promo.price, currencyCode = currencyCode),
+            nextPriceLabel = formatWholePrice(minorUnits = nextPrice, currencyCode = currencyCode),
         )
     } else {
         null
@@ -103,14 +103,14 @@ private fun formatWholePrice(
     return "$wholeUnits".groupedDigits() + "\u00A0" + symbol
 }
 
-private const val DIGITS_PER_GROUP = 3
-private const val MIN_DISCOUNT_PERCENT = 1
-private const val MAX_DISCOUNT_PERCENT = 99
-private const val DAYS_PER_YEAR = 365
-private const val DAYS_PER_MONTH = 30
-private const val DAYS_PER_WEEK = 7
+private const val DigitsPerGroup = 3
+private const val MinDiscountPercent = 1
+private const val MaxDiscountPercent = 99
+private const val DaysPerYear = 365
+private const val DaysPerMonth = 30
+private const val DaysPerWeek = 7
 
-private fun String.groupedDigits() = reversed().chunked(DIGITS_PER_GROUP).joinToString("\u00A0").reversed()
+private fun String.groupedDigits() = reversed().chunked(DigitsPerGroup).joinToString("\u00A0").reversed()
 
 private fun PromotionInfo.toPremiumPromotion(
     currentPriceMinorUnits: Int?,
@@ -123,10 +123,10 @@ private fun PromotionInfo.toPremiumPromotion(
         null
     } else {
         PremiumPromotion(
-            basePriceLabel = formatWholePrice(basePrice, currencyCode),
+            basePriceLabel = formatWholePrice(minorUnits = basePrice, currencyCode = currencyCode),
             percent = ((1.0 - currentPrice.toDouble() / basePrice) * 100.0)
                 .roundToInt()
-                .takeIf { it in MIN_DISCOUNT_PERCENT..MAX_DISCOUNT_PERCENT },
+                .takeIf { it in MinDiscountPercent..MaxDiscountPercent },
             endDate = endDate?.toInstant()?.toKotlinInstant(),
         )
     }
@@ -160,7 +160,7 @@ private fun String.isoDurationDays(): Int? {
             val months = match.groupValues[2].toIntOrNull() ?: 0
             val weeks = match.groupValues[3].toIntOrNull() ?: 0
             val days = match.groupValues[4].toIntOrNull() ?: 0
-            (years * DAYS_PER_YEAR + months * DAYS_PER_MONTH + weeks * DAYS_PER_WEEK + days).takeIf { it > 0 }
+            (years * DaysPerYear + months * DaysPerMonth + weeks * DaysPerWeek + days).takeIf { it > 0 }
         }
     }
 }

@@ -43,7 +43,12 @@ fun TimePickerDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onConfirm(LocalTime(timePickerState.hour, timePickerState.minute))
+                    onConfirm(
+                        LocalTime(
+                            hour = timePickerState.hour,
+                            minute = timePickerState.minute,
+                        ),
+                    )
                 },
             ) {
                 Text(text = stringResource(Res.string.common_ok))
@@ -70,7 +75,7 @@ fun TimePickerDialog(
 private fun TimePickerDialogPreview() {
     PreviewTheme {
         TimePickerDialog(
-            initialTime = LocalTime(16, 16),
+            initialTime = LocalTime(hour = 16, minute = 16),
             onDismiss = {},
             onConfirm = {},
             modifier = Modifier,

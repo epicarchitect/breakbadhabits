@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_support_email
-import epicarchitect.breakbadhabits.url.SUPPORT_EMAIL
+import epicarchitect.breakbadhabits.url.SupportEmail
 import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +54,10 @@ internal fun PaywallUnavailableNotice(
                 shape = shape,
             )
             .border(
-                border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.30f)),
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = scheme.primary.copy(alpha = 0.30f),
+                ),
                 shape = shape,
             )
             .padding(horizontal = 16.dp, vertical = 18.dp),
@@ -107,9 +110,9 @@ private fun PaywallSupportLink() {
     Text(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .clickable { openUrl("mailto:$SUPPORT_EMAIL") }
+            .clickable { openUrl("mailto:$SupportEmail") }
             .padding(horizontal = 6.dp, vertical = 4.dp),
-        text = stringResource(Res.string.paywall_support_email, SUPPORT_EMAIL),
+        text = stringResource(Res.string.paywall_support_email, SupportEmail),
         color = scheme.primary,
         style = MaterialTheme.typography.labelLarge,
         textAlign = TextAlign.Center,

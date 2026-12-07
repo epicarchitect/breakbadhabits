@@ -10,12 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -43,6 +40,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PremiumShimmerLabel
 import epicarchitect.breakbadhabits.uikit.appGlow
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,9 +52,7 @@ internal fun PaywallScreenBody(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
     val selectedProduct = (state.productsState as? PaywallProductsState.Loaded)
         ?.products
         ?.find { it.id == state.selectedProductId }
@@ -64,7 +60,10 @@ internal fun PaywallScreenBody(
     AdaptiveContent(
         modifier = modifier
             .fillMaxSize()
-            .appGlow()
+            .appGlow(
+                background = MaterialTheme.colorScheme.background,
+                glow = MaterialTheme.colorScheme.primary,
+            )
             .statusBarsPadding(),
         width = AdaptiveContentWidth.Reading,
     ) {
@@ -94,7 +93,9 @@ internal fun PaywallScreenBody(
                 selectedProduct = selectedProduct,
                 showCta = state.purchasesAvailable && selectedProduct != null,
             )
-            PaywallFooterSection(state = state)
+            if (state.purchasesAvailable) {
+                PaywallFooterSection(state = state)
+            }
             Spacer(Modifier.height(20.dp + navigationBarBottom))
         }
     }
@@ -102,7 +103,6 @@ internal fun PaywallScreenBody(
 
 @Composable
 private fun PaywallFooterSection(state: PaywallScreenState) {
-    if (!state.purchasesAvailable) return
     AnimatedContent(
         targetState = state.productsState,
         transitionSpec = { paywallContentTransition() },

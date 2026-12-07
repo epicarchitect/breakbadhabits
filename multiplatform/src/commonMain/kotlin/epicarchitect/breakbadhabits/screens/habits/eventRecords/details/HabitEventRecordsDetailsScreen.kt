@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -49,6 +46,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import epicarchitect.calendar.compose.basis.contains
 import epicarchitect.calendar.compose.basis.state.LocalBasisEpicCalendarState
 import epicarchitect.calendar.compose.pager.EpicCalendarPager
@@ -63,53 +61,55 @@ fun HabitEventRecordsDetailsScreen(
     habitId: Uuid,
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberHabitEventRecordsDetailsScreenState(habitId) ?: return
-    val navBackStack = LocalNavBackStack.current
-    var showCreation by rememberSaveable { mutableStateOf(false) }
-    var editingRecordId by rememberSaveable { mutableStateOf<String?>(null) }
-    val listState = rememberLazyListState()
-    val rangeColor = MaterialTheme.colorScheme.primary
+    val state = rememberHabitEventRecordsDetailsScreenState(habitId)
+    if (state != null) {
+        val navBackStack = LocalNavBackStack.current
+        var showCreation by rememberSaveable { mutableStateOf(false) }
+        var editingRecordId by rememberSaveable { mutableStateOf<String?>(null) }
+        val listState = rememberLazyListState()
+        val rangeColor = MaterialTheme.colorScheme.primary
 
-    AdaptiveContent(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        width = AdaptiveContentWidth.Wide,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
+        AdaptiveContent(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            width = AdaptiveContentWidth.Wide,
         ) {
-            HabitEventRecordsTopBar(
-                title = state.habit.name,
-                onBack = { navBackStack.removeLastOrNull() },
-                onAdd = { showCreation = true },
-            )
-            HabitEventRecordsCalendarCard(
-                state = state,
-                rangeColor = rangeColor,
-            )
-            HabitEventRecordsList(
-                state = state,
-                listState = listState,
-                onRecordClick = { editingRecordId = it.id.toString() },
+            Column(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                HabitEventRecordsTopBar(
+                    title = state.habit.name,
+                    onBack = { navBackStack.removeLastOrNull() },
+                    onAdd = { showCreation = true },
+                )
+                HabitEventRecordsCalendarCard(
+                    state = state,
+                    rangeColor = rangeColor,
+                )
+                HabitEventRecordsList(
+                    state = state,
+                    listState = listState,
+                    onRecordClick = { editingRecordId = it.id.toString() },
+                )
+            }
+        }
+
+        if (showCreation) {
+            HabitEventRecordSheet(
+                habitId = habitId,
+                eventRecordId = null,
+                onDismiss = { showCreation = false },
             )
         }
-    }
 
-    if (showCreation) {
-        HabitEventRecordSheet(
-            habitId = habitId,
-            eventRecordId = null,
-            onDismiss = { showCreation = false },
-        )
-    }
-
-    editingRecordId?.let { recordId ->
-        HabitEventRecordSheet(
-            habitId = habitId,
-            eventRecordId = Uuid.parse(recordId),
-            onDismiss = { editingRecordId = null },
-        )
+        editingRecordId?.let { recordId ->
+            HabitEventRecordSheet(
+                habitId = habitId,
+                eventRecordId = Uuid.parse(recordId),
+                onDismiss = { editingRecordId = null },
+            )
+        }
     }
 }
 
@@ -152,7 +152,7 @@ private fun HabitEventRecordsCalendarCard(
         HabitEventRecordsMonthNavigation(state = state)
         EpicCalendarPager(
             pageModifier = {
-                Modifier.drawEpicRanges(state.calendarRanges, rangeColor)
+                Modifier.drawEpicRanges(ranges = state.calendarRanges, color = rangeColor)
             },
             dayOfMonthContent = { date ->
                 HabitEventRecordsCalendarDay(
@@ -238,9 +238,7 @@ private fun HabitEventRecordsList(
     listState: LazyListState,
     onRecordClick: (HabitEventRecord) -> Unit,
 ) {
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
 
     LazyColumn(
         state = listState,

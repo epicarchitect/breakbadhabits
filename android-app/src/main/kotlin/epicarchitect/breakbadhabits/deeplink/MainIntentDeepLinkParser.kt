@@ -8,7 +8,7 @@ import epicarchitect.breakbadhabits.screens.habits.details.parseHabitDetailsDeep
 object MainIntentDeepLinkParser {
     fun parse(intent: Intent): List<NavKey> = buildList {
         parseHabitDetailsDeepLink(
-            intent.getStringExtra(MainActivity.EXTRA_HABIT_ID),
+            intent.getStringExtra(MainActivity.ExtraHabitId),
         )?.let(::add)
     }
 }

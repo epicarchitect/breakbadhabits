@@ -32,10 +32,10 @@ fun List<HabitEventRecord>.groupByMonth(timeZone: TimeZone): Map<MonthOfYear, Se
         val startMonth = track.startTime.monthOfYear(timeZone)
         val endMonth = track.endTime.monthOfYear(timeZone)
         val monthRange = startMonth..endMonth
-        map.getOrPut(startMonth, ::mutableSetOf).add(track)
-        map.getOrPut(endMonth, ::mutableSetOf).add(track)
+        map.getOrPut(key = startMonth, defaultValue = ::mutableSetOf).add(track)
+        map.getOrPut(key = endMonth, defaultValue = ::mutableSetOf).add(track)
         monthRange.mountsBetween().forEach {
-            map.getOrPut(it, ::mutableSetOf).add(track)
+            map.getOrPut(key = it, defaultValue = ::mutableSetOf).add(track)
         }
     }
     return map

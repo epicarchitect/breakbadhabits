@@ -79,11 +79,11 @@ class MainActivity : ComponentActivity() {
 
     private fun handleDeepLink(intent: Intent) {
         val deepLinks = MainIntentDeepLinkParser.parse(intent)
-        intent.removeExtra(EXTRA_HABIT_ID)
+        intent.removeExtra(ExtraHabitId)
         deepLinks.forEach(DeepLinkChannel::trySend)
     }
 
     companion object {
-        const val EXTRA_HABIT_ID = "habit_id"
+        const val ExtraHabitId = "habit_id"
     }
 }

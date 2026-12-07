@@ -41,15 +41,15 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-const val ANALYTICS_OFFER_KEY = "analytics"
+const val AnalyticsOfferKey = "analytics"
 
 private val AnalyticsOfferCooldown = 14.days
 
 @Composable
 fun rememberAnalyticsOfferCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(ANALYTICS_OFFER_KEY)
-            .map { it ?: OfferInfo(ANALYTICS_OFFER_KEY, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(AnalyticsOfferKey)
+            .map { it ?: OfferInfo(id = AnalyticsOfferKey, dismissTime = null) }
     }.collectAsState(initial = null)
     val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
     val dismissTime = info?.dismissTime
@@ -102,7 +102,7 @@ private fun AnalyticsOfferActions(scope: CoroutineScope) {
                     withContext(NonCancellable) {
                         AppDatabase.offerInfoDao.save(
                             OfferInfo(
-                                id = ANALYTICS_OFFER_KEY,
+                                id = AnalyticsOfferKey,
                                 dismissTime = Clock.System.now(),
                             ),
                         )

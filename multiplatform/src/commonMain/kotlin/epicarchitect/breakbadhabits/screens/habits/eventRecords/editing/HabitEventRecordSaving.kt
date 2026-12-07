@@ -35,7 +35,7 @@ suspend fun saveHabitEventRecord(state: HabitEventRecordEditingScreenState): Boo
 private fun validateHabitEventRecord(state: HabitEventRecordEditingScreenState): Boolean {
     state.commentError = checkHabitEventComment(
         comment = state.comment,
-        maxLength = HabitsRules.MAX_EVENT_COMMENT_LENGTH,
+        maxLength = HabitsRules.MaxEventCommentLength,
     )
     if (state.commentError != null) return false
 

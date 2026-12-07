@@ -19,7 +19,7 @@ import kotlin.uuid.Uuid
 class HabitEditingScreenState(val initialHabit: Habit?) {
     var habitName by mutableStateOf(initialHabit?.name.orEmpty())
     var habitNameError by mutableStateOf<HabitNewNameError?>(null)
-    var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.DEFAULT_ICON_ID)
+    var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.DefaultIconId)
     var lastEventDate by mutableStateOf<LocalDate?>(null)
     var lastEventTime by mutableStateOf<LocalTime?>(null)
     var lastEventError by mutableStateOf<HabitEventRecordTimeRangeError?>(null)

@@ -14,10 +14,10 @@ data class HabitRiskMapData(
     val maxCount: Int,
 )
 
-private const val MIN_RISK_ZONE_EVENTS = 2
-private const val MAX_HIGHLIGHTED_RISK_CELLS = 5
-private const val MIN_TOTAL_EVENTS = 5
-private const val MIN_SLIP_DAYS = 3
+private const val MinRiskZoneEvents = 2
+private const val MaxHighlightedRiskCells = 5
+private const val MinTotalEvents = 5
+private const val MinSlipDays = 3
 private val RiskMapWindow = 90.days
 
 fun buildHabitRiskMapData(
@@ -32,7 +32,7 @@ fun buildHabitRiskMapData(
         .map { it.startTime.toLocalDateTime(timeZone).date }
         .toSet()
 
-    if (windowRecords.isEmpty() || totalEvents < MIN_TOTAL_EVENTS || slipDays.size < MIN_SLIP_DAYS) {
+    if (windowRecords.isEmpty() || totalEvents < MinTotalEvents || slipDays.size < MinSlipDays) {
         return null
     }
 
@@ -53,13 +53,13 @@ fun buildHabitRiskMapData(
     }
 
     val highlightedCells = cells.indices
-        .filter { index -> cells[index] >= MIN_RISK_ZONE_EVENTS }
+        .filter { index -> cells[index] >= MinRiskZoneEvents }
         .sortedWith(
             compareByDescending<Int> { cells[it] }
                 .thenByDescending { cellDates[it].size }
                 .thenBy { it },
         )
-        .take(MAX_HIGHLIGHTED_RISK_CELLS)
+        .take(MaxHighlightedRiskCells)
         .associateWith { cells[it] }
 
     return if (highlightedCells.isEmpty()) {

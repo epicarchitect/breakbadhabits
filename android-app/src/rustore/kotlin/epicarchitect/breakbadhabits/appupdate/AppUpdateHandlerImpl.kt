@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
-import epicarchitect.breakbadhabits.url.RUSTORE_APP_URL
+import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.openUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,7 +108,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     override fun requestUpdate() {
         if (updateStarted) return
         if (!storeUpdateAvailable.value) {
-            openUrl(RUSTORE_APP_URL)
+            openUrl(RuStoreAppUrl)
             return
         }
 
@@ -134,7 +134,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         storeUpdateAvailable.value = false
         registerListener()
         val resultCode = manager
-            .startUpdateFlow(info, flexibleUpdateOptions)
+            .startUpdateFlow(appUpdateInfo = info, appUpdateOptions = flexibleUpdateOptions)
             .toSuspendResult()
             .getOrThrow()
         if (resultCode != Activity.RESULT_OK) {

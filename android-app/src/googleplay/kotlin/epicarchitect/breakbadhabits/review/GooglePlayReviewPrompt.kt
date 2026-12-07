@@ -29,7 +29,7 @@ class GooglePlayReviewPrompt : AndroidReviewPrompt {
 
                 val manager = ReviewManagerFactory.create(host)
                 val reviewInfo = manager.requestReview()
-                manager.launchReview(host, reviewInfo)
+                manager.launchReview(activity = host, reviewInfo = reviewInfo)
             }
         } catch (cancellation: CancellationException) {
             throw cancellation

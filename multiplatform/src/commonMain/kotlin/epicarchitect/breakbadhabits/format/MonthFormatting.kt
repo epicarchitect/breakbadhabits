@@ -28,7 +28,7 @@ private fun MonthOfYearPreview() {
     PreviewTheme {
         Text(
             modifier = Modifier.padding(16.dp),
-            text = MonthOfYear(2026, Month.NOVEMBER).formatted(),
+            text = MonthOfYear(year = 2026, month = Month.NOVEMBER).formatted(),
         )
     }
 }

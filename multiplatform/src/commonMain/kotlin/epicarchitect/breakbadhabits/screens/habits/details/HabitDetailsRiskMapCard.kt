@@ -31,7 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import epicarchitect.breakbadhabits.habits.HABIT_GOAL_DAYS
+import epicarchitect.breakbadhabits.habits.HabitGoalDays
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.risk_map_day_fri
 import epicarchitect.breakbadhabits.resources.risk_map_day_mon
@@ -103,7 +103,7 @@ fun HabitDetailsRiskMapCard(
 @Composable
 private fun riskMapSummary(riskMap: HabitRiskMapData): AnnotatedString {
     val labels = RiskMapSummaryLabels(
-        prefix = stringResource(Res.string.risk_map_summary_prefix, HABIT_GOAL_DAYS),
+        prefix = stringResource(Res.string.risk_map_summary_prefix, HabitGoalDays),
         zonePattern = stringResource(Res.string.risk_map_summary_zone_pattern),
         conjunction = stringResource(Res.string.risk_map_summary_and),
         dayNames = listOf(
@@ -122,15 +122,15 @@ private fun riskMapSummary(riskMap: HabitRiskMapData): AnnotatedString {
             stringResource(Res.string.risk_map_summary_period_night),
         ),
     )
-    val text = buildRiskMapSummary(riskMap, labels)
+    val text = buildRiskMapSummary(riskMap = riskMap, labels = labels)
     val highlightStyle = SpanStyle(
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
     )
     return buildAnnotatedString {
         append(text)
-        riskMapSummaryHighlightRanges(text, labels).forEach { range ->
-            addStyle(highlightStyle, range.first, range.last + 1)
+        riskMapSummaryHighlightRanges(text = text, labels = labels).forEach { range ->
+            addStyle(style = highlightStyle, start = range.first, end = range.last + 1)
         }
     }
 }

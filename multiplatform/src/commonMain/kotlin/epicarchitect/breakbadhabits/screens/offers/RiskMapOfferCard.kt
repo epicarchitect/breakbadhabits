@@ -27,15 +27,15 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-const val PREMIUM_OFFER_RISK_MAP_KEY = "risk_map"
+const val PremiumOfferRiskMapKey = "risk_map"
 
 private val PremiumOfferCooldown = 7.days
 
 @Composable
 fun rememberRiskMapCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(PREMIUM_OFFER_RISK_MAP_KEY)
-            .map { it ?: OfferInfo(PREMIUM_OFFER_RISK_MAP_KEY, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(PremiumOfferRiskMapKey)
+            .map { it ?: OfferInfo(id = PremiumOfferRiskMapKey, dismissTime = null) }
     }.collectAsState(initial = null)
     val premiumState by premiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
@@ -61,7 +61,7 @@ fun RiskMapOfferCard(
                 withContext(NonCancellable) {
                     AppDatabase.offerInfoDao.save(
                         OfferInfo(
-                            id = PREMIUM_OFFER_RISK_MAP_KEY,
+                            id = PremiumOfferRiskMapKey,
                             dismissTime = Clock.System.now(),
                         ),
                     )

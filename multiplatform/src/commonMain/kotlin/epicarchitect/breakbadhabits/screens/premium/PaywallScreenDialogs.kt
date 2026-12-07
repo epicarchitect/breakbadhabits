@@ -109,19 +109,6 @@ internal fun PaywallPurchaseErrorDialog(
     versionName: String,
     onDismiss: () -> Unit,
 ) {
-    PaywallAlertDialog(
-        title = stringResource(Res.string.paywall_purchase_error_title),
-        message = stringResource(failure.reason.messageResource()),
-        onDismiss = onDismiss,
-        details = { PaywallPurchaseErrorDetails(failure = failure, versionName = versionName) },
-    )
-}
-
-@Composable
-private fun PaywallPurchaseErrorDetails(
-    failure: PurchaseFailure,
-    versionName: String,
-) {
     val productLabel = stringResource(Res.string.paywall_purchase_error_product)
     val purchaseLabel = stringResource(Res.string.paywall_purchase_error_purchase_id)
     val orderLabel = stringResource(Res.string.paywall_purchase_error_order_id)
@@ -138,13 +125,20 @@ private fun PaywallPurchaseErrorDetails(
         failure.technicalMessage?.takeIf { it.isNotBlank() }?.let { add(technicalLabel to it) }
         versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
     }
-    PaywallTechnicalDetails(rows = rows.toImmutableList())
+    PaywallAlertDialog(
+        title = stringResource(Res.string.paywall_purchase_error_title),
+        message = stringResource(failure.reason.messageResource()),
+        onDismiss = onDismiss,
+        details = if (rows.isEmpty()) {
+            null
+        } else {
+            { PaywallTechnicalDetails(rows = rows.toImmutableList()) }
+        },
+    )
 }
 
 @Composable
 private fun PaywallTechnicalDetails(rows: ImmutableList<Pair<String, String>>) {
-    if (rows.isEmpty()) return
-
     var expanded by remember { mutableStateOf(false) }
     Column {
         TextButton(

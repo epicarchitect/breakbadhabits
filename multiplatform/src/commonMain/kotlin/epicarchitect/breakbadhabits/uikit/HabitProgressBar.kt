@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.habits.HABIT_GOAL_DAYS
+import epicarchitect.breakbadhabits.habits.HabitGoalDays
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.currentDay
@@ -40,25 +40,25 @@ fun HabitProgressBar(
     showDays: Boolean = true,
 ) {
     Column(modifier) {
-        HabitProgressHeader(
-            progress = progress,
-            showStageTitle = showStageTitle,
-            showStageNumber = showStageNumber,
-            showDays = showDays,
-        )
+        if (progress != null && (showStageTitle || showDays)) {
+            HabitProgressHeader(
+                progress = progress,
+                showStageTitle = showStageTitle,
+                showStageNumber = showStageNumber,
+                showDays = showDays,
+            )
+        }
         HabitProgressSegments(progress = progress)
     }
 }
 
 @Composable
 private fun HabitProgressHeader(
-    progress: HabitProgress?,
+    progress: HabitProgress,
     showStageTitle: Boolean,
     showStageNumber: Boolean,
     showDays: Boolean,
 ) {
-    if (progress == null || (!showStageTitle && !showDays)) return
-
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -67,7 +67,10 @@ private fun HabitProgressHeader(
         ) {
             if (showStageTitle) {
                 Text(
-                    text = HabitProgressStageTitle(progress, showStageNumber),
+                    text = HabitProgressStageTitle(
+                        progress = progress,
+                        showStageNumber = showStageNumber,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -76,7 +79,7 @@ private fun HabitProgressHeader(
                     text = stringResource(
                         Res.string.habit_progress_days,
                         progress.currentDay,
-                        HABIT_GOAL_DAYS,
+                        HabitGoalDays,
                     ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -134,7 +137,9 @@ private fun RowScope.HabitProgressSegment(
         Box(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(segmentProgress(progress, stage))
+                .fillMaxWidth(
+                    fraction = segmentProgress(progress = progress, stage = stage),
+                )
                 .background(MaterialTheme.colorScheme.primary),
         )
     }

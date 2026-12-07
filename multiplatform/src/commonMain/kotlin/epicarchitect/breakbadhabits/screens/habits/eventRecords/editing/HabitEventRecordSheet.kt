@@ -52,31 +52,33 @@ fun HabitEventRecordSheet(
     val state = rememberHabitEventRecordEditingState(
         eventRecordId = eventRecordId,
         habitId = habitId,
-    ) ?: return
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    val saveAction = rememberAsyncAction {
-        if (saveHabitEventRecord(state)) {
-            onDismiss()
-        }
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = {
-            if (!saveAction.isRunning) onDismiss()
-        },
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = null,
-    ) {
-        HabitEventRecordSheetContent(
-            state = state,
-            timeZone = AppTimeZone,
-            saveAction = saveAction,
-            onDismiss = onDismiss,
+    if (state != null) {
+        val sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+        val saveAction = rememberAsyncAction {
+            if (saveHabitEventRecord(state)) {
+                onDismiss()
+            }
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = {
+                if (!saveAction.isRunning) onDismiss()
+            },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandle = null,
+        ) {
+            HabitEventRecordSheetContent(
+                state = state,
+                timeZone = AppTimeZone,
+                saveAction = saveAction,
+                onDismiss = onDismiss,
+            )
+        }
     }
 }
 
@@ -125,7 +127,7 @@ internal fun HabitEventRecordSheetContent(
         )
         HabitEventNoteSection(
             state = state,
-            maxCommentLength = HabitsRules.MAX_EVENT_COMMENT_LENGTH,
+            maxCommentLength = HabitsRules.MaxEventCommentLength,
         )
         Spacer(Modifier.height(16.dp))
         HabitEventRecordDeleteSection(
@@ -143,10 +145,15 @@ private fun HabitEventDurationArea(
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
 
     Column {
-        HabitEventDurationSection(
-            state = state,
-            onCustomDurationClick = { showCustomDurationDialog = true },
-        )
+        if (
+            state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
+            isDurationAvailable(start = state.timeRange.start, now = Clock.System.now())
+        ) {
+            HabitEventDurationSection(
+                state = state,
+                onCustomDurationClick = { showCustomDurationDialog = true },
+            )
+        }
         if (showCustomDurationDialog) {
             HabitEventCustomDurationDialog(
                 start = state.timeRange.start,
@@ -212,7 +219,8 @@ internal fun HabitEventCustomDurationDialog(
             },
             onDismiss = onDismiss,
             onDone = {
-                when (val validation = validateCustomDuration(start, durationMinutes, now)) {
+                val validation = validateCustomDuration(start = start, durationMinutes = durationMinutes, now = now)
+                when (validation) {
                     CustomDurationValidation.Zero -> errorText = zeroError
                     CustomDurationValidation.Future -> errorText = futureError
                     is CustomDurationValidation.Valid -> onConfirm(validation.range)
@@ -233,7 +241,7 @@ internal fun validateCustomDuration(
     durationMinutes: Int,
     now: Instant,
 ): CustomDurationValidation {
-    val range = durationRange(start, durationMinutes.minutes)
+    val range = durationRange(start = start, duration = durationMinutes.minutes)
     return when {
         durationMinutes <= 0 -> CustomDurationValidation.Zero
         range.endInclusive > now -> CustomDurationValidation.Future

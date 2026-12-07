@@ -305,7 +305,7 @@ private fun PaywallProductsError(state: PaywallScreenState) {
             .padding(top = 8.dp),
         shape = MaterialTheme.shapes.large,
         color = scheme.onSurface.copy(alpha = 0.035f),
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.60f)),
+        border = BorderStroke(width = 1.dp, color = scheme.outlineVariant.copy(alpha = 0.60f)),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),

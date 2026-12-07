@@ -15,34 +15,34 @@ class HabitProgressTest {
     fun zeroDurationStartsResistanceStage() {
         val progress = habitProgress(Duration.ZERO)
 
-        assertEquals(0, progress.days)
-        assertEquals(HabitStage.RESISTANCE, progress.stage)
-        assertEquals(0f, progress.stageFraction)
+        assertEquals(expected = 0, actual = progress.days)
+        assertEquals(expected = HabitStage.RESISTANCE, actual = progress.stage)
+        assertEquals(expected = 0f, actual = progress.stageFraction)
         assertFalse(progress.isComplete)
     }
 
     @Test
     fun stageBoundariesUseNextStage() {
-        assertEquals(HabitStage.ADJUSTMENT, habitProgress(7.days).stage)
-        assertEquals(HabitStage.REWIRING, habitProgress(21.days).stage)
-        assertEquals(HabitStage.CONSOLIDATION, habitProgress(45.days).stage)
-        assertEquals(HabitStage.LIBERATION, habitProgress(69.days).stage)
+        assertEquals(expected = HabitStage.ADJUSTMENT, actual = habitProgress(7.days).stage)
+        assertEquals(expected = HabitStage.REWIRING, actual = habitProgress(21.days).stage)
+        assertEquals(expected = HabitStage.CONSOLIDATION, actual = habitProgress(45.days).stage)
+        assertEquals(expected = HabitStage.LIBERATION, actual = habitProgress(69.days).stage)
     }
 
     @Test
     fun stageFractionIsRelativeToStage() {
         val progress = habitProgress(7.days + 12.hours)
 
-        assertEquals(0.5f / 14f, progress.stageFraction, absoluteTolerance = 0.0001f)
+        assertEquals(expected = 0.5f / 14f, actual = progress.stageFraction, absoluteTolerance = 0.0001f)
     }
 
     @Test
     fun goalIsCompleteAtNinetyDays() {
         val progress = habitProgress(90.days)
 
-        assertEquals(90, progress.days)
-        assertEquals(HabitStage.LIBERATION, progress.stage)
-        assertEquals(1f, progress.stageFraction)
+        assertEquals(expected = 90, actual = progress.days)
+        assertEquals(expected = HabitStage.LIBERATION, actual = progress.stage)
+        assertEquals(expected = 1f, actual = progress.stageFraction)
         assertTrue(progress.isComplete)
     }
 
@@ -50,9 +50,9 @@ class HabitProgressTest {
     fun durationAboveGoalIsClamped() {
         val progress = habitProgress(120.days)
 
-        assertEquals(HABIT_GOAL_DAYS, progress.days)
-        assertEquals(HabitStage.LIBERATION, progress.stage)
-        assertEquals(1f, progress.stageFraction)
+        assertEquals(expected = HabitGoalDays, actual = progress.days)
+        assertEquals(expected = HabitStage.LIBERATION, actual = progress.stage)
+        assertEquals(expected = 1f, actual = progress.stageFraction)
         assertTrue(progress.isComplete)
     }
 
@@ -60,53 +60,53 @@ class HabitProgressTest {
     fun negativeDurationIsClampedToStart() {
         val progress = habitProgress((-1).days)
 
-        assertEquals(0, progress.days)
-        assertEquals(HabitStage.RESISTANCE, progress.stage)
-        assertEquals(0f, progress.stageFraction)
+        assertEquals(expected = 0, actual = progress.days)
+        assertEquals(expected = HabitStage.RESISTANCE, actual = progress.stage)
+        assertEquals(expected = 0f, actual = progress.stageFraction)
     }
 
     @Test
     fun currentDayStartsFromOne() {
-        assertEquals(1, habitProgress(Duration.ZERO).currentDay)
-        assertEquals(1, habitProgress(4.hours).currentDay)
-        assertEquals(2, habitProgress(1.days).currentDay)
+        assertEquals(expected = 1, actual = habitProgress(Duration.ZERO).currentDay)
+        assertEquals(expected = 1, actual = habitProgress(4.hours).currentDay)
+        assertEquals(expected = 2, actual = habitProgress(1.days).currentDay)
     }
 
     @Test
     fun currentDayIsClampedAtGoal() {
-        assertEquals(90, habitProgress(89.days).currentDay)
-        assertEquals(HABIT_GOAL_DAYS, habitProgress(90.days).currentDay)
-        assertEquals(HABIT_GOAL_DAYS, habitProgress(120.days).currentDay)
+        assertEquals(expected = 90, actual = habitProgress(89.days).currentDay)
+        assertEquals(expected = HabitGoalDays, actual = habitProgress(90.days).currentDay)
+        assertEquals(expected = HabitGoalDays, actual = habitProgress(120.days).currentDay)
     }
 
     @Test
     fun currentStageDayStartsFromOne() {
-        assertEquals(1, habitProgress(Duration.ZERO).currentStageDay)
-        assertEquals(7, habitProgress(6.days).currentStageDay)
-        assertEquals(1, habitProgress(7.days).currentStageDay)
-        assertEquals(1, habitProgress(21.days).currentStageDay)
-        assertEquals(14, habitProgress(34.days).currentStageDay)
+        assertEquals(expected = 1, actual = habitProgress(Duration.ZERO).currentStageDay)
+        assertEquals(expected = 7, actual = habitProgress(6.days).currentStageDay)
+        assertEquals(expected = 1, actual = habitProgress(7.days).currentStageDay)
+        assertEquals(expected = 1, actual = habitProgress(21.days).currentStageDay)
+        assertEquals(expected = 14, actual = habitProgress(34.days).currentStageDay)
     }
 
     @Test
     fun currentStageDayIsClampedAtStageEnd() {
-        assertEquals(21, habitProgress(89.days).currentStageDay)
-        assertEquals(24, habitProgress(68.days).currentStageDay)
+        assertEquals(expected = 21, actual = habitProgress(89.days).currentStageDay)
+        assertEquals(expected = 24, actual = habitProgress(68.days).currentStageDay)
     }
 
     @Test
     fun incompleteProgressUsesStageTitle() {
         assertEquals(
-            "habit_stage_liberation",
-            habitProgress(89.days).titleResource().key,
+            expected = "habit_stage_liberation",
+            actual = habitProgress(89.days).titleResource().key,
         )
     }
 
     @Test
     fun completedProgressUsesFreedomTitle() {
         assertEquals(
-            "habit_freedom",
-            habitProgress(90.days).titleResource().key,
+            expected = "habit_freedom",
+            actual = habitProgress(90.days).titleResource().key,
         )
     }
 }

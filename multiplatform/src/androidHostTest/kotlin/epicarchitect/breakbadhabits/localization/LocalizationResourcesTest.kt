@@ -1,6 +1,7 @@
 package epicarchitect.breakbadhabits.localization
 
 import org.w3c.dom.Element
+import org.w3c.dom.NodeList
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
@@ -24,9 +25,9 @@ class LocalizationResourcesTest {
             .sortedBy { it.name }
             .forEach { file ->
                 assertEquals(
-                    resourceKeys(file),
-                    resourceKeys(russian.resolve(file.name)),
-                    "Key mismatch in ${file.name}",
+                    expected = resourceKeys(file),
+                    actual = resourceKeys(russian.resolve(file.name)),
+                    message = "Key mismatch in ${file.name}",
                 )
             }
     }
@@ -45,9 +46,9 @@ class LocalizationResourcesTest {
 
                 en.forEach { (key, value) ->
                     assertEquals(
-                        placeholders(value),
-                        placeholders(ru.getValue(key)),
-                        "Placeholder mismatch in ${file.name}/$key",
+                        expected = placeholders(value),
+                        actual = placeholders(ru.getValue(key)),
+                        message = "Placeholder mismatch in ${file.name}/$key",
                     )
                 }
             }
@@ -67,13 +68,13 @@ class LocalizationResourcesTest {
 
                 en.forEach { (key, categories) ->
                     assertEquals(
-                        setOf("one", "other"),
-                        categories,
-                        "English plural categories in ${file.name}/$key",
+                        expected = setOf("one", "other"),
+                        actual = categories,
+                        message = "English plural categories in ${file.name}/$key",
                     )
                     assertTrue(
-                        setOf("one", "few", "many", "other") == ru.getValue(key),
-                        "Russian plural categories in ${file.name}/$key",
+                        actual = setOf("one", "few", "many", "other") == ru.getValue(key),
+                        message = "Russian plural categories in ${file.name}/$key",
                     )
                 }
             }
@@ -126,5 +127,5 @@ class LocalizationResourcesTest {
         .newDocumentBuilder()
         .parse(file)
 
-    private fun org.w3c.dom.NodeList.asSequence() = (0 until length).asSequence().map { item(it) }
+    private fun NodeList.asSequence() = (0 until length).asSequence().map { item(it) }
 }

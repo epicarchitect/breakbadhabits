@@ -7,9 +7,9 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-internal const val BACKUP_FORMAT = "breakbadhabits.backup"
-internal const val BACKUP_FORMAT_VERSION = 1
-internal const val MAX_BACKUP_BYTES = 20 * 1024 * 1024
+internal const val BackupFormat = "breakbadhabits.backup"
+internal const val BackupFormatVersion = 1
+internal const val MaxBackupBytes = 20 * 1024 * 1024
 
 internal class BackupTooLargeException : Exception()
 

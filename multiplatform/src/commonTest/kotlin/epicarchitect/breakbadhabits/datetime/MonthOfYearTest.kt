@@ -11,60 +11,61 @@ class MonthOfYearTest {
     @Test
     fun nextAndPreviousCrossYearBoundary() {
         assertEquals(
-            MonthOfYear(2026, Month.JANUARY),
-            MonthOfYear(2025, Month.DECEMBER).next(),
+            expected = MonthOfYear(year = 2026, month = Month.JANUARY),
+            actual = MonthOfYear(year = 2025, month = Month.DECEMBER).next(),
         )
         assertEquals(
-            MonthOfYear(2024, Month.DECEMBER),
-            MonthOfYear(2026, Month.JANUARY).addMonths(-13),
+            expected = MonthOfYear(year = 2024, month = Month.DECEMBER),
+            actual = MonthOfYear(year = 2026, month = Month.JANUARY).addMonths(-13),
         )
     }
 
     @Test
     fun countsMonthsStrictlyBetweenRange() {
         assertEquals(
-            2,
-            (MonthOfYear(2025, Month.JANUARY)..MonthOfYear(2025, Month.APRIL))
+            expected = 2,
+            actual = (MonthOfYear(year = 2025, month = Month.JANUARY)..MonthOfYear(year = 2025, month = Month.APRIL))
                 .countMountsBetween(),
         )
+        val startMonth = MonthOfYear(year = 2025, month = Month.DECEMBER)
+        val endMonth = MonthOfYear(year = 2026, month = Month.FEBRUARY)
         assertEquals(
-            1,
-            (MonthOfYear(2025, Month.DECEMBER)..MonthOfYear(2026, Month.FEBRUARY))
-                .countMountsBetween(),
+            expected = 1,
+            actual = (startMonth..endMonth).countMountsBetween(),
         )
         assertEquals(
-            0,
-            (MonthOfYear(2025, Month.JANUARY)..MonthOfYear(2025, Month.JANUARY))
+            expected = 0,
+            actual = (MonthOfYear(year = 2025, month = Month.JANUARY)..MonthOfYear(year = 2025, month = Month.JANUARY))
                 .countMountsBetween(),
         )
     }
 
     @Test
     fun monthsBetweenRespectsRangeDirection() {
-        val ascending = MonthOfYear(2025, Month.JANUARY)..MonthOfYear(2025, Month.APRIL)
-        val descending = MonthOfYear(2025, Month.APRIL)..MonthOfYear(2025, Month.JANUARY)
+        val ascending = MonthOfYear(year = 2025, month = Month.JANUARY)..MonthOfYear(year = 2025, month = Month.APRIL)
+        val descending = MonthOfYear(year = 2025, month = Month.APRIL)..MonthOfYear(year = 2025, month = Month.JANUARY)
 
         assertEquals(
-            listOf(
-                MonthOfYear(2025, Month.FEBRUARY),
-                MonthOfYear(2025, Month.MARCH),
+            expected = listOf(
+                MonthOfYear(year = 2025, month = Month.FEBRUARY),
+                MonthOfYear(year = 2025, month = Month.MARCH),
             ),
-            ascending.mountsBetween(),
+            actual = ascending.mountsBetween(),
         )
         assertEquals(
-            listOf(
-                MonthOfYear(2025, Month.MARCH),
-                MonthOfYear(2025, Month.FEBRUARY),
+            expected = listOf(
+                MonthOfYear(year = 2025, month = Month.MARCH),
+                MonthOfYear(year = 2025, month = Month.FEBRUARY),
             ),
-            descending.mountsBetween(),
+            actual = descending.mountsBetween(),
         )
     }
 
     @Test
     fun instantUsesProvidedTimeZone() {
         assertEquals(
-            MonthOfYear(1970, Month.JANUARY),
-            Instant.fromEpochSeconds(0).monthOfYear(TimeZone.UTC),
+            expected = MonthOfYear(year = 1970, month = Month.JANUARY),
+            actual = Instant.fromEpochSeconds(0).monthOfYear(TimeZone.UTC),
         )
     }
 }

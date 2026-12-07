@@ -39,8 +39,8 @@ private fun HabitEditingScreenCreateEventPreview() {
         val state = remember {
             HabitEditingScreenState(initialHabit = null).apply {
                 habitName = "Smoking"
-                lastEventDate = LocalDate(2026, 11, 28)
-                lastEventTime = LocalTime(16, 16)
+                lastEventDate = LocalDate(year = 2026, month = 11, day = 28)
+                lastEventTime = LocalTime(hour = 16, minute = 16)
             }
         }
         HabitEditingScreenContent(
@@ -82,10 +82,10 @@ private fun HabitTemplatesDialogPreview() {
     PreviewTheme {
         HabitTemplatesDialog(
             templates = persistentListOf(
-                HabitTemplate(0, "Smoking"),
-                HabitTemplate(23, "Energy drinks"),
-                HabitTemplate(25, "Scrolling"),
-                HabitTemplate(12, "Sweets"),
+                HabitTemplate(iconId = 0, title = "Smoking"),
+                HabitTemplate(iconId = 23, title = "Energy drinks"),
+                HabitTemplate(iconId = 25, title = "Scrolling"),
+                HabitTemplate(iconId = 12, title = "Sweets"),
             ),
             onDismiss = {},
             onApply = {},

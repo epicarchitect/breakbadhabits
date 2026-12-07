@@ -23,7 +23,10 @@ actual fun LocalDate.formatted(): String {
 }
 
 actual fun LocalTime.formatted(): String {
-    val dateTime = LocalDateTime(LocalDate(2000, 1, 1), this)
+    val dateTime = LocalDateTime(
+        date = LocalDate(year = 2000, month = 1, day = 1),
+        time = this,
+    )
     val seconds = dateTime
         .toInstant(AppTimeZone)
         .toEpochMilliseconds() / 1000.0

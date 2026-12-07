@@ -3,6 +3,7 @@ package epicarchitect.breakbadhabits.uikit
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,7 +65,7 @@ fun DatePickerDialog(
             TextButton(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
             ) {
                 Text(text = stringResource(Res.string.cancel))
@@ -75,8 +76,10 @@ fun DatePickerDialog(
     }
 }
 
-private fun LocalDate.toUtcEpochMillis() =
-    LocalDateTime(this, LocalTime(0, 0)).toInstant(UtcOffset.ZERO).toEpochMilliseconds()
+private fun LocalDate.toUtcEpochMillis() = LocalDateTime(
+    date = this,
+    time = LocalTime(hour = 0, minute = 0),
+).toInstant(UtcOffset.ZERO).toEpochMilliseconds()
 
 private fun utcDateFromEpochMillis(epochMilliseconds: Long) =
     Instant.fromEpochMilliseconds(epochMilliseconds).toLocalDateTime(TimeZone.UTC).date
@@ -90,7 +93,7 @@ private fun DatePickerDialogPreview() {
             onDismiss = {},
             onConfirm = {},
             isSelectableDate = { true },
-            timeZone = kotlinx.datetime.TimeZone.currentSystemDefault(),
+            timeZone = TimeZone.currentSystemDefault(),
             modifier = Modifier,
         )
     }

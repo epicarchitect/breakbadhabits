@@ -8,8 +8,8 @@ class HabitOrderingTest {
     @Test
     fun usesSavedOrderAndKeepsUnknownItemsAtEnd() {
         assertEquals(
-            listOf("c", "a", "b"),
-            listOf("a", "b", "c").orderedBy(
+            expected = listOf("c", "a", "b"),
+            actual = listOf("a", "b", "c").orderedBy(
                 habitOrder = listOf("c", "a"),
                 id = { it },
             ),
@@ -19,8 +19,8 @@ class HabitOrderingTest {
     @Test
     fun emptyOrderKeepsOriginalOrder() {
         assertEquals(
-            listOf("a", "b", "c"),
-            listOf("a", "b", "c").orderedBy(
+            expected = listOf("a", "b", "c"),
+            actual = listOf("a", "b", "c").orderedBy(
                 habitOrder = emptyList(),
                 id = { it },
             ),

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -46,7 +47,7 @@ internal class DashboardHabitOrderState(
         val toIndex = habits.indexOfFirst { it.habit.id.toString() == toKey }
         if (fromIndex >= 0 && toIndex >= 0) {
             habits = habits.toMutableList().apply {
-                add(toIndex, removeAt(fromIndex))
+                add(index = toIndex, element = removeAt(fromIndex))
             }
         }
     }
@@ -72,10 +73,10 @@ internal class DashboardHabitOrderState(
 @Composable
 internal fun rememberDashboardHabitOrderState(
     baseHabits: ImmutableList<HabitWithLastEvent>,
-    coroutineScope: CoroutineScope,
     settings: AppSettings,
 ): DashboardHabitOrderState {
     val hapticFeedback = LocalHapticFeedback.current
+    val coroutineScope = rememberCoroutineScope()
     val latestSettings = rememberUpdatedState(settings)
     val state = remember(coroutineScope, hapticFeedback) {
         DashboardHabitOrderState(

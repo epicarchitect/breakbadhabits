@@ -38,10 +38,10 @@ class HabitEventRecordEditingStateTest {
             initialRecord = null,
         )
 
-        assertEquals(state.timeRange, restored.timeRange)
-        assertEquals(7, restored.eventCount)
-        assertEquals("draft", restored.comment)
-        assertEquals(habit, restored.habit)
+        assertEquals(expected = state.timeRange, actual = restored.timeRange)
+        assertEquals(expected = 7, actual = restored.eventCount)
+        assertEquals(expected = "draft", actual = restored.comment)
+        assertEquals(expected = habit, actual = restored.habit)
         assertNull(restored.initialRecord)
     }
 
@@ -71,10 +71,10 @@ class HabitEventRecordEditingStateTest {
             initialRecord = record,
         )
 
-        assertEquals(state.timeRange, restored.timeRange)
-        assertEquals(3, restored.eventCount)
-        assertEquals("edited", restored.comment)
-        assertEquals(record, restored.initialRecord)
+        assertEquals(expected = state.timeRange, actual = restored.timeRange)
+        assertEquals(expected = 3, actual = restored.eventCount)
+        assertEquals(expected = "edited", actual = restored.comment)
+        assertEquals(expected = record, actual = restored.initialRecord)
     }
 
     @Test
@@ -88,8 +88,8 @@ class HabitEventRecordEditingStateTest {
         val savedValues = state.toSavedValues()
 
         assertEquals(
-            listOf(start.toEpochMilliseconds(), end.toEpochMilliseconds(), 1, ""),
-            savedValues,
+            expected = listOf(start.toEpochMilliseconds(), end.toEpochMilliseconds(), 1, ""),
+            actual = savedValues,
         )
     }
 }

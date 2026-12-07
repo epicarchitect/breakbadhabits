@@ -29,16 +29,16 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
-private const val DAYS_ACCURACY_ORDER = 1
-private const val HOURS_ACCURACY_ORDER = 2
-private const val MINUTES_ACCURACY_ORDER = 3
-private const val SECONDS_ACCURACY_ORDER = 4
+private const val DaysAccuracyOrder = 1
+private const val HoursAccuracyOrder = 2
+private const val MinutesAccuracyOrder = 3
+private const val SecondsAccuracyOrder = 4
 
 enum class Accuracy(val order: Int) {
-    DAYS(DAYS_ACCURACY_ORDER),
-    HOURS(HOURS_ACCURACY_ORDER),
-    MINUTES(MINUTES_ACCURACY_ORDER),
-    SECONDS(SECONDS_ACCURACY_ORDER),
+    DAYS(DaysAccuracyOrder),
+    HOURS(HoursAccuracyOrder),
+    MINUTES(MinutesAccuracyOrder),
+    SECONDS(SecondsAccuracyOrder),
 }
 
 internal enum class DurationPartUnit {
@@ -163,7 +163,7 @@ private fun shouldShowSeconds(
     hoursVisible: Boolean,
     minutesVisible: Boolean,
     accuracy: Accuracy,
-) = (!daysVisible && !hoursVisible && !minutesVisible) || accuracy.order >= SECONDS_ACCURACY_ORDER
+) = (!daysVisible && !hoursVisible && !minutesVisible) || accuracy.order >= SecondsAccuracyOrder
 
 @Preview(widthDp = 260, heightDp = 120, name = "Duration")
 @Composable

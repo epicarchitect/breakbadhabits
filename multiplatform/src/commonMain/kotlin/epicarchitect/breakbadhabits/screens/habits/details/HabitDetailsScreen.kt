@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,6 +42,7 @@ import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import kotlin.uuid.Uuid
 
 @Composable
@@ -52,35 +50,37 @@ fun HabitDetailsScreen(
     habitId: Uuid,
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberHabitDetailsScreenState(habitId) ?: return
+    val state = rememberHabitDetailsScreenState(habitId)
     val navBackStack = LocalNavBackStack.current
     var showCreation by rememberSaveable { mutableStateOf(false) }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-    ) {
-        if (state.habitEventRecords.isEmpty()) {
-            HabitDetailsEmptyContent(
-                state = state,
-                onBack = { navBackStack.removeLastOrNull() },
-                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
-                onRecordSlip = { showCreation = true },
-            )
-        } else {
-            HabitDetailsRecordsContent(
-                state = state,
-                onBack = { navBackStack.removeLastOrNull() },
-                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
-                onRecordSlip = { showCreation = true },
-                onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
-            )
-        }
-        if (showCreation) {
-            HabitEventRecordSheet(
-                habitId = habitId,
-                eventRecordId = null,
-                onDismiss = { showCreation = false },
-            )
+    if (state != null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+        ) {
+            if (state.habitEventRecords.isEmpty()) {
+                HabitDetailsEmptyContent(
+                    state = state,
+                    onBack = { navBackStack.removeLastOrNull() },
+                    onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                    onRecordSlip = { showCreation = true },
+                )
+            } else {
+                HabitDetailsRecordsContent(
+                    state = state,
+                    onBack = { navBackStack.removeLastOrNull() },
+                    onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                    onRecordSlip = { showCreation = true },
+                    onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
+                )
+            }
+            if (showCreation) {
+                HabitEventRecordSheet(
+                    habitId = habitId,
+                    eventRecordId = null,
+                    onDismiss = { showCreation = false },
+                )
+            }
         }
     }
 }
@@ -123,9 +123,7 @@ private fun HabitDetailsRecordsContent(
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
     val listState = rememberLazyListState()
 
     LazyColumn(
@@ -194,12 +192,15 @@ private fun HabitDetailsRecordsBody(
             Spacer(Modifier.height(12.dp))
 
             if (premiumLoaded) {
-                HabitDetailsRiskMapSection(
-                    riskMap = state.riskMap,
-                    isPremium = isPremium,
-                    offerCanBeShown = riskMapCanBeShown,
-                    onOpenPaywall = onOpenPaywall,
-                )
+                val riskMap = state.riskMap
+                if (riskMap != null) {
+                    HabitDetailsRiskMapSection(
+                        riskMap = riskMap,
+                        isPremium = isPremium,
+                        offerCanBeShown = riskMapCanBeShown,
+                        onOpenPaywall = onOpenPaywall,
+                    )
+                }
                 if (state.abstinenceHistogramValues.size > 2) {
                     HabitDetailsHistogramSection(
                         state = state,
@@ -217,13 +218,11 @@ private fun HabitDetailsRecordsBody(
 
 @Composable
 private fun ColumnScope.HabitDetailsRiskMapSection(
-    riskMap: HabitRiskMapData?,
+    riskMap: HabitRiskMapData,
     isPremium: Boolean,
     offerCanBeShown: Boolean,
     onOpenPaywall: () -> Unit,
 ) {
-    if (riskMap == null) return
-
     if (isPremium) {
         HabitDetailsRiskMapCard(
             modifier = Modifier

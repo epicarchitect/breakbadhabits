@@ -174,7 +174,10 @@ private fun HistogramChart(
             state = listState,
             reverseLayout = true,
             contentPadding = PaddingValues(horizontal = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(HistogramBarGap, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(
+                space = HistogramBarGap,
+                alignment = Alignment.End,
+            ),
             verticalAlignment = Alignment.Bottom,
         ) {
             items(count = values.size) { index ->
@@ -222,8 +225,8 @@ private fun HistogramBar(
     showLabel: Boolean,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val ratio = (value / maxValue).coerceIn(0f, 1f)
-    val barHeight = maxOf(2.dp, HistogramBarMaxHeight * ratio)
+    val ratio = (value / maxValue).coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val barHeight = maxOf(a = 2.dp, b = HistogramBarMaxHeight * ratio)
     val label = value.toInt().seconds.formatted(Accuracy.HOURS)
     val labelColor = if (isCurrent || isRecord) {
         colorScheme.primary
@@ -251,14 +254,15 @@ private fun HistogramBar(
                 .then(histogramBarBorder(isRecord = isRecord, colors = colorScheme)),
         )
 
-        HistogramBarLabels(
-            label = label,
-            isCurrent = isCurrent,
-            isRecord = isRecord,
-            showLabel = showLabel,
-            barHeight = barHeight,
-            labelColor = labelColor,
-        )
+        if (showLabel) {
+            HistogramBarLabels(
+                label = label,
+                isCurrent = isCurrent,
+                isRecord = isRecord,
+                barHeight = barHeight,
+                labelColor = labelColor,
+            )
+        }
     }
 }
 
@@ -304,27 +308,24 @@ private fun BoxScope.HistogramBarLabels(
     label: String,
     isCurrent: Boolean,
     isRecord: Boolean,
-    showLabel: Boolean,
     barHeight: Dp,
     labelColor: Color,
 ) {
-    if (showLabel) {
-        Text(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .offset(y = -(barHeight + 4.dp)),
-            text = if (isRecord) "$label ★" else label,
-            color = labelColor,
-            fontSize = 9.sp,
-            fontWeight = if (isCurrent || isRecord) FontWeight.Medium else FontWeight.Normal,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Visible,
-            textAlign = TextAlign.Center,
-        )
-    }
+    Text(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .offset(y = -(barHeight + 4.dp)),
+        text = if (isRecord) "$label ★" else label,
+        color = labelColor,
+        fontSize = 9.sp,
+        fontWeight = if (isCurrent || isRecord) FontWeight.Medium else FontWeight.Normal,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Visible,
+        textAlign = TextAlign.Center,
+    )
 
-    if (isCurrent && showLabel) {
+    if (isCurrent) {
         Text(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

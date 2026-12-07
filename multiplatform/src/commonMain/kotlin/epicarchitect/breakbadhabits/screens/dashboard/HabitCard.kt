@@ -99,7 +99,11 @@ private fun HabitCardContent(
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
     val textMeasurer = rememberTextMeasurer()
-    val timerSlotMinHeight = remember(density, typography, textMeasurer) {
+    val timerSlotMinHeight = remember(
+        density,
+        typography,
+        textMeasurer,
+    ) {
         with(density) {
             val headlineHeight = textMeasurer.measure(
                 text = AnnotatedString("00d"),

@@ -1,5 +1,7 @@
 package epicarchitect.breakbadhabits.export
 
+import android.content.Context
+import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,12 +31,12 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
                 withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver
                         .openInputStream(uri)
-                        ?.use { readLimited(it, MAX_BACKUP_BYTES) }
+                        ?.use { readLimited(input = it, limit = MaxBackupBytes) }
                         ?: return@withContext BackupResult.Failed(BackupFailure.InvalidFile)
 
                     decodeBackup(
                         text = bytes.decodeToString(),
-                        fileName = displayName(context, uri),
+                        fileName = displayName(context = context, uri = uri),
                     )
                 }
             }.getOrElse {
@@ -52,8 +54,8 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
 }
 
 private fun displayName(
-    context: android.content.Context,
-    uri: android.net.Uri,
+    context: Context,
+    uri: Uri,
 ): String {
     val name = runCatching {
         context.contentResolver.query(
@@ -76,7 +78,7 @@ private fun readLimited(
     input: InputStream,
     limit: Int,
 ): ByteArray? {
-    val output = ByteArrayOutputStream(minOf(limit, 8192))
+    val output = ByteArrayOutputStream(minOf(a = limit, b = 8192))
     val buffer = ByteArray(8192)
     var total = 0
 

@@ -128,9 +128,7 @@ dependencies {
 }
 
 configurations.configureEach {
-    if (name.endsWith("ReleaseRuntimeClasspath") ||
-        name.endsWith("ReleaseCompileClasspath")
-    ) {
+    if (name.endsWith("ReleaseRuntimeClasspath") || name.endsWith("ReleaseCompileClasspath")) {
         exclude(group = "org.jetbrains.compose.ui", module = "ui-tooling")
     }
 

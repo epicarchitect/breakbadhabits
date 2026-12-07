@@ -2,6 +2,7 @@
 
 package epicarchitect.breakbadhabits.screens.habits.editing
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
@@ -90,31 +93,33 @@ import kotlin.uuid.Uuid
 
 @Composable
 fun HabitEditingScreen(habitId: Uuid?) {
-    val state = rememberHabitEditingScreenState(habitId) ?: return
-    val navBackStack = LocalNavBackStack.current
-    var showDeletion by remember { mutableStateOf(false) }
-    val editingHabitId = state.initialHabit?.id
-    val saveAction = rememberHabitEditingSaveAction(
-        state = state,
-        onSave = { navBackStack.removeLastOrNull() },
-    )
-    if (showDeletion && editingHabitId != null) {
-        HabitDeletionDialog(
-            habitId = editingHabitId,
-            onDismiss = { showDeletion = false },
-            onDelete = {
-                while (navBackStack.size > 1) navBackStack.removeLastOrNull()
-            },
+    val state = rememberHabitEditingScreenState(habitId)
+    if (state != null) {
+        val navBackStack = LocalNavBackStack.current
+        var showDeletion by remember { mutableStateOf(false) }
+        val editingHabitId = state.initialHabit?.id
+        val saveAction = rememberHabitEditingSaveAction(
+            state = state,
+            onSave = { navBackStack.removeLastOrNull() },
+        )
+        if (showDeletion && editingHabitId != null) {
+            HabitDeletionDialog(
+                habitId = editingHabitId,
+                onDismiss = { showDeletion = false },
+                onDelete = {
+                    while (navBackStack.size > 1) navBackStack.removeLastOrNull()
+                },
+            )
+        }
+
+        HabitEditingScreenContent(
+            state = state,
+            isNew = habitId == null,
+            saveAction = saveAction,
+            onBack = { navBackStack.removeLastOrNull() },
+            onDelete = { showDeletion = true },
         )
     }
-
-    HabitEditingScreenContent(
-        state = state,
-        isNew = habitId == null,
-        saveAction = saveAction,
-        onBack = { navBackStack.removeLastOrNull() },
-        onDelete = { showDeletion = true },
-    )
 }
 
 @Composable
@@ -263,7 +268,7 @@ private fun HabitEditingBottomBar(
                     text = stringResource(Res.string.habit_editing_name_required),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(6.dp))
             }
@@ -279,18 +284,18 @@ private fun HabitEditingBottomBar(
 
 @Composable
 private fun habitTemplates(): List<HabitTemplate> = listOf(
-    HabitTemplate(0, stringResource(Res.string.habit_template_smoking)),
-    HabitTemplate(6, stringResource(Res.string.habit_template_alcohol)),
-    HabitTemplate(8, stringResource(Res.string.habit_template_coffee)),
-    HabitTemplate(12, stringResource(Res.string.habit_template_sweets)),
-    HabitTemplate(26, stringResource(Res.string.habit_template_fastfood)),
-    HabitTemplate(1, stringResource(Res.string.habit_template_phone)),
-    HabitTemplate(9, stringResource(Res.string.habit_template_social)),
-    HabitTemplate(20, stringResource(Res.string.habit_template_games)),
-    HabitTemplate(25, stringResource(Res.string.habit_template_scrolling)),
-    HabitTemplate(3, stringResource(Res.string.habit_template_shopping)),
-    HabitTemplate(5, stringResource(Res.string.habit_template_night_eating)),
-    HabitTemplate(23, stringResource(Res.string.habit_template_energy_drinks)),
+    HabitTemplate(iconId = 0, title = stringResource(Res.string.habit_template_smoking)),
+    HabitTemplate(iconId = 6, title = stringResource(Res.string.habit_template_alcohol)),
+    HabitTemplate(iconId = 8, title = stringResource(Res.string.habit_template_coffee)),
+    HabitTemplate(iconId = 12, title = stringResource(Res.string.habit_template_sweets)),
+    HabitTemplate(iconId = 26, title = stringResource(Res.string.habit_template_fastfood)),
+    HabitTemplate(iconId = 1, title = stringResource(Res.string.habit_template_phone)),
+    HabitTemplate(iconId = 9, title = stringResource(Res.string.habit_template_social)),
+    HabitTemplate(iconId = 20, title = stringResource(Res.string.habit_template_games)),
+    HabitTemplate(iconId = 25, title = stringResource(Res.string.habit_template_scrolling)),
+    HabitTemplate(iconId = 3, title = stringResource(Res.string.habit_template_shopping)),
+    HabitTemplate(iconId = 5, title = stringResource(Res.string.habit_template_night_eating)),
+    HabitTemplate(iconId = 23, title = stringResource(Res.string.habit_template_energy_drinks)),
 )
 
 @Composable
@@ -302,7 +307,7 @@ private fun rememberHabitEditingSaveAction(
         state.habitNameError = checkHabitNewName(
             newName = state.habitName,
             initialName = state.initialHabit?.name,
-            maxLength = HabitsRules.MAX_HABIT_NAME_LENGTH,
+            maxLength = HabitsRules.MaxHabitNameLength,
             nameIsExists = { AppDatabase.habitsDao.countWithName(it) > 0L },
         )
         if (state.habitNameError != null) {
@@ -310,7 +315,9 @@ private fun rememberHabitEditingSaveAction(
         }
         val now = Clock.System.now()
         val eventTime = state.resolveLastEventTime(now)
-        state.lastEventError = eventTime?.let { checkHabitEventRecordTimeRange(it..it, now) }
+        state.lastEventError = eventTime?.let {
+            checkHabitEventRecordTimeRange(timeRange = it..it, currentTime = now)
+        }
         if (state.lastEventError != null) {
             return@rememberAsyncAction
         }
@@ -345,8 +352,8 @@ private fun rememberHabitEditingSaveAction(
 private fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant? = lastEventDate?.let { date ->
     val nowDateTime = now.toLocalDateTime(AppTimeZone)
     val time = lastEventTime
-        ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(23, 59)
-    LocalDateTime(date, time).toInstant(AppTimeZone)
+        ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(hour = 23, minute = 59)
+    LocalDateTime(date = date, time = time).toInstant(AppTimeZone)
 }
 
 @Composable
@@ -481,7 +488,7 @@ private fun TemplateCard(
         } else {
             MaterialTheme.colorScheme.surfaceContainerLowest
         },
-        border = androidx.compose.foundation.BorderStroke(
+        border = BorderStroke(
             width = 1.dp,
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
@@ -506,7 +513,7 @@ private fun TemplateCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

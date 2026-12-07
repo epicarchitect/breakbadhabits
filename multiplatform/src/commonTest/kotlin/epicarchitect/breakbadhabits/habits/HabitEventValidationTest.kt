@@ -12,8 +12,8 @@ class HabitEventValidationTest {
     @Test
     fun timeRangeCannotEndInFuture() {
         assertEquals(
-            HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
-            checkHabitEventRecordTimeRange(
+            expected = HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
+            actual = checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(900)..Instant.fromEpochSeconds(1_001),
                 currentTime = currentTime,
             ),
@@ -33,8 +33,8 @@ class HabitEventValidationTest {
     @Test
     fun timeRangeCannotStartInFuture() {
         assertEquals(
-            HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
-            checkHabitEventRecordTimeRange(
+            expected = HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
+            actual = checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(1_001)..Instant.fromEpochSeconds(1_001),
                 currentTime = currentTime,
             ),

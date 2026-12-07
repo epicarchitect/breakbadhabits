@@ -29,7 +29,7 @@ class AsyncActionTest {
         action.invoke()
 
         assertTrue(action.isRunning)
-        assertEquals(1, calls)
+        assertEquals(expected = 1, actual = calls)
 
         gate.complete(Unit)
         assertFalse(action.isRunning)
@@ -50,7 +50,7 @@ class AsyncActionTest {
         action.invoke()
         action.invoke()
 
-        assertEquals(2, calls)
+        assertEquals(expected = 2, actual = calls)
         assertFalse(action.isRunning)
         scope.cancel()
     }
@@ -69,7 +69,7 @@ class AsyncActionTest {
         action.invoke()
 
         assertFalse(action.isRunning)
-        assertEquals(1, errors.size)
+        assertEquals(expected = 1, actual = errors.size)
         assertTrue(errors.single() is IllegalStateException)
         scope.cancel()
     }

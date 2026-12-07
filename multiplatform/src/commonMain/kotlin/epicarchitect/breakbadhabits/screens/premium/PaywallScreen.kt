@@ -51,16 +51,15 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
         ) {
             CircularProgressIndicator()
         }
-        return
+    } else {
+        PaywallScreenContent(
+            state = state,
+            isPremium = isPremium,
+            platform = AppBuildConfig.platform,
+            onClose = { navBackStack.removeLastOrNull() },
+            modifier = modifier,
+        )
     }
-
-    PaywallScreenContent(
-        state = state,
-        isPremium = isPremium,
-        platform = AppBuildConfig.platform,
-        onClose = { navBackStack.removeLastOrNull() },
-        modifier = modifier,
-    )
 }
 
 @Composable
@@ -72,6 +71,56 @@ internal fun PaywallScreenContent(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val contentAlpha = rememberPaywallContentAlpha(
+        isPremium = isPremium,
+        restoreFlowActive = state.restoreFlowActive,
+        onClose = onClose,
+    )
+
+    if (isPremium && !state.restoreFlowActive) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(scheme.background),
+        )
+    } else {
+        PaywallScreenBody(
+            state = state,
+            platform = platform,
+            contentAlpha = contentAlpha,
+            onClose = onClose,
+            modifier = modifier,
+        )
+        state.restoreOutcome?.let { outcome ->
+            PaywallRestoreResultDialog(
+                outcome = outcome,
+                onDismiss = state::dismissRestoreOutcome,
+            )
+        }
+        (state.actionState as? PaywallActionState.Failed)?.let { failed ->
+            PaywallPurchaseErrorDialog(
+                failure = failed.failure,
+                versionName = AppBuildConfig.versionName,
+                onDismiss = state::dismissPurchaseError,
+            )
+        }
+        if (state.purchasePendingDialogVisible) {
+            PaywallAlertDialog(
+                title = stringResource(Res.string.paywall_purchase_pending_title),
+                message = stringResource(Res.string.paywall_purchase_pending_message),
+                onDismiss = state::dismissPurchasePending,
+                details = null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberPaywallContentAlpha(
+    isPremium: Boolean,
+    restoreFlowActive: Boolean,
+    onClose: () -> Unit,
+): Float {
     val inspectionMode = LocalInspectionMode.current
     var contentVisible by remember { mutableStateOf(inspectionMode) }
     val contentAlpha by animateFloatAsState(
@@ -88,52 +137,11 @@ internal fun PaywallScreenContent(
         contentVisible = true
     }
 
-    LaunchedEffect(isPremium, state.restoreFlowActive) {
-        if (isPremium && !state.restoreFlowActive) currentOnClose()
+    LaunchedEffect(isPremium, restoreFlowActive) {
+        if (isPremium && !restoreFlowActive) currentOnClose()
     }
 
-    if (isPremium && !state.restoreFlowActive) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(scheme.background),
-        )
-        return
-    }
-
-    PaywallScreenBody(
-        state = state,
-        platform = platform,
-        contentAlpha = contentAlpha,
-        onClose = onClose,
-        modifier = modifier,
-    )
-    PaywallDialogs(state)
-}
-
-@Composable
-private fun PaywallDialogs(state: PaywallScreenState) {
-    state.restoreOutcome?.let { outcome ->
-        PaywallRestoreResultDialog(
-            outcome = outcome,
-            onDismiss = state::dismissRestoreOutcome,
-        )
-    }
-    (state.actionState as? PaywallActionState.Failed)?.let { failed ->
-        PaywallPurchaseErrorDialog(
-            failure = failed.failure,
-            versionName = AppBuildConfig.versionName,
-            onDismiss = state::dismissPurchaseError,
-        )
-    }
-    if (state.purchasePendingDialogVisible) {
-        PaywallAlertDialog(
-            title = stringResource(Res.string.paywall_purchase_pending_title),
-            message = stringResource(Res.string.paywall_purchase_pending_message),
-            onDismiss = state::dismissPurchasePending,
-            details = null,
-        )
-    }
+    return contentAlpha
 }
 
 internal fun PaywallActionState.isInProgress() =

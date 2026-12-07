@@ -66,8 +66,8 @@ internal fun SkeletonBlock(
                 val startX = -bandWidth + progress * (size.width + bandWidth * 2f)
                 val brush = Brush.linearGradient(
                     colors = listOf(base, highlight, base),
-                    start = Offset(startX, 0f),
-                    end = Offset(startX + bandWidth, 0f),
+                    start = Offset(x = startX, y = 0f),
+                    end = Offset(x = startX + bandWidth, y = 0f),
                 )
                 onDrawBehind {
                     drawRect(brush)

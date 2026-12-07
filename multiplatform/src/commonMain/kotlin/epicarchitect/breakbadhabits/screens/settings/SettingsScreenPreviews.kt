@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.export.BackupResult
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 
 @Preview(widthDp = 360, heightDp = 440, name = "Settings rows")
@@ -90,43 +89,5 @@ private fun SettingsPreviewContent() {
                 },
             )
         }
-    }
-}
-
-@Preview(widthDp = 360, heightDp = 300, name = "DeleteAllDataDialog")
-@Composable
-private fun DeleteAllDataDialogPreview() {
-    PreviewTheme {
-        DeleteAllDataDialog(
-            deleting = false,
-            onDismiss = {},
-            onConfirm = {},
-        )
-    }
-}
-
-@Preview(widthDp = 360, heightDp = 480, name = "RestoreBackupDialog")
-@Composable
-private fun RestoreBackupDialogPreview() {
-    PreviewTheme {
-        RestoreBackupDialog(
-            fileName = "breakbadhabits-backup-2026-11-26.json",
-            exportedAt = 1764150000,
-            timeZone = "Europe/Moscow",
-            isRestoring = false,
-            onRestore = {},
-            onDismiss = {},
-        )
-    }
-}
-
-@Preview(widthDp = 360, heightDp = 240, name = "RestoreResultDialog")
-@Composable
-private fun RestoreResultDialogPreview() {
-    PreviewTheme {
-        RestoreResultDialog(
-            result = BackupResult.Restored,
-            onDismiss = {},
-        )
     }
 }

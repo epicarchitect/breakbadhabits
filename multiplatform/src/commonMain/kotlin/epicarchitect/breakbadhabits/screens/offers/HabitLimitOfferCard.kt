@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-private const val FREE_HABIT_LIMIT = 3L
+private const val FreeHabitLimit = 3L
 
 fun isHabitLimitReached(
     habitsCount: Long,
@@ -36,17 +36,17 @@ fun isHabitLimitReached(
 ): Boolean = premiumState != PremiumState.Loading &&
     purchasesAvailable &&
     premiumState !is PremiumState.Active &&
-    habitsCount >= FREE_HABIT_LIMIT
+    habitsCount >= FreeHabitLimit
 
-const val PREMIUM_OFFER_HABIT_LIMIT_KEY = "habit_limit"
+const val PremiumOfferHabitLimitKey = "habit_limit"
 
 private val PremiumOfferCooldown = 7.days
 
 @Composable
 fun rememberHabitLimitOfferCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(PREMIUM_OFFER_HABIT_LIMIT_KEY)
-            .map { it ?: OfferInfo(PREMIUM_OFFER_HABIT_LIMIT_KEY, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(PremiumOfferHabitLimitKey)
+            .map { it ?: OfferInfo(id = PremiumOfferHabitLimitKey, dismissTime = null) }
     }.collectAsState(initial = null)
     val habitsCount by remember {
         AppDatabase.habitsDao.countFlow()
@@ -80,7 +80,7 @@ fun HabitLimitOfferCard(
                 withContext(NonCancellable) {
                     AppDatabase.offerInfoDao.save(
                         OfferInfo(
-                            id = PREMIUM_OFFER_HABIT_LIMIT_KEY,
+                            id = PremiumOfferHabitLimitKey,
                             dismissTime = Clock.System.now(),
                         ),
                     )

@@ -85,10 +85,10 @@ fun DateInputChip(
 private fun DateInputChipPreview() {
     PreviewTheme {
         DateInputChip(
-            selectedDate = LocalDate(2026, 11, 28),
+            selectedDate = LocalDate(year = 2026, month = 11, day = 28),
             label = { "28 ноября 2026" },
             icon = Icons.Filled.Today,
-            maxDate = LocalDate(2026, 11, 28),
+            maxDate = LocalDate(year = 2026, month = 11, day = 28),
             timeZone = TimeZone.currentSystemDefault(),
             onValueChange = {},
             onClearClick = {},

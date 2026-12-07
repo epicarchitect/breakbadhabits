@@ -2,7 +2,7 @@ package epicarchitect.breakbadhabits.premium
 
 import kotlin.math.roundToInt
 
-private const val MIN_SAVINGS_MINOR_UNITS = 100L
+private const val MinSavingsMinorUnits = 100L
 
 data class PremiumYearSavings(
     val amountMinorUnits: Int,
@@ -26,7 +26,7 @@ fun premiumYearSavings(
             .roundToInt()
             .takeIf { it in 1..99 }
 
-        if (amount in MIN_SAVINGS_MINOR_UNITS..Int.MAX_VALUE.toLong()) {
+        if (amount in MinSavingsMinorUnits..Int.MAX_VALUE.toLong()) {
             PremiumYearSavings(
                 amountMinorUnits = amount.toInt(),
                 discountPercent = discountPercent,

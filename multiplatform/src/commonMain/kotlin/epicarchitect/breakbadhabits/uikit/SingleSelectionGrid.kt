@@ -41,7 +41,7 @@ fun <T> SingleSelectionGrid(
                 (SelectionCellMinSize + SelectionCellSpacing)
             )
             .toInt()
-            .coerceIn(1, maxItemsInRow)
+            .coerceIn(minimumValue = 1, maximumValue = maxItemsInRow)
 
         Column(
             verticalArrangement = Arrangement.spacedBy(SelectionCellSpacing),

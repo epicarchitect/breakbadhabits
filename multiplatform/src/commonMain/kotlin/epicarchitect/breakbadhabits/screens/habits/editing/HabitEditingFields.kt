@@ -1,5 +1,6 @@
 package epicarchitect.breakbadhabits.screens.habits.editing
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.formatted
@@ -129,7 +131,7 @@ private fun HabitFieldsHeader(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
         if (isNew) {
             Row(
@@ -170,7 +172,7 @@ private fun HabitIconField(
         onClick = onClick,
         shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = androidx.compose.foundation.BorderStroke(
+        border = BorderStroke(
             width = 1.dp,
             color = MaterialTheme.colorScheme.outlineVariant,
         ),
@@ -194,12 +196,12 @@ private fun HabitNameField(
     modifier: Modifier = Modifier,
 ) {
     var nameFieldValue by remember {
-        mutableStateOf(TextFieldValue(state.habitName, TextRange(state.habitName.length)))
+        mutableStateOf(TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length)))
     }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(nameTemplateApplyRequest) {
         if (nameTemplateApplyRequest > 0) {
-            nameFieldValue = TextFieldValue(state.habitName, TextRange(state.habitName.length))
+            nameFieldValue = TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length))
         }
     }
     Column(modifier = modifier) {

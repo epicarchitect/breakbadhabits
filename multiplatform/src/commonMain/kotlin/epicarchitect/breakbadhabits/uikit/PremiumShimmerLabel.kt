@@ -44,7 +44,7 @@ fun PremiumShimmerLabel(modifier: Modifier = Modifier) {
         ),
         label = "premiumShimmerProgress",
     )
-    val highlight = lerp(scheme.primary, scheme.onPrimary, 0.90f)
+    val highlight = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.90f)
     Box(
         modifier = modifier
             .graphicsLayer {

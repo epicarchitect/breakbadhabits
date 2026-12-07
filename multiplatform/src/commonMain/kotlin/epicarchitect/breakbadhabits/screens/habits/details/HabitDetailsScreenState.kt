@@ -52,9 +52,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
     val eventRecords = eventRecordsState.value
     if (habit == null || eventRecords == null) return null
 
-    val failedRanges = remember(eventRecords) {
-        eventRecords.failedRanges()
-    }
+    val failedRanges = remember(eventRecords) { eventRecords.failedRanges() }
     val abstinence = remember(lastRecordState.value, now) {
         lastRecordState.value?.abstinence(now)
     }
@@ -64,7 +62,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         }
     }
     val abstinenceHistogramValues = remember(failedRanges, eventRecords, now) {
-        habitAbstinenceRangesByFailedRanges(failedRanges, now)
+        habitAbstinenceRangesByFailedRanges(failedRanges = failedRanges, currentTime = now)
             .map { it.duration().inWholeSeconds.toFloat() }
     }
 
@@ -76,14 +74,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         )
     }
 
-    return remember(
-        habit,
-        eventRecords,
-        abstinence,
-        calendarRanges,
-        abstinenceHistogramValues,
-        riskMap,
-    ) {
+    return remember(habit, eventRecords, abstinence, calendarRanges, abstinenceHistogramValues, riskMap) {
         HabitDetailsScreenState(
             habit = habit,
             habitEventRecords = eventRecords,

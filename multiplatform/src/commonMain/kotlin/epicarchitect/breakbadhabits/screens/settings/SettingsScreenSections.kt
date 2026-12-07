@@ -1,25 +1,14 @@
 package epicarchitect.breakbadhabits.screens.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -31,27 +20,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
-import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_title
 import epicarchitect.breakbadhabits.resources.settings_analytics_description
 import epicarchitect.breakbadhabits.resources.settings_analytics_short
-import epicarchitect.breakbadhabits.resources.settings_backup_create
-import epicarchitect.breakbadhabits.resources.settings_backup_restore
-import epicarchitect.breakbadhabits.resources.settings_data_title
-import epicarchitect.breakbadhabits.resources.settings_delete_all_data
 import epicarchitect.breakbadhabits.resources.settings_premium_active_description
 import epicarchitect.breakbadhabits.resources.settings_premium_unlock_description
 import epicarchitect.breakbadhabits.resources.settings_privacy_policy
@@ -62,121 +51,79 @@ import epicarchitect.breakbadhabits.resources.settings_title
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
-import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
-import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
-import epicarchitect.breakbadhabits.url.SOURCE_CODE_URL
-import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.url.PrivacyPolicyUrl
+import epicarchitect.breakbadhabits.url.SourceCodeUrl
+import epicarchitect.breakbadhabits.url.TermsOfUseUrl
 import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SettingsContent(
-    state: SettingsScreenState,
-    actions: SettingsScreenActions,
-    modifier: Modifier = Modifier,
-) {
+internal fun SettingsTopBar() {
     val navBackStack = LocalNavBackStack.current
-    val appUpdateCanBeShown by appUpdateHandler.updateAvailable.collectAsState()
-    val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
-    val premiumState by premiumStore.premiumState.collectAsState()
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    AppTopBar(
+        title = stringResource(Res.string.settings_title),
+        navigationIcon = {
+            AppBackButton(onClick = { navBackStack.removeLastOrNull() })
+        },
+    )
+}
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = 24.dp + navigationBarBottom),
-        state = rememberLazyListState(),
-    ) {
-        item(key = "top_bar") {
-            AppTopBar(
-                title = stringResource(Res.string.settings_title),
-                navigationIcon = {
-                    AppBackButton(onClick = { navBackStack.removeLastOrNull() })
-                },
-            )
-        }
-
-        if (AppBuildConfig.platform != AppPlatform.Ios) {
-            item(key = "premium") {
-                SettingsPremiumItem(
-                    premiumState = premiumState,
-                    onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
-                )
-            }
-        }
-
-        if (appUpdateCanBeShown) {
-            item(key = "update") {
-                SettingsUpdateItem()
-            }
-        }
-
-        item(key = "data_section") {
-            SettingsDataSection(
-                onCreateBackup = actions.exportAction::invoke,
-                onRestoreBackup = actions.backupImportLauncher::launch,
-                onDeleteAllData = state::requestDeleteAllData,
-            )
-        }
-
-        item(key = "privacy_section") {
-            SettingsPrivacySection(
-                analyticsEnabled = analyticsEnabled,
-                onAnalyticsChange = analyticsOperator::setEnabled,
-            )
+@Preview(widthDp = 360, heightDp = 72, name = "SettingsTopBar")
+@Composable
+private fun SettingsTopBarPreview() {
+    PreviewTheme {
+        val navBackStack = remember { NavBackStack<NavKey>(RootRoute.Settings) }
+        CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
+            SettingsTopBar()
         }
     }
 }
 
 @Composable
-internal fun SettingsPremiumItem(
-    premiumState: PremiumState,
-    onOpenPaywall: () -> Unit,
-) {
+internal fun SettingsPremiumItem() {
+    val navBackStack = LocalNavBackStack.current
+    val premiumState by premiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
-    AdaptiveContent {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp),
-        ) {
-            ListItem(
-                modifier = Modifier.clickable(enabled = premiumLoaded && !isPremium) {
-                    onOpenPaywall()
-                },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.WorkspacePremium,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                content = {
-                    Text(text = stringResource(Res.string.paywall_title))
-                },
-                supportingContent = if (premiumLoaded) {
-                    { SettingsPremiumSupportingContent(premiumState = premiumState) }
-                } else {
-                    null
-                },
-                trailingContent = if (isPremium || !premiumLoaded) {
-                    null
-                } else {
-                    { SettingsPremiumTrailingIcon(premiumState = premiumState) }
-                },
-            )
-        }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp),
+    ) {
+        ListItem(
+            modifier = Modifier.clickable(enabled = premiumLoaded && !isPremium) {
+                navBackStack.push(RootRoute.Paywall)
+            },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.WorkspacePremium,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            content = {
+                Text(text = stringResource(Res.string.paywall_title))
+            },
+            supportingContent = if (premiumLoaded) {
+                { SettingsPremiumSupportingContent(premiumState = premiumState) }
+            } else {
+                null
+            },
+            trailingContent = if (isPremium || !premiumLoaded) {
+                null
+            } else {
+                { SettingsPremiumTrailingIcon() }
+            },
+        )
     }
 }
 
 @Composable
 private fun SettingsPremiumSupportingContent(premiumState: PremiumState) {
-    if (premiumState == PremiumState.Loading) return
-
     Text(
         text = stringResource(
             if (premiumState is PremiumState.Active) {
@@ -189,9 +136,7 @@ private fun SettingsPremiumSupportingContent(premiumState: PremiumState) {
 }
 
 @Composable
-private fun SettingsPremiumTrailingIcon(premiumState: PremiumState) {
-    if (premiumState is PremiumState.Active || premiumState == PremiumState.Loading) return
-
+private fun SettingsPremiumTrailingIcon() {
     Icon(
         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
@@ -201,105 +146,43 @@ private fun SettingsPremiumTrailingIcon(premiumState: PremiumState) {
 
 @Composable
 internal fun SettingsUpdateItem() {
-    AdaptiveContent {
-        AppUpdateOfferCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp),
-        )
-    }
+    AppUpdateOfferCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp),
+    )
 }
 
 @Composable
-internal fun SettingsDataSection(
-    onCreateBackup: () -> Unit,
-    onRestoreBackup: () -> Unit,
-    onDeleteAllData: () -> Unit,
-) {
-    AdaptiveContent {
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SettingsSectionTitle(stringResource(Res.string.settings_data_title))
-            Card(modifier = Modifier.fillMaxWidth()) {
-                ListItem(
-                    modifier = Modifier.clickable { onCreateBackup() },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Filled.FileUpload,
-                            contentDescription = null,
-                        )
-                    },
-                    content = {
-                        Text(text = stringResource(Res.string.settings_backup_create))
-                    },
-                )
-                SettingsDivider()
-                ListItem(
-                    modifier = Modifier.clickable { onRestoreBackup() },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Filled.FileDownload,
-                            contentDescription = null,
-                        )
-                    },
-                    content = {
-                        Text(text = stringResource(Res.string.settings_backup_restore))
-                    },
-                )
-                SettingsDivider()
-                ListItem(
-                    modifier = Modifier.clickable { onDeleteAllData() },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Filled.DeleteForever,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                    content = {
-                        Text(
-                            text = stringResource(Res.string.settings_delete_all_data),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                )
-            }
-        }
-    }
-}
+internal fun SettingsPrivacySection() {
+    val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
 
-@Composable
-internal fun SettingsPrivacySection(
-    analyticsEnabled: Boolean,
-    onAnalyticsChange: (Boolean) -> Unit,
-) {
-    AdaptiveContent {
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SettingsSectionTitle(stringResource(Res.string.settings_privacy_title))
-            Card(modifier = Modifier.fillMaxWidth()) {
-                SettingsLinkItem(
-                    imageVector = Icons.Filled.PrivacyTip,
-                    text = stringResource(Res.string.settings_privacy_policy),
-                    onClick = { openUrl(PRIVACY_POLICY_URL) },
-                )
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        SettingsSectionTitle(stringResource(Res.string.settings_privacy_title))
+        Card(modifier = Modifier.fillMaxWidth()) {
+            SettingsLinkItem(
+                imageVector = Icons.Filled.PrivacyTip,
+                text = stringResource(Res.string.settings_privacy_policy),
+                onClick = { openUrl(PrivacyPolicyUrl) },
+            )
+            SettingsDivider()
+            SettingsLinkItem(
+                imageVector = Icons.Filled.Description,
+                text = stringResource(Res.string.settings_terms_of_use),
+                onClick = { openUrl(TermsOfUseUrl) },
+            )
+            SettingsDivider()
+            SettingsLinkItem(
+                imageVector = Icons.Filled.Code,
+                text = stringResource(Res.string.settings_source_code),
+                onClick = { openUrl(SourceCodeUrl) },
+            )
+            if (AppBuildConfig.platform != AppPlatform.Ios) {
                 SettingsDivider()
-                SettingsLinkItem(
-                    imageVector = Icons.Filled.Description,
-                    text = stringResource(Res.string.settings_terms_of_use),
-                    onClick = { openUrl(TERMS_OF_USE_URL) },
+                SettingsAnalyticsItem(
+                    analyticsEnabled = analyticsEnabled,
+                    onAnalyticsChange = analyticsOperator::setEnabled,
                 )
-                SettingsDivider()
-                SettingsLinkItem(
-                    imageVector = Icons.Filled.Code,
-                    text = stringResource(Res.string.settings_source_code),
-                    onClick = { openUrl(SOURCE_CODE_URL) },
-                )
-                if (AppBuildConfig.platform != AppPlatform.Ios) {
-                    SettingsDivider()
-                    SettingsAnalyticsItem(
-                        analyticsEnabled = analyticsEnabled,
-                        onAnalyticsChange = onAnalyticsChange,
-                    )
-                }
             }
         }
     }

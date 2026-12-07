@@ -144,37 +144,35 @@ fun AppTheme(content: @Composable () -> Unit) {
         shapes = AppMaterialShapes,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            value = LocalContentColor provides MaterialTheme.colorScheme.onBackground,
             content = content,
         )
     }
 }
 
-@Composable
-fun Modifier.appGlow(): Modifier {
-    val background = MaterialTheme.colorScheme.background
-    val glow = MaterialTheme.colorScheme.primary
-    return drawBehind {
-        drawRect(background)
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    glow.copy(alpha = 0.20f),
-                    Color.Transparent,
-                ),
-                center = Offset(size.width / 2f, -size.height * 0.08f),
-                radius = size.width * 1.20f,
+fun Modifier.appGlow(
+    background: Color,
+    glow: Color,
+): Modifier = drawBehind {
+    drawRect(background)
+    drawRect(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                glow.copy(alpha = 0.20f),
+                Color.Transparent,
             ),
-        )
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    background,
-                ),
-                startY = size.height * 0.24f,
-                endY = size.height,
+            center = Offset(x = size.width / 2f, y = -size.height * 0.08f),
+            radius = size.width * 1.20f,
+        ),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                background,
             ),
-        )
-    }
+            startY = size.height * 0.24f,
+            endY = size.height,
+        ),
+    )
 }

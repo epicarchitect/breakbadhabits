@@ -47,7 +47,7 @@ internal fun PaywallTariffRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
-    val softAccent = lerp(scheme.primary, scheme.onPrimary, 0.45f)
+    val softAccent = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.45f)
     val promotion = tariff.product.activePromotion(now = Clock.System.now())
     val unit = tariff.unitLabel()
     val price = PaywallTariffPrice(
@@ -119,7 +119,7 @@ private fun PaywallTariffIndicator(selected: Boolean) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(scheme.primary, CircleShape),
+                    .background(color = scheme.primary, shape = CircleShape),
             )
         }
     }
@@ -143,7 +143,7 @@ private fun RowScope.PaywallTariffTitleColumn(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(weight = 1f, fill = false),
                 text = title,
                 color = scheme.onBackground,
                 style = MaterialTheme.typography.titleSmall,

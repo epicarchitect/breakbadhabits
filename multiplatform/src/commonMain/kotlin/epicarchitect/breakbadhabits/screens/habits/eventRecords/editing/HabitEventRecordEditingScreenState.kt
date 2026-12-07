@@ -19,7 +19,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-private const val COMMENT_SAVED_VALUE_INDEX = 3
+private const val CommentSavedValueIndex = 3
 
 class HabitEventRecordEditingScreenState(
     val initialRecord: HabitEventRecord?,
@@ -124,6 +124,6 @@ internal fun habitEventRecordEditingStateFromSavedValues(
     ).apply {
         timeRange = start..end
         eventCount = savedValues[2] as Int
-        comment = savedValues[COMMENT_SAVED_VALUE_INDEX] as String
+        comment = savedValues[CommentSavedValueIndex] as String
     }
 }

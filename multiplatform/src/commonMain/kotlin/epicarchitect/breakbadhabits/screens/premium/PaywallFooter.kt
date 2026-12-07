@@ -25,8 +25,8 @@ import epicarchitect.breakbadhabits.resources.paywall_privacy
 import epicarchitect.breakbadhabits.resources.paywall_restore
 import epicarchitect.breakbadhabits.resources.paywall_terms
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
-import epicarchitect.breakbadhabits.url.PRIVACY_POLICY_URL
-import epicarchitect.breakbadhabits.url.TERMS_OF_USE_URL
+import epicarchitect.breakbadhabits.url.PrivacyPolicyUrl
+import epicarchitect.breakbadhabits.url.TermsOfUseUrl
 import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
@@ -143,12 +143,12 @@ internal fun PaywallLegalFooter(state: PaywallScreenState) {
         PaywallFooterSeparator()
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_terms),
-            onClick = { openUrl(TERMS_OF_USE_URL) },
+            onClick = { openUrl(TermsOfUseUrl) },
         )
         PaywallFooterSeparator()
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_privacy),
-            onClick = { openUrl(PRIVACY_POLICY_URL) },
+            onClick = { openUrl(PrivacyPolicyUrl) },
         )
     }
 }

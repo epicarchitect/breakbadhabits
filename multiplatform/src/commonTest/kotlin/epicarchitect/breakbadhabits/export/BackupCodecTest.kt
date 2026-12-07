@@ -18,9 +18,9 @@ class BackupCodecTest {
     fun roundTripPreservesBackupData() {
         val backup = validBackup()
 
-        val decoded = assertIs<BackupResult.Ready>(decodeBackup(encodeBackup(backup), ""))
+        val decoded = assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(backup), fileName = ""))
 
-        assertEquals(backup, decoded.backup)
+        assertEquals(expected = backup, actual = decoded.backup)
     }
 
     @Test
@@ -29,39 +29,39 @@ class BackupCodecTest {
             data = validBackup().data.copy(settings = null),
         )
 
-        assertIs<BackupResult.Ready>(decodeBackup(encodeBackup(backup), ""))
+        assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(backup), fileName = ""))
     }
 
     @Test
     fun newerFormatVersionIsRejected() {
-        val backup = validBackup().copy(formatVersion = BACKUP_FORMAT_VERSION + 1)
+        val backup = validBackup().copy(formatVersion = BackupFormatVersion + 1)
 
-        val result = decodeBackup(encodeBackup(backup), "")
+        val result = decodeBackup(text = encodeBackup(backup), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.NewerVersion, failed.failure)
+        assertEquals(expected = BackupFailure.NewerVersion, actual = failed.failure)
     }
 
     @Test
     fun wrongFormatIsRejected() {
         val backup = validBackup().copy(format = "other.format")
 
-        val result = decodeBackup(encodeBackup(backup), "")
+        val result = decodeBackup(text = encodeBackup(backup), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.InvalidFile, failed.failure)
+        assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
     }
 
     @Test
     fun missingVersionIsRejected() {
         val backup = validBackup()
         val json = encodeBackup(backup)
-            .replace("\"formatVersion\": ${BACKUP_FORMAT_VERSION},", "")
+            .replace(oldValue = "\"formatVersion\": $BackupFormatVersion,", newValue = "")
 
-        val result = decodeBackup(json, "")
+        val result = decodeBackup(text = json, fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.InvalidFile, failed.failure)
+        assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
     }
 
     @Test
@@ -72,10 +72,10 @@ class BackupCodecTest {
             data = backup.data.copy(habits = listOf(duplicate, duplicate)),
         )
 
-        val result = decodeBackup(encodeBackup(invalid), "")
+        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.InvalidFile, failed.failure)
+        assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
     }
 
     @Test
@@ -91,10 +91,10 @@ class BackupCodecTest {
             ),
         )
 
-        val result = decodeBackup(encodeBackup(invalid), "")
+        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.InvalidFile, failed.failure)
+        assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
     }
 
     @Test
@@ -111,48 +111,48 @@ class BackupCodecTest {
             ),
         )
 
-        val result = decodeBackup(encodeBackup(invalid), "")
+        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
-        assertEquals(BackupFailure.InvalidFile, failed.failure)
+        assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
     }
 
     @Test
     fun unknownFieldsAreIgnored() {
         val json = encodeBackup(validBackup())
             .replace(
-                """"format": "$BACKUP_FORMAT",""",
-                listOf(
-                    """"format": "$BACKUP_FORMAT",""",
+                oldValue = """"format": "$BackupFormat",""",
+                newValue = listOf(
+                    """"format": "$BackupFormat",""",
                     """  "futureField": true,""",
                 ).joinToString("\n"),
             )
 
-        assertIs<BackupResult.Ready>(decodeBackup(json, ""))
+        assertIs<BackupResult.Ready>(decodeBackup(text = json, fileName = ""))
     }
 
     @Test
     fun backupContainsFormatVersionAndDiscriminator() {
         val json = encodeBackup(validBackup())
 
-        assertTrue(json.contains(""""format": "$BACKUP_FORMAT""""))
-        assertTrue(json.contains("\"formatVersion\": $BACKUP_FORMAT_VERSION"))
+        assertTrue(json.contains(""""format": "$BackupFormat""""))
+        assertTrue(json.contains("\"formatVersion\": $BackupFormatVersion"))
     }
 
     @Test
     fun fileNameIsKeptForDisplay() {
         val result = assertIs<BackupResult.Ready>(
-            decodeBackup(encodeBackup(validBackup()), "my-backup.json"),
+            decodeBackup(text = encodeBackup(validBackup()), fileName = "my-backup.json"),
         )
 
-        assertEquals("my-backup.json", result.fileName)
+        assertEquals(expected = "my-backup.json", actual = result.fileName)
     }
 
     @Test
     fun oversizedHabitNameAndCommentAreTruncated() {
         val backup = validBackup()
-        val longName = "n".repeat(HabitsRules.MAX_HABIT_NAME_LENGTH + 10)
-        val longComment = "c".repeat(HabitsRules.MAX_EVENT_COMMENT_LENGTH + 10)
+        val longName = "n".repeat(HabitsRules.MaxHabitNameLength + 10)
+        val longComment = "c".repeat(HabitsRules.MaxEventCommentLength + 10)
         val oversized = backup.copy(
             data = backup.data.copy(
                 habits = backup.data.habits.map { it.copy(name = longName) },
@@ -160,29 +160,32 @@ class BackupCodecTest {
             ),
         )
 
-        val result = assertIs<BackupResult.Ready>(decodeBackup(encodeBackup(oversized), ""))
+        val result = assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(oversized), fileName = ""))
 
-        assertEquals(HabitsRules.MAX_HABIT_NAME_LENGTH, result.backup.data.habits.single().name.length)
         assertEquals(
-            HabitsRules.MAX_EVENT_COMMENT_LENGTH,
-            result.backup.data.events.single().comment.length,
+            expected = HabitsRules.MaxHabitNameLength,
+            actual = result.backup.data.habits.single().name.length,
+        )
+        assertEquals(
+            expected = HabitsRules.MaxEventCommentLength,
+            actual = result.backup.data.events.single().comment.length,
         )
     }
 
     @Test
     fun exportDateUsesTimeZoneFromBackup() {
         val text = assertNotNull(
-            backupExportDateText(1_764_150_000, "Europe/Moscow"),
+            backupExportDateText(exportedAt = 1_764_150_000, timeZoneId = "Europe/Moscow"),
         )
 
         assertTrue(text.contains("26"))
         assertTrue(text.contains("12:40"))
-        assertNull(backupExportDateText(0, "Europe/Moscow"))
+        assertNull(backupExportDateText(exportedAt = 0, timeZoneId = "Europe/Moscow"))
     }
 
     private fun validBackup() = BackupFile(
-        format = BACKUP_FORMAT,
-        formatVersion = BACKUP_FORMAT_VERSION,
+        format = BackupFormat,
+        formatVersion = BackupFormatVersion,
         appVersion = "5.0.0 (87)",
         exportedAt = 1_700_000_000,
         timeZone = "Europe/Moscow",

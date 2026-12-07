@@ -13,7 +13,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
-import epicarchitect.breakbadhabits.url.RUSTORE_APP_URL
+import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.openUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +105,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
 
     override fun requestUpdate() {
         when {
-            application.isRuStoreInstalled() -> openUrl(RUSTORE_APP_URL)
+            application.isRuStoreInstalled() -> openUrl(RuStoreAppUrl)
 
             updateStarted || !storeUpdateAvailable.value -> Unit
 
@@ -115,7 +115,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
                     if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                         info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
                     ) {
-                        startUpdate(info, host)
+                        startUpdate(info = info, host = host)
                     }
                 }.addOnFailureListener {
                     storeUpdateAvailable.value = true

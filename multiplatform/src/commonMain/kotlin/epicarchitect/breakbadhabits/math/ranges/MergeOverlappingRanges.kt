@@ -13,7 +13,10 @@ fun <T : Comparable<T>> Iterable<ClosedRange<T>>.mergedByOverlappingRanges(): Li
     for (i in 1 until sortedRanges.size) {
         val nextRange = sortedRanges[i]
         currentRange = if (nextRange.start <= currentRange.endInclusive) {
-            currentRange.start..maxOf(currentRange.endInclusive, nextRange.endInclusive)
+            currentRange.start..maxOf(
+                a = currentRange.endInclusive,
+                b = nextRange.endInclusive,
+            )
         } else {
             result.add(currentRange)
             nextRange

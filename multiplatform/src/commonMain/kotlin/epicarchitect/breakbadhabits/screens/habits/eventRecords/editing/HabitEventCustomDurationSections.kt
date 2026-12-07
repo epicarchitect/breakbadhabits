@@ -36,12 +36,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-private const val MAX_DAYS_DIGITS = 3
-private const val MAX_HOURS = 23
-private const val MAX_MINUTES = 59
-private const val DEFAULT_DURATION_MINUTES = 30
-private const val MINUTES_PER_DAY = 1440
-private const val MINUTES_PER_HOUR = 60
+private const val MaxDaysDigits = 3
+private const val MaxHours = 23
+private const val MaxMinutes = 59
+private const val DefaultDurationMinutes = 30
+private const val MinutesPerDay = 1440
+private const val MinutesPerHour = 60
 
 internal data class CustomDurationDialogState(
     val fields: CustomDurationFields,
@@ -116,7 +116,7 @@ private fun CustomDurationFieldsSection(
                 modifier = Modifier.fillMaxWidth(),
                 value = fields.daysText,
                 onValueChange = {
-                    onFieldsChange(fields.copy(daysText = it.filter(Char::isDigit).take(MAX_DAYS_DIGITS)))
+                    onFieldsChange(fields.copy(daysText = it.filter(Char::isDigit).take(MaxDaysDigits)))
                 },
                 label = { Text(stringResource(Res.string.event_duration_days)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -131,7 +131,11 @@ private fun CustomDurationFieldsSection(
                 modifier = Modifier.fillMaxWidth(),
                 value = fields.hoursText,
                 onValueChange = {
-                    onFieldsChange(fields.copy(hoursText = limitDurationValue(it, MAX_HOURS)))
+                    onFieldsChange(
+                        fields.copy(
+                            hoursText = limitDurationValue(value = it, maxValue = MaxHours),
+                        ),
+                    )
                 },
                 label = { Text(stringResource(Res.string.event_duration_hours)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -145,7 +149,11 @@ private fun CustomDurationFieldsSection(
             modifier = Modifier.fillMaxWidth(),
             value = fields.minutesText,
             onValueChange = {
-                onFieldsChange(fields.copy(minutesText = limitDurationValue(it, MAX_MINUTES)))
+                onFieldsChange(
+                    fields.copy(
+                        minutesText = limitDurationValue(value = it, maxValue = MaxMinutes),
+                    ),
+                )
             },
             label = { Text(stringResource(Res.string.event_duration_minutes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -160,7 +168,7 @@ private fun CustomDurationPreview(
     timeZone: TimeZone,
     durationMinutes: Int,
 ) {
-    val durationPreview = durationRange(start, durationMinutes.minutes)
+    val durationPreview = durationRange(start = start, duration = durationMinutes.minutes)
     val startLocal = start.toLocalDateTime(timeZone)
     val endLocal = durationPreview.endInclusive.toLocalDateTime(timeZone)
     val sameDate = startLocal.date == endLocal.date
@@ -227,7 +235,7 @@ internal fun customDurationInitialMinutes(
     maxDuration: Duration,
 ): Int {
     val maxMinutes = maxDuration.inWholeMinutes.toInt()
-    return (currentDuration.inWholeMinutes.toInt().takeIf { it > 0 } ?: DEFAULT_DURATION_MINUTES)
+    return (currentDuration.inWholeMinutes.toInt().takeIf { it > 0 } ?: DefaultDurationMinutes)
         .coerceAtMost(maxMinutes.coerceAtLeast(1))
 }
 
@@ -235,6 +243,6 @@ internal fun customDurationMinutes(
     daysText: String,
     hoursText: String,
     minutesText: String,
-): Int = (daysText.toIntOrNull() ?: 0) * MINUTES_PER_DAY +
-    (hoursText.toIntOrNull() ?: 0) * MINUTES_PER_HOUR +
+): Int = (daysText.toIntOrNull() ?: 0) * MinutesPerDay +
+    (hoursText.toIntOrNull() ?: 0) * MinutesPerHour +
     (minutesText.toIntOrNull() ?: 0)

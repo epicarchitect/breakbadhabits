@@ -13,7 +13,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         connection.createSchema()
 
         val habitIds = connection.insertHabits(habits)
-        connection.insertEventRecords(eventRecords, habitIds)
+        connection.insertEventRecords(eventRecords = eventRecords, habitIds = habitIds)
     }
 }
 
@@ -41,23 +41,23 @@ private fun SQLiteConnection.readLegacyEventRecords(): List<LegacyHabitEventReco
                 id = statement.getLong(0),
                 habitId = statement.getLong(1),
                 startTime = statement.getLong(2),
-                endTime = statement.getLong(END_TIME_COLUMN),
-                eventCount = statement.getLong(EVENT_COUNT_COLUMN),
-                comment = statement.getText(COMMENT_COLUMN),
+                endTime = statement.getLong(EndTimeColumn),
+                eventCount = statement.getLong(EventCountColumn),
+                comment = statement.getText(CommentColumn),
             )
         }
     }
     return eventRecords
 }
 
-private const val END_TIME_COLUMN = 3
-private const val EVENT_COUNT_COLUMN = 4
-private const val COMMENT_COLUMN = 5
-private const val HABIT_ICON_BIND_INDEX = 3
-private const val EVENT_START_BIND_INDEX = 3
-private const val EVENT_END_BIND_INDEX = 4
-private const val EVENT_COUNT_BIND_INDEX = 5
-private const val EVENT_COMMENT_BIND_INDEX = 6
+private const val EndTimeColumn = 3
+private const val EventCountColumn = 4
+private const val CommentColumn = 5
+private const val HabitIconBindIndex = 3
+private const val EventStartBindIndex = 3
+private const val EventEndBindIndex = 4
+private const val EventCountBindIndex = 5
+private const val EventCommentBindIndex = 6
 
 private fun SQLiteConnection.dropLegacyTables() {
     exec("DROP TABLE IF EXISTS `HabitEventRecord`")
@@ -65,14 +65,14 @@ private fun SQLiteConnection.dropLegacyTables() {
 }
 
 private fun SQLiteConnection.createSchema() {
-    exec(CREATE_HABITS_TABLE)
-    exec(CREATE_HABIT_EVENT_RECORDS_TABLE)
-    exec(CREATE_HABIT_EVENT_RECORDS_INDEX)
-    exec(CREATE_PREMIUM_STATUS_TABLE)
-    exec(CREATE_PREMIUM_OFFER_INFO_TABLE)
-    exec(CREATE_HABIT_WIDGETS_TABLE)
-    exec(CREATE_HABIT_WIDGETS_INDEX)
-    exec(CREATE_APP_SETTINGS_TABLE)
+    exec(CreateHabitsTable)
+    exec(CreateHabitEventRecordsTable)
+    exec(CreateHabitEventRecordsIndex)
+    exec(CreatePremiumStatusTable)
+    exec(CreatePremiumOfferInfoTable)
+    exec(CreateHabitWidgetsTable)
+    exec(CreateHabitWidgetsIndex)
+    exec(CreateAppSettingsTable)
 }
 
 private fun SQLiteConnection.insertHabits(habits: List<LegacyHabit>): Map<Long, String> {
@@ -83,9 +83,9 @@ private fun SQLiteConnection.insertHabits(habits: List<LegacyHabit>): Map<Long, 
         habits.forEach { habit ->
             val newId = Uuid.generateV7().toString()
             habitIds[habit.id] = newId
-            statement.bindText(1, newId)
-            statement.bindText(2, habit.name)
-            statement.bindLong(HABIT_ICON_BIND_INDEX, habit.iconId)
+            statement.bindText(index = 1, value = newId)
+            statement.bindText(index = 2, value = habit.name)
+            statement.bindLong(index = HabitIconBindIndex, value = habit.iconId)
             statement.step()
             statement.reset()
         }
@@ -104,12 +104,12 @@ private fun SQLiteConnection.insertEventRecords(
     ).use { statement ->
         eventRecords.forEach { eventRecord ->
             val newHabitId = habitIds[eventRecord.habitId] ?: return@forEach
-            statement.bindText(1, Uuid.generateV7().toString())
-            statement.bindText(2, newHabitId)
-            statement.bindLong(EVENT_START_BIND_INDEX, eventRecord.startTime)
-            statement.bindLong(EVENT_END_BIND_INDEX, eventRecord.endTime)
-            statement.bindLong(EVENT_COUNT_BIND_INDEX, eventRecord.eventCount)
-            statement.bindText(EVENT_COMMENT_BIND_INDEX, eventRecord.comment)
+            statement.bindText(index = 1, value = Uuid.generateV7().toString())
+            statement.bindText(index = 2, value = newHabitId)
+            statement.bindLong(index = EventStartBindIndex, value = eventRecord.startTime)
+            statement.bindLong(index = EventEndBindIndex, value = eventRecord.endTime)
+            statement.bindLong(index = EventCountBindIndex, value = eventRecord.eventCount)
+            statement.bindText(index = EventCommentBindIndex, value = eventRecord.comment)
             statement.step()
             statement.reset()
         }
@@ -131,38 +131,38 @@ private data class LegacyHabitEventRecord(
     val comment: String,
 )
 
-private const val CREATE_HABITS_TABLE = "CREATE TABLE IF NOT EXISTS `habits` " +
+private const val CreateHabitsTable = "CREATE TABLE IF NOT EXISTS `habits` " +
     "(`id` TEXT NOT NULL, `name` TEXT NOT NULL, `iconId` INTEGER NOT NULL, PRIMARY KEY(`id`))"
 
-private const val CREATE_HABIT_EVENT_RECORDS_TABLE =
+private const val CreateHabitEventRecordsTable =
     "CREATE TABLE IF NOT EXISTS `habit_event_records` " +
         "(`id` TEXT NOT NULL, `habitId` TEXT NOT NULL, `startTime` INTEGER NOT NULL, " +
         "`endTime` INTEGER NOT NULL, `eventCount` INTEGER NOT NULL, `comment` TEXT NOT NULL, " +
         "PRIMARY KEY(`id`), FOREIGN KEY(`habitId`) REFERENCES `habits`(`id`) " +
         "ON UPDATE NO ACTION ON DELETE CASCADE)"
 
-private const val CREATE_HABIT_EVENT_RECORDS_INDEX =
+private const val CreateHabitEventRecordsIndex =
     "CREATE INDEX IF NOT EXISTS `index_habit_event_records_habitId_endTime` " +
         "ON `habit_event_records` (`habitId`, `endTime`)"
 
-private const val CREATE_PREMIUM_STATUS_TABLE =
+private const val CreatePremiumStatusTable =
     "CREATE TABLE IF NOT EXISTS `premium_status` " +
         "(`expiresAt` INTEGER NOT NULL, `id` INTEGER NOT NULL, PRIMARY KEY(`id`))"
 
-private const val CREATE_PREMIUM_OFFER_INFO_TABLE =
+private const val CreatePremiumOfferInfoTable =
     "CREATE TABLE IF NOT EXISTS `premium_offer_info` " +
         "(`id` TEXT NOT NULL, `dismissTime` INTEGER NOT NULL, PRIMARY KEY(`id`))"
 
-private const val CREATE_HABIT_WIDGETS_TABLE =
+private const val CreateHabitWidgetsTable =
     "CREATE TABLE IF NOT EXISTS `habit_widgets` " +
         "(`systemId` INTEGER NOT NULL, `habitIds` TEXT NOT NULL, " +
         "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)"
 
-private const val CREATE_HABIT_WIDGETS_INDEX =
+private const val CreateHabitWidgetsIndex =
     "CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_widgets_systemId` " +
         "ON `habit_widgets` (`systemId`)"
 
-private const val CREATE_APP_SETTINGS_TABLE =
+private const val CreateAppSettingsTable =
     "CREATE TABLE IF NOT EXISTS `app_settings` " +
         "(`id` INTEGER NOT NULL, `habitOrder` TEXT NOT NULL, PRIMARY KEY(`id`))"
 

@@ -32,8 +32,8 @@ internal fun previewHabitState(): HabitDetailsScreenState {
         ),
         abstinence = 34.days + 4.hours,
         calendarRanges = listOf(
-            LocalDate(2026, 11, 3)..LocalDate(2026, 11, 4),
-            LocalDate(2026, 11, 12)..LocalDate(2026, 11, 13),
+            LocalDate(year = 2026, month = 11, day = 3)..LocalDate(year = 2026, month = 11, day = 4),
+            LocalDate(year = 2026, month = 11, day = 12)..LocalDate(year = 2026, month = 11, day = 13),
         ),
         abstinenceHistogramValues = listOf(1f, 2f, 3f, 2.5f, 4f),
         riskMap = HabitRiskMapData(

@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
-private const val TARGET_STORE = "target_store"
+private const val TargetStore = "target_store"
 
 class BreakBadHabitsApp : Application() {
 
@@ -45,7 +45,7 @@ class BreakBadHabitsApp : Application() {
         )
         reviewPrompter = ReviewPlatform.create()
         appUpdateHandler = AppUpdateHandlerImpl()
-        analyticsOperator.setUserProperty(TARGET_STORE, BuildConfig.TARGET_STORE)
+        analyticsOperator.setUserProperty(name = TargetStore, value = BuildConfig.TARGET_STORE)
         applicationScope.launch {
             RemoteConfigStore.refresh()
         }

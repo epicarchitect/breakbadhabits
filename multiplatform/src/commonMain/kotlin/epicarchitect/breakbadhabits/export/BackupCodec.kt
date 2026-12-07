@@ -23,10 +23,10 @@ internal fun decodeBackup(
     fileName: String,
 ): BackupResult {
     val normalized = text.removePrefix("\uFEFF").trim()
-    return if (normalized.isEmpty() || normalized.length > MAX_BACKUP_BYTES) {
+    return if (normalized.isEmpty() || normalized.length > MaxBackupBytes) {
         BackupResult.Failed(BackupFailure.InvalidFile)
     } else {
-        decodeBackupSafely(normalized, fileName)
+        decodeBackupSafely(normalized = normalized, fileName = fileName)
     }
 }
 
@@ -34,7 +34,7 @@ private fun decodeBackupSafely(
     normalized: String,
     fileName: String,
 ): BackupResult = try {
-    decodeBackupRoot(normalized, fileName)
+    decodeBackupRoot(normalized = normalized, fileName = fileName)
 } catch (_: SerializationException) {
     BackupResult.Failed(BackupFailure.InvalidFile)
 } catch (_: IllegalArgumentException) {
@@ -52,21 +52,21 @@ private fun decodeBackupRoot(
     val version = root["formatVersion"]?.jsonPrimitive?.intOrNull
 
     return when {
-        format != BACKUP_FORMAT -> BackupResult.Failed(BackupFailure.InvalidFile)
+        format != BackupFormat -> BackupResult.Failed(BackupFailure.InvalidFile)
 
         version == null -> BackupResult.Failed(BackupFailure.InvalidFile)
 
         version < 1 -> BackupResult.Failed(BackupFailure.InvalidFile)
 
-        version > BACKUP_FORMAT_VERSION -> BackupResult.Failed(BackupFailure.NewerVersion)
+        version > BackupFormatVersion -> BackupResult.Failed(BackupFailure.NewerVersion)
 
-        version < BACKUP_FORMAT_VERSION -> BackupResult.Failed(BackupFailure.InvalidFile)
+        version < BackupFormatVersion -> BackupResult.Failed(BackupFailure.InvalidFile)
 
         else -> {
             val backup = BackupJson.decodeFromJsonElement<BackupFile>(root)
                 .truncatedToRules()
             if (backup.isValid()) {
-                BackupResult.Ready(backup, fileName)
+                BackupResult.Ready(backup = backup, fileName = fileName)
             } else {
                 BackupResult.Failed(BackupFailure.InvalidFile)
             }
@@ -78,19 +78,19 @@ private fun BackupFile.truncatedToRules() = copy(
     data = data.copy(
         habits = data.habits.map { habit ->
             habit.copy(
-                name = habit.name.take(HabitsRules.MAX_HABIT_NAME_LENGTH),
+                name = habit.name.take(HabitsRules.MaxHabitNameLength),
             )
         },
         events = data.events.map { event ->
             event.copy(
-                comment = event.comment.take(HabitsRules.MAX_EVENT_COMMENT_LENGTH),
+                comment = event.comment.take(HabitsRules.MaxEventCommentLength),
             )
         },
     ),
 )
 
 private fun BackupFile.isValid(): Boolean {
-    if (format != BACKUP_FORMAT || formatVersion != BACKUP_FORMAT_VERSION) return false
+    if (format != BackupFormat || formatVersion != BackupFormatVersion) return false
 
     val habitIds = mutableSetOf<Uuid>()
     val invalidHabit = data.habits.any { habit ->
@@ -106,7 +106,7 @@ private fun BackupFile.isValid(): Boolean {
             !eventIds.add(eventId) ||
             habitId !in habitIds ||
             event.endTime < event.startTime ||
-            event.eventCount !in 1..HabitsRules.MAX_EVENT_COUNT
+            event.eventCount !in 1..HabitsRules.MaxEventCount
     }
     return !invalidHabit && !invalidEvent
 }

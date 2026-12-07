@@ -150,7 +150,10 @@ internal fun HabitEventRecordDateTimeSection(
                 maxDate = today,
                 timeZone = timeZone,
                 onValueChange = { newDate ->
-                    val newStart = LocalDateTime(newDate, startLocal.time).toInstant(timeZone)
+                    val newStart = LocalDateTime(
+                        date = newDate,
+                        time = startLocal.time,
+                    ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
                     state.timeRangeError = null
                 },
@@ -162,7 +165,10 @@ internal fun HabitEventRecordDateTimeSection(
                 label = { startTimeLabel },
                 icon = Icons.Filled.Schedule,
                 onValueChange = { newTime ->
-                    val newStart = LocalDateTime(startLocal.date, newTime).toInstant(timeZone)
+                    val newStart = LocalDateTime(
+                        date = startLocal.date,
+                        time = newTime,
+                    ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
                     state.timeRangeError = null
                 },
@@ -186,33 +192,31 @@ internal fun HabitEventDurationSection(
     val maxDurationMinutes = (now - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
     var showMenu by rememberSaveable { mutableStateOf(false) }
 
-    if (duration > Duration.ZERO || isDurationAvailable(state.timeRange.start, now)) {
-        Box {
-            HabitEventDurationChip(
-                duration = duration,
-                onMenuClick = { showMenu = true },
-                onClear = {
-                    state.timeRange = state.timeRange.start..state.timeRange.start
-                    state.timeRangeError = null
-                    showMenu = false
-                },
-            )
-            HabitEventDurationMenu(
-                expanded = showMenu,
-                maxDurationMinutes = maxDurationMinutes,
-                onDismiss = { showMenu = false },
-                onPresetClick = { preset ->
-                    state.timeRange =
-                        state.timeRange.start..(state.timeRange.start + preset.minutes)
-                    state.timeRangeError = null
-                    showMenu = false
-                },
-                onCustomClick = {
-                    showMenu = false
-                    onCustomDurationClick()
-                },
-            )
-        }
+    Box {
+        HabitEventDurationChip(
+            duration = duration,
+            onMenuClick = { showMenu = true },
+            onClear = {
+                state.timeRange = state.timeRange.start..state.timeRange.start
+                state.timeRangeError = null
+                showMenu = false
+            },
+        )
+        HabitEventDurationMenu(
+            expanded = showMenu,
+            maxDurationMinutes = maxDurationMinutes,
+            onDismiss = { showMenu = false },
+            onPresetClick = { preset ->
+                state.timeRange =
+                    state.timeRange.start..(state.timeRange.start + preset.minutes)
+                state.timeRangeError = null
+                showMenu = false
+            },
+            onCustomClick = {
+                showMenu = false
+                onCustomDurationClick()
+            },
+        )
     }
 }
 
@@ -291,18 +295,18 @@ private fun HabitEventDurationMenu(
     }
 }
 
-private const val PRESET_TEN_MINUTES = 10
-private const val PRESET_FIFTEEN_MINUTES = 15
-private const val PRESET_THIRTY_MINUTES = 30
-private const val PRESET_SIXTY_MINUTES = 60
-private const val PRESET_ONE_HUNDRED_TWENTY_MINUTES = 120
+private const val PresetTenMinutes = 10
+private const val PresetFifteenMinutes = 15
+private const val PresetThirtyMinutes = 30
+private const val PresetSixtyMinutes = 60
+private const val PresetOneHundredTwentyMinutes = 120
 
 private fun durationPresetResource(minutes: Int) = when (minutes) {
-    PRESET_TEN_MINUTES -> Res.string.event_duration_10_minutes
-    PRESET_FIFTEEN_MINUTES -> Res.string.event_duration_15_minutes
-    PRESET_THIRTY_MINUTES -> Res.string.event_duration_30_minutes
-    PRESET_SIXTY_MINUTES -> Res.string.event_duration_1_hour
-    PRESET_ONE_HUNDRED_TWENTY_MINUTES -> Res.string.event_duration_2_hours
+    PresetTenMinutes -> Res.string.event_duration_10_minutes
+    PresetFifteenMinutes -> Res.string.event_duration_15_minutes
+    PresetThirtyMinutes -> Res.string.event_duration_30_minutes
+    PresetSixtyMinutes -> Res.string.event_duration_1_hour
+    PresetOneHundredTwentyMinutes -> Res.string.event_duration_2_hours
     else -> Res.string.event_duration_custom
 }
 

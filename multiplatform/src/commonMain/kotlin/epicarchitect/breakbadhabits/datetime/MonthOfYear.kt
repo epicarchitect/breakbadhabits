@@ -12,7 +12,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.time.Instant
 
-fun EpicMonth.toMonthOfYear() = MonthOfYear(year, month)
+fun EpicMonth.toMonthOfYear() = MonthOfYear(year = year, month = month)
 
 fun MonthOfYear.previous() = addMonths(-1)
 
@@ -24,7 +24,7 @@ fun MonthOfYear.addMonths(monthsToAdd: Int): MonthOfYear {
     val calcMonths = monthCount + monthsToAdd
     val newYear = floor(calcMonths.div(12.0)).toInt()
     val newMonth = floor(calcMonths.mod(12).toDouble()).toInt() + 1
-    return MonthOfYear(newYear, Month(newMonth))
+    return MonthOfYear(year = newYear, month = Month(newMonth))
 }
 
 fun ClosedRange<MonthOfYear>.countMountsBetween(): Int {
@@ -59,7 +59,7 @@ fun ClosedRange<MonthOfYear>.mountsBetween(): List<MonthOfYear> {
     }
 }
 
-val LocalDate.monthOfYear get() = MonthOfYear(year, month)
+val LocalDate.monthOfYear get() = MonthOfYear(year = year, month = month)
 
 fun Instant.monthOfYear(timeZone: TimeZone) = toLocalDateTime(timeZone).date.monthOfYear
 

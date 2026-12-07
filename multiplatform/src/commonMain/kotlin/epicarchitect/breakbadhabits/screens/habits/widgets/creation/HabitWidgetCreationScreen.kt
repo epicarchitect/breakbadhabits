@@ -174,7 +174,7 @@ private fun SelectionIndicator(selected: Boolean) {
             .size(24.dp)
             .clip(CircleShape)
             .background(backgroundColor)
-            .border(1.5.dp, borderColor, CircleShape),
+            .border(width = 1.5.dp, color = borderColor, shape = CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
@@ -217,7 +217,7 @@ private fun WidgetCreationComponentsPreview() {
             )
             HabitSelectionRow(
                 habitWithLastEvent = HabitWithLastEvent(
-                    habit = Habit(Uuid.random(), "Курение", 0),
+                    habit = Habit(id = Uuid.random(), name = "Курение", iconId = 0),
                     lastEventEndTime = null,
                 ),
                 selected = true,

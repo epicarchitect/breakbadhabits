@@ -89,12 +89,12 @@ class RuStorePremiumStore : PremiumStore {
                 .getPurchaseInteractor()
                 .purchase(
                     params = ProductPurchaseParams(
-                        ProductId(productId.id),
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
+                        productId = ProductId(productId.id),
+                        quantity = null,
+                        orderId = null,
+                        developerPayload = null,
+                        appUserId = null,
+                        appUserEmail = null,
                     ),
                     sdkTheme = SdkTheme.DARK,
                     purchaseEventListener = cancellationTracker,

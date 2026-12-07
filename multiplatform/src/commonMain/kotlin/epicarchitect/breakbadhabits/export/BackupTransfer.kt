@@ -25,8 +25,8 @@ internal suspend fun exportBackup() {
         val settings = AppDatabase.appSettingsDao.get()
 
         BackupFile(
-            format = BACKUP_FORMAT,
-            formatVersion = BACKUP_FORMAT_VERSION,
+            format = BackupFormat,
+            formatVersion = BackupFormatVersion,
             appVersion = AppBuildConfig.versionName,
             exportedAt = Clock.System.now().epochSeconds,
             timeZone = AppTimeZone.id,
@@ -58,7 +58,7 @@ internal suspend fun exportBackup() {
     val content = withContext(Dispatchers.Default) {
         encodeBackup(backup).encodeToByteArray()
     }
-    if (content.size > MAX_BACKUP_BYTES) {
+    if (content.size > MaxBackupBytes) {
         throw BackupTooLargeException()
     }
     dataExporter.exportBackup(
@@ -94,7 +94,7 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
         insertEvent(event)
     }
     backup.data.settings?.let { settings ->
-        saveSettings(settings, habitIds)
+        saveSettings(settings = settings, knownHabitIds = habitIds)
     }
 
     return BackupResult.Restored
@@ -136,6 +136,6 @@ private suspend fun saveSettings(
 private fun fileDate(timeZone: TimeZone): String {
     val date = Clock.System.now().toLocalDateTime(timeZone).date
     return date.year.toString() +
-        "-" + date.month.number.toString().padStart(2, '0') +
-        "-" + date.day.toString().padStart(2, '0')
+        "-" + date.month.number.toString().padStart(length = 2, padChar = '0') +
+        "-" + date.day.toString().padStart(length = 2, padChar = '0')
 }

@@ -54,7 +54,7 @@ private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Uni
         val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL ?: return onResult(
             BackupResult.Failed(BackupFailure.InvalidFile),
         )
-        processPickedUrl(url, onResult)
+        processPickedUrl(url = url, onResult = onResult)
     }
 
     private fun processPickedUrl(
@@ -68,18 +68,22 @@ private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Uni
             val fileName = url.lastPathComponent ?: path.substringAfterLast('/')
             url.startAccessingSecurityScopedResource()
             val fileSize = runCatching { fileSize(path) }.getOrNull()
-            if (fileSize == null || fileSize > MAX_BACKUP_BYTES.toLong()) {
+            if (fileSize == null || fileSize > MaxBackupBytes.toLong()) {
                 url.stopAccessingSecurityScopedResource()
                 onResult(BackupResult.Failed(BackupFailure.InvalidFile))
             } else {
                 val data = runCatching { readData(path) }.getOrNull()
                 url.stopAccessingSecurityScopedResource()
-                if (data == null || data.size > MAX_BACKUP_BYTES) {
+                if (data == null || data.size > MaxBackupBytes) {
                     onResult(BackupResult.Failed(BackupFailure.InvalidFile))
                 } else {
                     CoroutineScope(Dispatchers.Default).launch {
-                        val result = runCatching { decodeBackup(data.decodeToString(), fileName) }
-                            .getOrElse { BackupResult.Failed(BackupFailure.Error) }
+                        val result = runCatching {
+                            decodeBackup(
+                                text = data.decodeToString(),
+                                fileName = fileName,
+                            )
+                        }.getOrElse { BackupResult.Failed(BackupFailure.Error) }
                         dispatch_async(dispatch_get_main_queue()) {
                             onResult(result)
                         }
@@ -98,7 +102,7 @@ private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Uni
         return when {
             length == 0 -> ByteArray(0)
 
-            length > MAX_BACKUP_BYTES -> null
+            length > MaxBackupBytes -> null
 
             else -> {
                 val bytes = ByteArray(length)

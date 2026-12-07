@@ -18,7 +18,7 @@ object ReviewPromptState {
     suspend fun canRequest(): Boolean = canRequestReview(
         now = Clock.System.now(),
         installTime = application.installTime() ?: return false,
-        lastRequestTime = preferences.getLong(LAST_REQUEST_TIME_KEY, 0L)
+        lastRequestTime = preferences.getLong(LastRequestTimeKey, 0L)
             .takeIf { it > 0L }
             ?.let(Instant::fromEpochMilliseconds),
         habits = AppDatabase.habitsDao.habitsWithLastEvent().first(),
@@ -27,9 +27,9 @@ object ReviewPromptState {
 
     fun markRequested() {
         preferences.edit {
-            putLong(LAST_REQUEST_TIME_KEY, Clock.System.now().toEpochMilliseconds())
+            putLong(LastRequestTimeKey, Clock.System.now().toEpochMilliseconds())
         }
     }
 }
 
-private const val LAST_REQUEST_TIME_KEY = "last_request_time"
+private const val LastRequestTimeKey = "last_request_time"

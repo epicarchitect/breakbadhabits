@@ -6,6 +6,7 @@ val libsCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 plugins {
     alias(libs.plugins.jetbrains.kotlinMultiplatform) apply false
+    alias(libs.plugins.jetbrains.kotlinJvm) apply false
     alias(libs.plugins.jetbrains.composeCompiler) apply false
     alias(libs.plugins.jetbrains.compose) apply false
     alias(libs.plugins.jetbrains.serialization) apply false
@@ -43,9 +44,11 @@ subprojects {
         dependencies {
             add("detektPlugins", libsCatalog.findLibrary("detekt-ktlintWrapper").get())
             add("detektPlugins", libsCatalog.findLibrary("detekt-composeRules").get())
+            add("detektPlugins", project(":detekt-rules-custom"))
         }
 
         tasks.withType<Detekt>().configureEach {
+            dependsOn(":detekt-rules-custom:assemble")
             buildUponDefaultConfig.set(true)
             config.setFrom(rootProject.file("config/detekt/detekt.yml"))
             basePath.set(rootProject.projectDir.absolutePath)

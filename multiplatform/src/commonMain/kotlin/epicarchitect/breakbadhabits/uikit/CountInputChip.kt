@@ -126,7 +126,7 @@ private fun RepeatClickBox(
                     }
                 }
             }
-            .indication(interactionSource, indication)
+            .indication(interactionSource = interactionSource, indication = indication)
             .repeatClickGesture(
                 enabled = enabled,
                 interactionSource = interactionSource,

@@ -12,7 +12,7 @@ object PurchasePlatform {
         try {
             RuStorePayClient.instance
                 .getIntentInteractor()
-                .proceedIntent(intent, SdkTheme.DARK)
+                .proceedIntent(intent = intent, sdkTheme = SdkTheme.DARK)
         } catch (_: Throwable) {
         }
     }

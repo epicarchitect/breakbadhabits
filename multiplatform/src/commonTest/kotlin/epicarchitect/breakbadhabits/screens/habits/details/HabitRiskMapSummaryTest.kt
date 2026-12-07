@@ -52,10 +52,10 @@ class HabitRiskMapSummaryTest {
         )
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили " +
+            expected = "За последние 90 дней срывы чаще всего происходили " +
                 "по вторникам днём, по средам и пятницам вечером " +
                 "и по воскресеньям ночью.",
-            buildRiskMapSummary(riskMap, russian),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
     }
 
@@ -69,10 +69,10 @@ class HabitRiskMapSummaryTest {
         )
 
         assertEquals(
-            "Over the last 90 days, slips most often happened " +
+            expected = "Over the last 90 days, slips most often happened " +
                 "on Tuesdays in the afternoon, on Wednesdays and Fridays in the evening " +
                 "and on Sundays at night.",
-            buildRiskMapSummary(riskMap, english),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
@@ -81,12 +81,12 @@ class HabitRiskMapSummaryTest {
         val riskMap = riskMap(18 to 2)
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили по пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian),
+            expected = "За последние 90 дней срывы чаще всего происходили по пятницам вечером.",
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
         assertEquals(
-            "Over the last 90 days, slips most often happened on Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english),
+            expected = "Over the last 90 days, slips most often happened on Fridays in the evening.",
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
@@ -95,14 +95,14 @@ class HabitRiskMapSummaryTest {
         val riskMap = riskMap(0 to 2, 18 to 2)
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили " +
+            expected = "За последние 90 дней срывы чаще всего происходили " +
                 "по понедельникам утром и по пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
         assertEquals(
-            "Over the last 90 days, slips most often happened " +
+            expected = "Over the last 90 days, slips most often happened " +
                 "on Mondays in the morning and on Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
@@ -111,16 +111,16 @@ class HabitRiskMapSummaryTest {
         val riskMap = riskMap(0 to 2, 8 to 2, 16 to 2, 24 to 2)
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили " +
+            expected = "За последние 90 дней срывы чаще всего происходили " +
                 "по понедельникам утром, по вторникам днём, " +
                 "по средам вечером и по четвергам ночью.",
-            buildRiskMapSummary(riskMap, russian),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
         assertEquals(
-            "Over the last 90 days, slips most often happened " +
+            expected = "Over the last 90 days, slips most often happened " +
                 "on Mondays in the morning, on Tuesdays in the afternoon, " +
                 "on Wednesdays in the evening and on Thursdays at night.",
-            buildRiskMapSummary(riskMap, english),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
@@ -135,14 +135,14 @@ class HabitRiskMapSummaryTest {
         )
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили " +
+            expected = "За последние 90 дней срывы чаще всего происходили " +
                 "по понедельникам, вторникам, средам, четвергам и пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
         assertEquals(
-            "Over the last 90 days, slips most often happened " +
+            expected = "Over the last 90 days, slips most often happened " +
                 "on Mondays, Tuesdays, Wednesdays, Thursdays and Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
@@ -151,25 +151,25 @@ class HabitRiskMapSummaryTest {
         val riskMap = riskMap(0 to 2, 7 to 2, 14 to 2, 21 to 2)
 
         assertEquals(
-            "За последние 90 дней срывы чаще всего происходили " +
+            expected = "За последние 90 дней срывы чаще всего происходили " +
                 "по понедельникам утром, днём, вечером и ночью.",
-            buildRiskMapSummary(riskMap, russian),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = russian),
         )
         assertEquals(
-            "Over the last 90 days, slips most often happened " +
+            expected = "Over the last 90 days, slips most often happened " +
                 "on Mondays in the morning, in the afternoon, " +
                 "in the evening and at night.",
-            buildRiskMapSummary(riskMap, english),
+            actual = buildRiskMapSummary(riskMap = riskMap, labels = english),
         )
     }
 
     @Test
     fun highlightsOnlyDaysAndPeriods() {
-        val text = buildRiskMapSummary(riskMap(18 to 2), russian)
+        val text = buildRiskMapSummary(riskMap = riskMap(18 to 2), labels = russian)
 
         assertEquals(
-            listOf("пятницам", "вечером"),
-            riskMapSummaryHighlightRanges(text, russian).map { text.substring(it) },
+            expected = listOf("пятницам", "вечером"),
+            actual = riskMapSummaryHighlightRanges(text = text, labels = russian).map { text.substring(it) },
         )
     }
 

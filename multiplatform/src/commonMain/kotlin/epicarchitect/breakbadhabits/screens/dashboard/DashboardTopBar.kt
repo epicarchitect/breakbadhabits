@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,10 +38,19 @@ internal fun DashboardTopBar(
         title = stringResource(Res.string.app_name),
         modifier = modifier,
         navigationIcon = {
-            IconButton(
-                modifier = Modifier
+            val addButtonModifier = if (showEmptyState) {
+                val progress = rememberHabitPulseProgress()
+                Modifier
                     .size(48.dp)
-                    .addHabitPulse(showEmptyState),
+                    .addHabitPulse(
+                        progress = progress,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+            } else {
+                Modifier.size(48.dp)
+            }
+            IconButton(
+                modifier = addButtonModifier,
                 onClick = onAddHabit,
             ) {
                 Icon(
@@ -71,9 +81,7 @@ internal fun DashboardTopBar(
 }
 
 @Composable
-private fun Modifier.addHabitPulse(active: Boolean): Modifier {
-    if (active.not()) return this
-
+private fun rememberHabitPulseProgress(): Float {
     val transition = rememberInfiniteTransition(label = "addHabitPulse")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -87,20 +95,23 @@ private fun Modifier.addHabitPulse(active: Boolean): Modifier {
         ),
         label = "addHabitPulseProgress",
     )
-    val color = MaterialTheme.colorScheme.primary
+    return progress
+}
 
-    return drawBehind {
-        val startRadius = 16.dp.toPx()
-        val endRadius = 26.dp.toPx()
-        repeat(2) { index ->
-            val wave = (progress + index * 0.5f) % 1f
-            drawCircle(
-                color = color.copy(alpha = (1f - wave) * 0.55f),
-                radius = startRadius + (endRadius - startRadius) * wave,
-                center = center,
-                style = Stroke(width = 1.5.dp.toPx()),
-            )
-        }
+private fun Modifier.addHabitPulse(
+    progress: Float,
+    color: Color,
+): Modifier = drawBehind {
+    val startRadius = 16.dp.toPx()
+    val endRadius = 26.dp.toPx()
+    repeat(2) { index ->
+        val wave = (progress + index * 0.5f) % 1f
+        drawCircle(
+            color = color.copy(alpha = (1f - wave) * 0.55f),
+            radius = startRadius + (endRadius - startRadius) * wave,
+            center = center,
+            style = Stroke(width = 1.5.dp.toPx()),
+        )
     }
 }
 

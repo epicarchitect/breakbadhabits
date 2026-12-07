@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -40,6 +39,7 @@ import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
 import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
 import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitOfferCanBeShown
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyGridState
 
@@ -57,9 +57,7 @@ internal fun DashboardHabitGrid(
     val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
     val safeStart = safeDrawingInsets.calculateStartPadding(layoutDirection)
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
     val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown()
     val appUpdateCanBeShown by appUpdateHandler.updateAvailable.collectAsState()

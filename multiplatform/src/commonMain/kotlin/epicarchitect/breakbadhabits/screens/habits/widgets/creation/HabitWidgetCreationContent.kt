@@ -1,12 +1,9 @@
 package epicarchitect.breakbadhabits.screens.habits.widgets.creation
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -36,6 +33,7 @@ import epicarchitect.breakbadhabits.resources.habit_widget_save_changes
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -55,10 +53,10 @@ internal fun HabitWidgetCreationContent(
     var isEditing by remember { mutableStateOf(false) }
     var isLoaded by remember(systemWidgetId) { mutableStateOf(false) }
     val saveAction = rememberHabitWidgetSaveAction(
-        systemWidgetId,
-        habitsWithLastEvent?.toImmutableList(),
-        selectedHabitIds.toImmutableList(),
-        onDone,
+        systemWidgetId = systemWidgetId,
+        habits = habitsWithLastEvent?.toImmutableList(),
+        selectedHabitIds = selectedHabitIds.toImmutableList(),
+        onDone = onDone,
     )
 
     LaunchedEffect(systemWidgetId, habitsWithLastEvent) {
@@ -75,7 +73,7 @@ internal fun HabitWidgetCreationContent(
         isLoaded = true
     }
 
-    val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val navigationBarBottom = navigationBarsBottomPadding()
     val listState = rememberLazyListState()
     val habits = habitsWithLastEvent
 

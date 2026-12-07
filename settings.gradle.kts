@@ -29,5 +29,6 @@ plugins {
 
 include(
     "android-app",
+    "detekt-rules-custom",
     "multiplatform",
 )
