@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.material3.ButtonDefaults
@@ -25,14 +27,14 @@ fun TimePickerDialog(
     initialTime: LocalTime?,
     onDismiss: () -> Unit,
     onConfirm: (LocalTime) -> Unit,
-    modifier: Modifier
+    modifier: Modifier = Modifier,
 ) {
     val currentTime = remember {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
     }
     val timePickerState = rememberTimePickerState(
         initialHour = initialTime?.hour ?: currentTime.hour,
-        initialMinute = initialTime?.minute ?: currentTime.minute
+        initialMinute = initialTime?.minute ?: currentTime.minute,
     )
 
     MaterialTimePickerDialog(
@@ -42,7 +44,7 @@ fun TimePickerDialog(
             TextButton(
                 onClick = {
                     onConfirm(LocalTime(timePickerState.hour, timePickerState.minute))
-                }
+                },
             ) {
                 Text(text = stringResource(Res.string.common_ok))
             }
@@ -51,13 +53,13 @@ fun TimePickerDialog(
             TextButton(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
                 Text(text = stringResource(Res.string.cancel))
             }
         },
-        title = {}
+        title = {},
     ) {
         TimePicker(state = timePickerState)
     }
@@ -71,7 +73,7 @@ private fun TimePickerDialogPreview() {
             initialTime = LocalTime(16, 16),
             onDismiss = {},
             onConfirm = {},
-            modifier = Modifier
+            modifier = Modifier,
         )
     }
 }

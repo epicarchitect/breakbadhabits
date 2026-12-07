@@ -24,20 +24,16 @@ data class HabitEventRecordsDetailsScreenState(
     val habit: Habit,
     val calendarState: EpicCalendarPagerState,
     val calendarRanges: List<ClosedRange<LocalDate>>,
-    val currentMonthRecords: List<HabitEventRecord>
+    val currentMonthRecords: List<HabitEventRecord>,
 )
 
-internal fun Iterable<HabitEventRecord>.sortedForDisplay() =
-    sortedWith(
-        compareByDescending<HabitEventRecord> { it.startTime }
-            .thenByDescending { it.endTime }
-    )
+internal fun Iterable<HabitEventRecord>.sortedForDisplay() = sortedWith(
+    compareByDescending<HabitEventRecord> { it.startTime }
+        .thenByDescending { it.endTime },
+)
 
 @Composable
-fun rememberHabitEventRecordsDetailsScreenState(
-    habitId: Uuid
-): HabitEventRecordsDetailsScreenState? {
-
+fun rememberHabitEventRecordsDetailsScreenState(habitId: Uuid): HabitEventRecordsDetailsScreenState? {
     val habitState = remember {
         AppDatabase.habitsDao.habitById(habitId)
     }.collectAsState(null)
@@ -46,14 +42,15 @@ fun rememberHabitEventRecordsDetailsScreenState(
         AppDatabase.habitEventRecordsDao.recordsByHabitId(habitId)
     }.collectAsState(null)
 
-    val habit = habitState.value ?: return null
-    val records = recordsState.value ?: return null
+    val habit = habitState.value
+    val records = recordsState.value
+    if (habit == null || records == null) return null
 
     val epicCalendarState = rememberEpicCalendarPagerState()
     val groupedByMonthRecords = remember(records) { records.groupByMonth(AppTimeZone) }
     val currentMonthRecords = remember(
         epicCalendarState.currentMonth,
-        groupedByMonthRecords
+        groupedByMonthRecords,
     ) {
         val monthIndex = epicCalendarState.currentMonth.toMonthOfYear()
         groupedByMonthRecords[monthIndex]?.sortedForDisplay().orEmpty()
@@ -68,13 +65,13 @@ fun rememberHabitEventRecordsDetailsScreenState(
     return remember(
         habit,
         currentMonthRecords,
-        calendarRanges
+        calendarRanges,
     ) {
         HabitEventRecordsDetailsScreenState(
             habit = habit,
             calendarState = epicCalendarState,
             calendarRanges = calendarRanges,
-            currentMonthRecords = currentMonthRecords
+            currentMonthRecords = currentMonthRecords,
         )
     }
 }

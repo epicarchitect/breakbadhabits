@@ -32,7 +32,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 29, 11, 0)),
             record(LocalDateTime(2026, 12, 30, 10, 0)),
             record(LocalDateTime(2026, 12, 31, 9, 0)),
-            record(LocalDateTime(2026, 12, 31, 10, 0))
+            record(LocalDateTime(2026, 12, 31, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -48,7 +48,7 @@ class HabitRiskMapDataTest {
             record(friday),
             record(LocalDateTime(2026, 12, 18, 20, 0)),
             record(LocalDateTime(2026, 12, 18, 20, 30)),
-            record(LocalDateTime(2026, 12, 19, 10, 0))
+            record(LocalDateTime(2026, 12, 19, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -65,7 +65,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 10, 20, 30)),
             record(LocalDateTime(2026, 12, 11, 10, 0)),
             record(LocalDateTime(2026, 12, 12, 10, 0)),
-            record(LocalDateTime(2026, 12, 13, 10, 0))
+            record(LocalDateTime(2026, 12, 13, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -82,7 +82,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 22, 14, 0)),
             record(LocalDateTime(2026, 12, 16, 14, 0)),
             record(LocalDateTime(2026, 12, 16, 15, 0)),
-            record(LocalDateTime(2026, 12, 17, 10, 0))
+            record(LocalDateTime(2026, 12, 17, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -93,7 +93,7 @@ class HabitRiskMapDataTest {
         assertEquals(2, riskMap.highlightedCells[oneDateIndex])
         assertEquals(
             listOf(twoDatesIndex, oneDateIndex),
-            riskMap.highlightedCells.keys.toList()
+            riskMap.highlightedCells.keys.toList(),
         )
     }
 
@@ -101,18 +101,18 @@ class HabitRiskMapDataTest {
     fun ignoresEventsOlderThanNinetyDays() {
         val oldRecords = listOf(
             record(LocalDateTime(2026, 9, 15, 8, 0), count = 5),
-            record(LocalDateTime(2026, 9, 22, 8, 0), count = 5)
+            record(LocalDateTime(2026, 9, 22, 8, 0), count = 5),
         )
         val recentRecords = listOf(
             record(LocalDateTime(2026, 12, 11, 20, 0)),
             record(LocalDateTime(2026, 12, 11, 20, 30)),
             record(LocalDateTime(2026, 12, 18, 20, 0)),
             record(LocalDateTime(2026, 12, 18, 20, 30)),
-            record(LocalDateTime(2026, 12, 19, 10, 0))
+            record(LocalDateTime(2026, 12, 19, 10, 0)),
         )
 
         val riskMap = assertNotNull(
-            buildHabitRiskMapData(oldRecords + recentRecords, timeZone, now)
+            buildHabitRiskMapData(oldRecords + recentRecords, timeZone, now),
         )
         val oldMorningIndex = 0 * 7 + LocalDateTime(2026, 9, 15, 8, 0).dayOfWeek.ordinal
 
@@ -127,7 +127,7 @@ class HabitRiskMapDataTest {
             val secondDate = firstDate.plus(DatePeriod(days = 7))
             listOf(
                 record(LocalDateTime(firstDate, LocalTime(20, 0))),
-                record(LocalDateTime(secondDate, LocalTime(20, 0)))
+                record(LocalDateTime(secondDate, LocalTime(20, 0))),
             )
         }
 
@@ -146,7 +146,7 @@ class HabitRiskMapDataTest {
             record(boundaryDateTime, count = 2),
             record(LocalDateTime(2026, 11, 10, 10, 0)),
             record(LocalDateTime(2026, 11, 11, 10, 0)),
-            record(LocalDateTime(2026, 11, 12, 10, 0))
+            record(LocalDateTime(2026, 11, 12, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -164,7 +164,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 11, 20, 30)),
             record(LocalDateTime(2026, 12, 18, 20, 0)),
             record(LocalDateTime(2026, 12, 18, 20, 30)),
-            record(LocalDateTime(2026, 12, 19, 10, 0))
+            record(LocalDateTime(2026, 12, 19, 10, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -181,7 +181,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 8, 6, 0)),
             record(LocalDateTime(2026, 12, 15, 6, 0)),
             record(LocalDateTime(2026, 12, 9, 23, 59)),
-            record(LocalDateTime(2026, 12, 16, 23, 59))
+            record(LocalDateTime(2026, 12, 16, 23, 59)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -198,8 +198,8 @@ class HabitRiskMapDataTest {
                 12,
                 7,
                 5,
-                59
-            ).dayOfWeek.ordinal in riskMap.highlightedCells
+                59,
+            ).dayOfWeek.ordinal in riskMap.highlightedCells,
         )
     }
 
@@ -211,7 +211,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 8, 12, 0)),
             record(LocalDateTime(2026, 12, 15, 17, 59)),
             record(LocalDateTime(2026, 12, 9, 18, 0)),
-            record(LocalDateTime(2026, 12, 16, 18, 0))
+            record(LocalDateTime(2026, 12, 16, 18, 0)),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, timeZone, now))
@@ -228,8 +228,8 @@ class HabitRiskMapDataTest {
                 12,
                 7,
                 11,
-                59
-            ).dayOfWeek.ordinal in riskMap.highlightedCells
+                59,
+            ).dayOfWeek.ordinal in riskMap.highlightedCells,
         )
     }
 
@@ -243,7 +243,7 @@ class HabitRiskMapDataTest {
             recordAt(lateEvening, zone),
             recordAt(LocalDateTime(2026, 12, 11, 10, 0), zone),
             recordAt(LocalDateTime(2026, 12, 12, 10, 0), zone),
-            recordAt(LocalDateTime(2026, 12, 13, 10, 0), zone)
+            recordAt(LocalDateTime(2026, 12, 13, 10, 0), zone),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, zone, zoneNow))
@@ -263,7 +263,7 @@ class HabitRiskMapDataTest {
             recordAt(afterTransition, zone),
             recordAt(LocalDateTime(2026, 3, 9, 10, 0), zone),
             recordAt(LocalDateTime(2026, 3, 10, 10, 0), zone),
-            recordAt(LocalDateTime(2026, 3, 11, 10, 0), zone)
+            recordAt(LocalDateTime(2026, 3, 11, 10, 0), zone),
         )
 
         val riskMap = assertNotNull(buildHabitRiskMapData(records, zone, zoneNow))
@@ -278,7 +278,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 10, 20, 0)),
             record(LocalDateTime(2026, 12, 10, 20, 30)),
             record(LocalDateTime(2026, 12, 11, 10, 0)),
-            record(LocalDateTime(2026, 12, 12, 10, 0))
+            record(LocalDateTime(2026, 12, 12, 10, 0)),
         )
 
         assertNull(buildHabitRiskMapData(records, timeZone, now))
@@ -291,7 +291,7 @@ class HabitRiskMapDataTest {
             record(LocalDateTime(2026, 12, 10, 20, 30)),
             record(LocalDateTime(2026, 12, 11, 20, 0)),
             record(LocalDateTime(2026, 12, 11, 20, 30)),
-            record(LocalDateTime(2026, 12, 11, 21, 0))
+            record(LocalDateTime(2026, 12, 11, 21, 0)),
         )
 
         assertNull(buildHabitRiskMapData(records, timeZone, now))
@@ -311,20 +311,15 @@ class HabitRiskMapDataTest {
         val records = listOf(
             record(LocalDateTime(2026, 9, 15, 8, 0)),
             record(LocalDateTime(2026, 9, 15, 9, 0)),
-            record(LocalDateTime(2026, 9, 22, 8, 0))
+            record(LocalDateTime(2026, 9, 22, 8, 0)),
         )
 
         assertNull(buildHabitRiskMapData(records, timeZone, now))
     }
 
-    private fun record(dateTime: LocalDateTime, count: Int = 1) =
-        recordAt(dateTime, timeZone, count)
+    private fun record(dateTime: LocalDateTime, count: Int = 1) = recordAt(dateTime, timeZone, count)
 
-    private fun recordAt(
-        dateTime: LocalDateTime,
-        zone: TimeZone,
-        count: Int = 1
-    ): HabitEventRecord {
+    private fun recordAt(dateTime: LocalDateTime, zone: TimeZone, count: Int = 1): HabitEventRecord {
         val instant = dateTime.toInstant(zone)
         return HabitEventRecord(
             id = Uuid.random(),
@@ -332,7 +327,7 @@ class HabitRiskMapDataTest {
             startTime = instant,
             endTime = instant + 1.hours,
             eventCount = count,
-            comment = ""
+            comment = "",
         )
     }
 }

@@ -15,10 +15,10 @@ import kotlin.uuid.Uuid
             entity = Habit::class,
             parentColumns = ["id"],
             childColumns = ["habitId"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index("habitId", "endTime")]
+    indices = [Index("habitId", "endTime")],
 )
 data class HabitEventRecord(
     @PrimaryKey
@@ -33,5 +33,5 @@ data class HabitEventRecord(
     @ColumnInfo("eventCount")
     val eventCount: Int,
     @ColumnInfo("comment")
-    val comment: String
+    val comment: String,
 )

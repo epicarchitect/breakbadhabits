@@ -12,11 +12,11 @@ class MonthOfYearTest {
     fun nextAndPreviousCrossYearBoundary() {
         assertEquals(
             MonthOfYear(2026, Month.JANUARY),
-            MonthOfYear(2025, Month.DECEMBER).next()
+            MonthOfYear(2025, Month.DECEMBER).next(),
         )
         assertEquals(
             MonthOfYear(2024, Month.DECEMBER),
-            MonthOfYear(2026, Month.JANUARY).addMonths(-13)
+            MonthOfYear(2026, Month.JANUARY).addMonths(-13),
         )
     }
 
@@ -25,17 +25,17 @@ class MonthOfYearTest {
         assertEquals(
             2,
             (MonthOfYear(2025, Month.JANUARY)..MonthOfYear(2025, Month.APRIL))
-                .countMountsBetween()
+                .countMountsBetween(),
         )
         assertEquals(
             1,
             (MonthOfYear(2025, Month.DECEMBER)..MonthOfYear(2026, Month.FEBRUARY))
-                .countMountsBetween()
+                .countMountsBetween(),
         )
         assertEquals(
             0,
             (MonthOfYear(2025, Month.JANUARY)..MonthOfYear(2025, Month.JANUARY))
-                .countMountsBetween()
+                .countMountsBetween(),
         )
     }
 
@@ -47,16 +47,16 @@ class MonthOfYearTest {
         assertEquals(
             listOf(
                 MonthOfYear(2025, Month.FEBRUARY),
-                MonthOfYear(2025, Month.MARCH)
+                MonthOfYear(2025, Month.MARCH),
             ),
-            ascending.mountsBetween()
+            ascending.mountsBetween(),
         )
         assertEquals(
             listOf(
                 MonthOfYear(2025, Month.MARCH),
-                MonthOfYear(2025, Month.FEBRUARY)
+                MonthOfYear(2025, Month.FEBRUARY),
             ),
-            descending.mountsBetween()
+            descending.mountsBetween(),
         )
     }
 
@@ -64,7 +64,7 @@ class MonthOfYearTest {
     fun instantUsesProvidedTimeZone() {
         assertEquals(
             MonthOfYear(1970, Month.JANUARY),
-            Instant.fromEpochSeconds(0).monthOfYear(TimeZone.UTC)
+            Instant.fromEpochSeconds(0).monthOfYear(TimeZone.UTC),
         )
     }
 }

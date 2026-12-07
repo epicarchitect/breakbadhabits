@@ -31,11 +31,12 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WineBar
 import androidx.compose.material.icons.filled.Work
+import kotlinx.collections.immutable.persistentListOf
 
 object HabitIcons {
-    const val defaultIconId = -1
+    const val DEFAULT_ICON_ID = -1
 
-    val items = listOf(
+    val items = persistentListOf(
         HabitIcon(-1, Icons.Filled.Block),
         HabitIcon(0, Icons.Filled.SmokingRooms),
         HabitIcon(1, Icons.Filled.PhoneAndroid),

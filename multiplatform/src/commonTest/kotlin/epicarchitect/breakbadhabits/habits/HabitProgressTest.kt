@@ -50,7 +50,7 @@ class HabitProgressTest {
     fun durationAboveGoalIsClamped() {
         val progress = habitProgress(120.days)
 
-        assertEquals(HabitGoalDays, progress.days)
+        assertEquals(HABIT_GOAL_DAYS, progress.days)
         assertEquals(HabitStage.LIBERATION, progress.stage)
         assertEquals(1f, progress.stageFraction)
         assertTrue(progress.isComplete)
@@ -75,8 +75,8 @@ class HabitProgressTest {
     @Test
     fun currentDayIsClampedAtGoal() {
         assertEquals(90, habitProgress(89.days).currentDay)
-        assertEquals(HabitGoalDays, habitProgress(90.days).currentDay)
-        assertEquals(HabitGoalDays, habitProgress(120.days).currentDay)
+        assertEquals(HABIT_GOAL_DAYS, habitProgress(90.days).currentDay)
+        assertEquals(HABIT_GOAL_DAYS, habitProgress(120.days).currentDay)
     }
 
     @Test
@@ -98,7 +98,7 @@ class HabitProgressTest {
     fun incompleteProgressUsesStageTitle() {
         assertEquals(
             "habit_stage_liberation",
-            habitProgress(89.days).titleResource().key
+            habitProgress(89.days).titleResource().key,
         )
     }
 
@@ -106,7 +106,7 @@ class HabitProgressTest {
     fun completedProgressUsesFreedomTitle() {
         assertEquals(
             "habit_freedom",
-            habitProgress(90.days).titleResource().key
+            habitProgress(90.days).titleResource().key,
         )
     }
 }

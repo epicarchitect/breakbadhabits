@@ -41,21 +41,18 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 @Composable
-internal fun WidgetHabitPreview(
-    name: String,
-    duration: Duration?
-) {
+internal fun WidgetHabitPreview(name: String, duration: Duration?) {
     val progress = duration?.let(::habitProgress)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, top = 6.dp, end = 10.dp, bottom = 6.dp)
+            .padding(start = 10.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 modifier = Modifier.weight(1f),
@@ -63,7 +60,7 @@ internal fun WidgetHabitPreview(
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(10.dp))
             if (duration != null) {
@@ -76,7 +73,7 @@ internal fun WidgetHabitPreview(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
         if (progress != null) {
             Spacer(Modifier.height(4.dp))
@@ -97,16 +94,16 @@ private fun WidgetTimerText(duration: Duration) {
                 SpanStyle(
                     fontSize = timerStyle.fontSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
             ) {
                 append(formatted.take(firstSpace))
             }
             withStyle(
                 SpanStyle(
                     fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
                 append(formatted.substring(firstSpace))
             }
@@ -115,8 +112,8 @@ private fun WidgetTimerText(duration: Duration) {
                 SpanStyle(
                     fontSize = timerStyle.fontSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
             ) {
                 append(formatted)
             }
@@ -125,7 +122,7 @@ private fun WidgetTimerText(duration: Duration) {
     Text(
         text = text,
         lineHeight = 20.sp,
-        maxLines = 1
+        maxLines = 1,
     )
 }
 
@@ -134,7 +131,7 @@ private fun WidgetProgressSegments(progress: HabitProgress) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(4.dp)
+            .height(4.dp),
     ) {
         HabitStage.entries.forEach { stage ->
             val segmentProgress = when {
@@ -152,13 +149,13 @@ private fun WidgetProgressSegments(progress: HabitProgress) {
                     .weight(stage.days.count().toFloat())
                     .fillMaxHeight()
                     .clip(MaterialTheme.shapes.extraLarge)
-                    .background(trackColor)
+                    .background(trackColor),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(segmentProgress)
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(MaterialTheme.colorScheme.primary),
                 )
             }
             Spacer(Modifier.width(3.dp))
@@ -174,11 +171,11 @@ private fun WidgetHabitPreviewPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             WidgetHabitPreview(
                 name = "Курение",
-                duration = 34.days + 4.hours
+                duration = 34.days + 4.hours,
             )
         }
     }

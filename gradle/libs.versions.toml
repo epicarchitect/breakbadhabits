@@ -1,23 +1,24 @@
 [versions]
-android-gradlePlugin = "9.6.0-alpha08"
-jetbrains-kotlin = "2.5.0"
+android-gradlePlugin = "9.5.3"
+jetbrains-kotlin = "2.4.21"
+jetbrains-collectionsImmutable = "0.5.2"
 jetbrains-coroutinesCore = "1.11.0"
 jetbrains-compose = "1.13.0"
 jetbrains-composeFoundation = "1.13.0"
 jetbrains-composeMaterial3 = "1.13.0"
-jetbrains-material3Adaptive = "1.4.0-alpha01"
+jetbrains-material3Adaptive = "1.3.0"
 reorderable = "3.1.0"
 jetbrains-composeMaterialIconsExtended = "1.7.3"
 jetbrains-navigation3 = "1.2.0"
 jetbrains-serializationJson = "1.13.0"
 jetbrains-datetime = "0.8.0"
 ktor = "3.6.2"
-android-activityCompose = "1.14.0-alpha03"
+android-activityCompose = "1.13.0"
 android-fragment = "1.9.1"
 android-navigation3Runtime = "1.2.2"
 epicarchitect-epicCalendar = "1.1.0"
-android-room = "3.1.0-alpha04"
-android-sqlite = "2.8.0-alpha04"
+android-room = "3.0.3"
+android-sqlite = "2.7.1"
 google-ksp = "2.3.14"
 rustore-pay = "11.2.0"
 rustore-review = "10.5.2"
@@ -27,6 +28,8 @@ google-play-appUpdate = "2.1.0"
 appmetrica = "8.6.0"
 appmetricaPlugin = "2.1.0"
 leakcanary = "2.14"
+detekt = "2.0.0-alpha.7"
+detektComposeRules = "0.6.10"
 
 [libraries]
 jetbrains-composeFoundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "jetbrains-composeFoundation" }
@@ -39,6 +42,7 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 jetbrains-composeMaterialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "jetbrains-composeMaterialIconsExtended" }
 jetbrains-kotlinDatetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "jetbrains-datetime" }
 jetbrains-kotlinCoroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "jetbrains-coroutinesCore" }
+jetbrains-collectionsImmutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "jetbrains-collectionsImmutable" }
 jetbrains-navigation3Ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "jetbrains-navigation3" }
 jetbrains-serializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "jetbrains-serializationJson" }
 ktor-clientCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
@@ -60,6 +64,8 @@ google-play-reviewKtx = { module = "com.google.android.play:review-ktx", version
 google-play-appUpdate = { module = "com.google.android.play:app-update", version.ref = "google-play-appUpdate" }
 appmetrica-analytics = { module = "io.appmetrica.analytics:analytics", version.ref = "appmetrica" }
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
+detekt-ktlintWrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
+detekt-composeRules = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektComposeRules" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradlePlugin" }
@@ -71,3 +77,4 @@ jetbrains-compose = { id = "org.jetbrains.compose", version.ref = "jetbrains-com
 jetbrains-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "jetbrains-kotlin" }
 google-ksp = { id = "com.google.devtools.ksp", version.ref = "google-ksp" }
 appmetrica = { id = "io.appmetrica.analytics", version.ref = "appmetricaPlugin" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

@@ -9,9 +9,7 @@ import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 
 @Immutable
-data class DashboardScreenState(
-    val habits: List<HabitWithLastEvent>
-)
+data class DashboardScreenState(val habits: List<HabitWithLastEvent>)
 
 @Composable
 fun rememberDashboardScreenState(): DashboardScreenState? {

@@ -5,12 +5,12 @@ import epicarchitect.breakbadhabits.analytics.IosAnalytics
 import epicarchitect.breakbadhabits.appupdate.UnavailableAppUpdateHandler
 import epicarchitect.breakbadhabits.database.IosAppDatabaseFactory
 import epicarchitect.breakbadhabits.export.IosDataExporter
-import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
-import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
-import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
-import epicarchitect.breakbadhabits.infrastructure.DataExporter
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
+import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.appDatabaseFactory
+import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.dataExporter
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.reviewPrompter
 import epicarchitect.breakbadhabits.premium.UnavailablePremiumStore
 import epicarchitect.breakbadhabits.review.UnavailableReviewPrompt
 import epicarchitect.breakbadhabits.screens.root.RootScreen
@@ -19,12 +19,12 @@ import platform.UIKit.UIViewController
 @Suppress("unused")
 class IosAppInitializer {
     fun initialize() {
-        AppDatabaseFactory = IosAppDatabaseFactory()
-        AnalyticsOperator = IosAnalytics
-        PremiumStore = UnavailablePremiumStore
-        ReviewPrompter = UnavailableReviewPrompt
-        AppUpdateHandler = UnavailableAppUpdateHandler
-        DataExporter = IosDataExporter()
+        appDatabaseFactory = IosAppDatabaseFactory()
+        analyticsOperator = IosAnalytics
+        premiumStore = UnavailablePremiumStore
+        reviewPrompter = UnavailableReviewPrompt
+        appUpdateHandler = UnavailableAppUpdateHandler
+        dataExporter = IosDataExporter()
     }
 }
 

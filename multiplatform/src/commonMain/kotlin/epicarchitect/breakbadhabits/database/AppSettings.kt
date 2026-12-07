@@ -10,5 +10,5 @@ data class AppSettings(
     @ColumnInfo("id")
     val id: Int,
     @ColumnInfo("habitOrder")
-    val habitOrder: List<String>
+    val habitOrder: List<String>,
 )

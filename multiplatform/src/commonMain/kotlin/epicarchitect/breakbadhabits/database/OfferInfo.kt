@@ -11,5 +11,5 @@ data class OfferInfo(
     @ColumnInfo("id")
     val id: String,
     @ColumnInfo("dismissTime")
-    val dismissTime: Instant?
+    val dismissTime: Instant?,
 )

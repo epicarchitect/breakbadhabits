@@ -3,7 +3,7 @@ package epicarchitect.breakbadhabits.appupdate
 import android.app.Activity
 import androidx.activity.ComponentActivity
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.Application
+import epicarchitect.breakbadhabits.infrastructure.application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.url.RUSTORE_APP_URL
 import epicarchitect.breakbadhabits.url.openUrl
@@ -28,24 +28,26 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val manager = RuStoreAppUpdateManagerFactory.create(Application)
+    private val manager = RuStoreAppUpdateManagerFactory.create(application)
     private val flexibleUpdateOptions = AppUpdateOptions.Builder()
         .appUpdateType(AppUpdateType.FLEXIBLE)
         .build()
     private val storeUpdateAvailable = MutableStateFlow(false)
     override val updateAvailable: StateFlow<Boolean> = combine(
         RemoteConfigStore.state,
-        storeUpdateAvailable
+        storeUpdateAvailable,
     ) { config, storeUpdate ->
         val versionCode = config?.ruStoreAppInfo?.versionCode
         storeUpdate ||
-                (Application.isRuStoreInstalled() &&
-                        versionCode != null &&
-                        versionCode > AppBuildConfig.versionCode)
+            (
+                application.isRuStoreInstalled() &&
+                    versionCode != null &&
+                    versionCode > AppBuildConfig.versionCode
+                )
     }.stateIn(
         scope = coroutineScope,
         started = SharingStarted.Eagerly,
-        initialValue = false
+        initialValue = false,
     )
     private var updateStarted = false
     private var completionStarted = false
@@ -75,18 +77,19 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
                 val info = manager.getAppUpdateInfo().toSuspendResult().getOrThrow()
                 when {
                     info.installStatus == InstallStatus.DOWNLOADED -> completeUpdate()
+
                     info.installStatus == InstallStatus.DOWNLOADING ||
-                            info.installStatus == InstallStatus.PENDING ||
-                            info.installStatus == InstallStatus.INSTALLING ||
-                            info.updateAvailability ==
-                            UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
+                        info.installStatus == InstallStatus.PENDING ||
+                        info.installStatus == InstallStatus.INSTALLING ||
+                        info.updateAvailability ==
+                        UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
                         storeUpdateAvailable.value = false
                         registerListener()
                     }
 
                     info.updateAvailability == UpdateAvailability.UPDATE_AVAILABLE &&
-                            info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                            !updateStarted -> {
+                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
+                        !updateStarted -> {
                         storeUpdateAvailable.value = true
                     }
 

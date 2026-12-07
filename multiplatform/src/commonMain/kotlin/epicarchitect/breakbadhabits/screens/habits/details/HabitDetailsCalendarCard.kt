@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.screens.habits.details
 
 import androidx.compose.foundation.clickable
@@ -29,29 +31,29 @@ import epicarchitect.calendar.compose.basis.state.LocalBasisEpicCalendarState
 import epicarchitect.calendar.compose.pager.EpicCalendarPager
 import epicarchitect.calendar.compose.pager.state.rememberEpicCalendarPagerState
 import epicarchitect.calendar.compose.ranges.drawEpicRanges
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDetailsCalendarCard(
-    modifier: Modifier = Modifier,
-    state: HabitDetailsScreenState
-) {
-    val navBackStack = LocalNavBackStack.current
+fun HabitDetailsCalendarCard(state: HabitDetailsScreenState, modifier: Modifier = Modifier) {
     val rangeColor = MaterialTheme.colorScheme.primary
     val calendarState = rememberEpicCalendarPagerState()
 
     Card(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Text(
             modifier = Modifier.padding(
                 start = 18.dp,
                 end = 18.dp,
                 bottom = 12.dp,
-                top = 18.dp
+                top = 18.dp,
             ),
             text = calendarState.currentMonth.toMonthOfYear().formatted(),
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
         )
 
         EpicCalendarPager(
@@ -59,45 +61,60 @@ fun HabitDetailsCalendarCard(
                 Modifier.drawEpicRanges(state.calendarRanges, rangeColor)
             },
             dayOfMonthContent = { date ->
-                val basisState = LocalBasisEpicCalendarState.current!!
-                val isSelected = state.calendarRanges.any { date in it }
-                Text(
-                    modifier = Modifier.alpha(
-                        if (date in basisState.currentMonth) 1.0f
-                        else 0.5f
-                    ),
-                    text = date.day.toString(),
-                    textAlign = TextAlign.Center,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
+                CalendarDay(
+                    date = date,
+                    ranges = state.calendarRanges.toImmutableList(),
                 )
             },
-            state = calendarState
+            state = calendarState,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clickable {
-                    navBackStack.push(
-                        RootRoute.HabitEventRecordsDetails(
-                            habitId = state.habit.id
-                        )
-                    )
-                }
-        ) {
-            Text(
-                modifier = Modifier.align(Alignment.Center),
-                text = stringResource(Res.string.habit_details_show_all_events),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        ShowAllEventsRow(habitId = state.habit.id)
+    }
+}
+
+@Composable
+private fun CalendarDay(date: LocalDate, ranges: ImmutableList<ClosedRange<LocalDate>>) {
+    val basisState = LocalBasisEpicCalendarState.current!!
+    val isSelected = ranges.any { date in it }
+    Text(
+        modifier = Modifier.alpha(
+            if (date in basisState.currentMonth) {
+                1.0f
+            } else {
+                0.5f
+            },
+        ),
+        text = date.day.toString(),
+        textAlign = TextAlign.Center,
+        color = if (isSelected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+    )
+}
+
+@Composable
+private fun ShowAllEventsRow(habitId: Uuid) {
+    val navBackStack = LocalNavBackStack.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clickable {
+                navBackStack.push(
+                    RootRoute.HabitEventRecordsDetails(habitId = habitId),
+                )
+            },
+    ) {
+        Text(
+            modifier = Modifier.align(Alignment.Center),
+            text = stringResource(Res.string.habit_details_show_all_events),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -109,7 +126,7 @@ private fun HabitDetailsCalendarCardPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            state = previewHabitState()
+            state = previewHabitState(),
         )
     }
 }

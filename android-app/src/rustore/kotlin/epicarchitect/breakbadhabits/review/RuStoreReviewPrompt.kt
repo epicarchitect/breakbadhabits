@@ -18,14 +18,18 @@ class RuStoreReviewPrompt : AndroidReviewPrompt {
     }
 
     override suspend fun requestReview() {
-        val host = activity ?: return
+        val host = activity
         try {
-            if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-            if (!ReviewPromptState.canRequest()) return
-            ReviewPromptState.markRequested()
-            val manager = RuStoreReviewManagerFactory.create(host)
-            val reviewInfo = manager.requestReviewFlow().toSuspendResult().getOrThrow()
-            manager.launchReviewFlow(reviewInfo).toSuspendResult().getOrThrow()
+            if (host != null &&
+                host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                ReviewPromptState.canRequest()
+            ) {
+                ReviewPromptState.markRequested()
+
+                val manager = RuStoreReviewManagerFactory.create(host)
+                val reviewInfo = manager.requestReviewFlow().toSuspendResult().getOrThrow()
+                manager.launchReviewFlow(reviewInfo).toSuspendResult().getOrThrow()
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {

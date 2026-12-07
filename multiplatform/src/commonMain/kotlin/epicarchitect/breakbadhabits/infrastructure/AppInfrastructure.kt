@@ -13,15 +13,15 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.json.Json
 
-lateinit var AppDatabaseFactory: AppDatabaseFactory
-lateinit var AnalyticsOperator: AnalyticsOperator
-lateinit var PremiumStore: PremiumStore
-lateinit var DataExporter: DataExporter
-lateinit var ReviewPrompter: ReviewPrompt
-lateinit var AppUpdateHandler: AppUpdateHandler
+lateinit var appDatabaseFactory: AppDatabaseFactory
+lateinit var analyticsOperator: AnalyticsOperator
+lateinit var premiumStore: PremiumStore
+lateinit var dataExporter: DataExporter
+lateinit var reviewPrompter: ReviewPrompt
+lateinit var appUpdateHandler: AppUpdateHandler
 
 val AppDatabase by lazy {
-    AppDatabaseFactory.create(databaseName = "breakbadhabits.db")
+    appDatabaseFactory.create(databaseName = "breakbadhabits.db")
 }
 
 val HttpClient = HttpClient {
@@ -29,11 +29,9 @@ val HttpClient = HttpClient {
         json(
             Json {
                 ignoreUnknownKeys = true
-            }
+            },
         )
     }
 }
 
 val DeepLinkChannel = Channel<NavKey>(Channel.BUFFERED)
-
-

@@ -1,5 +1,8 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -28,50 +31,52 @@ fun TimeInputChip(
     onValueChange: (LocalTime) -> Unit,
     onClearClick: () -> Unit,
     showClear: Boolean,
-    modifier: Modifier
+    modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
 
-    if (showPicker) {
-        TimePickerDialog(
-            initialTime = selectedTime,
-            onDismiss = { showPicker = false },
-            onConfirm = {
-                onValueChange(it)
-                showPicker = false
+    Box(modifier = modifier) {
+        if (showPicker) {
+            TimePickerDialog(
+                initialTime = selectedTime,
+                onDismiss = { showPicker = false },
+                onConfirm = {
+                    onValueChange(it)
+                    showPicker = false
+                },
+                modifier = Modifier,
+            )
+        }
+
+        InputChip(
+            modifier = Modifier,
+            selected = selectedTime != null,
+            onClick = { showPicker = true },
+            leadingIcon = {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    imageVector = if (selectedTime == null) Icons.Filled.Add else icon,
+                    contentDescription = null,
+                )
             },
-            modifier = Modifier
+            label = { Text(text = label()) },
+            trailingIcon = if (selectedTime == null || !showClear) {
+                null
+            } else {
+                {
+                    IconButton(
+                        modifier = Modifier.size(18.dp),
+                        onClick = onClearClick,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = null,
+                        )
+                    }
+                }
+            },
         )
     }
-
-    InputChip(
-        modifier = modifier,
-        selected = selectedTime != null,
-        onClick = { showPicker = true },
-        leadingIcon = {
-            Icon(
-                modifier = Modifier.size(18.dp),
-                imageVector = if (selectedTime == null) Icons.Filled.Add else icon,
-                contentDescription = null
-            )
-        },
-        label = { Text(text = label()) },
-        trailingIcon = if (selectedTime == null || !showClear) {
-            null
-        } else {
-            {
-                IconButton(
-                    modifier = Modifier.size(18.dp),
-                    onClick = onClearClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Clear,
-                        contentDescription = null
-                    )
-                }
-            }
-        }
-    )
 }
 
 @Preview(widthDp = 360, heightDp = 120, name = "TimeInputChip selected")
@@ -85,7 +90,7 @@ private fun TimeInputChipPreview() {
             onValueChange = {},
             onClearClick = {},
             showClear = true,
-            modifier = Modifier
+            modifier = Modifier,
         )
     }
 }

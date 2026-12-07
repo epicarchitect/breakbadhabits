@@ -18,7 +18,7 @@ actual fun LocalDate.formatted(): String {
         dateStyle = NSDateFormatterLongStyle
     }
     return formatter.stringFromDate(
-        NSDate(timeIntervalSinceReferenceDate = seconds - 978307200.0)
+        NSDate(timeIntervalSinceReferenceDate = seconds - 978307200.0),
     )
 }
 
@@ -31,6 +31,6 @@ actual fun LocalTime.formatted(): String {
         timeStyle = NSDateFormatterShortStyle
     }
     return formatter.stringFromDate(
-        NSDate(timeIntervalSinceReferenceDate = seconds - 978307200.0)
+        NSDate(timeIntervalSinceReferenceDate = seconds - 978307200.0),
     )
 }

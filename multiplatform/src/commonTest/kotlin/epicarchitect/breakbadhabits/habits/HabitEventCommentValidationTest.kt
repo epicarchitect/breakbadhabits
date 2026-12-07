@@ -20,7 +20,7 @@ class HabitEventCommentValidationTest {
     fun commentOverLimitIsRejected() {
         assertEquals(
             HabitEventCommentError.TooLong(10),
-            checkHabitEventComment("12345678901", maxLength = 10)
+            checkHabitEventComment("12345678901", maxLength = 10),
         )
     }
 
@@ -38,7 +38,7 @@ class HabitEventCommentValidationTest {
     fun sourceValueOverLimitStillReportsTooLong() {
         assertEquals(
             HabitEventCommentError.TooLong(1_000),
-            checkHabitEventComment("x".repeat(1_001), 1_000)
+            checkHabitEventComment("x".repeat(1_001), 1_000),
         )
     }
 }

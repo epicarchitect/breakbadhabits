@@ -2,6 +2,7 @@ package epicarchitect.breakbadhabits.screens.offers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,49 +35,31 @@ fun PremiumOfferCard(
     actionText: String,
     onClick: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier = Modifier,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)),
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp)
+                    .padding(18.dp),
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 40.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        imageVector = Icons.Filled.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+                PremiumOfferHeader(title = title)
 
                 Spacer(Modifier.height(16.dp))
 
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -84,24 +67,52 @@ fun PremiumOfferCard(
                 PrimaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = actionText,
-                    onClick = onClick
+                    onClick = onClick,
                 )
             }
 
-            IconButton(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 2.dp, end = 2.dp),
-                onClick = onDismiss
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            PremiumOfferDismissButton(onDismiss = onDismiss)
         }
+    }
+}
+
+@Composable
+private fun PremiumOfferHeader(title: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            modifier = Modifier.size(18.dp),
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            modifier = Modifier.weight(1f),
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+@Composable
+private fun BoxScope.PremiumOfferDismissButton(onDismiss: () -> Unit) {
+    IconButton(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(top = 2.dp, end = 2.dp),
+        onClick = onDismiss,
+    ) {
+        Icon(
+            modifier = Modifier.size(18.dp),
+            imageVector = Icons.Filled.Close,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -114,10 +125,11 @@ private fun PremiumOfferCardPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             title = "Abstinence chart",
-            description = "Full abstinence history, records, average duration, and breakdown by attempts are available in premium.",
+            description = "Full abstinence history, records, average duration, and breakdown by attempts " +
+                "are available in premium.",
             actionText = "Open abstinence chart",
             onClick = {},
-            onDismiss = {}
+            onDismiss = {},
         )
     }
 }

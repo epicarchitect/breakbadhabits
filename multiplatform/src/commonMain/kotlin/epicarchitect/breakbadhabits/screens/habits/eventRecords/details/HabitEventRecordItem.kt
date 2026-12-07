@@ -1,6 +1,5 @@
 package epicarchitect.breakbadhabits.screens.habits.eventRecords.details
 
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,31 +24,28 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun LazyItemScope.HabitRecordItem(
-    item: HabitEventRecord,
-    onClick: () -> Unit
-) {
+fun LazyItemScope.HabitRecordItem(item: HabitEventRecord, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .animateItem()
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        onClick = onClick
+        onClick = onClick,
     ) {
         Column(
-            modifier = Modifier.padding(18.dp)
+            modifier = Modifier.padding(18.dp),
         ) {
             Text(
                 text = item.timeRange().toLocalDateTimeRange(AppTimeZone).formatted(),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
 
             Text(
                 modifier = Modifier.padding(top = 2.dp),
                 text = stringResource(Res.string.event_records_total_count, item.eventCount),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (item.comment.isNotBlank()) {
@@ -57,7 +53,7 @@ fun LazyItemScope.HabitRecordItem(
                     modifier = Modifier.padding(top = 8.dp),
                     text = item.comment,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -72,7 +68,7 @@ private fun HabitRecordItemPreview() {
             item {
                 HabitRecordItem(
                     item = previewHabitState().habitEventRecords.first(),
-                    onClick = {}
+                    onClick = {},
                 )
             }
         }

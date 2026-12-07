@@ -27,7 +27,7 @@ internal fun PaywallCtaSkeleton() {
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        shape = MaterialTheme.shapes.extraLarge
+        shape = MaterialTheme.shapes.extraLarge,
     )
 }
 
@@ -40,21 +40,17 @@ internal fun rememberPaywallShimmerProgress(): Float {
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = 1300,
-                easing = LinearEasing
+                easing = LinearEasing,
             ),
-            repeatMode = RepeatMode.Restart
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "paywallSkeletonProgress"
+        label = "paywallSkeletonProgress",
     )
     return progress
 }
 
 @Composable
-internal fun SkeletonBlock(
-    progress: Float,
-    modifier: Modifier,
-    shape: Shape
-) {
+internal fun SkeletonBlock(progress: Float, shape: Shape, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val base = scheme.onSurface.copy(alpha = 0.055f)
     val highlight = scheme.onSurface.copy(alpha = 0.12f)
@@ -67,12 +63,11 @@ internal fun SkeletonBlock(
                 val brush = Brush.linearGradient(
                     colors = listOf(base, highlight, base),
                     start = Offset(startX, 0f),
-                    end = Offset(startX + bandWidth, 0f)
+                    end = Offset(startX + bandWidth, 0f),
                 )
                 onDrawBehind {
                     drawRect(brush)
                 }
-            }
+            },
     )
 }
-

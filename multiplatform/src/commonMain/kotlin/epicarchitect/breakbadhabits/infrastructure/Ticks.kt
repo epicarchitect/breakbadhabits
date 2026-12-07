@@ -19,5 +19,5 @@ val Ticks = flow {
 }.stateIn(
     scope = CoroutineScope(Dispatchers.Default),
     started = SharingStarted.WhileSubscribed(5_000),
-    initialValue = Clock.System.now()
+    initialValue = Clock.System.now(),
 )

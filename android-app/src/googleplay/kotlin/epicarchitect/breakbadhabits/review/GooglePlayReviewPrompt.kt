@@ -19,16 +19,18 @@ class GooglePlayReviewPrompt : AndroidReviewPrompt {
     }
 
     override suspend fun requestReview() {
-        val host = activity ?: return
+        val host = activity
         try {
-            if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-            if (!ReviewPromptState.canRequest()) return
+            if (host != null &&
+                host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                ReviewPromptState.canRequest()
+            ) {
+                ReviewPromptState.markRequested()
 
-            ReviewPromptState.markRequested()
-
-            val manager = ReviewManagerFactory.create(host)
-            val reviewInfo = manager.requestReview()
-            manager.launchReview(host, reviewInfo)
+                val manager = ReviewManagerFactory.create(host)
+                val reviewInfo = manager.requestReview()
+                manager.launchReview(host, reviewInfo)
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {

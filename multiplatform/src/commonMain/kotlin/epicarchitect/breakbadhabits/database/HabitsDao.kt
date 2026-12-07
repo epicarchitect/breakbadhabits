@@ -15,8 +15,8 @@ interface HabitsDao {
 
     @Query(
         "SELECT h.id, h.name, h.iconId, (" +
-                "SELECT MAX(r.endTime) FROM habit_event_records r WHERE r.habitId = h.id" +
-                ") AS lastEventEndTime FROM habits h"
+            "SELECT MAX(r.endTime) FROM habit_event_records r WHERE r.habitId = h.id" +
+            ") AS lastEventEndTime FROM habits h",
     )
     fun habitsWithLastEvent(): Flow<List<HabitWithLastEvent>>
 
@@ -31,23 +31,14 @@ interface HabitsDao {
 
     @Query(
         "INSERT INTO habits (id, name, iconId) " +
-                "VALUES (:id, :name, :iconId)"
+            "VALUES (:id, :name, :iconId)",
     )
-    suspend fun insert(
-        id: Uuid,
-        name: String,
-        iconId: Int
-    )
+    suspend fun insert(id: Uuid, name: String, iconId: Int)
 
     @Query(
-        "UPDATE habits SET name = :name, iconId = :iconId WHERE id = :id"
+        "UPDATE habits SET name = :name, iconId = :iconId WHERE id = :id",
     )
-    suspend fun update(
-        id: Uuid,
-        name: String,
-        iconId: Int
-    )
-
+    suspend fun update(id: Uuid, name: String, iconId: Int)
 
     @Query("DELETE FROM habits WHERE id = :id")
     suspend fun deleteById(id: Uuid)

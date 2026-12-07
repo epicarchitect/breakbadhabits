@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +56,7 @@ private val AppDarkColorScheme = darkColorScheme(
     inverseSurface = Color(0xFFF7F1F3),
     inverseOnSurface = Color(0xFF1B161C),
     inversePrimary = Color(0xFF8C3F43),
-    scrim = Color.Black
+    scrim = Color.Black,
 )
 
 private val AppTypography = Typography(
@@ -62,68 +64,68 @@ private val AppTypography = Typography(
         fontSize = 32.sp,
         lineHeight = 36.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.8).sp
+        letterSpacing = (-0.8).sp,
     ),
     headlineSmall = TextStyle(
         fontSize = 26.sp,
         lineHeight = 30.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.6).sp
+        letterSpacing = (-0.6).sp,
     ),
     titleLarge = TextStyle(
         fontSize = 20.sp,
         lineHeight = 26.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp
+        letterSpacing = (-0.3).sp,
     ),
     titleMedium = TextStyle(
         fontSize = 17.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.2).sp
+        letterSpacing = (-0.2).sp,
     ),
     titleSmall = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
     ),
     bodyLarge = TextStyle(
         fontSize = 15.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
     ),
     bodySmall = TextStyle(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
     ),
     labelLarge = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
     ),
     labelMedium = TextStyle(
         fontSize = 11.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.6.sp
+        letterSpacing = 0.6.sp,
     ),
     labelSmall = TextStyle(
         fontSize = 10.sp,
         lineHeight = 14.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.2.sp
-    )
+        letterSpacing = 0.2.sp,
+    ),
 )
 
 private val AppMaterialShapes = Shapes(
@@ -131,7 +133,7 @@ private val AppMaterialShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -139,11 +141,11 @@ fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AppDarkColorScheme,
         typography = AppTypography,
-        shapes = AppMaterialShapes
+        shapes = AppMaterialShapes,
     ) {
         CompositionLocalProvider(
             LocalContentColor provides MaterialTheme.colorScheme.onBackground,
-            content = content
+            content = content,
         )
     }
 }
@@ -158,21 +160,21 @@ fun Modifier.appGlow(): Modifier {
             brush = Brush.radialGradient(
                 colors = listOf(
                     glow.copy(alpha = 0.20f),
-                    Color.Transparent
+                    Color.Transparent,
                 ),
                 center = Offset(size.width / 2f, -size.height * 0.08f),
-                radius = size.width * 1.20f
-            )
+                radius = size.width * 1.20f,
+            ),
         )
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
                     Color.Transparent,
-                    background
+                    background,
                 ),
                 startY = size.height * 0.24f,
-                endY = size.height
-            )
+                endY = size.height,
+            ),
         )
     }
 }

@@ -9,7 +9,7 @@ class HabitIconsTest {
     fun idsAreUnique() {
         assertEquals(
             HabitIcons.items.size,
-            HabitIcons.items.map { it.id }.toSet().size
+            HabitIcons.items.map { it.id }.toSet().size,
         )
     }
 
@@ -17,7 +17,7 @@ class HabitIconsTest {
     fun idsAreSorted() {
         assertEquals(
             HabitIcons.items.map { it.id }.sorted(),
-            HabitIcons.items.map { it.id }
+            HabitIcons.items.map { it.id },
         )
     }
 
@@ -25,13 +25,13 @@ class HabitIconsTest {
     fun imageVectorsAreUnique() {
         assertEquals(
             HabitIcons.items.size,
-            HabitIcons.items.map { it.imageVector.name }.toSet().size
+            HabitIcons.items.map { it.imageVector.name }.toSet().size,
         )
     }
 
     @Test
     fun defaultIconIsFirst() {
-        assertEquals(HabitIcons.defaultIconId, HabitIcons.items.first().id)
+        assertEquals(HabitIcons.DEFAULT_ICON_ID, HabitIcons.items.first().id)
     }
 
     @Test

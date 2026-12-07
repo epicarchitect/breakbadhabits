@@ -5,13 +5,10 @@ data class RiskMapSummaryLabels(
     val zonePattern: String,
     val conjunction: String,
     val dayNames: List<String>,
-    val periodNames: List<String>
+    val periodNames: List<String>,
 )
 
-fun buildRiskMapSummary(
-    riskMap: HabitRiskMapData,
-    labels: RiskMapSummaryLabels
-): String {
+fun buildRiskMapSummary(riskMap: HabitRiskMapData, labels: RiskMapSummaryLabels): String {
     val cells = riskMap.highlightedCells.keys
     val periodGroups = cells
         .groupBy { it / 7 }
@@ -39,7 +36,7 @@ fun buildRiskMapSummary(
         dayGroups.map { (day, periods) ->
             val periodText = joinLocalized(
                 periods.map { labels.periodNames[it] },
-                labels.conjunction
+                labels.conjunction,
             )
             labels.zonePattern
                 .replace("%1\$s", labels.dayNames[day])
@@ -50,10 +47,7 @@ fun buildRiskMapSummary(
     return "${labels.prefix} ${joinLocalized(groupTexts, labels.conjunction)}."
 }
 
-fun riskMapSummaryHighlightRanges(
-    text: String,
-    labels: RiskMapSummaryLabels
-): List<IntRange> {
+fun riskMapSummaryHighlightRanges(text: String, labels: RiskMapSummaryLabels): List<IntRange> {
     val ranges = mutableListOf<IntRange>()
     (labels.dayNames + labels.periodNames)
         .distinct()

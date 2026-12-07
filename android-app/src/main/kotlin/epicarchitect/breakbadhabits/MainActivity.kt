@@ -10,10 +10,10 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.deeplink.MainIntentDeepLinkParser
-import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
+import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.reviewPrompter
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.review.AndroidReviewPrompt
 import epicarchitect.breakbadhabits.screens.root.RootScreen
@@ -45,20 +45,20 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         lifecycleScope.launch {
-            PremiumStore.restorePurchases()
+            premiumStore.restorePurchases()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        (ReviewPrompter as AndroidReviewPrompt).attach(this)
-        (AppUpdateHandler as AndroidAppUpdateHandler).attach(this)
-        (AppUpdateHandler as AndroidAppUpdateHandler).handle()
+        (reviewPrompter as AndroidReviewPrompt).attach(this)
+        (appUpdateHandler as AndroidAppUpdateHandler).attach(this)
+        (appUpdateHandler as AndroidAppUpdateHandler).handle()
     }
 
     override fun onPause() {
-        (AppUpdateHandler as AndroidAppUpdateHandler).detach()
-        (ReviewPrompter as AndroidReviewPrompt).detach()
+        (appUpdateHandler as AndroidAppUpdateHandler).detach()
+        (reviewPrompter as AndroidReviewPrompt).detach()
         super.onPause()
     }
 

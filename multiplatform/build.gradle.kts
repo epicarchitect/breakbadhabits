@@ -45,6 +45,7 @@ kotlin {
             implementation(libs.jetbrains.composeMaterialIconsExtended)
             implementation(libs.jetbrains.kotlinDatetime)
             implementation(libs.jetbrains.kotlinCoroutinesCore)
+            implementation(libs.jetbrains.collectionsImmutable)
             implementation(libs.jetbrains.navigation3Ui)
             implementation(libs.jetbrains.serializationJson)
             implementation(libs.android.roomRuntime)
@@ -68,9 +69,7 @@ kotlin {
 
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        optIn.addAll(
-            "kotlin.uuid.ExperimentalUuidApi"
-        )
+        optIn.addAll("kotlin.uuid.ExperimentalUuidApi")
     }
 }
 

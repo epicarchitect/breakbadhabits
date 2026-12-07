@@ -19,7 +19,7 @@ class HabitEventRecordsSortingTest {
             startTime = now - 2.days,
             endTime = now - 2.days,
             eventCount = 1,
-            comment = "old"
+            comment = "old",
         )
         val latest = HabitEventRecord(
             id = Uuid.random(),
@@ -27,7 +27,7 @@ class HabitEventRecordsSortingTest {
             startTime = now,
             endTime = now,
             eventCount = 1,
-            comment = "latest"
+            comment = "latest",
         )
         val middle = HabitEventRecord(
             id = Uuid.random(),
@@ -35,12 +35,12 @@ class HabitEventRecordsSortingTest {
             startTime = now - 1.days,
             endTime = now - 1.days,
             eventCount = 1,
-            comment = "middle"
+            comment = "middle",
         )
 
         assertEquals(
             listOf(latest, middle, old),
-            listOf(old, latest, middle).sortedForDisplay()
+            listOf(old, latest, middle).sortedForDisplay(),
         )
     }
 }

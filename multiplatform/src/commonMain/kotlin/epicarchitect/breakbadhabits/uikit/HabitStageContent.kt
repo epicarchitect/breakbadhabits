@@ -26,7 +26,7 @@ fun HabitStage.description() = stringResource(
         HabitStage.REWIRING -> Res.string.habit_stage_rewiring_description
         HabitStage.CONSOLIDATION -> Res.string.habit_stage_consolidation_description
         HabitStage.LIBERATION -> Res.string.habit_stage_liberation_description
-    }
+    },
 )
 
 @Preview(widthDp = 360, heightDp = 220, name = "HabitStageText")
@@ -37,7 +37,7 @@ private fun HabitStageTextPreview() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(HabitStage.REWIRING.title())
             Text(HabitStage.REWIRING.description())

@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -24,8 +24,8 @@ interface AsyncAction {
 
 @Composable
 fun rememberAsyncAction(
-    onError: suspend (Throwable) -> Unit = AnalyticsOperator::logError,
-    action: suspend () -> Unit
+    onError: suspend (Throwable) -> Unit = analyticsOperator::logError,
+    action: suspend () -> Unit,
 ): AsyncAction {
     val coroutineScope = rememberCoroutineScope()
     val currentOnError by rememberUpdatedState(onError)
@@ -34,35 +34,31 @@ fun rememberAsyncAction(
         AsyncActionImpl(
             coroutineScope = coroutineScope,
             onError = { currentOnError(it) },
-            action = { currentAction() }
+            action = { currentAction() },
         )
     }
 }
 
 @Composable
-fun AsyncPrimaryButton(
-    action: AsyncAction,
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
-) {
+fun AsyncPrimaryButton(action: AsyncAction, text: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
     PrimaryButton(
         modifier = modifier,
         text = text,
         enabled = enabled,
         loading = action.isRunning,
-        onClick = action::invoke
+        onClick = action::invoke,
     )
 }
 
 internal class AsyncActionImpl(
     private val coroutineScope: CoroutineScope,
     private val onError: suspend (Throwable) -> Unit,
-    private val action: suspend () -> Unit
+    private val action: suspend () -> Unit,
 ) : AsyncAction {
     override var isRunning by mutableStateOf(false)
         private set
 
+    @Suppress("TooGenericExceptionCaught")
     override fun invoke() {
         if (isRunning) return
         isRunning = true
@@ -100,11 +96,11 @@ private fun AsyncPrimaryButtonPreview() {
             AsyncPrimaryButton(
                 modifier = Modifier.padding(bottom = 12.dp),
                 action = idleAction,
-                text = "Save"
+                text = "Save",
             )
             AsyncPrimaryButton(
                 action = runningAction,
-                text = "Save"
+                text = "Save",
             )
         }
     }

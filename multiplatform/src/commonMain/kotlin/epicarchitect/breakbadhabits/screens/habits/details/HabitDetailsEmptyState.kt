@@ -36,12 +36,9 @@ import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitDetailsEmptyState(
-    onRecordSlip: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun HabitDetailsEmptyState(onRecordSlip: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
     ) {
         val compact = maxHeight < 420.dp
         val iconContainerSize = if (compact) 64.dp else 96.dp
@@ -55,20 +52,20 @@ fun HabitDetailsEmptyState(
                 .heightIn(min = maxHeight)
                 .padding(horizontal = 24.dp, vertical = contentSpacing),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             Box(
                 modifier = Modifier
                     .size(iconContainerSize)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.EventBusy,
                     contentDescription = null,
                     modifier = Modifier.size(iconSize),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -77,7 +74,7 @@ fun HabitDetailsEmptyState(
             Text(
                 text = stringResource(Res.string.habit_details_empty_title),
                 style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
 
             Spacer(Modifier.height(8.dp))
@@ -86,7 +83,7 @@ fun HabitDetailsEmptyState(
                 text = stringResource(Res.string.habit_details_empty_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
 
             Spacer(Modifier.height(contentSpacing))
@@ -94,7 +91,7 @@ fun HabitDetailsEmptyState(
             PrimaryButton(
                 text = stringResource(Res.string.habit_record_slip),
                 onClick = onRecordSlip,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -106,7 +103,7 @@ private fun HabitDetailsEmptyStatePreview() {
     PreviewTheme {
         HabitDetailsEmptyState(
             onRecordSlip = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -117,7 +114,7 @@ private fun HabitDetailsEmptyStateCompactPreview() {
     PreviewTheme {
         HabitDetailsEmptyState(
             onRecordSlip = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

@@ -16,9 +16,9 @@ class HabitRiskMapSummaryTest {
             "четвергам",
             "пятницам",
             "субботам",
-            "воскресеньям"
+            "воскресеньям",
         ),
-        periodNames = listOf("утром", "днём", "вечером", "ночью")
+        periodNames = listOf("утром", "днём", "вечером", "ночью"),
     )
 
     private val english = RiskMapSummaryLabels(
@@ -32,14 +32,14 @@ class HabitRiskMapSummaryTest {
             "Thursdays",
             "Fridays",
             "Saturdays",
-            "Sundays"
+            "Sundays",
         ),
         periodNames = listOf(
             "in the morning",
             "in the afternoon",
             "in the evening",
-            "at night"
-        )
+            "at night",
+        ),
     )
 
     @Test
@@ -48,14 +48,14 @@ class HabitRiskMapSummaryTest {
             8 to 2,
             16 to 3,
             18 to 4,
-            27 to 2
+            27 to 2,
         )
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили " +
-                    "по вторникам днём, по средам и пятницам вечером " +
-                    "и по воскресеньям ночью.",
-            buildRiskMapSummary(riskMap, russian)
+                "по вторникам днём, по средам и пятницам вечером " +
+                "и по воскресеньям ночью.",
+            buildRiskMapSummary(riskMap, russian),
         )
     }
 
@@ -65,14 +65,14 @@ class HabitRiskMapSummaryTest {
             8 to 2,
             16 to 3,
             18 to 4,
-            27 to 2
+            27 to 2,
         )
 
         assertEquals(
             "Over the last 90 days, slips most often happened " +
-                    "on Tuesdays in the afternoon, on Wednesdays and Fridays in the evening " +
-                    "and on Sundays at night.",
-            buildRiskMapSummary(riskMap, english)
+                "on Tuesdays in the afternoon, on Wednesdays and Fridays in the evening " +
+                "and on Sundays at night.",
+            buildRiskMapSummary(riskMap, english),
         )
     }
 
@@ -82,14 +82,13 @@ class HabitRiskMapSummaryTest {
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили по пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian)
+            buildRiskMapSummary(riskMap, russian),
         )
         assertEquals(
             "Over the last 90 days, slips most often happened on Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english)
+            buildRiskMapSummary(riskMap, english),
         )
     }
-
 
     @Test
     fun twoPeriodGroupsUseConjunction() {
@@ -97,13 +96,13 @@ class HabitRiskMapSummaryTest {
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили " +
-                    "по понедельникам утром и по пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian)
+                "по понедельникам утром и по пятницам вечером.",
+            buildRiskMapSummary(riskMap, russian),
         )
         assertEquals(
             "Over the last 90 days, slips most often happened " +
-                    "on Mondays in the morning and on Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english)
+                "on Mondays in the morning and on Fridays in the evening.",
+            buildRiskMapSummary(riskMap, english),
         )
     }
 
@@ -113,15 +112,15 @@ class HabitRiskMapSummaryTest {
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили " +
-                    "по понедельникам утром, по вторникам днём, " +
-                    "по средам вечером и по четвергам ночью.",
-            buildRiskMapSummary(riskMap, russian)
+                "по понедельникам утром, по вторникам днём, " +
+                "по средам вечером и по четвергам ночью.",
+            buildRiskMapSummary(riskMap, russian),
         )
         assertEquals(
             "Over the last 90 days, slips most often happened " +
-                    "on Mondays in the morning, on Tuesdays in the afternoon, " +
-                    "on Wednesdays in the evening and on Thursdays at night.",
-            buildRiskMapSummary(riskMap, english)
+                "on Mondays in the morning, on Tuesdays in the afternoon, " +
+                "on Wednesdays in the evening and on Thursdays at night.",
+            buildRiskMapSummary(riskMap, english),
         )
     }
 
@@ -132,18 +131,18 @@ class HabitRiskMapSummaryTest {
             15 to 2,
             16 to 2,
             17 to 2,
-            18 to 2
+            18 to 2,
         )
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили " +
-                    "по понедельникам, вторникам, средам, четвергам и пятницам вечером.",
-            buildRiskMapSummary(riskMap, russian)
+                "по понедельникам, вторникам, средам, четвергам и пятницам вечером.",
+            buildRiskMapSummary(riskMap, russian),
         )
         assertEquals(
             "Over the last 90 days, slips most often happened " +
-                    "on Mondays, Tuesdays, Wednesdays, Thursdays and Fridays in the evening.",
-            buildRiskMapSummary(riskMap, english)
+                "on Mondays, Tuesdays, Wednesdays, Thursdays and Fridays in the evening.",
+            buildRiskMapSummary(riskMap, english),
         )
     }
 
@@ -153,14 +152,14 @@ class HabitRiskMapSummaryTest {
 
         assertEquals(
             "За последние 90 дней срывы чаще всего происходили " +
-                    "по понедельникам утром, днём, вечером и ночью.",
-            buildRiskMapSummary(riskMap, russian)
+                "по понедельникам утром, днём, вечером и ночью.",
+            buildRiskMapSummary(riskMap, russian),
         )
         assertEquals(
             "Over the last 90 days, slips most often happened " +
-                    "on Mondays in the morning, in the afternoon, " +
-                    "in the evening and at night.",
-            buildRiskMapSummary(riskMap, english)
+                "on Mondays in the morning, in the afternoon, " +
+                "in the evening and at night.",
+            buildRiskMapSummary(riskMap, english),
         )
     }
 
@@ -170,12 +169,12 @@ class HabitRiskMapSummaryTest {
 
         assertEquals(
             listOf("пятницам", "вечером"),
-            riskMapSummaryHighlightRanges(text, russian).map { text.substring(it) }
+            riskMapSummaryHighlightRanges(text, russian).map { text.substring(it) },
         )
     }
 
     private fun riskMap(vararg cells: Pair<Int, Int>) = HabitRiskMapData(
         highlightedCells = cells.toMap(),
-        maxCount = cells.maxOf { it.second }
+        maxCount = cells.maxOf { it.second },
     )
 }

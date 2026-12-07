@@ -18,15 +18,12 @@ import platform.UIKit.popoverPresentationController
 class IosDataExporter : DataExporter {
 
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-    override suspend fun exportBackup(
-        fileName: String,
-        content: ByteArray
-    ) {
+    override suspend fun exportBackup(fileName: String, content: ByteArray) {
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + fileName)
         val data = content.usePinned { pinned ->
             NSData.create(
                 bytes = pinned.addressOf(0),
-                length = content.size.toULong()
+                length = content.size.toULong(),
             )
         }
         data.writeToURL(url, atomically = true)
@@ -38,10 +35,10 @@ class IosDataExporter : DataExporter {
     private fun protectFile(path: String) {
         NSFileManager.defaultManager.setAttributes(
             attributes = mapOf(
-                NSFileProtectionKey to NSFileProtectionComplete
+                NSFileProtectionKey to NSFileProtectionComplete,
             ),
             ofItemAtPath = path,
-            error = null
+            error = null,
         )
     }
 
@@ -57,7 +54,7 @@ class IosDataExporter : DataExporter {
 
         val controller = UIActivityViewController(
             activityItems = listOf(url),
-            applicationActivities = null
+            applicationActivities = null,
         )
         controller.completionWithItemsHandler = { _, _, _, _ ->
             url.path?.let { path ->
@@ -72,7 +69,7 @@ class IosDataExporter : DataExporter {
         presenter.presentViewController(
             viewControllerToPresent = controller,
             animated = true,
-            completion = null
+            completion = null,
         )
     }
 }

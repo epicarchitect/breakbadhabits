@@ -64,6 +64,12 @@ android {
         buildConfig = true
     }
 
+    lint {
+        warningsAsErrors = true
+        checkDependencies = true
+        disable.addAll(listOf("GradleDependency", "NewerVersionAvailable"))
+    }
+
     signingConfigs {
         getByName("debug") {
             storeFile = signingStoreFile
@@ -138,4 +144,8 @@ configurations.configureEach {
     exclude(group = "io.appmetrica.analytics", module = "analytics-screenshot")
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+}
+
+tasks.named("check") {
+    dependsOn("lintGoogleplayDebug", "lintRustoreDebug")
 }

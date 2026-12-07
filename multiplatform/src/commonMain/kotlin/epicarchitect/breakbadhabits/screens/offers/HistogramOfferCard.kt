@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.abstinence_chart_premium_description
@@ -27,29 +27,26 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-const val PremiumOfferHistogramKey = "histogram"
+const val PREMIUM_OFFER_HISTOGRAM_KEY = "histogram"
 
 private val PremiumOfferCooldown = 7.days
 
 @Composable
 fun rememberHistogramCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(PremiumOfferHistogramKey)
-            .map { it ?: OfferInfo(PremiumOfferHistogramKey, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(PREMIUM_OFFER_HISTOGRAM_KEY)
+            .map { it ?: OfferInfo(PREMIUM_OFFER_HISTOGRAM_KEY, dismissTime = null) }
     }.collectAsState(initial = null)
-    val premiumState by PremiumStore.premiumState.collectAsState()
+    val premiumState by premiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
     return info != null &&
-            premiumState != PremiumState.Loading &&
-            premiumState !is PremiumState.Active &&
-            (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
+        premiumState != PremiumState.Loading &&
+        premiumState !is PremiumState.Active &&
+        (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
 }
 
 @Composable
-fun HistogramOfferCard(
-    onClick: () -> Unit,
-    modifier: Modifier
-) {
+fun HistogramOfferCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     PremiumOfferCard(
         title = stringResource(Res.string.abstinence_chart_title),
@@ -61,14 +58,14 @@ fun HistogramOfferCard(
                 withContext(NonCancellable) {
                     AppDatabase.offerInfoDao.save(
                         OfferInfo(
-                            id = PremiumOfferHistogramKey,
-                            dismissTime = Clock.System.now()
-                        )
+                            id = PREMIUM_OFFER_HISTOGRAM_KEY,
+                            dismissTime = Clock.System.now(),
+                        ),
                     )
                 }
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -80,7 +77,7 @@ private fun HistogramOfferCardPreview() {
             onClick = {},
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         )
     }
 }

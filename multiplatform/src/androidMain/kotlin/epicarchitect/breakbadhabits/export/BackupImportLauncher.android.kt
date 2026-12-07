@@ -15,14 +15,12 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
 @Composable
-internal actual fun rememberBackupImportLauncher(
-    onResult: (BackupResult) -> Unit
-): BackupImportLauncher {
+internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Unit): BackupImportLauncher {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val resultCallback = rememberUpdatedState(onResult)
     val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
+        contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
 
@@ -36,7 +34,7 @@ internal actual fun rememberBackupImportLauncher(
 
                     decodeBackup(
                         text = bytes.decodeToString(),
-                        fileName = displayName(context, uri)
+                        fileName = displayName(context, uri),
                     )
                 }
             }.getOrElse {
@@ -53,17 +51,14 @@ internal actual fun rememberBackupImportLauncher(
     }
 }
 
-private fun displayName(
-    context: android.content.Context,
-    uri: android.net.Uri
-): String {
+private fun displayName(context: android.content.Context, uri: android.net.Uri): String {
     val name = runCatching {
         context.contentResolver.query(
             uri,
             arrayOf(OpenableColumns.DISPLAY_NAME),
             null,
             null,
-            null
+            null,
         )?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
         }

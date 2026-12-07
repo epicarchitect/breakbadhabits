@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.widget
 
 import android.appwidget.AppWidgetManager
@@ -32,22 +34,19 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-internal data class HabitsAppWidgetItem(
-    val habit: Habit,
-    val abstinence: Duration?,
-    val progress: HabitProgress?
-)
+internal data class HabitsAppWidgetItem(val habit: Habit, val abstinence: Duration?, val progress: HabitProgress?)
 
+@Suppress("TooGenericExceptionCaught")
 internal suspend fun updateHabitsAppWidgets(
     context: Context,
     manager: AppWidgetManager,
     widgets: List<HabitWidget>,
     habitsWithLastEvent: List<HabitWithLastEvent>,
     isPremium: Boolean,
-    widgetSystemIds: IntArray? = null
+    widgetSystemIds: IntArray? = null,
 ) {
     val systemIds = widgetSystemIds ?: manager.getAppWidgetIds(
-        ComponentName(context, HabitsAppWidgetProvider::class.java)
+        ComponentName(context, HabitsAppWidgetProvider::class.java),
     )
     if (systemIds.isEmpty()) return
 
@@ -58,6 +57,7 @@ internal suspend fun updateHabitsAppWidgets(
         try {
             val views = when {
                 isPremium.not() -> createPremiumLockedWidget(context, widgetSystemId)
+
                 else -> {
                     val widget = widgetsBySystemId[widgetSystemId]
                     if (widget == null) {
@@ -68,8 +68,8 @@ internal suspend fun updateHabitsAppWidgets(
                             items = habitsAppWidgetItems(
                                 widget = widget,
                                 habitsWithLastEvent = habitsWithLastEvent,
-                                currentTime = currentTime
-                            )
+                                currentTime = currentTime,
+                            ),
                         )
                     }
                 }
@@ -84,7 +84,7 @@ internal suspend fun updateHabitsAppWidgets(
 internal fun habitsAppWidgetItems(
     widget: HabitWidget,
     habitsWithLastEvent: List<HabitWithLastEvent>,
-    currentTime: Instant
+    currentTime: Instant,
 ): List<HabitsAppWidgetItem> {
     val selectedHabitIds = widget.habitIds.toSet()
     val habits = habitsWithLastEvent
@@ -99,91 +99,82 @@ internal fun habitsAppWidgetItems(
         HabitsAppWidgetItem(
             habit = habitWithLastEvent.habit,
             abstinence = abstinence,
-            progress = abstinence?.let(::habitProgress)
+            progress = abstinence?.let(::habitProgress),
         )
     }
 }
 
-internal suspend fun createHabitsWidget(
-    context: Context,
-    items: List<HabitsAppWidgetItem>
-): RemoteViews = RemoteViews(
+internal suspend fun createHabitsWidget(context: Context, items: List<HabitsAppWidgetItem>): RemoteViews = RemoteViews(
     context.packageName,
-    R.layout.habits_app_widget
+    R.layout.habits_app_widget,
 ).apply {
     if (items.isEmpty()) {
         setViewVisibility(R.id.habits_listView, View.GONE)
         setViewVisibility(R.id.empty_textView, View.VISIBLE)
         setTextViewText(
             R.id.empty_textView,
-            context.getString(R.string.widget_no_habits)
+            context.getString(R.string.widget_no_habits),
         )
     } else {
         setViewVisibility(R.id.habits_listView, View.VISIBLE)
         setViewVisibility(R.id.empty_textView, View.GONE)
         setRemoteAdapter(
             R.id.habits_listView,
-            buildRemoteCollectionItems(context, items)
+            buildRemoteCollectionItems(context, items),
         )
         setPendingIntentTemplate(
             R.id.habits_listView,
             mainActivityPendingIntent(
                 context = context,
                 requestCode = 1,
-                mutable = true
-            )
+                mutable = true,
+            ),
         )
     }
     setOnClickPendingIntent(R.id.widget_root, mainActivityPendingIntent(context))
 }
 
-internal fun createNotConfiguredWidget(
-    context: Context,
-    widgetSystemId: Int
-): RemoteViews =
+internal fun createNotConfiguredWidget(context: Context, widgetSystemId: Int): RemoteViews =
     RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
         setViewVisibility(R.id.habits_listView, View.GONE)
         setViewVisibility(R.id.empty_textView, View.VISIBLE)
         setTextViewText(
             R.id.empty_textView,
-            context.getString(R.string.widget_not_configured)
+            context.getString(R.string.widget_not_configured),
         )
         setOnClickPendingIntent(
             R.id.widget_root,
-            widgetConfigPendingIntent(context, widgetSystemId)
+            widgetConfigPendingIntent(context, widgetSystemId),
         )
     }
 
-internal fun createPremiumLockedWidget(
-    context: Context,
-    widgetSystemId: Int
-): RemoteViews =
+internal fun createPremiumLockedWidget(context: Context, widgetSystemId: Int): RemoteViews =
     RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
         setViewVisibility(R.id.habits_listView, View.GONE)
         setViewVisibility(R.id.empty_textView, View.VISIBLE)
         setTextViewText(
             R.id.empty_textView,
-            context.getString(R.string.widget_premium_required)
+            context.getString(R.string.widget_premium_required),
         )
         setOnClickPendingIntent(
             R.id.widget_root,
-            widgetConfigPendingIntent(context, widgetSystemId)
+            widgetConfigPendingIntent(context, widgetSystemId),
         )
     }
 
 internal suspend fun createHabitsAppWidgetItemView(
     context: Context,
     item: HabitsAppWidgetItem,
-    showDivider: Boolean
+    showDivider: Boolean,
 ): RemoteViews = RemoteViews(
     context.packageName,
-    R.layout.habits_app_widget_item
+    R.layout.habits_app_widget_item,
 ).apply {
     setTextViewText(R.id.habitName_textView, item.habit.name)
     setTextViewText(
         R.id.abstinenceTime_textView,
         item.abstinence?.let { widgetTimeText(context, it) }
-            ?: context.getString(R.string.widget_has_no_events)
+            ?: context.getString(R.string.widget_has_no_events),
     )
     val progress = item.progress
     if (progress != null) {
@@ -196,20 +187,20 @@ internal suspend fun createHabitsAppWidgetItemView(
     }
     setViewVisibility(
         R.id.divider_view,
-        if (showDivider) View.VISIBLE else View.GONE
+        if (showDivider) View.VISIBLE else View.GONE,
     )
     setOnClickFillInIntent(
         R.id.root_frameLayout,
         Intent().putExtra(
             MainActivity.EXTRA_HABIT_ID,
-            item.habit.id.toString()
-        )
+            item.habit.id.toString(),
+        ),
     )
 }
 
 private suspend fun buildRemoteCollectionItems(
     context: Context,
-    items: List<HabitsAppWidgetItem>
+    items: List<HabitsAppWidgetItem>,
 ): RemoteViews.RemoteCollectionItems {
     val builder = RemoteViews.RemoteCollectionItems.Builder()
         .setHasStableIds(true)
@@ -221,24 +212,21 @@ private suspend fun buildRemoteCollectionItems(
             createHabitsAppWidgetItemView(
                 context = context,
                 item = item,
-                showDivider = index < items.lastIndex
-            )
+                showDivider = index < items.lastIndex,
+            ),
         )
     }
 
     return builder.build()
 }
 
-private fun RemoteViews.setProgress(
-    context: Context,
-    progress: HabitProgress
-) {
+private fun RemoteViews.setProgress(context: Context, progress: HabitProgress) {
     setViewVisibility(R.id.habitProgress_linearLayout, View.VISIBLE)
     val inactiveTrack = ColorStateList.valueOf(
-        context.getColor(R.color.widget_progress_track)
+        context.getColor(R.color.widget_progress_track),
     )
     val activeTrack = ColorStateList.valueOf(
-        context.getColor(R.color.widget_progress_track_active)
+        context.getColor(R.color.widget_progress_track_active),
     )
 
     HabitStage.entries.forEachIndexed { index, stage ->
@@ -253,7 +241,7 @@ private fun RemoteViews.setProgress(
             segmentId,
             segmentDays,
             segmentProgress,
-            false
+            false,
         )
         setColorStateList(
             segmentId,
@@ -262,15 +250,12 @@ private fun RemoteViews.setProgress(
                 activeTrack
             } else {
                 inactiveTrack
-            }
+            },
         )
     }
 }
 
-private suspend fun widgetTimeText(
-    context: Context,
-    duration: Duration
-): CharSequence {
+private suspend fun widgetTimeText(context: Context, duration: Duration): CharSequence {
     if (duration < 1.hours) {
         return context.getString(R.string.widget_less_than_hour)
     }
@@ -284,19 +269,19 @@ private suspend fun widgetTimeText(
             RelativeSizeSpan(1.8f),
             0,
             dayEnd,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
         setSpan(
             StyleSpan(Typeface.BOLD),
             0,
             dayEnd,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
         setSpan(
             ForegroundColorSpan(context.getColor(R.color.widget_text_primary)),
             0,
             dayEnd,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
     }
 }
@@ -306,5 +291,5 @@ private val HabitProgressBarIds = intArrayOf(
     R.id.habitProgress2_progressBar,
     R.id.habitProgress3_progressBar,
     R.id.habitProgress4_progressBar,
-    R.id.habitProgress5_progressBar
+    R.id.habitProgress5_progressBar,
 )

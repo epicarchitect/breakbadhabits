@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,75 +20,92 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 private val SelectionCellMinSize = 48.dp
 private val SelectionCellSpacing = 8.dp
 
 @Composable
 fun <T> SingleSelectionGrid(
-    modifier: Modifier = Modifier,
-    items: List<T>,
-    cell: @Composable BoxScope.(T) -> Unit,
+    items: ImmutableList<T>,
     selectedItem: T?,
     onSelect: (T) -> Unit,
-    maxItemsInRow: Int = 10
+    modifier: Modifier = Modifier,
+    maxItemsInRow: Int = 10,
+    cell: @Composable BoxScope.(T) -> Unit,
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val itemsInRow = ((maxWidth + SelectionCellSpacing) /
-                (SelectionCellMinSize + SelectionCellSpacing))
+        val itemsInRow = (
+            (maxWidth + SelectionCellSpacing) /
+                (SelectionCellMinSize + SelectionCellSpacing)
+            )
             .toInt()
             .coerceIn(1, maxItemsInRow)
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(SelectionCellSpacing)
+            verticalArrangement = Arrangement.spacedBy(SelectionCellSpacing),
         ) {
             items.chunked(itemsInRow).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(SelectionCellSpacing)
+                    horizontalArrangement = Arrangement.spacedBy(SelectionCellSpacing),
                 ) {
                     rowItems.forEach { item ->
-                        val isSelected = item == selectedItem
-
-                        Card(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f),
-                            shape = MaterialTheme.shapes.medium,
-                            onClick = {
-                                onSelect(item)
-                            },
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                                contentColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            ),
-                            elevation = CardDefaults.cardElevation(0.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                cell(item)
-                            }
-                        }
+                        SingleSelectionCell(
+                            item = item,
+                            selected = item == selectedItem,
+                            onSelect = onSelect,
+                            cell = cell,
+                        )
                     }
                     repeat(itemsInRow - rowItems.size) {
                         Spacer(
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
+                                .aspectRatio(1f),
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun <T> RowScope.SingleSelectionCell(
+    item: T,
+    selected: Boolean,
+    onSelect: (T) -> Unit,
+    cell: @Composable BoxScope.(T) -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .weight(1f)
+            .aspectRatio(1f),
+        shape = MaterialTheme.shapes.medium,
+        onClick = {
+            onSelect(item)
+        },
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            contentColor = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ),
+        elevation = CardDefaults.cardElevation(0.dp),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            cell(item)
         }
     }
 }
@@ -98,15 +116,15 @@ private fun SingleSelectionGridCompactPreview() {
     PreviewTheme {
         SingleSelectionGrid(
             modifier = Modifier.fillMaxWidth(),
-            items = (1..20).toList(),
+            items = (1..20).toList().toImmutableList(),
             selectedItem = 4,
             onSelect = {},
             cell = { item ->
                 Text(
                     text = item.toString(),
-                    style = MaterialTheme.typography.labelMedium
+                    style = MaterialTheme.typography.labelMedium,
                 )
-            }
+            },
         )
     }
 }
@@ -117,15 +135,15 @@ private fun SingleSelectionGridWidePreview() {
     PreviewTheme {
         SingleSelectionGrid(
             modifier = Modifier.fillMaxWidth(),
-            items = (1..20).toList(),
+            items = (1..20).toList().toImmutableList(),
             selectedItem = 4,
             onSelect = {},
             cell = { item ->
                 Text(
                     text = item.toString(),
-                    style = MaterialTheme.typography.labelMedium
+                    style = MaterialTheme.typography.labelMedium,
                 )
-            }
+            },
         )
     }
 }

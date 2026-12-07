@@ -19,7 +19,7 @@ import kotlin.time.Instant
         AppSettings::class,
     ],
     version = 3,
-    exportSchema = true
+    exportSchema = true,
 )
 @ColumnTypeConverters(
     InstantConverter::class,
@@ -39,7 +39,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract val habitWidgetDao: HabitWidgetDao
 
     abstract val appSettingsDao: AppSettingsDao
-
 }
 
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {

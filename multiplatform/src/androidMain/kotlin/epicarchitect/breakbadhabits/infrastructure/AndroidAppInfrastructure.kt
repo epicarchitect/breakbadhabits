@@ -2,4 +2,4 @@ package epicarchitect.breakbadhabits.infrastructure
 
 import android.app.Application
 
-lateinit var Application: Application
+lateinit var application: Application

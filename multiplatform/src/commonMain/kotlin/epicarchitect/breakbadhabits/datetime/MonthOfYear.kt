@@ -33,6 +33,7 @@ fun ClosedRange<MonthOfYear>.countMountsBetween(): Int {
     val end = range.endInclusive
     val result = when {
         start == end -> 0
+
         start.year == end.year -> {
             end.month.number - start.month.number - 1
         }
@@ -62,10 +63,7 @@ val LocalDate.monthOfYear get() = MonthOfYear(year, month)
 
 fun Instant.monthOfYear(timeZone: TimeZone) = toLocalDateTime(timeZone).date.monthOfYear
 
-data class MonthOfYear(
-    val year: Int,
-    val month: Month
-) : Comparable<MonthOfYear> {
+data class MonthOfYear(val year: Int, val month: Month) : Comparable<MonthOfYear> {
     override fun compareTo(other: MonthOfYear): Int {
         var cmp = year - other.year
         if (cmp == 0) {

@@ -28,54 +28,47 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDeletionDialog(
-    habitId: Uuid,
-    onDismiss: () -> Unit,
-    onDeleted: () -> Unit
-) {
+fun HabitDeletionDialog(habitId: Uuid, onDismiss: () -> Unit, onDelete: () -> Unit) {
     val deleteAction = rememberAsyncAction {
         AppDatabase.habitsDao.deleteById(habitId)
-        onDeleted()
+        onDelete()
     }
 
     Dialog(onDismiss = { if (!deleteAction.isRunning) onDismiss() }) {
         HabitDeletionDialogContent(
             action = deleteAction,
-            onDismiss = onDismiss
+            onDismiss = onDismiss,
         )
     }
 }
 
 @Composable
-private fun HabitDeletionDialogContent(
-    action: AsyncAction,
-    onDismiss: () -> Unit
-) {
+private fun HabitDeletionDialogContent(action: AsyncAction, onDismiss: () -> Unit) {
     Column(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(16.dp),
     ) {
         Text(
             text = stringResource(Res.string.habit_delete_confirmation),
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SecondaryButton(
                 modifier = Modifier.weight(1f),
                 text = stringResource(Res.string.cancel),
                 enabled = !action.isRunning,
-                onClick = onDismiss
+                onClick = onDismiss,
             )
 
             AsyncPrimaryButton(
                 modifier = Modifier.weight(1f),
                 action = action,
-                text = stringResource(Res.string.common_delete)
+                text = stringResource(Res.string.common_delete),
             )
         }
     }
@@ -88,7 +81,7 @@ private fun HabitDeletionDialogContentPreview() {
         Dialog {
             HabitDeletionDialogContent(
                 action = PreviewAsyncAction,
-                onDismiss = {}
+                onDismiss = {},
             )
         }
     }

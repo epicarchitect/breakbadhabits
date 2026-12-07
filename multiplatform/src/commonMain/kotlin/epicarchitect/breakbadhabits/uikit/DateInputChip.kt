@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.layout.size
@@ -31,7 +33,7 @@ fun DateInputChip(
     onValueChange: (LocalDate) -> Unit,
     onClearClick: () -> Unit,
     showClear: Boolean,
-    modifier: Modifier
+    modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
 
@@ -45,7 +47,7 @@ fun DateInputChip(
             },
             isSelectableDate = { date -> maxDate == null || date <= maxDate },
             timeZone = timeZone,
-            modifier = Modifier
+            modifier = Modifier,
         )
     }
 
@@ -57,7 +59,7 @@ fun DateInputChip(
             Icon(
                 modifier = Modifier.size(18.dp),
                 imageVector = if (selectedDate == null) Icons.Filled.Add else icon,
-                contentDescription = null
+                contentDescription = null,
             )
         },
         label = { Text(text = label()) },
@@ -67,15 +69,15 @@ fun DateInputChip(
             {
                 IconButton(
                     modifier = Modifier.size(18.dp),
-                    onClick = onClearClick
+                    onClick = onClearClick,
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Clear,
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
             }
-        }
+        },
     )
 }
 
@@ -92,7 +94,7 @@ private fun DateInputChipPreview() {
             onValueChange = {},
             onClearClick = {},
             showClear = true,
-            modifier = Modifier
+            modifier = Modifier,
         )
     }
 }

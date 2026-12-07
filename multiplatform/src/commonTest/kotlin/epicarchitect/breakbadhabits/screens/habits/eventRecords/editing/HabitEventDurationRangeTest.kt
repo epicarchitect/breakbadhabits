@@ -36,11 +36,11 @@ class HabitEventDurationRangeTest {
     fun customDurationRejectsZero() {
         assertEquals(
             CustomDurationValidation.Zero,
-            validateCustomDuration(start, durationMinutes = 0, now = start + 1.hours)
+            validateCustomDuration(start, durationMinutes = 0, now = start + 1.hours),
         )
         assertEquals(
             CustomDurationValidation.Zero,
-            validateCustomDuration(start, durationMinutes = -1, now = start + 1.hours)
+            validateCustomDuration(start, durationMinutes = -1, now = start + 1.hours),
         )
     }
 
@@ -48,17 +48,19 @@ class HabitEventDurationRangeTest {
     fun customDurationRejectsEndInFuture() {
         assertEquals(
             CustomDurationValidation.Future,
-            validateCustomDuration(start, durationMinutes = 30, now = start + 29.minutes)
+            validateCustomDuration(start, durationMinutes = 30, now = start + 29.minutes),
         )
     }
 
     @Test
     fun customDurationAllowsEndExactlyNow() {
-        val range = (validateCustomDuration(
-            start = start,
-            durationMinutes = 30,
-            now = start + 30.minutes
-        ) as CustomDurationValidation.Valid).range
+        val range = (
+            validateCustomDuration(
+                start = start,
+                durationMinutes = 30,
+                now = start + 30.minutes,
+            ) as CustomDurationValidation.Valid
+            ).range
 
         assertEquals(start, range.start)
         assertEquals(start + 30.minutes, range.endInclusive)
@@ -70,7 +72,7 @@ class HabitEventDurationRangeTest {
         val result = validateCustomDuration(
             start = start,
             durationMinutes = durationMinutes,
-            now = start + durationMinutes.minutes
+            now = start + durationMinutes.minutes,
         ) as CustomDurationValidation.Valid
 
         assertEquals(start, result.range.start)

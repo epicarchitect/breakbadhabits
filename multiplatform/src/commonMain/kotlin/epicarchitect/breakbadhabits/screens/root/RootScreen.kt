@@ -16,7 +16,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
-import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
+import epicarchitect.breakbadhabits.infrastructure.reviewPrompter
 import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
@@ -32,6 +32,7 @@ import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
 import kotlin.time.Duration.Companion.milliseconds
 
+@Suppress("CompositionLocalAllowlist")
 val LocalNavBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> {
     error("LocalNavBackStack not present")
 }
@@ -50,7 +51,7 @@ private val rootSavedStateConfiguration = SavedStateConfiguration {
 }
 
 @Composable
-fun RootScreen() {
+fun RootScreen(modifier: Modifier = Modifier) {
     val navBackStack = rememberNavBackStack(rootSavedStateConfiguration, RootRoute.Dashboard)
 
     LaunchedEffect(Unit) {
@@ -65,7 +66,7 @@ fun RootScreen() {
             if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
                 delay(200.milliseconds)
                 if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
-                    ReviewPrompter.requestReview()
+                    reviewPrompter.requestReview()
                 }
             }
             previousRoute = route
@@ -75,7 +76,7 @@ fun RootScreen() {
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
         AppTheme {
             NavDisplay(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
                 backStack = navBackStack,
@@ -108,7 +109,7 @@ fun RootScreen() {
                     entry<RootRoute.HabitEventRecordsDetails> {
                         HabitEventRecordsDetailsScreen(it.habitId)
                     }
-                }
+                },
             )
         }
     }

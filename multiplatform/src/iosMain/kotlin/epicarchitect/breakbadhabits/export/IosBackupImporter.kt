@@ -33,7 +33,7 @@ internal class IosBackupImporter {
 
         val picker = UIDocumentPickerViewController(
             forOpeningContentTypes = listOf(UTTypeJSON),
-            asCopy = true
+            asCopy = true,
         )
         val pickerDelegate = DocumentPickerDelegate(onResult)
         delegate = pickerDelegate
@@ -43,42 +43,42 @@ internal class IosBackupImporter {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private class DocumentPickerDelegate(
-    private val onResult: (BackupResult) -> Unit
-) : NSObject(), UIDocumentPickerDelegateProtocol {
+private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Unit) :
+    NSObject(),
+    UIDocumentPickerDelegateProtocol {
 
-    override fun documentPicker(
-        controller: UIDocumentPickerViewController,
-        didPickDocumentsAtURLs: List<*>
-    ) {
-        val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
-        val path = url?.path
+    override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
+        val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL ?: return onResult(
+            BackupResult.Failed(BackupFailure.InvalidFile),
+        )
+        processPickedUrl(url, onResult)
+    }
+
+    private fun processPickedUrl(url: NSURL, onResult: (BackupResult) -> Unit) {
+        val path = url.path
         if (path == null) {
             onResult(BackupResult.Failed(BackupFailure.InvalidFile))
-            return
-        }
-
-        val fileName = url.lastPathComponent ?: path.substringAfterLast('/')
-        url.startAccessingSecurityScopedResource()
-        val fileSize = runCatching { fileSize(path) }.getOrNull()
-        if (fileSize == null || fileSize > MAX_BACKUP_BYTES.toLong()) {
-            url.stopAccessingSecurityScopedResource()
-            onResult(BackupResult.Failed(BackupFailure.InvalidFile))
-            return
-        }
-        val data = runCatching { readData(path) }.getOrNull()
-        url.stopAccessingSecurityScopedResource()
-
-        if (data == null || data.size > MAX_BACKUP_BYTES) {
-            onResult(BackupResult.Failed(BackupFailure.InvalidFile))
-            return
-        }
-
-        CoroutineScope(Dispatchers.Default).launch {
-            val result = runCatching { decodeBackup(data.decodeToString(), fileName) }
-                .getOrElse { BackupResult.Failed(BackupFailure.Error) }
-            dispatch_async(dispatch_get_main_queue()) {
-                onResult(result)
+        } else {
+            val fileName = url.lastPathComponent ?: path.substringAfterLast('/')
+            url.startAccessingSecurityScopedResource()
+            val fileSize = runCatching { fileSize(path) }.getOrNull()
+            if (fileSize == null || fileSize > MAX_BACKUP_BYTES.toLong()) {
+                url.stopAccessingSecurityScopedResource()
+                onResult(BackupResult.Failed(BackupFailure.InvalidFile))
+            } else {
+                val data = runCatching { readData(path) }.getOrNull()
+                url.stopAccessingSecurityScopedResource()
+                if (data == null || data.size > MAX_BACKUP_BYTES) {
+                    onResult(BackupResult.Failed(BackupFailure.InvalidFile))
+                } else {
+                    CoroutineScope(Dispatchers.Default).launch {
+                        val result = runCatching { decodeBackup(data.decodeToString(), fileName) }
+                            .getOrElse { BackupResult.Failed(BackupFailure.Error) }
+                        dispatch_async(dispatch_get_main_queue()) {
+                            onResult(result)
+                        }
+                    }
+                }
             }
         }
     }
@@ -89,14 +89,19 @@ private class DocumentPickerDelegate(
     private fun readData(path: String): ByteArray? {
         val data = NSData.dataWithContentsOfFile(path) ?: return null
         val length = data.length.toInt()
-        if (length == 0) return ByteArray(0)
-        if (length > MAX_BACKUP_BYTES) return null
+        return when {
+            length == 0 -> ByteArray(0)
 
-        val bytes = ByteArray(length)
-        bytes.usePinned { pinned ->
-            memcpy(pinned.addressOf(0), data.bytes, data.length)
+            length > MAX_BACKUP_BYTES -> null
+
+            else -> {
+                val bytes = ByteArray(length)
+                bytes.usePinned { pinned ->
+                    memcpy(pinned.addressOf(0), data.bytes, data.length)
+                }
+                bytes
+            }
         }
-        return bytes
     }
 }
 

@@ -17,17 +17,11 @@ sealed interface RootRoute : NavKey {
     data object Settings : RootRoute
 
     @Serializable
-    data class HabitDetails(
-        val habitId: Uuid
-    ) : RootRoute
+    data class HabitDetails(val habitId: Uuid) : RootRoute
 
     @Serializable
-    data class HabitEditing(
-        val habitId: Uuid?
-    ) : RootRoute
+    data class HabitEditing(val habitId: Uuid?) : RootRoute
 
     @Serializable
-    data class HabitEventRecordsDetails(
-        val habitId: Uuid
-    ) : RootRoute
+    data class HabitEventRecordsDetails(val habitId: Uuid) : RootRoute
 }

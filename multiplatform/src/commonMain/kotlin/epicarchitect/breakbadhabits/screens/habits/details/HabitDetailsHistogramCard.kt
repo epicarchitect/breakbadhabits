@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import epicarchitect.breakbadhabits.format.Accuracy
@@ -47,6 +50,8 @@ import epicarchitect.breakbadhabits.resources.abstinence_chart_record_reached
 import epicarchitect.breakbadhabits.resources.abstinence_chart_title
 import epicarchitect.breakbadhabits.resources.abstinence_chart_until_record
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -54,7 +59,7 @@ private val HistogramBarShape = RoundedCornerShape(
     topStart = 7.dp,
     topEnd = 7.dp,
     bottomStart = 3.dp,
-    bottomEnd = 3.dp
+    bottomEnd = 3.dp,
 )
 private val HistogramBarWidth = 40.dp
 private val HistogramBarGap = 8.dp
@@ -62,14 +67,11 @@ private val HistogramBarMaxHeight = 140.dp
 private val HistogramChartHeight = 170.dp
 
 @Composable
-fun HabitDetailsHistogramCard(
-    modifier: Modifier = Modifier,
-    state: HabitDetailsScreenState
-) {
+fun HabitDetailsHistogramCard(state: HabitDetailsScreenState, modifier: Modifier = Modifier) {
     val values = state.abstinenceHistogramValues
 
     Card(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         if (values.isNotEmpty()) {
             val maxValue = values.maxOrNull() ?: 0f
@@ -88,17 +90,17 @@ fun HabitDetailsHistogramCard(
             } else {
                 stringResource(
                     Res.string.abstinence_chart_until_record,
-                    (recordValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS)
+                    (recordValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS),
                 )
             }
 
             Column(
-                modifier = Modifier.padding(vertical = 18.dp)
+                modifier = Modifier.padding(vertical = 18.dp),
             ) {
                 Column(Modifier.padding(horizontal = 18.dp)) {
                     Text(
                         text = stringResource(Res.string.abstinence_chart_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
                     )
 
                     Spacer(Modifier.height(4.dp))
@@ -110,9 +112,9 @@ fun HabitDetailsHistogramCard(
 
                 HistogramChart(
                     modifier = Modifier.fillMaxWidth(),
-                    values = values,
+                    values = values.toImmutableList(),
                     maxValue = maxValue,
-                    recordIndex = recordIndex
+                    recordIndex = recordIndex,
                 )
 
                 Spacer(Modifier.height(14.dp))
@@ -121,7 +123,7 @@ fun HabitDetailsHistogramCard(
                     modifier = Modifier.padding(horizontal = 18.dp),
                     recordText = recordText,
                     averageText = averageText,
-                    attemptsCount = values.size
+                    attemptsCount = values.size,
                 )
             }
         }
@@ -131,30 +133,30 @@ fun HabitDetailsHistogramCard(
 @Composable
 private fun HistogramInsight(text: String) {
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(5.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
+                .background(MaterialTheme.colorScheme.primary),
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = text,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             fontSize = 10.sp,
-            lineHeight = 13.sp
+            lineHeight = 13.sp,
         )
     }
 }
 
 @Composable
 private fun HistogramChart(
-    modifier: Modifier = Modifier,
-    values: List<Float>,
+    values: ImmutableList<Float>,
     maxValue: Float,
-    recordIndex: Int
+    recordIndex: Int,
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -162,7 +164,7 @@ private fun HistogramChart(
     val showBarLabels = LocalDensity.current.fontScale < 1.3f
 
     Box(
-        modifier = modifier.height(HistogramChartHeight)
+        modifier = modifier.height(HistogramChartHeight),
     ) {
         LazyRow(
             modifier = Modifier.fillMaxSize(),
@@ -170,7 +172,7 @@ private fun HistogramChart(
             reverseLayout = true,
             contentPadding = PaddingValues(horizontal = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(HistogramBarGap, Alignment.End),
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.Bottom,
         ) {
             items(count = values.size) { index ->
                 val originalIndex = values.lastIndex - index
@@ -181,7 +183,7 @@ private fun HistogramChart(
                     maxValue = normalizedMaxValue,
                     isCurrent = originalIndex == values.lastIndex,
                     isRecord = originalIndex == recordIndex,
-                    showLabel = showBarLabels
+                    showLabel = showBarLabels,
                 )
             }
         }
@@ -196,10 +198,10 @@ private fun HistogramChart(
                         listOf(
                             cardColor,
                             cardColor.copy(alpha = 0.3f),
-                            Color.Transparent
-                        )
-                    )
-                )
+                            Color.Transparent,
+                        ),
+                    ),
+                ),
         )
 
         Box(
@@ -212,22 +214,16 @@ private fun HistogramChart(
                         listOf(
                             Color.Transparent,
                             cardColor.copy(alpha = 0.3f),
-                            cardColor
-                        )
-                    )
-                )
+                            cardColor,
+                        ),
+                    ),
+                ),
         )
     }
 }
 
 @Composable
-private fun HistogramBar(
-    value: Float,
-    maxValue: Float,
-    isCurrent: Boolean,
-    isRecord: Boolean,
-    showLabel: Boolean
-) {
+private fun HistogramBar(value: Float, maxValue: Float, isCurrent: Boolean, isRecord: Boolean, showLabel: Boolean) {
     val colorScheme = MaterialTheme.colorScheme
     val ratio = (value / maxValue).coerceIn(0f, 1f)
     val barHeight = maxOf(2.dp, HistogramBarMaxHeight * ratio)
@@ -237,30 +233,16 @@ private fun HistogramBar(
     } else {
         colorScheme.onSurface.copy(alpha = 0.55f)
     }
-    val barBrush = when {
-        isCurrent -> Brush.verticalGradient(
-            listOf(colorScheme.primary.copy(alpha = 0.85f), colorScheme.primary)
-        )
-
-        isRecord -> Brush.verticalGradient(
-            listOf(
-                colorScheme.primary.copy(alpha = 0.38f),
-                colorScheme.primary.copy(alpha = 0.1f)
-            )
-        )
-
-        else -> Brush.verticalGradient(
-            listOf(
-                colorScheme.onSurface.copy(alpha = 0.32f),
-                colorScheme.onSurface.copy(alpha = 0.12f)
-            )
-        )
-    }
+    val barBrush = histogramBarBrush(
+        colors = colorScheme,
+        isCurrent = isCurrent,
+        isRecord = isRecord,
+    )
 
     Box(
         modifier = Modifier
             .width(HistogramBarWidth)
-            .fillMaxHeight()
+            .fillMaxHeight(),
     ) {
         Box(
             modifier = Modifier
@@ -269,59 +251,98 @@ private fun HistogramBar(
                 .height(barHeight)
                 .clip(HistogramBarShape)
                 .background(barBrush)
-                .then(
-                    if (isRecord) {
-                        Modifier.border(
-                            width = 1.dp,
-                            color = colorScheme.primary.copy(alpha = 0.25f),
-                            shape = HistogramBarShape
-                        )
-                    } else {
-                        Modifier
-                    }
-                )
+                .then(histogramBarBorder(isRecord = isRecord, colors = colorScheme)),
         )
 
-        if (showLabel) {
-            Text(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = -(barHeight + 4.dp)),
-                text = if (isRecord) "$label ★" else label,
-                color = labelColor,
-                fontSize = 9.sp,
-                fontWeight = if (isCurrent || isRecord) FontWeight.Medium else FontWeight.Normal,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Visible,
-                textAlign = TextAlign.Center
-            )
-        }
+        HistogramBarLabels(
+            label = label,
+            isCurrent = isCurrent,
+            isRecord = isRecord,
+            showLabel = showLabel,
+            barHeight = barHeight,
+            labelColor = labelColor,
+        )
+    }
+}
 
-        if (isCurrent && showLabel) {
-            Text(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = -(barHeight + 18.dp)),
-                text = stringResource(Res.string.abstinence_chart_now),
-                color = colorScheme.primary,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Visible,
-                textAlign = TextAlign.Center
-            )
-        }
+private fun histogramBarBrush(colors: ColorScheme, isCurrent: Boolean, isRecord: Boolean) = when {
+    isCurrent -> Brush.verticalGradient(
+        listOf(colors.primary.copy(alpha = 0.85f), colors.primary),
+    )
+
+    isRecord -> Brush.verticalGradient(
+        listOf(
+            colors.primary.copy(alpha = 0.38f),
+            colors.primary.copy(alpha = 0.1f),
+        ),
+    )
+
+    else -> Brush.verticalGradient(
+        listOf(
+            colors.onSurface.copy(alpha = 0.32f),
+            colors.onSurface.copy(alpha = 0.12f),
+        ),
+    )
+}
+
+private fun histogramBarBorder(isRecord: Boolean, colors: ColorScheme) = if (isRecord) {
+    Modifier.border(
+        width = 1.dp,
+        color = colors.primary.copy(alpha = 0.25f),
+        shape = HistogramBarShape,
+    )
+} else {
+    Modifier
+}
+
+@Composable
+private fun BoxScope.HistogramBarLabels(
+    label: String,
+    isCurrent: Boolean,
+    isRecord: Boolean,
+    showLabel: Boolean,
+    barHeight: Dp,
+    labelColor: Color,
+) {
+    if (showLabel) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .offset(y = -(barHeight + 4.dp)),
+            text = if (isRecord) "$label ★" else label,
+            color = labelColor,
+            fontSize = 9.sp,
+            fontWeight = if (isCurrent || isRecord) FontWeight.Medium else FontWeight.Normal,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            textAlign = TextAlign.Center,
+        )
+    }
+
+    if (isCurrent && showLabel) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .offset(y = -(barHeight + 18.dp)),
+            text = stringResource(Res.string.abstinence_chart_now),
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 8.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
 private fun HistogramSummary(
-    modifier: Modifier = Modifier,
     recordText: String,
     averageText: String,
-    attemptsCount: Int
+    attemptsCount: Int,
+    modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
@@ -331,13 +352,13 @@ private fun HistogramSummary(
             .clip(MaterialTheme.shapes.medium)
             .background(colorScheme.onSurface.copy(alpha = 0.04f))
             .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         HistogramSummaryItem(
             modifier = Modifier.weight(1f),
             label = stringResource(Res.string.abstinence_chart_record),
             value = recordText,
-            highlighted = true
+            highlighted = true,
         )
 
         HistogramSummaryDivider()
@@ -345,7 +366,7 @@ private fun HistogramSummary(
         HistogramSummaryItem(
             modifier = Modifier.weight(1f),
             label = stringResource(Res.string.abstinence_chart_average),
-            value = averageText
+            value = averageText,
         )
 
         HistogramSummaryDivider()
@@ -353,34 +374,34 @@ private fun HistogramSummary(
         HistogramSummaryItem(
             modifier = Modifier.weight(1f),
             label = stringResource(Res.string.abstinence_chart_attempts),
-            value = attemptsCount.toString()
+            value = attemptsCount.toString(),
         )
     }
 }
 
 @Composable
 private fun HistogramSummaryItem(
-    modifier: Modifier = Modifier,
     label: String,
     value: String,
-    highlighted: Boolean = false
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.Center,
         ) {
             if (highlighted) {
                 Text(
                     text = "★",
                     color = colorScheme.primary,
                     fontSize = 8.sp,
-                    lineHeight = 8.sp
+                    lineHeight = 8.sp,
                 )
                 Spacer(Modifier.width(3.dp))
             }
@@ -393,7 +414,7 @@ private fun HistogramSummaryItem(
                 letterSpacing = 0.6.sp,
                 lineHeight = 10.sp,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
 
@@ -405,7 +426,7 @@ private fun HistogramSummaryItem(
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             lineHeight = 16.sp,
-            maxLines = 1
+            maxLines = 1,
         )
     }
 }
@@ -416,7 +437,7 @@ private fun HistogramSummaryDivider() {
         modifier = Modifier
             .width(1.dp)
             .height(24.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     )
 }
 
@@ -428,7 +449,7 @@ private fun HabitDetailsHistogramCardPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            state = previewHabitState()
+            state = previewHabitState(),
         )
     }
 }

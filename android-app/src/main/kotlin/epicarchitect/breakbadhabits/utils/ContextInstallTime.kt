@@ -9,7 +9,7 @@ fun Context.installTime() = try {
     val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         packageManager.getPackageInfo(
             packageName,
-            PackageManager.PackageInfoFlags.of(0L)
+            PackageManager.PackageInfoFlags.of(0L),
         )
     } else {
         @Suppress("DEPRECATION")

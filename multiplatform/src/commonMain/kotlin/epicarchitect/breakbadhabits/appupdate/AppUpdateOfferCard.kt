@@ -15,25 +15,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.update_available_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AppUpdateOfferCard(
-    modifier: Modifier
-) {
+fun AppUpdateOfferCard(modifier: Modifier = Modifier) {
     Card(modifier = modifier) {
         ListItem(
             modifier = Modifier.clickable {
-                AppUpdateHandler.requestUpdate()
+                appUpdateHandler.requestUpdate()
             },
             leadingContent = {
                 Icon(
                     imageVector = Icons.Filled.SystemUpdate,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             },
             content = {
@@ -43,9 +41,9 @@ fun AppUpdateOfferCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
+            },
         )
     }
 }
@@ -57,7 +55,7 @@ private fun AppUpdateOfferCardPreview() {
         AppUpdateOfferCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         )
     }
 }

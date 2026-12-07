@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.R
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetCreationRoot
 import kotlinx.coroutines.launch
 
@@ -17,7 +17,7 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         lifecycleScope.launch {
-            PremiumStore.restorePurchases()
+            premiumStore.restorePurchases()
         }
     }
 
@@ -35,7 +35,7 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
 
         val systemWidgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
-            AppWidgetManager.INVALID_APPWIDGET_ID
+            AppWidgetManager.INVALID_APPWIDGET_ID,
         )
         if (systemWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
@@ -48,14 +48,14 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
                 onDone = {
                     setResult(
                         RESULT_OK,
-                        Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, systemWidgetId)
+                        Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, systemWidgetId),
                     )
                     finish()
                 },
                 onCancel = {
                     setResult(RESULT_CANCELED)
                     finish()
-                }
+                },
             )
         }
     }

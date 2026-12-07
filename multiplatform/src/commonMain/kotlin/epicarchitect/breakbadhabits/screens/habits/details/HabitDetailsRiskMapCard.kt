@@ -1,7 +1,8 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.screens.habits.details
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,9 +26,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import epicarchitect.breakbadhabits.habits.HabitGoalDays
+import epicarchitect.breakbadhabits.habits.HABIT_GOAL_DAYS
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.risk_map_day_fri
 import epicarchitect.breakbadhabits.resources.risk_map_day_mon
@@ -35,13 +39,13 @@ import epicarchitect.breakbadhabits.resources.risk_map_day_sun
 import epicarchitect.breakbadhabits.resources.risk_map_day_thu
 import epicarchitect.breakbadhabits.resources.risk_map_day_tue
 import epicarchitect.breakbadhabits.resources.risk_map_day_wed
-import epicarchitect.breakbadhabits.resources.risk_map_period_night
 import epicarchitect.breakbadhabits.resources.risk_map_period_day
 import epicarchitect.breakbadhabits.resources.risk_map_period_day_range
 import epicarchitect.breakbadhabits.resources.risk_map_period_evening
 import epicarchitect.breakbadhabits.resources.risk_map_period_evening_range
 import epicarchitect.breakbadhabits.resources.risk_map_period_morning
 import epicarchitect.breakbadhabits.resources.risk_map_period_morning_range
+import epicarchitect.breakbadhabits.resources.risk_map_period_night
 import epicarchitect.breakbadhabits.resources.risk_map_period_night_range
 import epicarchitect.breakbadhabits.resources.risk_map_summary_and
 import epicarchitect.breakbadhabits.resources.risk_map_summary_day_fri
@@ -58,27 +62,26 @@ import epicarchitect.breakbadhabits.resources.risk_map_summary_period_night
 import epicarchitect.breakbadhabits.resources.risk_map_summary_prefix
 import epicarchitect.breakbadhabits.resources.risk_map_summary_zone_pattern
 import epicarchitect.breakbadhabits.resources.risk_map_title
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitDetailsRiskMapCard(
-    modifier: Modifier = Modifier,
-    riskMap: HabitRiskMapData
-) {
+fun HabitDetailsRiskMapCard(riskMap: HabitRiskMapData, modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp)
+                .padding(18.dp),
         ) {
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.risk_map_title),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
 
             Spacer(Modifier.height(16.dp))
@@ -87,7 +90,7 @@ fun HabitDetailsRiskMapCard(
             Text(
                 text = riskMapSummary(riskMap),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -96,7 +99,7 @@ fun HabitDetailsRiskMapCard(
 @Composable
 private fun riskMapSummary(riskMap: HabitRiskMapData): AnnotatedString {
     val labels = RiskMapSummaryLabels(
-        prefix = stringResource(Res.string.risk_map_summary_prefix, HabitGoalDays),
+        prefix = stringResource(Res.string.risk_map_summary_prefix, HABIT_GOAL_DAYS),
         zonePattern = stringResource(Res.string.risk_map_summary_zone_pattern),
         conjunction = stringResource(Res.string.risk_map_summary_and),
         dayNames = listOf(
@@ -106,19 +109,19 @@ private fun riskMapSummary(riskMap: HabitRiskMapData): AnnotatedString {
             stringResource(Res.string.risk_map_summary_day_thu),
             stringResource(Res.string.risk_map_summary_day_fri),
             stringResource(Res.string.risk_map_summary_day_sat),
-            stringResource(Res.string.risk_map_summary_day_sun)
+            stringResource(Res.string.risk_map_summary_day_sun),
         ),
         periodNames = listOf(
             stringResource(Res.string.risk_map_summary_period_morning),
             stringResource(Res.string.risk_map_summary_period_day),
             stringResource(Res.string.risk_map_summary_period_evening),
-            stringResource(Res.string.risk_map_summary_period_night)
-        )
+            stringResource(Res.string.risk_map_summary_period_night),
+        ),
     )
     val text = buildRiskMapSummary(riskMap, labels)
     val highlightStyle = SpanStyle(
         color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
     )
     return buildAnnotatedString {
         append(text)
@@ -130,85 +133,106 @@ private fun riskMapSummary(riskMap: HabitRiskMapData): AnnotatedString {
 
 @Composable
 private fun RiskHeatmap(riskMap: HabitRiskMapData) {
-    val days = listOf(
+    val days = persistentListOf(
         Res.string.risk_map_day_mon,
         Res.string.risk_map_day_tue,
         Res.string.risk_map_day_wed,
         Res.string.risk_map_day_thu,
         Res.string.risk_map_day_fri,
         Res.string.risk_map_day_sat,
-        Res.string.risk_map_day_sun
+        Res.string.risk_map_day_sun,
     )
     val times = listOf(
         Res.string.risk_map_period_morning to Res.string.risk_map_period_morning_range,
         Res.string.risk_map_period_day to Res.string.risk_map_period_day_range,
         Res.string.risk_map_period_evening to Res.string.risk_map_period_evening_range,
-        Res.string.risk_map_period_night to Res.string.risk_map_period_night_range
+        Res.string.risk_map_period_night to Res.string.risk_map_period_night_range,
     )
 
     val labelWidth = 64.dp
     Column(Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Spacer(Modifier.width(labelWidth))
-            days.forEach { day ->
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(day),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        RiskHeatmapHeader(days = days, labelWidth = labelWidth)
         Spacer(Modifier.height(4.dp))
         times.forEachIndexed { timeBucket, time ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 34.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.width(labelWidth)) {
-                    Text(
-                        text = stringResource(time.first),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(time.second),
-                        fontSize = 8.sp,
-                        lineHeight = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                    )
-                }
-                repeat(7) { day ->
-                    val cellIndex = timeBucket * 7 + day
-                    val count = riskMap.highlightedCells[cellIndex]
-                    val color = if (count == null) {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)
-                    } else if (count >= riskMap.maxCount) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.primary.copy(
-                            alpha = 0.24f + 0.5f * count.toFloat() / riskMap.maxCount
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(color)
-                    )
-                }
-            }
+            RiskHeatmapRow(
+                timeBucket = timeBucket,
+                time = time,
+                riskMap = riskMap,
+                labelWidth = labelWidth,
+            )
             Spacer(Modifier.height(4.dp))
         }
     }
+}
+
+@Composable
+private fun RiskHeatmapHeader(days: ImmutableList<StringResource>, labelWidth: Dp) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Spacer(Modifier.width(labelWidth))
+        days.forEach { day ->
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(day),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RiskHeatmapRow(
+    timeBucket: Int,
+    time: Pair<StringResource, StringResource>,
+    riskMap: HabitRiskMapData,
+    labelWidth: Dp,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 34.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.width(labelWidth)) {
+            Text(
+                text = stringResource(time.first),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(time.second),
+                fontSize = 8.sp,
+                lineHeight = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+            )
+        }
+        repeat(7) { day ->
+            val cellIndex = timeBucket * 7 + day
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(riskCellColor(count = riskMap.highlightedCells[cellIndex], riskMap = riskMap)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun riskCellColor(count: Int?, riskMap: HabitRiskMapData) = when {
+    count == null -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)
+
+    count >= riskMap.maxCount -> MaterialTheme.colorScheme.primary
+
+    else -> MaterialTheme.colorScheme.primary.copy(
+        alpha = 0.24f + 0.5f * count.toFloat() / riskMap.maxCount,
+    )
 }
 
 @Preview(widthDp = 360, heightDp = 420, name = "HabitDetailsRiskMapCard")
@@ -219,7 +243,7 @@ private fun HabitDetailsRiskMapCardPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            riskMap = previewHabitState().riskMap!!
+            riskMap = previewHabitState().riskMap!!,
         )
     }
 }

@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.common_learn_more
@@ -27,48 +27,42 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-private const val FreeHabitLimit = 3L
+private const val FREE_HABIT_LIMIT = 3L
 
-fun isHabitLimitReached(
-    habitsCount: Long,
-    premiumState: PremiumState,
-    purchasesAvailable: Boolean
-): Boolean = premiumState != PremiumState.Loading &&
+fun isHabitLimitReached(habitsCount: Long, premiumState: PremiumState, purchasesAvailable: Boolean): Boolean =
+    premiumState != PremiumState.Loading &&
         purchasesAvailable &&
         premiumState !is PremiumState.Active &&
-        habitsCount >= FreeHabitLimit
+        habitsCount >= FREE_HABIT_LIMIT
 
-const val PremiumOfferHabitLimitKey = "habit_limit"
+const val PREMIUM_OFFER_HABIT_LIMIT_KEY = "habit_limit"
 
 private val PremiumOfferCooldown = 7.days
 
 @Composable
 fun rememberHabitLimitOfferCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(PremiumOfferHabitLimitKey)
-            .map { it ?: OfferInfo(PremiumOfferHabitLimitKey, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(PREMIUM_OFFER_HABIT_LIMIT_KEY)
+            .map { it ?: OfferInfo(PREMIUM_OFFER_HABIT_LIMIT_KEY, dismissTime = null) }
     }.collectAsState(initial = null)
     val habitsCount by remember {
         AppDatabase.habitsDao.countFlow()
     }.collectAsState(initial = null)
-    val premiumState by PremiumStore.premiumState.collectAsState()
+    val premiumState by premiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
     val count = habitsCount
     return info != null &&
-            count != null &&
-            isHabitLimitReached(
-                habitsCount = count,
-                premiumState = premiumState,
-                purchasesAvailable = PremiumStore.purchasesAvailable
-            ) &&
-            (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
+        count != null &&
+        isHabitLimitReached(
+            habitsCount = count,
+            premiumState = premiumState,
+            purchasesAvailable = premiumStore.purchasesAvailable,
+        ) &&
+        (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
 }
 
 @Composable
-fun HabitLimitOfferCard(
-    onClick: () -> Unit,
-    modifier: Modifier
-) {
+fun HabitLimitOfferCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     PremiumOfferCard(
         title = stringResource(Res.string.dashboard_habit_limit_title),
@@ -80,14 +74,14 @@ fun HabitLimitOfferCard(
                 withContext(NonCancellable) {
                     AppDatabase.offerInfoDao.save(
                         OfferInfo(
-                            id = PremiumOfferHabitLimitKey,
-                            dismissTime = Clock.System.now()
-                        )
+                            id = PREMIUM_OFFER_HABIT_LIMIT_KEY,
+                            dismissTime = Clock.System.now(),
+                        ),
                     )
                 }
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -99,7 +93,7 @@ private fun HabitLimitOfferCardPreview() {
             onClick = {},
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         )
     }
 }

@@ -11,7 +11,7 @@ class LocalizationResourcesTest {
 
     private val resourcesDir = listOf(
         File("src/commonMain/composeResources"),
-        File("multiplatform/src/commonMain/composeResources")
+        File("multiplatform/src/commonMain/composeResources"),
     ).first { it.isDirectory }
 
     @Test
@@ -26,7 +26,7 @@ class LocalizationResourcesTest {
                 assertEquals(
                     resourceKeys(file),
                     resourceKeys(russian.resolve(file.name)),
-                    "Key mismatch in ${file.name}"
+                    "Key mismatch in ${file.name}",
                 )
             }
     }
@@ -47,7 +47,7 @@ class LocalizationResourcesTest {
                     assertEquals(
                         placeholders(value),
                         placeholders(ru.getValue(key)),
-                        "Placeholder mismatch in ${file.name}/$key"
+                        "Placeholder mismatch in ${file.name}/$key",
                     )
                 }
             }
@@ -69,68 +69,62 @@ class LocalizationResourcesTest {
                     assertEquals(
                         setOf("one", "other"),
                         categories,
-                        "English plural categories in ${file.name}/$key"
+                        "English plural categories in ${file.name}/$key",
                     )
                     assertTrue(
                         setOf("one", "few", "many", "other") == ru.getValue(key),
-                        "Russian plural categories in ${file.name}/$key"
+                        "Russian plural categories in ${file.name}/$key",
                     )
                 }
             }
     }
 
-    private fun resourceKeys(file: File) =
-        document(file).documentElement
-            .childNodes
-            .asSequence()
-            .mapNotNull { it as? Element }
-            .filter { it.tagName in setOf("string", "plurals", "string-array") }
-            .map { it.tagName to it.getAttribute("name") }
-            .toSet()
+    private fun resourceKeys(file: File) = document(file).documentElement
+        .childNodes
+        .asSequence()
+        .mapNotNull { it as? Element }
+        .filter { it.tagName in setOf("string", "plurals", "string-array") }
+        .map { it.tagName to it.getAttribute("name") }
+        .toSet()
 
-    private fun flatResources(file: File) =
-        document(file).documentElement
-            .childNodes
-            .asSequence()
-            .mapNotNull { it as? Element }
-            .filter { it.tagName in setOf("string", "plurals") }
-            .associate { element ->
-                val value = if (element.tagName == "string") {
-                    element.textContent
-                } else {
-                    element.getElementsByTagName("item")
-                        .asSequence()
-                        .joinToString(" ") { it.textContent }
-                }
-                element.getAttribute("name") to value
-            }
-
-    private fun pluralCategories(file: File) =
-        document(file).documentElement
-            .childNodes
-            .asSequence()
-            .mapNotNull { it as? Element }
-            .filter { it.tagName == "plurals" }
-            .associate { element ->
-                val categories = element.getElementsByTagName("item")
+    private fun flatResources(file: File) = document(file).documentElement
+        .childNodes
+        .asSequence()
+        .mapNotNull { it as? Element }
+        .filter { it.tagName in setOf("string", "plurals") }
+        .associate { element ->
+            val value = if (element.tagName == "string") {
+                element.textContent
+            } else {
+                element.getElementsByTagName("item")
                     .asSequence()
-                    .mapNotNull { it as? Element }
-                    .map { it.getAttribute("quantity") }
-                    .toSet()
-                element.getAttribute("name") to categories
+                    .joinToString(" ") { it.textContent }
             }
+            element.getAttribute("name") to value
+        }
 
-    private fun placeholders(value: String) =
-        Regex("%(?:\\d+\\$)?[a-zA-Z%]")
-            .findAll(value)
-            .map { it.value }
-            .toSet()
+    private fun pluralCategories(file: File) = document(file).documentElement
+        .childNodes
+        .asSequence()
+        .mapNotNull { it as? Element }
+        .filter { it.tagName == "plurals" }
+        .associate { element ->
+            val categories = element.getElementsByTagName("item")
+                .asSequence()
+                .mapNotNull { it as? Element }
+                .map { it.getAttribute("quantity") }
+                .toSet()
+            element.getAttribute("name") to categories
+        }
 
-    private fun document(file: File) =
-        DocumentBuilderFactory.newInstance()
-            .newDocumentBuilder()
-            .parse(file)
+    private fun placeholders(value: String) = Regex("%(?:\\d+\\$)?[a-zA-Z%]")
+        .findAll(value)
+        .map { it.value }
+        .toSet()
 
-    private fun org.w3c.dom.NodeList.asSequence() =
-        (0 until length).asSequence().map { item(it) }
+    private fun document(file: File) = DocumentBuilderFactory.newInstance()
+        .newDocumentBuilder()
+        .parse(file)
+
+    private fun org.w3c.dom.NodeList.asSequence() = (0 until length).asSequence().map { item(it) }
 }

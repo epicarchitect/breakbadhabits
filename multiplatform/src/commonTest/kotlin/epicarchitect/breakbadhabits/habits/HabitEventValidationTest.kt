@@ -15,8 +15,8 @@ class HabitEventValidationTest {
             HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
             checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(900)..Instant.fromEpochSeconds(1_001),
-                currentTime = currentTime
-            )
+                currentTime = currentTime,
+            ),
         )
     }
 
@@ -25,8 +25,8 @@ class HabitEventValidationTest {
         assertNull(
             checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(900)..currentTime,
-                currentTime = currentTime
-            )
+                currentTime = currentTime,
+            ),
         )
     }
 
@@ -36,8 +36,8 @@ class HabitEventValidationTest {
             HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
             checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(1_001)..Instant.fromEpochSeconds(1_001),
-                currentTime = currentTime
-            )
+                currentTime = currentTime,
+            ),
         )
     }
 }

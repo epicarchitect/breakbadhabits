@@ -19,7 +19,7 @@ class AsyncActionTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val action = AsyncActionImpl(
             coroutineScope = scope,
-            onError = {}
+            onError = {},
         ) {
             calls++
             gate.await()
@@ -42,7 +42,7 @@ class AsyncActionTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val action = AsyncActionImpl(
             coroutineScope = scope,
-            onError = {}
+            onError = {},
         ) {
             calls++
         }
@@ -61,7 +61,7 @@ class AsyncActionTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val action = AsyncActionImpl(
             coroutineScope = scope,
-            onError = { errors += it }
+            onError = { errors += it },
         ) {
             error("boom")
         }

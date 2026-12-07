@@ -8,7 +8,9 @@ class HabitIdsConverter {
     fun habitIdsToString(value: List<Uuid>) = value.joinToString(separator = ",")
 
     @ColumnTypeConverter
-    fun stringToHabitIds(value: String) =
-        if (value.isEmpty()) emptyList()
-        else value.split(",").map { Uuid.parse(it) }
+    fun stringToHabitIds(value: String) = if (value.isEmpty()) {
+        emptyList()
+    } else {
+        value.split(",").map { Uuid.parse(it) }
+    }
 }

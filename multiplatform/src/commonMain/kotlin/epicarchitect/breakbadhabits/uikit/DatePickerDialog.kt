@@ -34,7 +34,7 @@ fun DatePickerDialog(
     onConfirm: (LocalDate) -> Unit,
     isSelectableDate: (LocalDate) -> Boolean,
     timeZone: TimeZone,
-    modifier: Modifier
+    modifier: Modifier = Modifier,
 ) {
     val currentDate = remember { Clock.System.now().toLocalDateTime(timeZone).date }
     val datePickerState = rememberDatePickerState(
@@ -42,7 +42,7 @@ fun DatePickerDialog(
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean =
                 isSelectableDate(utcDateFromEpochMillis(utcTimeMillis))
-        }
+        },
     )
 
     MaterialDatePickerDialog(
@@ -55,7 +55,7 @@ fun DatePickerDialog(
                     datePickerState.selectedDateMillis?.let {
                         onConfirm(utcDateFromEpochMillis(it))
                     }
-                }
+                },
             ) {
                 Text(text = stringResource(Res.string.common_ok))
             }
@@ -64,12 +64,12 @@ fun DatePickerDialog(
             TextButton(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
                 Text(text = stringResource(Res.string.cancel))
             }
-        }
+        },
     ) {
         DatePicker(state = datePickerState)
     }
@@ -91,7 +91,7 @@ private fun DatePickerDialogPreview() {
             onConfirm = {},
             isSelectableDate = { true },
             timeZone = kotlinx.datetime.TimeZone.currentSystemDefault(),
-            modifier = Modifier
+            modifier = Modifier,
         )
     }
 }

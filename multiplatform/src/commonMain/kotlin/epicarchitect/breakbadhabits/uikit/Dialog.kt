@@ -16,20 +16,17 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Dialog(
-    onDismiss: () -> Unit = {},
-    content: @Composable () -> Unit
-) {
+fun Dialog(modifier: Modifier = Modifier, onDismiss: () -> Unit = {}, content: @Composable () -> Unit) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
     ) {
         Surface(
-            modifier = Modifier
+            modifier = modifier
                 .wrapContentWidth()
                 .wrapContentHeight(),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            content = content
+            content = content,
         )
     }
 }

@@ -7,11 +7,9 @@ class HabitOrderConverter {
     private val json = Json { ignoreUnknownKeys = true }
 
     @ColumnTypeConverter
-    fun fromHabitOrder(value: List<String>) =
-        json.encodeToString(value)
+    fun fromHabitOrder(value: List<String>) = json.encodeToString(value)
 
     @ColumnTypeConverter
-    fun toHabitOrder(value: String) =
-        runCatching { json.decodeFromString<List<String>>(value) }
-            .getOrDefault(emptyList())
+    fun toHabitOrder(value: String) = runCatching { json.decodeFromString<List<String>>(value) }
+        .getOrDefault(emptyList())
 }

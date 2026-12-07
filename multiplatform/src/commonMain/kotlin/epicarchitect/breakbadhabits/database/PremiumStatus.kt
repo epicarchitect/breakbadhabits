@@ -8,7 +8,7 @@ import kotlin.time.Instant
 @Entity(tableName = "premium_status")
 data class PremiumStatus(
     @ColumnInfo("expiresAt")
-    val expiresAt: Instant
+    val expiresAt: Instant,
 ) {
     @PrimaryKey
     @ColumnInfo("id")

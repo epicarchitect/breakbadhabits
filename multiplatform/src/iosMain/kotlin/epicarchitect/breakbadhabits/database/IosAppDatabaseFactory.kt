@@ -25,7 +25,7 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
         val applicationSupportDirectory = NSSearchPathForDirectoriesInDomains(
             directory = NSApplicationSupportDirectory,
             domainMask = NSUserDomainMask,
-            expandTilde = true
+            expandTilde = true,
         ).first() as String
         val databasesDirectory = "$applicationSupportDirectory/databases"
 
@@ -33,13 +33,13 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
             path = databasesDirectory,
             withIntermediateDirectories = true,
             attributes = null,
-            error = null
+            error = null,
         )
 
         NSURL.fileURLWithPath(databasesDirectory).setResourceValue(
             value = true,
             forKey = NSURLIsExcludedFromBackupKey,
-            error = null
+            error = null,
         )
 
         val databaseFilePath = "$databasesDirectory/$databaseName"
@@ -67,10 +67,10 @@ private fun protectDatabaseFiles(databaseFilePath: String) {
         if (fileManager.fileExistsAtPath(path)) {
             fileManager.setAttributes(
                 attributes = mapOf(
-                    NSFileProtectionKey to NSFileProtectionComplete
+                    NSFileProtectionKey to NSFileProtectionComplete,
                 ),
                 ofItemAtPath = path,
-                error = null
+                error = null,
             )
         }
     }

@@ -2,10 +2,7 @@ package epicarchitect.breakbadhabits.habits
 
 import kotlin.time.Instant
 
-fun checkHabitEventRecordTimeRange(
-    timeRange: ClosedRange<Instant>,
-    currentTime: Instant
-) = when {
+fun checkHabitEventRecordTimeRange(timeRange: ClosedRange<Instant>, currentTime: Instant) = when {
     currentTime < timeRange.start || currentTime < timeRange.endInclusive -> {
         HabitEventRecordTimeRangeError.BiggestThenCurrentTime
     }

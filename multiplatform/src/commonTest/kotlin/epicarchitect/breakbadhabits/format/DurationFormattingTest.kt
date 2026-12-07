@@ -18,8 +18,8 @@ class DurationFormattingTest {
                 daysText = "d",
                 hoursText = "h",
                 minutesText = "m",
-                secondsText = "s"
-            )
+                secondsText = "s",
+            ),
         )
         assertEquals(
             "1d 0s",
@@ -28,8 +28,8 @@ class DurationFormattingTest {
                 daysText = "d",
                 hoursText = "h",
                 minutesText = "m",
-                secondsText = "s"
-            )
+                secondsText = "s",
+            ),
         )
     }
 
@@ -42,8 +42,8 @@ class DurationFormattingTest {
                 daysText = "d",
                 hoursText = "h",
                 minutesText = "m",
-                secondsText = "s"
-            )
+                secondsText = "s",
+            ),
         )
     }
 
@@ -56,8 +56,8 @@ class DurationFormattingTest {
                 daysText = "d",
                 hoursText = "h",
                 minutesText = "m",
-                secondsText = "s"
-            )
+                secondsText = "s",
+            ),
         )
     }
 
@@ -65,36 +65,36 @@ class DurationFormattingTest {
     fun fullDurationPartsDropZeroNonMinuteUnits() {
         assertEquals(
             listOf(DurationPart(0, DurationPartUnit.Minutes)),
-            durationParts(0)
+            durationParts(0),
         )
         assertEquals(
             listOf(DurationPart(1, DurationPartUnit.Minutes)),
-            durationParts(1)
+            durationParts(1),
         )
         assertEquals(
             listOf(
                 DurationPart(1, DurationPartUnit.Hours),
-                DurationPart(1, DurationPartUnit.Minutes)
+                DurationPart(1, DurationPartUnit.Minutes),
             ),
-            durationParts(61)
+            durationParts(61),
         )
         assertEquals(
             listOf(DurationPart(1, DurationPartUnit.Days)),
-            durationParts(1440)
+            durationParts(1440),
         )
         assertEquals(
             listOf(
                 DurationPart(1, DurationPartUnit.Days),
-                DurationPart(2, DurationPartUnit.Minutes)
+                DurationPart(2, DurationPartUnit.Minutes),
             ),
-            durationParts(1442)
+            durationParts(1442),
         )
         assertEquals(
             listOf(
                 DurationPart(2, DurationPartUnit.Days),
-                DurationPart(3, DurationPartUnit.Hours)
+                DurationPart(3, DurationPartUnit.Hours),
             ),
-            durationParts(2 * 1440 + 3 * 60)
+            durationParts(2 * 1440 + 3 * 60),
         )
     }
 
@@ -102,7 +102,7 @@ class DurationFormattingTest {
     fun negativeFullDurationIsShownAsZeroMinutes() {
         assertEquals(
             listOf(DurationPart(0, DurationPartUnit.Minutes)),
-            durationParts(-1)
+            durationParts(-1),
         )
     }
 }

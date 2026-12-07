@@ -8,13 +8,13 @@ import kotlin.uuid.Uuid
 
 @Entity(
     tableName = "habit_widgets",
-    indices = [Index(value = ["systemId"], unique = true)]
+    indices = [Index(value = ["systemId"], unique = true)],
 )
 data class HabitWidget(
     @ColumnInfo("systemId")
     val systemId: Int,
     @ColumnInfo("habitIds")
-    val habitIds: List<Uuid>
+    val habitIds: List<Uuid>,
 ) {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id")

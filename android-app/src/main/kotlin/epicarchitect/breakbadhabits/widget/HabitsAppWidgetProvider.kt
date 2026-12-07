@@ -6,11 +6,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteException
 import android.os.Bundle
 import android.util.Log
 import epicarchitect.breakbadhabits.MainActivity
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -20,18 +21,14 @@ import kotlinx.coroutines.launch
 
 class HabitsAppWidgetProvider : AppWidgetProvider() {
 
-    override fun onUpdate(
-        context: Context,
-        manager: AppWidgetManager,
-        widgetSystemIds: IntArray
-    ) {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, widgetSystemIds: IntArray) {
         super.onUpdate(context, manager, widgetSystemIds)
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                PremiumStore.premiumState.first { it != PremiumState.Loading }
-                val premium = PremiumStore.premiumState.value
+                premiumStore.premiumState.first { it != PremiumState.Loading }
+                val premium = premiumStore.premiumState.value
 
                 updateHabitsAppWidgets(
                     context = context,
@@ -39,7 +36,7 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                     widgets = AppDatabase.habitWidgetDao.habitWidgets().first(),
                     habitsWithLastEvent = AppDatabase.habitsDao.habitsWithLastEvent().first(),
                     isPremium = premium is PremiumState.Active,
-                    widgetSystemIds = widgetSystemIds
+                    widgetSystemIds = widgetSystemIds,
                 )
             } finally {
                 pendingResult.finish()
@@ -51,13 +48,13 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
         context: Context,
         appWidgetManager: AppWidgetManager,
         widgetSystemId: Int,
-        newOptions: Bundle
+        newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(
             context,
             appWidgetManager,
             widgetSystemId,
-            newOptions
+            newOptions,
         )
         sendUpdateBroadcast(context)
     }
@@ -73,8 +70,8 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                         AppDatabase.habitWidgetDao.deleteBySystemId(widgetSystemId)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
-                    } catch (throwable: Exception) {
-                        Log.w("HabitsAppWidget", "Failed to delete widget $widgetSystemId", throwable)
+                    } catch (exception: SQLiteException) {
+                        Log.w("HabitsAppWidget", "Failed to delete widget $widgetSystemId", exception)
                     }
                 }
             } finally {
@@ -93,7 +90,7 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                     Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
                         this.component = component
                         putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetSystemIds)
-                    }
+                    },
                 )
             }
         }
@@ -103,28 +100,26 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
 internal fun mainActivityPendingIntent(
     context: Context,
     requestCode: Int = 0,
-    mutable: Boolean = false
+    mutable: Boolean = false,
 ): PendingIntent = PendingIntent.getActivity(
     context,
     requestCode,
     Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
     },
     (if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE) or
-            PendingIntent.FLAG_UPDATE_CURRENT
+        PendingIntent.FLAG_UPDATE_CURRENT,
 )
 
-internal fun widgetConfigPendingIntent(
-    context: Context,
-    widgetSystemId: Int
-): PendingIntent = PendingIntent.getActivity(
-    context,
-    widgetSystemId,
-    Intent(context, HabitsAppWidgetConfigActivity::class.java).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetSystemId)
-    },
-    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-)
+internal fun widgetConfigPendingIntent(context: Context, widgetSystemId: Int): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        widgetSystemId,
+        Intent(context, HabitsAppWidgetConfigActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetSystemId)
+        },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )

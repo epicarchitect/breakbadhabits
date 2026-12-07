@@ -13,5 +13,5 @@ data class Habit(
     @ColumnInfo("name")
     val name: String,
     @ColumnInfo("iconId")
-    val iconId: Int
+    val iconId: Int,
 )

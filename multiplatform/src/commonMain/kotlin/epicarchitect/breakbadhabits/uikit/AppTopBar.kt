@@ -29,13 +29,14 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun AppTopBar(
     title: String,
+    modifier: Modifier = Modifier,
     titleIcon: ImageVector? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val titleStyle = MaterialTheme.typography.titleMedium
     CenterAlignedTopAppBar(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (titleIcon != null) {
@@ -43,7 +44,7 @@ fun AppTopBar(
                         imageVector = titleIcon,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.width(6.dp))
                 }
@@ -55,7 +56,7 @@ fun AppTopBar(
                         maxFontSize = titleStyle.fontSize,
                     ),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         },
@@ -65,18 +66,18 @@ fun AppTopBar(
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent
-        )
+            scrolledContainerColor = Color.Transparent,
+        ),
     )
 }
 
 @Composable
-fun AppBackButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+fun AppBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(modifier = modifier, onClick = onClick) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface
+            tint = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -93,10 +94,10 @@ private fun AppTopBarPreview() {
                 IconButton(onClick = {}) {
                     Icon(
                         imageVector = Icons.Filled.Person,
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
-            }
+            },
         )
     }
 }

@@ -25,7 +25,7 @@ data class PurchaseFailure(
     val orderId: String?,
     val invoiceId: String?,
     val errorCode: String?,
-    val technicalMessage: String?
+    val technicalMessage: String?,
 )
 
 enum class PurchaseFailureReason {
@@ -37,18 +37,15 @@ enum class PurchaseFailureReason {
     SignInRequired,
     Blocked,
     PaymentSystem,
-    Unknown
+    Unknown,
 }
 
 sealed interface RestoreOutcome {
     data object Success : RestoreOutcome
-    data class Failed(
-        val reason: RestoreFailureReason,
-        val details: String?
-    ) : RestoreOutcome
+    data class Failed(val reason: RestoreFailureReason, val details: String?) : RestoreOutcome
 }
 
 enum class RestoreFailureReason {
     NoPurchases,
-    StoreError
+    StoreError,
 }

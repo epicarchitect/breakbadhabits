@@ -31,32 +31,28 @@ import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallCta(
-    state: PaywallScreenState,
-    selectedProduct: PremiumProduct?,
-    showCta: Boolean
-) {
+internal fun PaywallCta(state: PaywallScreenState, selectedProduct: PremiumProduct?, showCta: Boolean) {
     val actionState = state.actionState
     val actionInProgress = actionState.isInProgress()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 16.dp)
+            .padding(top = 16.dp),
     ) {
         if (state.purchasesAvailable) {
             val product = selectedProduct
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(48.dp),
             ) {
                 AnimatedContent(
                     modifier = Modifier.fillMaxWidth(),
                     targetState = state.productsState,
                     transitionSpec = { paywallContentTransition() },
                     contentAlignment = Alignment.Center,
-                    label = "paywallCta"
+                    label = "paywallCta",
                 ) { productsState ->
                     if (productsState is PaywallProductsState.Loading) {
                         PaywallCtaSkeleton()
@@ -65,7 +61,7 @@ internal fun PaywallCta(
                             label = stringResource(Res.string.paywall_continue),
                             enabled = actionInProgress.not(),
                             purchasing = actionState is PaywallActionState.Purchasing,
-                            onClick = state::purchase
+                            onClick = state::purchase,
                         )
                     }
                 }
@@ -84,22 +80,22 @@ internal fun PaywallFooterShimmer() {
             .padding(top = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(
             space = 4.dp,
-            alignment = Alignment.CenterHorizontally
-        )
+            alignment = Alignment.CenterHorizontally,
+        ),
     ) {
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_restore),
-            progress = progress
+            progress = progress,
         )
         PaywallFooterSeparator()
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_terms),
-            progress = progress
+            progress = progress,
         )
         PaywallFooterSeparator()
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_privacy),
-            progress = progress
+            progress = progress,
         )
     }
 }
@@ -112,12 +108,12 @@ private fun PaywallFooterShimmerBlock(text: String, progress: Float) {
             text = text,
             color = Color.Transparent,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1
+            maxLines = 1,
         )
         SkeletonBlock(
             progress = progress,
             modifier = Modifier.matchParentSize(),
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(8.dp),
         )
     }
 }
@@ -130,31 +126,28 @@ internal fun PaywallLegalFooter(state: PaywallScreenState) {
             .padding(top = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(
             space = 4.dp,
-            alignment = Alignment.CenterHorizontally
-        )
+            alignment = Alignment.CenterHorizontally,
+        ),
     ) {
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_restore),
-            onClick = state::restorePurchases
+            onClick = state::restorePurchases,
         )
         PaywallFooterSeparator()
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_terms),
-            onClick = { openUrl(TERMS_OF_USE_URL) }
+            onClick = { openUrl(TERMS_OF_USE_URL) },
         )
         PaywallFooterSeparator()
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_privacy),
-            onClick = { openUrl(PRIVACY_POLICY_URL) }
+            onClick = { openUrl(PRIVACY_POLICY_URL) },
         )
     }
 }
 
 @Composable
-private fun PaywallFooterLink(
-    text: String,
-    onClick: () -> Unit
-) {
+private fun PaywallFooterLink(text: String, onClick: () -> Unit) {
     Text(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
@@ -163,7 +156,7 @@ private fun PaywallFooterLink(
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelSmall,
-        maxLines = 1
+        maxLines = 1,
     )
 }
 
@@ -173,24 +166,17 @@ private fun PaywallFooterSeparator() {
         modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp),
         text = "·",
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-        style = MaterialTheme.typography.labelSmall
+        style = MaterialTheme.typography.labelSmall,
     )
 }
 
 @Composable
-private fun PaywallContinueButton(
-    label: String,
-    enabled: Boolean,
-    purchasing: Boolean,
-    onClick: () -> Unit
-) {
+private fun PaywallContinueButton(label: String, enabled: Boolean, purchasing: Boolean, onClick: () -> Unit) {
     PrimaryButton(
         modifier = Modifier.fillMaxWidth(),
         text = label,
         enabled = enabled,
         loading = purchasing,
-        onClick = onClick
+        onClick = onClick,
     )
 }
-
-

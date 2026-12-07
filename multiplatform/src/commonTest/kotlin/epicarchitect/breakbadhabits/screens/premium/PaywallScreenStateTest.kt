@@ -28,13 +28,13 @@ class PaywallScreenStateTest {
             onPurchase = {
                 gate.await()
                 PurchaseOutcome.Success
-            }
+            },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
             premiumStore = monetization,
             coroutineScope = scope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
 
         state.purchase()
@@ -50,13 +50,13 @@ class PaywallScreenStateTest {
     @Test
     fun unexpectedPurchaseExceptionBecomesVisibleFailure() {
         val monetization = FakePremiumStore(
-            onPurchase = { throw IllegalStateException("broken store") }
+            onPurchase = { throw IllegalStateException("broken store") },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
             premiumStore = monetization,
             coroutineScope = scope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
 
         state.purchase()
@@ -79,16 +79,16 @@ class PaywallScreenStateTest {
                         orderId = null,
                         invoiceId = null,
                         errorCode = "4000002",
-                        technicalMessage = null
-                    )
+                        technicalMessage = null,
+                    ),
                 )
-            }
+            },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
             premiumStore = monetization,
             coroutineScope = scope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
 
         state.purchase()
@@ -104,13 +104,13 @@ class PaywallScreenStateTest {
             onPurchase = {
                 gate.await()
                 PurchaseOutcome.Success
-            }
+            },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
             premiumStore = monetization,
             coroutineScope = scope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
 
         state.purchase()
@@ -128,13 +128,13 @@ class PaywallScreenStateTest {
             onRestore = {
                 gate.await()
                 RestoreOutcome.Success
-            }
+            },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
             premiumStore = monetization,
             coroutineScope = scope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
 
         state.restorePurchases()
@@ -148,7 +148,7 @@ class PaywallScreenStateTest {
 
     private class FakePremiumStore(
         private val onPurchase: suspend () -> PurchaseOutcome = { PurchaseOutcome.Success },
-        private val onRestore: suspend () -> RestoreOutcome = { RestoreOutcome.Success }
+        private val onRestore: suspend () -> RestoreOutcome = { RestoreOutcome.Success },
     ) : PremiumStore {
         var purchaseCalls = 0
 

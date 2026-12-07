@@ -3,11 +3,11 @@ package epicarchitect.breakbadhabits.export
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.database.AppSettings
-import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.DataExporter
+import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.dataExporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +35,7 @@ internal suspend fun exportBackup() {
                     BackupHabit(
                         id = habit.id.toString(),
                         name = habit.name,
-                        iconId = habit.iconId
+                        iconId = habit.iconId,
                     )
                 },
                 events = eventRecords.map { record ->
@@ -45,13 +45,13 @@ internal suspend fun exportBackup() {
                         startTime = record.startTime.epochSeconds,
                         endTime = record.endTime.epochSeconds,
                         eventCount = record.eventCount,
-                        comment = record.comment
+                        comment = record.comment,
                     )
                 },
                 settings = settings?.let { currentSettings ->
                     BackupSettings(habitOrder = currentSettings.habitOrder)
-                }
-            )
+                },
+            ),
         )
     }
 
@@ -61,23 +61,22 @@ internal suspend fun exportBackup() {
     if (content.size > MAX_BACKUP_BYTES) {
         throw BackupTooLargeException()
     }
-    DataExporter.exportBackup(
+    dataExporter.exportBackup(
         fileName = "breakbadhabits-backup-${fileDate(AppTimeZone)}.json",
-        content = content
+        content = content,
     )
 }
 
-internal suspend fun restoreBackup(backup: BackupFile): BackupResult {
-    return try {
-        AppDatabase.withWriteTransaction {
-            replaceBackup(backup)
-        }
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (exception: Exception) {
-        AnalyticsOperator.logError(exception)
-        BackupResult.Failed(BackupFailure.Error)
+@Suppress("TooGenericExceptionCaught")
+internal suspend fun restoreBackup(backup: BackupFile): BackupResult = try {
+    AppDatabase.withWriteTransaction {
+        replaceBackup(backup)
     }
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (exception: Exception) {
+    analyticsOperator.logError(exception)
+    BackupResult.Failed(BackupFailure.Error)
 }
 
 private suspend fun replaceBackup(backup: BackupFile): BackupResult {
@@ -105,7 +104,7 @@ private suspend fun insertHabit(habit: BackupHabit) {
     AppDatabase.habitsDao.insert(
         id = Uuid.parse(habit.id),
         name = habit.name,
-        iconId = habit.iconId
+        iconId = habit.iconId,
     )
 }
 
@@ -116,27 +115,24 @@ private suspend fun insertEvent(event: BackupEvent) {
         startTime = Instant.fromEpochSeconds(event.startTime),
         endTime = Instant.fromEpochSeconds(event.endTime),
         eventCount = event.eventCount,
-        comment = event.comment
+        comment = event.comment,
     )
 }
 
-private suspend fun saveSettings(
-    settings: BackupSettings,
-    knownHabitIds: Set<String>
-) {
+private suspend fun saveSettings(settings: BackupSettings, knownHabitIds: Set<String>) {
     AppDatabase.appSettingsDao.save(
         AppSettings(
             id = 0,
             habitOrder = settings.habitOrder
                 .filter { it in knownHabitIds }
-                .distinct()
-        )
+                .distinct(),
+        ),
     )
 }
 
 private fun fileDate(timeZone: TimeZone): String {
     val date = Clock.System.now().toLocalDateTime(timeZone).date
     return date.year.toString() +
-            "-" + date.month.number.toString().padStart(2, '0') +
-            "-" + date.day.toString().padStart(2, '0')
+        "-" + date.month.number.toString().padStart(2, '0') +
+        "-" + date.day.toString().padStart(2, '0')
 }

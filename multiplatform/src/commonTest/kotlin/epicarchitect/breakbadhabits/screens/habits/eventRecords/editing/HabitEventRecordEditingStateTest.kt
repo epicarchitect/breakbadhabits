@@ -15,7 +15,7 @@ class HabitEventRecordEditingStateTest {
     private val habit = Habit(
         id = Uuid.random(),
         name = "Smoking",
-        iconId = 0
+        iconId = 0,
     )
     private val start = Instant.fromEpochSeconds(1_000_000)
     private val end = start + 30.minutes
@@ -25,7 +25,7 @@ class HabitEventRecordEditingStateTest {
         val state = HabitEventRecordEditingScreenState(
             initialRecord = null,
             habit = habit,
-            defaultTimeRange = start..end
+            defaultTimeRange = start..end,
         ).apply {
             timeRange = (start + 5.minutes)..(end + 5.minutes)
             eventCount = 7
@@ -35,7 +35,7 @@ class HabitEventRecordEditingStateTest {
         val restored = habitEventRecordEditingStateFromSavedValues(
             savedValues = state.toSavedValues(),
             habit = habit,
-            initialRecord = null
+            initialRecord = null,
         )
 
         assertEquals(state.timeRange, restored.timeRange)
@@ -53,12 +53,12 @@ class HabitEventRecordEditingStateTest {
             startTime = start,
             endTime = end,
             eventCount = 2,
-            comment = "original"
+            comment = "original",
         )
         val state = HabitEventRecordEditingScreenState(
             initialRecord = record,
             habit = habit,
-            defaultTimeRange = start..end
+            defaultTimeRange = start..end,
         ).apply {
             timeRange = start..(start + 1.hours)
             eventCount = 3
@@ -68,7 +68,7 @@ class HabitEventRecordEditingStateTest {
         val restored = habitEventRecordEditingStateFromSavedValues(
             savedValues = state.toSavedValues(),
             habit = habit,
-            initialRecord = record
+            initialRecord = record,
         )
 
         assertEquals(state.timeRange, restored.timeRange)
@@ -82,14 +82,14 @@ class HabitEventRecordEditingStateTest {
         val state = HabitEventRecordEditingScreenState(
             initialRecord = null,
             habit = habit,
-            defaultTimeRange = start..end
+            defaultTimeRange = start..end,
         )
 
         val savedValues = state.toSavedValues()
 
         assertEquals(
             listOf(start.toEpochMilliseconds(), end.toEpochMilliseconds(), 1, ""),
-            savedValues
+            savedValues,
         )
     }
 }

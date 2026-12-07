@@ -22,16 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
-import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
+import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_description
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_enable
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_not_now
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -40,38 +41,35 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-const val AnalyticsOfferKey = "analytics"
+const val ANALYTICS_OFFER_KEY = "analytics"
 
 private val AnalyticsOfferCooldown = 14.days
 
 @Composable
 fun rememberAnalyticsOfferCanBeShown(): Boolean {
     val info by remember {
-        AppDatabase.offerInfoDao.get(AnalyticsOfferKey)
-            .map { it ?: OfferInfo(AnalyticsOfferKey, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(ANALYTICS_OFFER_KEY)
+            .map { it ?: OfferInfo(ANALYTICS_OFFER_KEY, dismissTime = null) }
     }.collectAsState(initial = null)
-    val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
+    val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
     val dismissTime = info?.dismissTime
     return info != null &&
-            AppBuildConfig.platform != AppPlatform.Ios &&
-            analyticsEnabled.not() &&
-            (dismissTime == null || Clock.System.now() >= dismissTime + AnalyticsOfferCooldown)
+        AppBuildConfig.platform != AppPlatform.Ios && analyticsEnabled.not() &&
+        (dismissTime == null || Clock.System.now() >= dismissTime + AnalyticsOfferCooldown)
 }
 
 @Composable
-fun AnalyticsOfferCard(
-    modifier: Modifier
-) {
+fun AnalyticsOfferCard(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 6.dp)
+                .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 6.dp),
         ) {
             Text(
                 text = stringResource(Res.string.dashboard_analytics_title),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
             )
 
             Spacer(Modifier.height(5.dp))
@@ -79,54 +77,59 @@ fun AnalyticsOfferCard(
             Text(
                 text = stringResource(Res.string.dashboard_analytics_description),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(2.dp))
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    space = 4.dp,
-                    alignment = Alignment.End
-                )
-            ) {
-                TextButton(
-                    onClick = {
-                        scope.launch {
-                            withContext(NonCancellable) {
-                                AppDatabase.offerInfoDao.save(
-                                    OfferInfo(
-                                        id = AnalyticsOfferKey,
-                                        dismissTime = Clock.System.now()
-                                    )
-                                )
-                            }
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                ) {
-                    Text(
-                        text = stringResource(Res.string.dashboard_analytics_not_now),
-                        style = MaterialTheme.typography.labelLarge
-                    )
+            AnalyticsOfferActions(scope = scope)
+        }
+    }
+}
+
+@Composable
+private fun AnalyticsOfferActions(scope: CoroutineScope) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 4.dp,
+            alignment = Alignment.End,
+        ),
+    ) {
+        TextButton(
+            onClick = {
+                scope.launch {
+                    withContext(NonCancellable) {
+                        AppDatabase.offerInfoDao.save(
+                            OfferInfo(
+                                id = ANALYTICS_OFFER_KEY,
+                                dismissTime = Clock.System.now(),
+                            ),
+                        )
+                    }
                 }
-                TextButton(
-                    onClick = {
-                        AnalyticsOperator.setEnabled(true)
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(
-                        text = stringResource(Res.string.dashboard_analytics_enable),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
+            },
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        ) {
+            Text(
+                text = stringResource(Res.string.dashboard_analytics_not_now),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        TextButton(
+            onClick = {
+                analyticsOperator.setEnabled(true)
+            },
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary,
+            ),
+        ) {
+            Text(
+                text = stringResource(Res.string.dashboard_analytics_enable),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
@@ -139,7 +142,7 @@ private fun AnalyticsOfferCardPreview() {
         AnalyticsOfferCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         )
     }
 }

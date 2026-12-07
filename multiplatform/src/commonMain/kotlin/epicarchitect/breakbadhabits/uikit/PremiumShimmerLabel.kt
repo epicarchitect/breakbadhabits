@@ -38,11 +38,11 @@ fun PremiumShimmerLabel(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = 3200,
-                easing = LinearEasing
+                easing = LinearEasing,
             ),
-            repeatMode = RepeatMode.Restart
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "premiumShimmerProgress"
+        label = "premiumShimmerProgress",
     )
     val highlight = lerp(scheme.primary, scheme.onPrimary, 0.90f)
     Box(
@@ -59,14 +59,14 @@ fun PremiumShimmerLabel(modifier: Modifier = Modifier) {
                         colors = listOf(
                             Color.Transparent,
                             highlight.copy(alpha = 0.90f),
-                            Color.Transparent
+                            Color.Transparent,
                         ),
                         startX = startX,
-                        endX = startX + bandWidth
+                        endX = startX + bandWidth,
                     ),
-                    blendMode = BlendMode.SrcAtop
+                    blendMode = BlendMode.SrcAtop,
                 )
-            }
+            },
     ) {
         PremiumText()
     }
@@ -81,9 +81,9 @@ private fun PremiumText(modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall.copy(
             lineHeight = 12.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 2.sp
+            letterSpacing = 2.sp,
         ),
-        maxLines = 1
+        maxLines = 1,
     )
 }
 
@@ -92,7 +92,7 @@ private fun PremiumText(modifier: Modifier = Modifier) {
 private fun PremiumShimmerLabelPreview() {
     PreviewTheme {
         PremiumShimmerLabel(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

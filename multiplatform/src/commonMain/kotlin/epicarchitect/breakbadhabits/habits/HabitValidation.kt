@@ -4,7 +4,7 @@ suspend fun checkHabitNewName(
     newName: String,
     initialName: String? = null,
     maxLength: Int,
-    nameIsExists: suspend (String) -> Boolean
+    nameIsExists: suspend (String) -> Boolean,
 ) = when {
     initialName == newName -> null
     newName.isEmpty() -> HabitNewNameError.Empty

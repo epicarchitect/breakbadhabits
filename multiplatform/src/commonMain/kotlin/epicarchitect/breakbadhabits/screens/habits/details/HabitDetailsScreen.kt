@@ -1,7 +1,9 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,7 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.offers.HistogramOfferCard
@@ -46,173 +48,226 @@ import epicarchitect.breakbadhabits.uikit.AppTopBar
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDetailsScreen(habitId: Uuid) {
+fun HabitDetailsScreen(habitId: Uuid, modifier: Modifier = Modifier) {
     val state = rememberHabitDetailsScreenState(habitId) ?: return
-    val premiumState by PremiumStore.premiumState.collectAsState()
-    val isPremium = premiumState is PremiumState.Active
-    val premiumLoaded = premiumState != PremiumState.Loading
-    val riskMapCanBeShown = rememberRiskMapCanBeShown()
-    val histogramCanBeShown = rememberHistogramCanBeShown()
     val navBackStack = LocalNavBackStack.current
     var showCreation by rememberSaveable { mutableStateOf(false) }
-    val navigationBarBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
-    val listState = rememberLazyListState()
 
-    if (state.habitEventRecords.isEmpty()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .navigationBarsPadding()
-        ) {
-            HabitDetailsTopBar(
-                title = state.habit.name,
-                titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
+    Box(
+        modifier = modifier.fillMaxSize(),
+    ) {
+        if (state.habitEventRecords.isEmpty()) {
+            HabitDetailsEmptyContent(
+                state = state,
                 onBack = { navBackStack.removeLastOrNull() },
-                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) }
+                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                onRecordSlip = { showCreation = true },
             )
-
-            AdaptiveContent(
-                modifier = Modifier.weight(1f)
-            ) {
-                HabitDetailsEmptyState(
-                    modifier = Modifier.fillMaxSize(),
-                    onRecordSlip = { showCreation = true }
-                )
-            }
+        } else {
+            HabitDetailsRecordsContent(
+                state = state,
+                onBack = { navBackStack.removeLastOrNull() },
+                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                onRecordSlip = { showCreation = true },
+                onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
+            )
         }
         if (showCreation) {
             HabitEventRecordSheet(
                 habitId = habitId,
                 eventRecordId = null,
-                onDismiss = { showCreation = false }
+                onDismiss = { showCreation = false },
             )
         }
-        return
     }
+}
+
+@Composable
+private fun HabitDetailsEmptyContent(
+    state: HabitDetailsScreenState,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onRecordSlip: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding(),
+    ) {
+        HabitDetailsTopBar(
+            title = state.habit.name,
+            titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
+            onBack = onBack,
+            onEdit = onEdit,
+        )
+        AdaptiveContent(
+            modifier = Modifier.weight(1f),
+        ) {
+            HabitDetailsEmptyState(
+                modifier = Modifier.fillMaxSize(),
+                onRecordSlip = onRecordSlip,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HabitDetailsRecordsContent(
+    state: HabitDetailsScreenState,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onRecordSlip: () -> Unit,
+    onOpenPaywall: () -> Unit,
+) {
+    val navigationBarBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+    val listState = rememberLazyListState()
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(
-            bottom = navigationBarBottom
+            bottom = navigationBarBottom,
         ),
-        state = listState
+        state = listState,
     ) {
         item(key = "top_bar") {
             HabitDetailsTopBar(
                 title = state.habit.name,
                 titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
-                onBack = { navBackStack.removeLastOrNull() },
-                onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) }
+                onBack = onBack,
+                onEdit = onEdit,
             )
         }
-
         item(key = "content") {
-            AdaptiveContent {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Spacer(Modifier.height(12.dp))
-
-                    state.abstinence?.let { abstinence ->
-                        HabitStageCard(
-                            progress = habitProgress(abstinence),
-                            duration = abstinence,
-                            onRecordSlip = { showCreation = true },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                        )
-                        Spacer(Modifier.height(12.dp))
-                    }
-
-                    if (state.habitEventRecords.isNotEmpty()) {
-                        HabitDetailsCalendarCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            state = state
-                        )
-                        Spacer(Modifier.height(12.dp))
-                    }
-
-                    if (premiumLoaded) {
-                        state.riskMap?.let { riskMap ->
-                            if (isPremium) {
-                                HabitDetailsRiskMapCard(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp),
-                                    riskMap = riskMap
-                                )
-                                Spacer(Modifier.height(12.dp))
-                            } else if (riskMapCanBeShown) {
-                                RiskMapOfferCard(
-                                    onClick = {
-                                        navBackStack.push(
-                                            RootRoute.Paywall
-                                        )
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp)
-                                )
-                                Spacer(Modifier.height(12.dp))
-                            }
-                        }
-                    }
-
-                    if (premiumLoaded &&
-                        state.abstinenceHistogramValues.size > 2
-                    ) {
-                        if (isPremium) {
-                            HabitDetailsHistogramCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                state = state
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        } else if (histogramCanBeShown) {
-                            HistogramOfferCard(
-                                onClick = {
-                                    navBackStack.push(
-                                        RootRoute.Paywall
-                                    )
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                    }
-
-                    Spacer(Modifier.height(24.dp))
-                }
-            }
+            HabitDetailsRecordsBody(
+                state = state,
+                onRecordSlip = onRecordSlip,
+                onOpenPaywall = onOpenPaywall,
+            )
         }
-    }
-    if (showCreation) {
-        HabitEventRecordSheet(
-            habitId = habitId,
-            eventRecordId = null,
-            onDismiss = { showCreation = false }
-        )
     }
 }
 
 @Composable
-private fun HabitDetailsTopBar(
-    title: String,
-    titleIcon: ImageVector,
-    onBack: () -> Unit,
-    onEdit: () -> Unit
+private fun HabitDetailsRecordsBody(
+    state: HabitDetailsScreenState,
+    onRecordSlip: () -> Unit,
+    onOpenPaywall: () -> Unit,
 ) {
+    val premiumState by premiumStore.premiumState.collectAsState()
+    val isPremium = premiumState is PremiumState.Active
+    val premiumLoaded = premiumState != PremiumState.Loading
+    val riskMapCanBeShown = rememberRiskMapCanBeShown()
+    val histogramCanBeShown = rememberHistogramCanBeShown()
+
+    AdaptiveContent {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Spacer(Modifier.height(12.dp))
+
+            state.abstinence?.let { abstinence ->
+                HabitStageCard(
+                    progress = habitProgress(abstinence),
+                    duration = abstinence,
+                    onRecordSlip = onRecordSlip,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
+            HabitDetailsCalendarCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                state = state,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            if (premiumLoaded) {
+                HabitDetailsRiskMapSection(
+                    riskMap = state.riskMap,
+                    isPremium = isPremium,
+                    offerCanBeShown = riskMapCanBeShown,
+                    onOpenPaywall = onOpenPaywall,
+                )
+                if (state.abstinenceHistogramValues.size > 2) {
+                    HabitDetailsHistogramSection(
+                        state = state,
+                        isPremium = isPremium,
+                        offerCanBeShown = histogramCanBeShown,
+                        onOpenPaywall = onOpenPaywall,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.HabitDetailsRiskMapSection(
+    riskMap: HabitRiskMapData?,
+    isPremium: Boolean,
+    offerCanBeShown: Boolean,
+    onOpenPaywall: () -> Unit,
+) {
+    if (riskMap == null) return
+
+    if (isPremium) {
+        HabitDetailsRiskMapCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            riskMap = riskMap,
+        )
+        Spacer(Modifier.height(12.dp))
+    } else if (offerCanBeShown) {
+        RiskMapOfferCard(
+            onClick = onOpenPaywall,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun ColumnScope.HabitDetailsHistogramSection(
+    state: HabitDetailsScreenState,
+    isPremium: Boolean,
+    offerCanBeShown: Boolean,
+    onOpenPaywall: () -> Unit,
+) {
+    if (isPremium) {
+        HabitDetailsHistogramCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            state = state,
+        )
+        Spacer(Modifier.height(12.dp))
+    } else if (offerCanBeShown) {
+        HistogramOfferCard(
+            onClick = onOpenPaywall,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun HabitDetailsTopBar(title: String, titleIcon: ImageVector, onBack: () -> Unit, onEdit: () -> Unit) {
     AppTopBar(
         title = title,
         titleIcon = titleIcon,
@@ -223,9 +278,9 @@ private fun HabitDetailsTopBar(
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
-        }
+        },
     )
 }

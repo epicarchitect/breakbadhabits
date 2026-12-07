@@ -1,6 +1,9 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.gestures.PressGestureScope
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -51,47 +54,47 @@ fun CountInputChip(
         modifier = modifier.padding(vertical = 8.dp),
         shape = chipShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Row(
             modifier = Modifier.heightIn(min = chipHeight),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             RepeatClickBox(
                 enabled = count > 1,
                 shape = chipShape,
                 onStep = { onCountChange(count - 1) },
                 modifier = Modifier.size(width = 32.dp, height = chipHeight),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Remove,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(
-                        alpha = if (count > 1) 1f else 0.38f
+                        alpha = if (count > 1) 1f else 0.38f,
                     ),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
             }
             Text(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 text = label(count),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
             RepeatClickBox(
                 enabled = count < Int.MAX_VALUE,
                 shape = chipShape,
                 onStep = { onCountChange(count + 1) },
                 modifier = Modifier.size(width = 32.dp, height = chipHeight),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(
-                        alpha = if (count < Int.MAX_VALUE) 1f else 0.38f
+                        alpha = if (count < Int.MAX_VALUE) 1f else 0.38f,
                     ),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }
@@ -103,9 +106,9 @@ private fun RepeatClickBox(
     enabled: Boolean,
     shape: Shape,
     onStep: () -> Unit,
-    modifier: Modifier,
     contentAlignment: Alignment,
-    content: @Composable () -> Unit
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val currentOnStep by rememberUpdatedState(onStep)
@@ -124,44 +127,58 @@ private fun RepeatClickBox(
                 }
             }
             .indication(interactionSource, indication)
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                val longPressTimeout = viewConfiguration.longPressTimeoutMillis
-                detectTapGestures(
-                    onPress = { offset ->
-                        val press = PressInteraction.Press(offset)
-                        interactionSource.emit(press)
-                        currentOnStep()
-                        val pressScope = this
-                        val released = coroutineScope {
-                            val release = async { pressScope.tryAwaitRelease() }
-                            val earlyRelease = withTimeoutOrNull(longPressTimeout) {
-                                release.await()
-                            }
-                            if (earlyRelease == null) {
-                                while (!release.isCompleted) {
-                                    currentOnStep()
-                                    delay(80)
-                                }
-                                release.await()
-                            } else {
-                                earlyRelease
-                            }
-                        }
-                        interactionSource.emit(
-                            if (released) {
-                                PressInteraction.Release(press)
-                            } else {
-                                PressInteraction.Cancel(press)
-                            }
-                        )
-                    }
-                )
-            },
-        contentAlignment = contentAlignment
+            .repeatClickGesture(
+                enabled = enabled,
+                interactionSource = interactionSource,
+                onStep = { currentOnStep() },
+            ),
+        contentAlignment = contentAlignment,
     ) {
         content()
     }
+}
+
+private fun Modifier.repeatClickGesture(
+    enabled: Boolean,
+    interactionSource: MutableInteractionSource,
+    onStep: () -> Unit,
+) = pointerInput(enabled) {
+    if (!enabled) return@pointerInput
+    val longPressTimeout = viewConfiguration.longPressTimeoutMillis
+    detectTapGestures(
+        onPress = { offset ->
+            val press = PressInteraction.Press(offset)
+            interactionSource.emit(press)
+            onStep()
+            val released = awaitPressRelease(
+                longPressTimeoutMillis = longPressTimeout,
+                onStep = onStep,
+            )
+            interactionSource.emit(
+                if (released) {
+                    PressInteraction.Release(press)
+                } else {
+                    PressInteraction.Cancel(press)
+                },
+            )
+        },
+    )
+}
+
+private suspend fun PressGestureScope.awaitPressRelease(longPressTimeoutMillis: Long, onStep: () -> Unit): Boolean {
+    val release = coroutineScope {
+        async { tryAwaitRelease() }
+    }
+    val earlyRelease = withTimeoutOrNull(longPressTimeoutMillis) {
+        release.await()
+    }
+    if (earlyRelease != null) return earlyRelease
+
+    while (!release.isCompleted) {
+        onStep()
+        delay(80)
+    }
+    return release.await()
 }
 
 @Preview(widthDp = 200, heightDp = 80, name = "CountInputChip")
@@ -171,7 +188,7 @@ private fun CountInputChipPreview() {
         CountInputChip(
             count = 4,
             onCountChange = {},
-            label = { count -> "$count times" }
+            label = { count -> "$count times" },
         )
     }
 }
@@ -183,7 +200,7 @@ private fun CountInputChipMinimumPreview() {
         CountInputChip(
             count = 1,
             onCountChange = {},
-            label = { count -> "$count time" }
+            label = { count -> "$count time" },
         )
     }
 }

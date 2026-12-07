@@ -1,0 +1,240 @@
+package epicarchitect.breakbadhabits.screens.premium
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.premium.PurchaseFailure
+import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
+import epicarchitect.breakbadhabits.premium.RestoreFailureReason
+import epicarchitect.breakbadhabits.premium.RestoreOutcome
+import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.common_ok
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_already_active
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_blocked
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_code
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_invoice_id
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_network
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_no_payment_method
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_order_id
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_payment_declined
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_payment_system
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_product
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_purchase_id
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_sign_in
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_support
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_technical
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_title
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_unavailable
+import epicarchitect.breakbadhabits.resources.paywall_purchase_error_version
+import epicarchitect.breakbadhabits.resources.paywall_restore_failed_title
+import epicarchitect.breakbadhabits.resources.paywall_restore_no_purchases
+import epicarchitect.breakbadhabits.resources.paywall_restore_store_error
+import epicarchitect.breakbadhabits.resources.paywall_restore_success_message
+import epicarchitect.breakbadhabits.resources.paywall_restore_success_title
+import epicarchitect.breakbadhabits.resources.paywall_technical_details_hide
+import epicarchitect.breakbadhabits.resources.paywall_technical_details_show
+import epicarchitect.breakbadhabits.uikit.Dialog
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun PaywallRestoreResultDialog(outcome: RestoreOutcome, onDismiss: () -> Unit) {
+    val title = when (outcome) {
+        RestoreOutcome.Success -> stringResource(Res.string.paywall_restore_success_title)
+        is RestoreOutcome.Failed -> stringResource(Res.string.paywall_restore_failed_title)
+    }
+    val message = when (outcome) {
+        RestoreOutcome.Success -> stringResource(Res.string.paywall_restore_success_message)
+
+        is RestoreOutcome.Failed -> when (outcome.reason) {
+            RestoreFailureReason.NoPurchases ->
+                stringResource(Res.string.paywall_restore_no_purchases)
+
+            RestoreFailureReason.StoreError ->
+                stringResource(Res.string.paywall_restore_store_error)
+        }
+    }
+    val storeErrorDetails = (outcome as? RestoreOutcome.Failed)
+        ?.takeIf { it.reason == RestoreFailureReason.StoreError }
+        ?.details
+        ?.takeIf { it.isNotBlank() }
+    PaywallAlertDialog(
+        title = title,
+        message = message,
+        onDismiss = onDismiss,
+        details = storeErrorDetails?.let { details ->
+            {
+                PaywallTechnicalDetails(
+                    rows = persistentListOf(
+                        stringResource(Res.string.paywall_purchase_error_technical) to details,
+                    ),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+internal fun PaywallPurchaseErrorDialog(failure: PurchaseFailure, versionName: String, onDismiss: () -> Unit) {
+    PaywallAlertDialog(
+        title = stringResource(Res.string.paywall_purchase_error_title),
+        message = stringResource(failure.reason.messageResource()),
+        onDismiss = onDismiss,
+        details = { PaywallPurchaseErrorDetails(failure = failure, versionName = versionName) },
+    )
+}
+
+@Composable
+private fun PaywallPurchaseErrorDetails(failure: PurchaseFailure, versionName: String) {
+    val productLabel = stringResource(Res.string.paywall_purchase_error_product)
+    val purchaseLabel = stringResource(Res.string.paywall_purchase_error_purchase_id)
+    val orderLabel = stringResource(Res.string.paywall_purchase_error_order_id)
+    val invoiceLabel = stringResource(Res.string.paywall_purchase_error_invoice_id)
+    val codeLabel = stringResource(Res.string.paywall_purchase_error_code)
+    val technicalLabel = stringResource(Res.string.paywall_purchase_error_technical)
+    val versionLabel = stringResource(Res.string.paywall_purchase_error_version)
+    val rows = buildList {
+        failure.productId?.takeIf { it.isNotBlank() }?.let { add(productLabel to it) }
+        failure.purchaseId?.takeIf { it.isNotBlank() }?.let { add(purchaseLabel to it) }
+        failure.orderId?.takeIf { it.isNotBlank() }?.let { add(orderLabel to it) }
+        failure.invoiceId?.takeIf { it.isNotBlank() }?.let { add(invoiceLabel to it) }
+        failure.errorCode?.takeIf { it.isNotBlank() }?.let { add(codeLabel to it) }
+        failure.technicalMessage?.takeIf { it.isNotBlank() }?.let { add(technicalLabel to it) }
+        versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
+    }
+    PaywallTechnicalDetails(rows = rows.toImmutableList())
+}
+
+@Composable
+private fun PaywallTechnicalDetails(rows: ImmutableList<Pair<String, String>>) {
+    if (rows.isEmpty()) return
+
+    var expanded by remember { mutableStateOf(false) }
+    Column {
+        TextButton(
+            modifier = Modifier.padding(top = 8.dp),
+            contentPadding = PaddingValues(0.dp),
+            onClick = { expanded = !expanded },
+        ) {
+            Text(
+                text = stringResource(
+                    if (expanded) {
+                        Res.string.paywall_technical_details_hide
+                    } else {
+                        Res.string.paywall_technical_details_show
+                    },
+                ),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+
+        if (expanded) {
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.60f),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(Res.string.paywall_purchase_error_support),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Spacer(Modifier.height(6.dp))
+            SelectionContainer {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    rows.forEach { (label, value) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                modifier = Modifier.width(88.dp),
+                                text = label,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = value,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PurchaseFailureReason.messageResource() = when (this) {
+    PurchaseFailureReason.Network -> Res.string.paywall_purchase_error_network
+    PurchaseFailureReason.PaymentDeclined -> Res.string.paywall_purchase_error_payment_declined
+    PurchaseFailureReason.Unavailable -> Res.string.paywall_purchase_error_unavailable
+    PurchaseFailureReason.AlreadyActive -> Res.string.paywall_purchase_error_already_active
+    PurchaseFailureReason.NoPaymentMethod -> Res.string.paywall_purchase_error_no_payment_method
+    PurchaseFailureReason.SignInRequired -> Res.string.paywall_purchase_error_sign_in
+    PurchaseFailureReason.Blocked -> Res.string.paywall_purchase_error_blocked
+    PurchaseFailureReason.PaymentSystem -> Res.string.paywall_purchase_error_payment_system
+    PurchaseFailureReason.Unknown -> Res.string.paywall_purchase_error
+}
+
+@Composable
+internal fun PaywallAlertDialog(
+    title: String,
+    message: String,
+    onDismiss: () -> Unit,
+    details: (@Composable () -> Unit)?,
+) {
+    Dialog(onDismiss = onDismiss) {
+        Column(Modifier.padding(18.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            details?.let {
+                Spacer(Modifier.height(12.dp))
+                it()
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Button(onClick = onDismiss) {
+                    Text(stringResource(Res.string.common_ok))
+                }
+            }
+        }
+    }
+}

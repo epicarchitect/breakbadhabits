@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.format
 
 import androidx.compose.foundation.layout.padding
@@ -26,7 +28,7 @@ private fun MonthOfYearPreview() {
     PreviewTheme {
         Text(
             modifier = Modifier.padding(16.dp),
-            text = MonthOfYear(2026, Month.NOVEMBER).formatted()
+            text = MonthOfYear(2026, Month.NOVEMBER).formatted(),
         )
     }
 }

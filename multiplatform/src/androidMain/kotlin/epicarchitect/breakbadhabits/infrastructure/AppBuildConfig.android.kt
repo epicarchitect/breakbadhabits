@@ -10,13 +10,13 @@ actual object AppBuildConfig {
         get() = packageInfo.longVersionCode.toInt()
 
     actual val isDebug: Boolean
-        get() = (Application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        get() = (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     actual val platform: AppPlatform
         get() = AppPlatform.Android
 
     @Suppress("DEPRECATION")
     private val packageInfo by lazy {
-        Application.packageManager.getPackageInfo(Application.packageName, 0)
+        application.packageManager.getPackageInfo(application.packageName, 0)
     }
 }

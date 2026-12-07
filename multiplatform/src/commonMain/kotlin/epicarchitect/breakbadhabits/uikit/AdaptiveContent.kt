@@ -12,29 +12,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-
-enum class AdaptiveContentWidth(val maxWidth: Dp) {
-    Reading(600.dp),
-    Wide(840.dp)
-}
 
 @Composable
 fun AdaptiveContent(
     modifier: Modifier = Modifier,
     width: AdaptiveContentWidth = AdaptiveContentWidth.Reading,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter
+        contentAlignment = Alignment.TopCenter,
     ) {
         Box(
             modifier = Modifier
                 .widthIn(max = width.maxWidth)
                 .fillMaxWidth(),
-            content = content
+            content = content,
         )
     }
 }
@@ -49,11 +42,11 @@ private fun AdaptiveContentPreview() {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceContainer),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "Content",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }

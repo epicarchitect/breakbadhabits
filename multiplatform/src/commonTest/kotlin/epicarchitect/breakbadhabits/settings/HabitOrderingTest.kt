@@ -11,8 +11,8 @@ class HabitOrderingTest {
             listOf("c", "a", "b"),
             listOf("a", "b", "c").orderedBy(
                 habitOrder = listOf("c", "a"),
-                id = { it }
-            )
+                id = { it },
+            ),
         )
     }
 
@@ -22,8 +22,8 @@ class HabitOrderingTest {
             listOf("a", "b", "c"),
             listOf("a", "b", "c").orderedBy(
                 habitOrder = emptyList(),
-                id = { it }
-            )
+                id = { it },
+            ),
         )
     }
 }

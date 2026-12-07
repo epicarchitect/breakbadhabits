@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.BorderStroke
@@ -24,7 +26,7 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    loading: Boolean = false
+    loading: Boolean = false,
 ) {
     Button(
         modifier = modifier.height(48.dp),
@@ -36,31 +38,26 @@ fun PrimaryButton(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
-        )
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
+        ),
     ) {
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
                 color = MaterialTheme.colorScheme.onPrimary,
-                strokeWidth = 1.5.dp
+                strokeWidth = 1.5.dp,
             )
         } else {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
 }
 
 @Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
-) {
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     OutlinedButton(
         modifier = modifier.height(48.dp),
         onClick = onClick,
@@ -68,16 +65,16 @@ fun SecondaryButton(
         shape = MaterialTheme.shapes.extraLarge,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant
+            color = MaterialTheme.colorScheme.outlineVariant,
         ),
         contentPadding = PaddingValues(horizontal = 18.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
@@ -87,18 +84,18 @@ fun SecondaryButton(
 private fun AppButtonsPreview() {
     PreviewTheme {
         Row(
-            modifier = Modifier.width(328.dp)
+            modifier = Modifier.width(328.dp),
         ) {
             SecondaryButton(
                 modifier = Modifier.weight(1f),
                 text = "Удалить",
-                onClick = {}
+                onClick = {},
             )
             Spacer(Modifier.width(10.dp))
             PrimaryButton(
                 modifier = Modifier.weight(1.4f),
                 text = "Сохранить",
-                onClick = {}
+                onClick = {},
             )
         }
     }

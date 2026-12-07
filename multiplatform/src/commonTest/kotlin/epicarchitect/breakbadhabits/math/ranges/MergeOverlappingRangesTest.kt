@@ -9,7 +9,7 @@ class MergeOverlappingRangesTest {
     fun emptyInput() {
         assertEquals(
             emptyList(),
-            emptyList<IntRange>().mergedByOverlappingRanges()
+            emptyList<IntRange>().mergedByOverlappingRanges(),
         )
     }
 
@@ -17,7 +17,7 @@ class MergeOverlappingRangesTest {
     fun singleRange() {
         assertEquals(
             listOf(1..3),
-            listOf(1..3).mergedByOverlappingRanges()
+            listOf(1..3).mergedByOverlappingRanges(),
         )
     }
 
@@ -25,7 +25,7 @@ class MergeOverlappingRangesTest {
     fun mergesOverlappingRanges() {
         assertEquals(
             listOf(1 to 6, 7 to 10),
-            listOf(1..3, 3..6, 8..10, 7..9).mergedByOverlappingRanges().bounds()
+            listOf(1..3, 3..6, 8..10, 7..9).mergedByOverlappingRanges().bounds(),
         )
     }
 
@@ -33,7 +33,7 @@ class MergeOverlappingRangesTest {
     fun keepsAdjacentRangesSeparate() {
         assertEquals(
             listOf(1 to 3, 4 to 6),
-            listOf(1..3, 4..6).mergedByOverlappingRanges().bounds()
+            listOf(1..3, 4..6).mergedByOverlappingRanges().bounds(),
         )
     }
 
@@ -41,7 +41,7 @@ class MergeOverlappingRangesTest {
     fun keepsSeparatedRanges() {
         assertEquals(
             listOf(1 to 2, 5 to 6),
-            listOf(1..2, 5..6).mergedByOverlappingRanges().bounds()
+            listOf(1..2, 5..6).mergedByOverlappingRanges().bounds(),
         )
     }
 
@@ -49,7 +49,7 @@ class MergeOverlappingRangesTest {
     fun handlesNestedRanges() {
         assertEquals(
             listOf(1 to 10),
-            listOf(1..10, 2..3, 4..8).mergedByOverlappingRanges().bounds()
+            listOf(1..10, 2..3, 4..8).mergedByOverlappingRanges().bounds(),
         )
     }
 
@@ -57,7 +57,7 @@ class MergeOverlappingRangesTest {
     fun handlesDescendingRanges() {
         assertEquals(
             listOf(1 to 6),
-            listOf(6..1, 3..2).mergedByOverlappingRanges().bounds()
+            listOf(IntRange(6, 1), IntRange(3, 2)).mergedByOverlappingRanges().bounds(),
         )
     }
 

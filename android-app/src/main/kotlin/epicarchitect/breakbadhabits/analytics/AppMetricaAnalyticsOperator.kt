@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
 class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator {
     private val preferences = application.getSharedPreferences(
         "privacy_analytics",
-        Context.MODE_PRIVATE
+        Context.MODE_PRIVATE,
     )
     private val isEnabledState = MutableStateFlow(
-        preferences.getLong("consent_time", 0L) > 0L
+        preferences.getLong("consent_time", 0L) > 0L,
     )
     override val isEnabled: StateFlow<Boolean> = isEnabledState.asStateFlow()
 
@@ -64,7 +64,7 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
         AppMetrica.reportUserProfile(
             UserProfile.newBuilder()
                 .apply(attribute)
-                .build()
+                .build(),
         )
     }
 

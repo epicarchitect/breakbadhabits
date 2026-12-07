@@ -15,11 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AppIconTile(
-    imageVector: ImageVector,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false
-) {
+fun AppIconTile(imageVector: ImageVector, modifier: Modifier = Modifier, selected: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -32,16 +28,16 @@ fun AppIconTile(
                         } else {
                             scheme.primary.copy(alpha = 0.14f)
                         },
-                        shape = MaterialTheme.shapes.medium
-                    )
+                        shape = MaterialTheme.shapes.medium,
+                    ),
             ),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             modifier = Modifier.size(24.dp),
             imageVector = imageVector,
             contentDescription = null,
-            tint = if (selected) scheme.primary else scheme.primary.copy(alpha = 0.82f)
+            tint = if (selected) scheme.primary else scheme.primary.copy(alpha = 0.82f),
         )
     }
 }
@@ -51,7 +47,7 @@ fun AppIconTile(
 private fun AppIconTilePreview() {
     PreviewTheme {
         AppIconTile(
-            imageVector = Icons.Filled.Star
+            imageVector = Icons.Filled.Star,
         )
     }
 }

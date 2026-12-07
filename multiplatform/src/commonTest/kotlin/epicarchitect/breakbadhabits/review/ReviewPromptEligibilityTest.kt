@@ -16,7 +16,7 @@ class ReviewPromptEligibilityTest {
     private val habit = Habit(
         id = Uuid.random(),
         name = "Smoking",
-        iconId = 0
+        iconId = 0,
     )
 
     @Test
@@ -29,11 +29,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -47,11 +47,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -65,11 +65,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -83,11 +83,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -101,11 +101,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -117,8 +117,8 @@ class ReviewPromptEligibilityTest {
                 installTime = installTime,
                 lastRequestTime = null,
                 habits = emptyList(),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -132,11 +132,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 2.days
-                    )
+                        lastEventEndTime = now - 2.days,
+                    ),
                 ),
-                eventRecordsCount = 1L
-            )
+                eventRecordsCount = 1L,
+            ),
         )
     }
 
@@ -150,11 +150,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = null
-                    )
+                        lastEventEndTime = null,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -168,11 +168,11 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 23.hours
-                    )
+                        lastEventEndTime = now - 23.hours,
+                    ),
                 ),
-                eventRecordsCount = 2L
-            )
+                eventRecordsCount = 2L,
+            ),
         )
     }
 
@@ -186,19 +186,19 @@ class ReviewPromptEligibilityTest {
                 habits = listOf(
                     HabitWithLastEvent(
                         habit = habit,
-                        lastEventEndTime = now - 1.hours
+                        lastEventEndTime = now - 1.hours,
                     ),
                     HabitWithLastEvent(
                         habit = Habit(
                             id = Uuid.random(),
                             name = "Alcohol",
-                            iconId = 1
+                            iconId = 1,
                         ),
-                        lastEventEndTime = now - 1.days
-                    )
+                        lastEventEndTime = now - 1.days,
+                    ),
                 ),
-                eventRecordsCount = 3L
-            )
+                eventRecordsCount = 3L,
+            ),
         )
     }
 }

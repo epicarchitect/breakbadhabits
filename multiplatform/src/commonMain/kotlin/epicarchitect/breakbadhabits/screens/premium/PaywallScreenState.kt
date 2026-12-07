@@ -18,7 +18,7 @@ import epicarchitect.breakbadhabits.premium.RestoreOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore as PremiumStoreHolder
+import epicarchitect.breakbadhabits.infrastructure.premiumStore as PremiumStoreHolder
 
 sealed interface PaywallProductsState {
     data object Loading : PaywallProductsState
@@ -37,7 +37,7 @@ sealed interface PaywallActionState {
 class PaywallScreenState(
     private val premiumStore: PremiumStore,
     private val coroutineScope: CoroutineScope,
-    initialProductsState: PaywallProductsState
+    initialProductsState: PaywallProductsState,
 ) {
     var productsState by mutableStateOf(initialProductsState)
         private set
@@ -81,6 +81,7 @@ class PaywallScreenState(
         selectedProductId = productId
     }
 
+    @Suppress("TooGenericExceptionCaught")
     fun restorePurchases() {
         if (!purchasesAvailable || restoreInProgress || actionState is PaywallActionState.Purchasing) return
         restoreFlowActive = true
@@ -90,10 +91,10 @@ class PaywallScreenState(
                 premiumStore.restorePurchases()
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (throwable: Throwable) {
+            } catch (exception: Exception) {
                 RestoreOutcome.Failed(
                     reason = RestoreFailureReason.StoreError,
-                    details = throwable.message
+                    details = exception.message,
                 )
             }
             restoreInProgress = false
@@ -116,6 +117,7 @@ class PaywallScreenState(
         purchasePendingDialogVisible = false
     }
 
+    @Suppress("TooGenericExceptionCaught")
     fun purchase() {
         if (!purchasesAvailable ||
             restoreInProgress ||
@@ -130,7 +132,7 @@ class PaywallScreenState(
                 premiumStore.purchase(productId)
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (throwable: Throwable) {
+            } catch (exception: Exception) {
                 PurchaseOutcome.Failed(
                     PurchaseFailure(
                         reason = PurchaseFailureReason.Unknown,
@@ -139,14 +141,15 @@ class PaywallScreenState(
                         orderId = null,
                         invoiceId = null,
                         errorCode = null,
-                        technicalMessage = throwable.message
-                    )
+                        technicalMessage = exception.message,
+                    ),
                 )
             }
             actionState = when (outcome) {
                 PurchaseOutcome.Success -> PaywallActionState.Idle
 
                 PurchaseOutcome.Cancelled -> PaywallActionState.Idle
+
                 PurchaseOutcome.Pending -> {
                     purchasePendingDialogVisible = true
                     PaywallActionState.Pending
@@ -165,7 +168,7 @@ fun rememberPaywallScreenState(): PaywallScreenState {
         PaywallScreenState(
             premiumStore = PremiumStoreHolder,
             coroutineScope = coroutineScope,
-            initialProductsState = PaywallProductsState.Loading
+            initialProductsState = PaywallProductsState.Loading,
         )
     }
     LaunchedEffect(state) {

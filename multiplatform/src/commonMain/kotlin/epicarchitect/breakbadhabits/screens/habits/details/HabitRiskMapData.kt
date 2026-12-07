@@ -9,32 +9,29 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 @Immutable
-data class HabitRiskMapData(
-    val highlightedCells: Map<Int, Int>,
-    val maxCount: Int
-)
+data class HabitRiskMapData(val highlightedCells: Map<Int, Int>, val maxCount: Int)
 
-private const val MinRiskZoneEvents = 2
-private const val MaxHighlightedRiskCells = 5
+private const val MIN_RISK_ZONE_EVENTS = 2
+private const val MAX_HIGHLIGHTED_RISK_CELLS = 5
+private const val MIN_TOTAL_EVENTS = 5
+private const val MIN_SLIP_DAYS = 3
 private val RiskMapWindow = 90.days
 
 fun buildHabitRiskMapData(
     records: List<HabitEventRecord>,
     timeZone: TimeZone,
-    currentTime: Instant
+    currentTime: Instant,
 ): HabitRiskMapData? {
-    if (records.isEmpty()) return null
-
     val windowStart = currentTime - RiskMapWindow
     val windowRecords = records.filter { it.startTime >= windowStart }
-    if (windowRecords.isEmpty()) return null
-
     val totalEvents = windowRecords.sumOf { it.eventCount }
     val slipDays = windowRecords
         .map { it.startTime.toLocalDateTime(timeZone).date }
         .toSet()
 
-    if (totalEvents < 5 || slipDays.size < 3) return null
+    if (windowRecords.isEmpty() || totalEvents < MIN_TOTAL_EVENTS || slipDays.size < MIN_SLIP_DAYS) {
+        return null
+    }
 
     val cells = IntArray(28)
     val cellDates = Array(28) { mutableSetOf<LocalDate>() }
@@ -53,19 +50,21 @@ fun buildHabitRiskMapData(
     }
 
     val highlightedCells = cells.indices
-        .filter { index -> cells[index] >= MinRiskZoneEvents }
+        .filter { index -> cells[index] >= MIN_RISK_ZONE_EVENTS }
         .sortedWith(
             compareByDescending<Int> { cells[it] }
                 .thenByDescending { cellDates[it].size }
-                .thenBy { it }
+                .thenBy { it },
         )
-        .take(MaxHighlightedRiskCells)
+        .take(MAX_HIGHLIGHTED_RISK_CELLS)
         .associateWith { cells[it] }
 
-    if (highlightedCells.isEmpty()) return null
-
-    return HabitRiskMapData(
-        highlightedCells = highlightedCells,
-        maxCount = highlightedCells.values.max()
-    )
+    return if (highlightedCells.isEmpty()) {
+        null
+    } else {
+        HabitRiskMapData(
+            highlightedCells = highlightedCells,
+            maxCount = highlightedCells.values.max(),
+        )
+    }
 }

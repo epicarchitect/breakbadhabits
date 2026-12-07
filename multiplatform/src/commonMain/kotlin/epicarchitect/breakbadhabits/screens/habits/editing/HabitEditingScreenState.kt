@@ -16,32 +16,27 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.uuid.Uuid
 
-class HabitEditingScreenState(
-    val initialHabit: Habit?
-) {
+class HabitEditingScreenState(val initialHabit: Habit?) {
     var habitName by mutableStateOf(initialHabit?.name.orEmpty())
     var habitNameError by mutableStateOf<HabitNewNameError?>(null)
-    var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.defaultIconId)
+    var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.DEFAULT_ICON_ID)
     var lastEventDate by mutableStateOf<LocalDate?>(null)
     var lastEventTime by mutableStateOf<LocalTime?>(null)
     var lastEventError by mutableStateOf<HabitEventRecordTimeRangeError?>(null)
 }
 
 @Composable
-fun rememberHabitEditingScreenState(
-    habitId: Uuid?
-): HabitEditingScreenState? {
-    if (habitId == null) {
-        return remember {
-            HabitEditingScreenState(initialHabit = null)
-        }
-    } else {
-        val habitState = remember {
-            AppDatabase.habitsDao.habitById(habitId)
-        }.collectAsState(null)
-        val habit = habitState.value ?: return null
-        return remember {
-            HabitEditingScreenState(initialHabit = habit)
+fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = if (habitId == null) {
+    remember {
+        HabitEditingScreenState(initialHabit = null)
+    }
+} else {
+    val habit = remember {
+        AppDatabase.habitsDao.habitById(habitId)
+    }.collectAsState(null).value
+    habit?.let {
+        remember(it) {
+            HabitEditingScreenState(initialHabit = it)
         }
     }
 }

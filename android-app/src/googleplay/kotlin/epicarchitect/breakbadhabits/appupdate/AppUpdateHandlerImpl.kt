@@ -11,7 +11,7 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.Application
+import epicarchitect.breakbadhabits.infrastructure.application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.url.RUSTORE_APP_URL
 import epicarchitect.breakbadhabits.url.openUrl
@@ -25,13 +25,13 @@ import kotlinx.coroutines.flow.stateIn
 
 class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val manager = AppUpdateManagerFactory.create(Application)
+    private val manager = AppUpdateManagerFactory.create(application)
     private val storeUpdateAvailable = MutableStateFlow(false)
     override val updateAvailable = combine(
         RemoteConfigStore.state,
         storeUpdateAvailable,
     ) { config, storeUpdate ->
-        if (Application.isRuStoreInstalled()) {
+        if (application.isRuStoreInstalled()) {
             val versionCode = config?.ruStoreAppInfo?.versionCode
             versionCode != null && versionCode > AppBuildConfig.versionCode
         } else {
@@ -40,7 +40,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     }.stateIn(
         scope = coroutineScope,
         started = SharingStarted.Eagerly,
-        initialValue = false
+        initialValue = false,
     )
     private var activity: ComponentActivity? = null
     private var updateStarted = false
@@ -70,7 +70,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     }
 
     override fun handle() {
-        if (Application.isRuStoreInstalled()) {
+        if (application.isRuStoreInstalled()) {
             storeUpdateAvailable.value = false
             return
         }
@@ -78,18 +78,19 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         manager.appUpdateInfo.addOnSuccessListener { info ->
             when {
                 info.installStatus() == InstallStatus.DOWNLOADED -> completeUpdate()
+
                 info.installStatus() == InstallStatus.DOWNLOADING ||
-                        info.installStatus() == InstallStatus.PENDING ||
-                        info.installStatus() == InstallStatus.INSTALLING ||
-                        info.updateAvailability() ==
-                        UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
+                    info.installStatus() == InstallStatus.PENDING ||
+                    info.installStatus() == InstallStatus.INSTALLING ||
+                    info.updateAvailability() ==
+                    UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
                     storeUpdateAvailable.value = false
                     registerListener()
                 }
 
                 info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
-                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                        !updateStarted -> {
+                    info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
+                    !updateStarted -> {
                     storeUpdateAvailable.value = true
                 }
 
@@ -103,23 +104,23 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     }
 
     override fun requestUpdate() {
-        if (Application.isRuStoreInstalled()) {
-            openUrl(RUSTORE_APP_URL)
-            return
-        }
-        if (updateStarted) return
-        if (!storeUpdateAvailable.value) return
+        when {
+            application.isRuStoreInstalled() -> openUrl(RUSTORE_APP_URL)
 
-        val host = activity ?: return
-        storeUpdateAvailable.value = false
-        manager.appUpdateInfo.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
-                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
-            ) {
-                startUpdate(info, host)
+            updateStarted || !storeUpdateAvailable.value -> Unit
+
+            else -> activity?.let { host ->
+                storeUpdateAvailable.value = false
+                manager.appUpdateInfo.addOnSuccessListener { info ->
+                    if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                    ) {
+                        startUpdate(info, host)
+                    }
+                }.addOnFailureListener {
+                    storeUpdateAvailable.value = true
+                }
             }
-        }.addOnFailureListener {
-            storeUpdateAvailable.value = true
         }
     }
 
@@ -131,7 +132,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         manager.startUpdateFlow(
             info,
             host,
-            AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+            AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
         ).addOnSuccessListener { resultCode ->
             if (resultCode != Activity.RESULT_OK) {
                 unregisterListener()

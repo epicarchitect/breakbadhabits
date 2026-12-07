@@ -29,7 +29,7 @@ data class HabitDetailsScreenState(
     val abstinence: Duration?,
     val calendarRanges: List<ClosedRange<LocalDate>>,
     val abstinenceHistogramValues: List<Float>,
-    val riskMap: HabitRiskMapData?
+    val riskMap: HabitRiskMapData?,
 )
 
 @Composable
@@ -48,8 +48,9 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         AppDatabase.habitEventRecordsDao.recordByHabitIdAndMaxEndTime(habitId)
     }.collectAsState(null)
 
-    val habit = habitState.value ?: return null
-    val eventRecords = eventRecordsState.value ?: return null
+    val habit = habitState.value
+    val eventRecords = eventRecordsState.value
+    if (habit == null || eventRecords == null) return null
     val lastRecord = lastRecordState.value
 
     val failedRanges = remember(eventRecords) {
@@ -74,7 +75,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         buildHabitRiskMapData(
             records = eventRecords,
             timeZone = AppTimeZone,
-            currentTime = now
+            currentTime = now,
         )
     }
 
@@ -84,7 +85,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         abstinence,
         calendarRanges,
         abstinenceHistogramValues,
-        riskMap
+        riskMap,
     ) {
         HabitDetailsScreenState(
             habit = habit,
@@ -92,7 +93,7 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
             abstinence = abstinence,
             calendarRanges = calendarRanges,
             abstinenceHistogramValues = abstinenceHistogramValues,
-            riskMap = riskMap
+            riskMap = riskMap,
         )
     }
 }

@@ -1,7 +1,7 @@
 package epicarchitect.breakbadhabits.format
 
 import android.text.format.DateFormat
-import epicarchitect.breakbadhabits.infrastructure.Application
+import epicarchitect.breakbadhabits.infrastructure.application
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toJavaLocalDate
@@ -21,7 +21,7 @@ actual fun LocalDate.formatted(): String {
             FormatStyle.LONG,
             null,
             IsoChronology.INSTANCE,
-            locale
+            locale,
         )
     }
     return DateTimeFormatter.ofPattern(pattern, locale).format(toJavaLocalDate())
@@ -39,13 +39,13 @@ actual fun LocalTime.formatted(): String {
 }
 
 private fun currentLocale() = try {
-    Application.resources.configuration.locales[0]
+    application.resources.configuration.locales[0]
 } catch (_: Exception) {
     Locale.getDefault()
 }
 
 private fun is24HourFormat() = try {
-    DateFormat.is24HourFormat(Application)
+    DateFormat.is24HourFormat(application)
 } catch (_: Exception) {
     true
 }

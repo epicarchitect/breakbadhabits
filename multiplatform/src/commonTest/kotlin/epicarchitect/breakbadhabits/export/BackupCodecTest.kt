@@ -26,7 +26,7 @@ class BackupCodecTest {
     @Test
     fun backupWithoutSettingsIsValid() {
         val backup = validBackup().copy(
-            data = validBackup().data.copy(settings = null)
+            data = validBackup().data.copy(settings = null),
         )
 
         assertIs<BackupResult.Ready>(decodeBackup(encodeBackup(backup), ""))
@@ -69,7 +69,7 @@ class BackupCodecTest {
         val backup = validBackup()
         val duplicate = backup.data.habits.single()
         val invalid = backup.copy(
-            data = backup.data.copy(habits = listOf(duplicate, duplicate))
+            data = backup.data.copy(habits = listOf(duplicate, duplicate)),
         )
 
         val result = decodeBackup(encodeBackup(invalid), "")
@@ -85,10 +85,10 @@ class BackupCodecTest {
             data = backup.data.copy(
                 events = listOf(
                     backup.data.events.single().copy(
-                        habitId = Uuid.random().toString()
-                    )
-                )
-            )
+                        habitId = Uuid.random().toString(),
+                    ),
+                ),
+            ),
         )
 
         val result = decodeBackup(encodeBackup(invalid), "")
@@ -105,10 +105,10 @@ class BackupCodecTest {
                 events = listOf(
                     backup.data.events.single().copy(
                         startTime = 200,
-                        endTime = 100
-                    )
-                )
-            )
+                        endTime = 100,
+                    ),
+                ),
+            ),
         )
 
         val result = decodeBackup(encodeBackup(invalid), "")
@@ -121,8 +121,11 @@ class BackupCodecTest {
     fun unknownFieldsAreIgnored() {
         val json = encodeBackup(validBackup())
             .replace(
-                "\"format\": \"$BACKUP_FORMAT\",",
-                "\"format\": \"$BACKUP_FORMAT\",\n  \"futureField\": true,"
+                """"format": "$BACKUP_FORMAT",""",
+                listOf(
+                    """"format": "$BACKUP_FORMAT",""",
+                    """  "futureField": true,""",
+                ).joinToString("\n"),
             )
 
         assertIs<BackupResult.Ready>(decodeBackup(json, ""))
@@ -132,14 +135,14 @@ class BackupCodecTest {
     fun backupContainsFormatVersionAndDiscriminator() {
         val json = encodeBackup(validBackup())
 
-        assertTrue(json.contains("\"format\": \"$BACKUP_FORMAT\""))
+        assertTrue(json.contains(""""format": "$BACKUP_FORMAT""""))
         assertTrue(json.contains("\"formatVersion\": $BACKUP_FORMAT_VERSION"))
     }
 
     @Test
     fun fileNameIsKeptForDisplay() {
         val result = assertIs<BackupResult.Ready>(
-            decodeBackup(encodeBackup(validBackup()), "my-backup.json")
+            decodeBackup(encodeBackup(validBackup()), "my-backup.json"),
         )
 
         assertEquals("my-backup.json", result.fileName)
@@ -148,28 +151,28 @@ class BackupCodecTest {
     @Test
     fun oversizedHabitNameAndCommentAreTruncated() {
         val backup = validBackup()
-        val longName = "n".repeat(HabitsRules.maxHabitNameLength + 10)
-        val longComment = "c".repeat(HabitsRules.maxEventCommentLength + 10)
+        val longName = "n".repeat(HabitsRules.MAX_HABIT_NAME_LENGTH + 10)
+        val longComment = "c".repeat(HabitsRules.MAX_EVENT_COMMENT_LENGTH + 10)
         val oversized = backup.copy(
             data = backup.data.copy(
                 habits = backup.data.habits.map { it.copy(name = longName) },
-                events = backup.data.events.map { it.copy(comment = longComment) }
-            )
+                events = backup.data.events.map { it.copy(comment = longComment) },
+            ),
         )
 
         val result = assertIs<BackupResult.Ready>(decodeBackup(encodeBackup(oversized), ""))
 
-        assertEquals(HabitsRules.maxHabitNameLength, result.backup.data.habits.single().name.length)
+        assertEquals(HabitsRules.MAX_HABIT_NAME_LENGTH, result.backup.data.habits.single().name.length)
         assertEquals(
-            HabitsRules.maxEventCommentLength,
-            result.backup.data.events.single().comment.length
+            HabitsRules.MAX_EVENT_COMMENT_LENGTH,
+            result.backup.data.events.single().comment.length,
         )
     }
 
     @Test
     fun exportDateUsesTimeZoneFromBackup() {
         val text = assertNotNull(
-            backupExportDateText(1_764_150_000, "Europe/Moscow")
+            backupExportDateText(1_764_150_000, "Europe/Moscow"),
         )
 
         assertTrue(text.contains("26"))
@@ -188,8 +191,8 @@ class BackupCodecTest {
                 BackupHabit(
                     id = habitId.toString(),
                     name = "Habit",
-                    iconId = 3
-                )
+                    iconId = 3,
+                ),
             ),
             events = listOf(
                 BackupEvent(
@@ -198,12 +201,12 @@ class BackupCodecTest {
                     startTime = 1_700_000_000,
                     endTime = 1_700_003_600,
                     eventCount = 2,
-                    comment = "Comment"
-                )
+                    comment = "Comment",
+                ),
             ),
             settings = BackupSettings(
-                habitOrder = listOf(habitId.toString())
-            )
-        )
+                habitOrder = listOf(habitId.toString()),
+            ),
+        ),
     )
 }

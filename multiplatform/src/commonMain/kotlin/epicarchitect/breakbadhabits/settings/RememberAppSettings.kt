@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.stateIn
 
 private val DefaultAppSettings = AppSettings(
     id = 0,
-    habitOrder = emptyList()
+    habitOrder = emptyList(),
 )
 
 private val state = AppDatabase.appSettingsDao.appSettings().stateIn(
     scope = CoroutineScope(Dispatchers.Default),
     started = SharingStarted.Eagerly,
-    initialValue = null
+    initialValue = null,
 )
 
 @Composable

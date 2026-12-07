@@ -53,22 +53,19 @@ private val PreviewSmokingDuration = 34.days + 4.hours
 private val PreviewSweetsDuration = 18.days + 7.hours
 
 @Composable
-fun WidgetPremiumScreen(
-    onBack: () -> Unit,
-    onOpenPremium: () -> Unit
-) {
+fun WidgetPremiumScreen(onBack: () -> Unit, onOpenPremium: () -> Unit, modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
     ) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(scrollState)
+                .verticalScroll(scrollState),
         ) {
             AppTopBar(
                 title = stringResource(Res.string.habit_widget_screen_title),
@@ -76,21 +73,21 @@ fun WidgetPremiumScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = null
+                            contentDescription = null,
                         )
                     }
-                }
+                },
             )
 
             AdaptiveContent {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = stringResource(Res.string.habit_widget_preview_label).uppercase(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
                     )
                     Spacer(Modifier.height(6.dp))
                     WidgetPreviewCard()
@@ -108,27 +105,27 @@ fun WidgetPremiumScreen(
 @Composable
 private fun WidgetPreviewCard() {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp)
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp),
         ) {
             WidgetHabitPreview(
                 name = stringResource(Res.string.habit_widget_preview_habit_smoking),
-                duration = PreviewSmokingDuration
+                duration = PreviewSmokingDuration,
             )
         }
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 8.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-            thickness = 1.dp
+            thickness = 1.dp,
         )
         Column(
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp)
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
         ) {
             WidgetHabitPreview(
                 name = stringResource(Res.string.habit_widget_preview_habit_sweets),
-                duration = PreviewSweetsDuration
+                duration = PreviewSweetsDuration,
             )
         }
     }
@@ -138,91 +135,89 @@ private fun WidgetPreviewCard() {
 private fun WidgetFacts() {
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(Res.string.habit_widget_facts_title).uppercase(),
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelMedium
-        )
-        Spacer(Modifier.width(9.dp))
-        Box(
+    Column {
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .height(1.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                            Color.Transparent
-                        )
-                    )
-                )
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.habit_widget_facts_title).uppercase(),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(Modifier.width(9.dp))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+        }
+
+        WidgetFact(
+            number = "1",
+            title = stringResource(Res.string.habit_widget_fact_time_title),
+            subtitle = stringResource(Res.string.habit_widget_fact_time_subtitle),
+        )
+        HorizontalDivider(
+            color = dividerColor,
+            thickness = 1.dp,
+        )
+        WidgetFact(
+            number = "2",
+            title = stringResource(Res.string.habit_widget_fact_stage_title),
+            subtitle = stringResource(Res.string.habit_widget_fact_stage_subtitle),
+        )
+        HorizontalDivider(
+            color = dividerColor,
+            thickness = 1.dp,
+        )
+        WidgetFact(
+            number = "3",
+            title = stringResource(Res.string.habit_widget_fact_composition_title),
+            subtitle = stringResource(Res.string.habit_widget_fact_composition_subtitle),
+        )
+        HorizontalDivider(
+            color = dividerColor,
+            thickness = 1.dp,
         )
     }
-
-    WidgetFact(
-        number = "1",
-        title = stringResource(Res.string.habit_widget_fact_time_title),
-        subtitle = stringResource(Res.string.habit_widget_fact_time_subtitle)
-    )
-    HorizontalDivider(
-        color = dividerColor,
-        thickness = 1.dp
-    )
-    WidgetFact(
-        number = "2",
-        title = stringResource(Res.string.habit_widget_fact_stage_title),
-        subtitle = stringResource(Res.string.habit_widget_fact_stage_subtitle)
-    )
-    HorizontalDivider(
-        color = dividerColor,
-        thickness = 1.dp
-    )
-    WidgetFact(
-        number = "3",
-        title = stringResource(Res.string.habit_widget_fact_composition_title),
-        subtitle = stringResource(Res.string.habit_widget_fact_composition_subtitle)
-    )
-    HorizontalDivider(
-        color = dividerColor,
-        thickness = 1.dp
-    )
 }
 
 @Composable
-private fun WidgetFact(
-    number: String,
-    title: String,
-    subtitle: String
-) {
+private fun WidgetFact(number: String, title: String, subtitle: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 11.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
     ) {
         Text(
             modifier = Modifier.width(20.dp),
             text = number,
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelSmall
+            style = MaterialTheme.typography.labelSmall,
         )
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
@@ -237,10 +232,10 @@ private fun PremiumCallToAction(onClick: () -> Unit) {
                 start = 16.dp,
                 end = 16.dp,
                 top = 12.dp,
-                bottom = 14.dp
+                bottom = 14.dp,
             ),
         text = stringResource(Res.string.habit_widget_premium_open),
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
@@ -250,7 +245,7 @@ private fun WidgetPremiumScreenPreview() {
     PreviewTheme {
         WidgetPremiumScreen(
             onBack = {},
-            onOpenPremium = {}
+            onOpenPremium = {},
         )
     }
 }

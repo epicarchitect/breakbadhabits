@@ -25,6 +25,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
@@ -53,10 +54,10 @@ import kotlin.uuid.Uuid
 @Composable
 fun HabitCard(
     habitWithLastEvent: HabitWithLastEvent,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    interactionSource: MutableInteractionSource? = null,
     dragHandleModifier: Modifier = Modifier,
-    onClick: () -> Unit
+    interactionSource: MutableInteractionSource? = null,
 ) {
     val now by Ticks.collectAsState()
     val duration = habitWithLastEvent.lastEventEndTime?.let { lastEventEndTime ->
@@ -68,7 +69,7 @@ fun HabitCard(
         HabitCardContent(
             habitWithLastEvent = habitWithLastEvent,
             duration = duration,
-            progress = progress
+            progress = progress,
         )
     }
 
@@ -77,12 +78,12 @@ fun HabitCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        interactionSource = interactionSource
+        interactionSource = interactionSource,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(dragHandleModifier)
+                .then(dragHandleModifier),
         ) {
             content()
         }
@@ -90,11 +91,7 @@ fun HabitCard(
 }
 
 @Composable
-private fun HabitCardContent(
-    habitWithLastEvent: HabitWithLastEvent,
-    duration: Duration?,
-    progress: HabitProgress?
-) {
+private fun HabitCardContent(habitWithLastEvent: HabitWithLastEvent, duration: Duration?, progress: HabitProgress?) {
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
     val textMeasurer = rememberTextMeasurer()
@@ -103,12 +100,12 @@ private fun HabitCardContent(
             val headlineHeight = textMeasurer.measure(
                 text = AnnotatedString("00d"),
                 style = typography.headlineSmall,
-                maxLines = 1
+                maxLines = 1,
             ).size.height.toDp()
             val bodyHeight = textMeasurer.measure(
                 text = AnnotatedString("00h 00m 00s"),
                 style = typography.bodySmall,
-                maxLines = 1
+                maxLines = 1,
             ).size.height.toDp()
             headlineHeight + bodyHeight + 1.dp
         }
@@ -117,42 +114,15 @@ private fun HabitCardContent(
     Column(
         modifier = Modifier.padding(
             horizontal = 18.dp,
-            vertical = 16.dp
-        )
+            vertical = 16.dp,
+        ),
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = timerSlotMinHeight),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppIconTile(
-                imageVector = HabitIcons.getById(habitWithLastEvent.habit.iconId).imageVector
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp)
-            ) {
-                Text(
-                    text = habitWithLastEvent.habit.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = progress?.title() ?: stringResource(Res.string.habit_has_no_events),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-                )
-            }
-            if (duration != null) {
-                Spacer(Modifier.width(12.dp))
-                TimerText(duration = duration)
-            }
-        }
+        HabitCardHeader(
+            habitWithLastEvent = habitWithLastEvent,
+            progress = progress,
+            duration = duration,
+            minHeight = timerSlotMinHeight,
+        )
 
         Spacer(Modifier.height(10.dp))
         HabitProgressBar(
@@ -160,8 +130,50 @@ private fun HabitCardContent(
             modifier = Modifier.fillMaxWidth(),
             showStageTitle = false,
             showStageNumber = false,
-            showDays = false
+            showDays = false,
         )
+    }
+}
+
+@Composable
+private fun HabitCardHeader(
+    habitWithLastEvent: HabitWithLastEvent,
+    progress: HabitProgress?,
+    duration: Duration?,
+    minHeight: Dp,
+) {
+    Row(
+        modifier = Modifier.heightIn(min = minHeight),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIconTile(
+            imageVector = HabitIcons.getById(habitWithLastEvent.habit.iconId).imageVector,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp),
+        ) {
+            Text(
+                text = habitWithLastEvent.habit.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = progress?.title() ?: stringResource(Res.string.habit_has_no_events),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+        }
+        if (duration != null) {
+            Spacer(Modifier.width(12.dp))
+            TimerText(duration = duration)
+        }
     }
 }
 
@@ -174,22 +186,22 @@ private fun TimerText(duration: Duration) {
         Text(
             text = formatted,
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
         )
     } else {
         Column(
             horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
                 text = formatted.take(firstSpace),
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 text = formatted.substring(firstSpace + 1),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -207,11 +219,11 @@ private fun HabitCardActivePreview() {
                 habit = Habit(
                     id = Uuid.random(),
                     name = "Курение",
-                    iconId = 0
+                    iconId = 0,
                 ),
-                lastEventEndTime = Clock.System.now() - 34.days - 4.hours
+                lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
             ),
-            onClick = {}
+            onClick = {},
         )
     }
 }
@@ -228,11 +240,11 @@ private fun HabitCardFreedomPreview() {
                 habit = Habit(
                     id = Uuid.random(),
                     name = "Курение",
-                    iconId = 0
+                    iconId = 0,
                 ),
-                lastEventEndTime = Clock.System.now() - 100.days
+                lastEventEndTime = Clock.System.now() - 100.days,
             ),
-            onClick = {}
+            onClick = {},
         )
     }
 }
@@ -249,11 +261,11 @@ private fun HabitCardHoursPreview() {
                 habit = Habit(
                     id = Uuid.random(),
                     name = "Курение",
-                    iconId = 0
+                    iconId = 0,
                 ),
-                lastEventEndTime = Clock.System.now() - 2.hours - 2.minutes - 2.seconds
+                lastEventEndTime = Clock.System.now() - 2.hours - 2.minutes - 2.seconds,
             ),
-            onClick = {}
+            onClick = {},
         )
     }
 }
@@ -270,11 +282,11 @@ private fun HabitCardSecondsPreview() {
                 habit = Habit(
                     id = Uuid.random(),
                     name = "Курение",
-                    iconId = 0
+                    iconId = 0,
                 ),
-                lastEventEndTime = Clock.System.now() - 2.seconds
+                lastEventEndTime = Clock.System.now() - 2.seconds,
             ),
-            onClick = {}
+            onClick = {},
         )
     }
 }
@@ -291,11 +303,11 @@ private fun HabitCardEmptyPreview() {
                 habit = Habit(
                     id = Uuid.random(),
                     name = "Сладкое",
-                    iconId = 2
+                    iconId = 2,
                 ),
-                lastEventEndTime = null
+                lastEventEndTime = null,
             ),
-            onClick = {}
+            onClick = {},
         )
     }
 }

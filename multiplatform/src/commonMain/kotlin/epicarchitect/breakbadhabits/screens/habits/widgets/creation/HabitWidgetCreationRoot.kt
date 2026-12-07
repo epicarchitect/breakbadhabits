@@ -43,19 +43,20 @@ private val widgetCreationSavedStateConfiguration = SavedStateConfiguration {
 fun HabitWidgetCreationRoot(
     systemWidgetId: Int,
     onDone: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val navBackStack = rememberNavBackStack(
         widgetCreationSavedStateConfiguration,
-        WidgetCreationRoute.Config(systemWidgetId)
+        WidgetCreationRoute.Config(systemWidgetId),
     )
 
     AppTheme {
         CompositionLocalProvider(
-            LocalNavBackStack provides navBackStack
+            LocalNavBackStack provides navBackStack,
         ) {
             NavDisplay(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
                 backStack = navBackStack,
@@ -84,16 +85,16 @@ fun HabitWidgetCreationRoot(
                             onOpenPremium = {
                                 if (navBackStack.lastOrNull() !is WidgetCreationRoute.Paywall) {
                                     navBackStack.add(
-                                        WidgetCreationRoute.Paywall
+                                        WidgetCreationRoute.Paywall,
                                     )
                                 }
-                            }
+                            },
                         )
                     }
                     entry<WidgetCreationRoute.Paywall> {
                         PaywallScreen()
                     }
-                }
+                },
             )
         }
     }

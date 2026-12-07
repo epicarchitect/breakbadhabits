@@ -7,14 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class AndroidDataExporter(
-    private val context: Context
-) : DataExporter {
+class AndroidDataExporter(private val context: Context) : DataExporter {
 
-    override suspend fun exportBackup(
-        fileName: String,
-        content: ByteArray
-    ) {
+    override suspend fun exportBackup(fileName: String, content: ByteArray) {
         val file = withContext(Dispatchers.IO) {
             File(exportDirectory(), fileName).apply {
                 writeBytes(content)
@@ -31,7 +26,7 @@ class AndroidDataExporter(
         val uri = FileProvider.getUriForFile(
             context,
             context.packageName + ".fileprovider",
-            file
+            file,
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/json"
@@ -39,7 +34,7 @@ class AndroidDataExporter(
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(
-            Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
 }
