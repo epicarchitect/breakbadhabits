@@ -63,7 +63,10 @@ val LocalDate.monthOfYear get() = MonthOfYear(year, month)
 
 fun Instant.monthOfYear(timeZone: TimeZone) = toLocalDateTime(timeZone).date.monthOfYear
 
-data class MonthOfYear(val year: Int, val month: Month) : Comparable<MonthOfYear> {
+data class MonthOfYear(
+    val year: Int,
+    val month: Month,
+) : Comparable<MonthOfYear> {
     override fun compareTo(other: MonthOfYear): Int {
         var cmp = year - other.year
         if (cmp == 0) {

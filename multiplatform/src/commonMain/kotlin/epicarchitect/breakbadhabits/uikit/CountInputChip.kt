@@ -165,7 +165,10 @@ private fun Modifier.repeatClickGesture(
     )
 }
 
-private suspend fun PressGestureScope.awaitPressRelease(longPressTimeoutMillis: Long, onStep: () -> Unit): Boolean {
+private suspend fun PressGestureScope.awaitPressRelease(
+    longPressTimeoutMillis: Long,
+    onStep: () -> Unit,
+): Boolean {
     val release = coroutineScope {
         async { tryAwaitRelease() }
     }

@@ -21,7 +21,11 @@ import kotlinx.coroutines.launch
 
 class HabitsAppWidgetProvider : AppWidgetProvider() {
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, widgetSystemIds: IntArray) {
+    override fun onUpdate(
+        context: Context,
+        manager: AppWidgetManager,
+        widgetSystemIds: IntArray,
+    ) {
         super.onUpdate(context, manager, widgetSystemIds)
 
         val pendingResult = goAsync()
@@ -59,7 +63,10 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
         sendUpdateBroadcast(context)
     }
 
-    override fun onDeleted(context: Context, widgetSystemIds: IntArray) {
+    override fun onDeleted(
+        context: Context,
+        widgetSystemIds: IntArray,
+    ) {
         super.onDeleted(context, widgetSystemIds)
 
         val pendingResult = goAsync()
@@ -113,13 +120,15 @@ internal fun mainActivityPendingIntent(
         PendingIntent.FLAG_UPDATE_CURRENT,
 )
 
-internal fun widgetConfigPendingIntent(context: Context, widgetSystemId: Int): PendingIntent =
-    PendingIntent.getActivity(
-        context,
-        widgetSystemId,
-        Intent(context, HabitsAppWidgetConfigActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetSystemId)
-        },
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+internal fun widgetConfigPendingIntent(
+    context: Context,
+    widgetSystemId: Int,
+): PendingIntent = PendingIntent.getActivity(
+    context,
+    widgetSystemId,
+    Intent(context, HabitsAppWidgetConfigActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetSystemId)
+    },
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+)

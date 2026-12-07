@@ -50,7 +50,11 @@ internal fun rememberPaywallShimmerProgress(): Float {
 }
 
 @Composable
-internal fun SkeletonBlock(progress: Float, shape: Shape, modifier: Modifier = Modifier) {
+internal fun SkeletonBlock(
+    progress: Float,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     val base = scheme.onSurface.copy(alpha = 0.055f)
     val highlight = scheme.onSurface.copy(alpha = 0.12f)

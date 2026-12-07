@@ -51,7 +51,10 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
     }
 }
 
-private fun displayName(context: android.content.Context, uri: android.net.Uri): String {
+private fun displayName(
+    context: android.content.Context,
+    uri: android.net.Uri,
+): String {
     val name = runCatching {
         context.contentResolver.query(
             uri,
@@ -69,7 +72,10 @@ private fun displayName(context: android.content.Context, uri: android.net.Uri):
         ?: ""
 }
 
-private fun readLimited(input: InputStream, limit: Int): ByteArray? {
+private fun readLimited(
+    input: InputStream,
+    limit: Int,
+): ByteArray? {
     val output = ByteArrayOutputStream(minOf(limit, 8192))
     val buffer = ByteArray(8192)
     var total = 0

@@ -239,7 +239,12 @@ private fun DrawScope.drawUnlimitedTips(
     }
 }
 
-private fun unlimitedBodyPath(scale: Float, offsetX: Float, offsetY: Float, left: Boolean): Path {
+private fun unlimitedBodyPath(
+    scale: Float,
+    offsetX: Float,
+    offsetY: Float,
+    left: Boolean,
+): Path {
     fun x(value: Float) = value * scale + offsetX
     fun y(value: Float) = value * scale + offsetY
     return Path().apply {
@@ -262,7 +267,12 @@ private fun unlimitedBodyPath(scale: Float, offsetX: Float, offsetY: Float, left
     }
 }
 
-private fun unlimitedGemPath(scale: Float, offsetX: Float, offsetY: Float, left: Boolean): Path {
+private fun unlimitedGemPath(
+    scale: Float,
+    offsetX: Float,
+    offsetY: Float,
+    left: Boolean,
+): Path {
     fun x(value: Float) = value * scale + offsetX
     fun y(value: Float) = value * scale + offsetY
     return Path().apply {
@@ -306,7 +316,10 @@ private fun RiskHeatmap() {
     }
 }
 
-private fun heatLevelColor(level: Int, scheme: ColorScheme) = when (level) {
+private fun heatLevelColor(
+    level: Int,
+    scheme: ColorScheme,
+) = when (level) {
     1 -> scheme.primary.copy(alpha = 0.28f)
     2 -> scheme.primary.copy(alpha = 0.55f)
     3 -> scheme.primary

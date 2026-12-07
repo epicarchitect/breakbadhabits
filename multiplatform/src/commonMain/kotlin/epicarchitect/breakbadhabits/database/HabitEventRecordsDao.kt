@@ -30,13 +30,26 @@ interface HabitEventRecordsDao {
         "INSERT INTO habit_event_records (id, habitId, startTime, endTime, eventCount, comment) " +
             "VALUES (:id, :habitId, :startTime, :endTime, :eventCount, :comment)",
     )
-    suspend fun insert(id: Uuid, habitId: Uuid, startTime: Instant, endTime: Instant, eventCount: Int, comment: String)
+    suspend fun insert(
+        id: Uuid,
+        habitId: Uuid,
+        startTime: Instant,
+        endTime: Instant,
+        eventCount: Int,
+        comment: String,
+    )
 
     @Query(
         "UPDATE habit_event_records SET startTime = :startTime, endTime = :endTime, " +
             "eventCount = :eventCount, comment = :comment WHERE id = :id",
     )
-    suspend fun update(id: Uuid, startTime: Instant, endTime: Instant, eventCount: Int, comment: String)
+    suspend fun update(
+        id: Uuid,
+        startTime: Instant,
+        endTime: Instant,
+        eventCount: Int,
+        comment: String,
+    )
 
     @Query("DELETE FROM habit_event_records WHERE id = :id")
     suspend fun deleteById(id: Uuid)

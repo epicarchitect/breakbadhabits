@@ -17,7 +17,12 @@ enum class HabitStage(val days: IntRange) {
     LIBERATION(CONSOLIDATION_END_DAY until HABIT_GOAL_DAYS),
 }
 
-data class HabitProgress(val days: Int, val stage: HabitStage, val stageFraction: Float, val isComplete: Boolean)
+data class HabitProgress(
+    val days: Int,
+    val stage: HabitStage,
+    val stageFraction: Float,
+    val isComplete: Boolean,
+)
 
 val HabitProgress.currentDay: Int
     get() = (days + 1).coerceAtMost(HABIT_GOAL_DAYS)

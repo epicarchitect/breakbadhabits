@@ -132,7 +132,10 @@ internal fun SettingsContent(
 }
 
 @Composable
-internal fun SettingsPremiumItem(premiumState: PremiumState, onOpenPaywall: () -> Unit) {
+internal fun SettingsPremiumItem(
+    premiumState: PremiumState,
+    onOpenPaywall: () -> Unit,
+) {
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
     AdaptiveContent {
@@ -208,7 +211,11 @@ internal fun SettingsUpdateItem() {
 }
 
 @Composable
-internal fun SettingsDataSection(onCreateBackup: () -> Unit, onRestoreBackup: () -> Unit, onDeleteAllData: () -> Unit) {
+internal fun SettingsDataSection(
+    onCreateBackup: () -> Unit,
+    onRestoreBackup: () -> Unit,
+    onDeleteAllData: () -> Unit,
+) {
     AdaptiveContent {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingsSectionTitle(stringResource(Res.string.settings_data_title))
@@ -261,7 +268,10 @@ internal fun SettingsDataSection(onCreateBackup: () -> Unit, onRestoreBackup: ()
 }
 
 @Composable
-internal fun SettingsPrivacySection(analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit) {
+internal fun SettingsPrivacySection(
+    analyticsEnabled: Boolean,
+    onAnalyticsChange: (Boolean) -> Unit,
+) {
     AdaptiveContent {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingsSectionTitle(stringResource(Res.string.settings_privacy_title))
@@ -296,7 +306,10 @@ internal fun SettingsPrivacySection(analyticsEnabled: Boolean, onAnalyticsChange
 }
 
 @Composable
-private fun SettingsAnalyticsItem(analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit) {
+private fun SettingsAnalyticsItem(
+    analyticsEnabled: Boolean,
+    onAnalyticsChange: (Boolean) -> Unit,
+) {
     ListItem(
         modifier = Modifier.toggleable(
             value = analyticsEnabled,
@@ -325,7 +338,11 @@ private fun SettingsAnalyticsItem(analyticsEnabled: Boolean, onAnalyticsChange: 
 }
 
 @Composable
-private fun SettingsLinkItem(imageVector: ImageVector, text: String, onClick: () -> Unit) {
+private fun SettingsLinkItem(
+    imageVector: ImageVector,
+    text: String,
+    onClick: () -> Unit,
+) {
     ListItem(
         modifier = Modifier.clickable { onClick() },
         leadingContent = {

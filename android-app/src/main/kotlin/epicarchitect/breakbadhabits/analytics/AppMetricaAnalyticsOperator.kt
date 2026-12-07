@@ -51,11 +51,17 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
         AppMetrica.setDataSendingEnabled(isEnabledState.value)
     }
 
-    override fun logEvent(name: String, parameters: Map<String, Any>) {
+    override fun logEvent(
+        name: String,
+        parameters: Map<String, Any>,
+    ) {
         AppMetrica.reportEvent(name, parameters)
     }
 
-    override fun setUserProperty(name: String, value: String?) {
+    override fun setUserProperty(
+        name: String,
+        value: String?,
+    ) {
         val attribute = if (value == null) {
             Attribute.customString(name).withValueReset()
         } else {

@@ -15,7 +15,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AppIconTile(imageVector: ImageVector, modifier: Modifier = Modifier, selected: Boolean = false) {
+fun AppIconTile(
+    imageVector: ImageVector,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier

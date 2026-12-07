@@ -46,7 +46,10 @@ fun rememberHistogramCanBeShown(): Boolean {
 }
 
 @Composable
-fun HistogramOfferCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HistogramOfferCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scope = rememberCoroutineScope()
     PremiumOfferCard(
         title = stringResource(Res.string.abstinence_chart_title),

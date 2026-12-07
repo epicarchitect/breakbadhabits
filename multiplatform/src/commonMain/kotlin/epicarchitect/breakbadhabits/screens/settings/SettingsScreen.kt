@@ -196,7 +196,10 @@ private fun rememberSettingsActions(state: SettingsScreenState): SettingsScreenA
 }
 
 @Composable
-private fun SettingsDialogs(state: SettingsScreenState, actions: SettingsScreenActions) {
+private fun SettingsDialogs(
+    state: SettingsScreenState,
+    actions: SettingsScreenActions,
+) {
     if (state.showDeleteDataDialog) {
         DeleteAllDataDialog(
             deleting = actions.deleteAllDataAction.isRunning,
@@ -236,7 +239,10 @@ private fun SettingsDialogs(state: SettingsScreenState, actions: SettingsScreenA
 }
 
 @Composable
-internal fun SettingsBackupErrorDialog(tooLarge: Boolean, onDismiss: () -> Unit) {
+internal fun SettingsBackupErrorDialog(
+    tooLarge: Boolean,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -294,7 +300,11 @@ internal fun RestoreBackupDialog(
 }
 
 @Composable
-private fun RestoreBackupSummary(fileName: String, exportedAt: Long, timeZone: String) {
+private fun RestoreBackupSummary(
+    fileName: String,
+    exportedAt: Long,
+    timeZone: String,
+) {
     Column {
         Text(
             text = stringResource(Res.string.settings_backup_restore_dialog_title),
@@ -334,7 +344,11 @@ private fun RestoreBackupSummary(fileName: String, exportedAt: Long, timeZone: S
 }
 
 @Composable
-private fun RestoreBackupActions(isRestoring: Boolean, onRestore: () -> Unit, onDismiss: () -> Unit) {
+private fun RestoreBackupActions(
+    isRestoring: Boolean,
+    onRestore: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     if (isRestoring) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -368,7 +382,10 @@ private fun RestoreBackupActions(isRestoring: Boolean, onRestore: () -> Unit, on
 }
 
 @Composable
-internal fun RestoreResultDialog(result: BackupResult, onDismiss: () -> Unit) {
+internal fun RestoreResultDialog(
+    result: BackupResult,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -405,7 +422,11 @@ internal fun RestoreResultDialog(result: BackupResult, onDismiss: () -> Unit) {
 }
 
 @Composable
-internal fun DeleteAllDataDialog(deleting: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun DeleteAllDataDialog(
+    deleting: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {

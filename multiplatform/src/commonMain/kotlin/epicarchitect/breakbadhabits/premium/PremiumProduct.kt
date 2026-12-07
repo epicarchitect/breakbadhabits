@@ -19,6 +19,13 @@ data class PremiumProduct(
     val introOffer: PremiumIntroOffer?,
 )
 
-data class PremiumPromotion(val basePriceLabel: String, val percent: Int?, val endDate: Instant?)
+data class PremiumPromotion(
+    val basePriceLabel: String,
+    val percent: Int?,
+    val endDate: Instant?,
+)
 
-data class PremiumIntroOffer(val priceLabel: String, val nextPriceLabel: String)
+data class PremiumIntroOffer(
+    val priceLabel: String,
+    val nextPriceLabel: String,
+)

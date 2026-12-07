@@ -42,7 +42,10 @@ enum class PurchaseFailureReason {
 
 sealed interface RestoreOutcome {
     data object Success : RestoreOutcome
-    data class Failed(val reason: RestoreFailureReason, val details: String?) : RestoreOutcome
+    data class Failed(
+        val reason: RestoreFailureReason,
+        val details: String?,
+    ) : RestoreOutcome
 }
 
 enum class RestoreFailureReason {

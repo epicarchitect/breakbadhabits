@@ -107,7 +107,11 @@ internal fun HabitFields(
 }
 
 @Composable
-private fun HabitFieldsHeader(isNew: Boolean, iconFieldWidth: Dp, onTemplatesClick: () -> Unit) {
+private fun HabitFieldsHeader(
+    isNew: Boolean,
+    iconFieldWidth: Dp,
+    onTemplatesClick: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom,
@@ -153,7 +157,12 @@ private fun HabitFieldsHeader(isNew: Boolean, iconFieldWidth: Dp, onTemplatesCli
 }
 
 @Composable
-private fun HabitIconField(selectedIcon: HabitIcon, iconWidth: Dp, iconHeight: Dp, onClick: () -> Unit) {
+private fun HabitIconField(
+    selectedIcon: HabitIcon,
+    iconWidth: Dp,
+    iconHeight: Dp,
+    onClick: () -> Unit,
+) {
     Surface(
         modifier = Modifier
             .width(iconWidth)
@@ -256,7 +265,10 @@ private fun HabitNameErrorText(error: HabitNewNameError) {
 }
 
 @Composable
-internal fun LastEventSection(state: HabitEditingScreenState, dateTimeZone: TimeZone) {
+internal fun LastEventSection(
+    state: HabitEditingScreenState,
+    dateTimeZone: TimeZone,
+) {
     Column(modifier = Modifier.padding(top = 18.dp)) {
         Text(
             text = stringResource(Res.string.habit_editing_last_event_title),
@@ -282,7 +294,10 @@ internal fun LastEventSection(state: HabitEditingScreenState, dateTimeZone: Time
 }
 
 @Composable
-private fun LastEventInputs(state: HabitEditingScreenState, dateTimeZone: TimeZone) {
+private fun LastEventInputs(
+    state: HabitEditingScreenState,
+    dateTimeZone: TimeZone,
+) {
     val date = state.lastEventDate
     val today = Clock.System.now().toLocalDateTime(dateTimeZone).date
     val dateText = date?.formatted() ?: stringResource(Res.string.habit_editing_last_event_date)

@@ -79,7 +79,12 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
 @Composable
-internal fun HabitEventRecordHeader(title: String, saveText: String, saveEnabled: Boolean, onSave: () -> Unit) {
+internal fun HabitEventRecordHeader(
+    title: String,
+    saveText: String,
+    saveEnabled: Boolean,
+    onSave: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +177,10 @@ internal fun HabitEventRecordDateTimeSection(
 }
 
 @Composable
-internal fun HabitEventDurationSection(state: HabitEventRecordEditingScreenState, onCustomDurationClick: () -> Unit) {
+internal fun HabitEventDurationSection(
+    state: HabitEventRecordEditingScreenState,
+    onCustomDurationClick: () -> Unit,
+) {
     val now = Clock.System.now()
     val duration = state.timeRange.endInclusive - state.timeRange.start
     val maxDurationMinutes = (now - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
@@ -209,7 +217,11 @@ internal fun HabitEventDurationSection(state: HabitEventRecordEditingScreenState
 }
 
 @Composable
-private fun HabitEventDurationChip(duration: Duration, onMenuClick: () -> Unit, onClear: () -> Unit) {
+private fun HabitEventDurationChip(
+    duration: Duration,
+    onMenuClick: () -> Unit,
+    onClear: () -> Unit,
+) {
     if (duration > Duration.ZERO) {
         InputChip(
             selected = true,
@@ -295,7 +307,10 @@ private fun durationPresetResource(minutes: Int) = when (minutes) {
 }
 
 @Composable
-internal fun HabitEventNoteSection(state: HabitEventRecordEditingScreenState, maxCommentLength: Int) {
+internal fun HabitEventNoteSection(
+    state: HabitEventRecordEditingScreenState,
+    maxCommentLength: Int,
+) {
     var noteExpanded by rememberSaveable { mutableStateOf(state.comment.isNotBlank()) }
     var shouldFocusNote by remember { mutableStateOf(false) }
     val noteFocusRequester = remember { FocusRequester() }
@@ -409,7 +424,10 @@ private fun HabitEventCommentSupportingText(
 }
 
 @Composable
-internal fun HabitEventRecordDeleteSection(recordId: Uuid?, onDelete: () -> Unit) {
+internal fun HabitEventRecordDeleteSection(
+    recordId: Uuid?,
+    onDelete: () -> Unit,
+) {
     var showDeletion by rememberSaveable { mutableStateOf(false) }
 
     Column {

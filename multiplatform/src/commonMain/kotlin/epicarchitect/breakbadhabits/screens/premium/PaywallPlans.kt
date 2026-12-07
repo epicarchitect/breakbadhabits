@@ -55,7 +55,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallPlans(state: PaywallScreenState, platform: AppPlatform, modifier: Modifier = Modifier) {
+internal fun PaywallPlans(
+    state: PaywallScreenState,
+    platform: AppPlatform,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.padding(top = 8.dp),
     ) {
@@ -94,7 +98,10 @@ internal fun PaywallPlans(state: PaywallScreenState, platform: AppPlatform, modi
 }
 
 @Composable
-private fun PaywallPlansContent(state: PaywallScreenState, productsState: PaywallProductsState) {
+private fun PaywallPlansContent(
+    state: PaywallScreenState,
+    productsState: PaywallProductsState,
+) {
     when (productsState) {
         PaywallProductsState.Loading -> PaywallPlansSkeleton()
 
@@ -108,7 +115,10 @@ private fun PaywallPlansContent(state: PaywallScreenState, productsState: Paywal
 }
 
 @Composable
-private fun PaywallTariffs(state: PaywallScreenState, products: ImmutableList<PremiumProduct>) {
+private fun PaywallTariffs(
+    state: PaywallScreenState,
+    products: ImmutableList<PremiumProduct>,
+) {
     val monthly = products.find { it.id == PremiumProductId.Month }
     val year = products.find { it.id == PremiumProductId.Year }
     val lifetime = products.find { it.id == PremiumProductId.Lifetime }
@@ -177,7 +187,10 @@ private fun PaywallPlansSkeleton() {
 }
 
 @Composable
-private fun PaywallTariffSkeleton(progress: Float, withSavings: Boolean) {
+private fun PaywallTariffSkeleton(
+    progress: Float,
+    withSavings: Boolean,
+) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
@@ -216,7 +229,11 @@ private fun PaywallTariffSkeleton(progress: Float, withSavings: Boolean) {
 }
 
 @Composable
-private fun SkeletonTitleColumn(progress: Float, withSavings: Boolean, modifier: Modifier = Modifier) {
+private fun SkeletonTitleColumn(
+    progress: Float,
+    withSavings: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(7.dp),
@@ -253,7 +270,10 @@ private fun SkeletonTitleColumn(progress: Float, withSavings: Boolean, modifier:
 }
 
 @Composable
-private fun SkeletonPriceColumn(progress: Float, withSavings: Boolean) {
+private fun SkeletonPriceColumn(
+    progress: Float,
+    withSavings: Boolean,
+) {
     Column(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(7.dp),

@@ -40,7 +40,11 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 @Composable
-internal fun PaywallTariffRow(tariff: PaywallTariffOption, selected: Boolean, onSelect: () -> Unit) {
+internal fun PaywallTariffRow(
+    tariff: PaywallTariffOption,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
     val softAccent = lerp(scheme.primary, scheme.onPrimary, 0.45f)
@@ -168,7 +172,10 @@ private fun RowScope.PaywallTariffTitleColumn(
 }
 
 @Composable
-private fun PaywallTariffDiscountBadge(discountPercent: Int, softAccent: Color) {
+private fun PaywallTariffDiscountBadge(
+    discountPercent: Int,
+    softAccent: Color,
+) {
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(50)
     Box(
@@ -193,7 +200,11 @@ private fun PaywallTariffDiscountBadge(discountPercent: Int, softAccent: Color) 
 }
 
 @Composable
-private fun PaywallTariffPriceColumn(price: PaywallTariffPrice, softAccent: Color, modifier: Modifier = Modifier) {
+private fun PaywallTariffPriceColumn(
+    price: PaywallTariffPrice,
+    softAccent: Color,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier,
@@ -227,7 +238,10 @@ private fun PaywallTariffPriceColumn(price: PaywallTariffPrice, softAccent: Colo
 }
 
 @Composable
-private fun PaywallTariffPriceRow(price: PaywallTariffPrice, modifier: Modifier = Modifier) {
+private fun PaywallTariffPriceRow(
+    price: PaywallTariffPrice,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier,
@@ -276,7 +290,10 @@ private fun PaywallTariffPriceRow(price: PaywallTariffPrice, modifier: Modifier 
     }
 }
 
-private fun paywallTariffBrush(selected: Boolean, scheme: ColorScheme) = Brush.linearGradient(
+private fun paywallTariffBrush(
+    selected: Boolean,
+    scheme: ColorScheme,
+) = Brush.linearGradient(
     colors = if (selected) {
         listOf(
             scheme.primary.copy(alpha = 0.24f),
@@ -290,7 +307,10 @@ private fun paywallTariffBrush(selected: Boolean, scheme: ColorScheme) = Brush.l
     },
 )
 
-private fun paywallTariffBorderColor(selected: Boolean, scheme: ColorScheme) = if (selected) {
+private fun paywallTariffBorderColor(
+    selected: Boolean,
+    scheme: ColorScheme,
+) = if (selected) {
     scheme.primary.copy(alpha = 0.72f)
 } else {
     scheme.outlineVariant.copy(alpha = 0.50f)

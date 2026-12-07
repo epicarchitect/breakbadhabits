@@ -116,7 +116,11 @@ private fun SQLiteConnection.insertEventRecords(
     }
 }
 
-private data class LegacyHabit(val id: Long, val name: String, val iconId: Long)
+private data class LegacyHabit(
+    val id: Long,
+    val name: String,
+    val iconId: Long,
+)
 
 private data class LegacyHabitEventRecord(
     val id: Long,

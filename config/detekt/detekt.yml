@@ -35,6 +35,16 @@ style:
 
 ktlint:
   autoCorrect: false
+  ClassSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: '2'
+  FunctionSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+  TrailingCommaOnCallSite:
+    active: true
+    useTrailingCommaOnCallSite: true
+  TrailingCommaOnDeclarationSite:
+    active: true
+    useTrailingCommaOnDeclarationSite: true
   NoUnusedImports:
     active: true
 

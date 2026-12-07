@@ -88,17 +88,19 @@ private fun HabitProgressHeader(
 }
 
 @Composable
-private fun HabitProgressStageTitle(progress: HabitProgress, showStageNumber: Boolean): String =
-    if (showStageNumber && progress.isComplete.not()) {
-        stringResource(
-            Res.string.habit_progress_stage,
-            progress.stage.ordinal + 1,
-            HabitStage.entries.size,
-            progress.stage.title(),
-        )
-    } else {
-        progress.title()
-    }
+private fun HabitProgressStageTitle(
+    progress: HabitProgress,
+    showStageNumber: Boolean,
+): String = if (showStageNumber && progress.isComplete.not()) {
+    stringResource(
+        Res.string.habit_progress_stage,
+        progress.stage.ordinal + 1,
+        HabitStage.entries.size,
+        progress.stage.title(),
+    )
+} else {
+    progress.title()
+}
 
 @Composable
 private fun HabitProgressSegments(progress: HabitProgress?) {
@@ -113,7 +115,10 @@ private fun HabitProgressSegments(progress: HabitProgress?) {
 }
 
 @Composable
-private fun RowScope.HabitProgressSegment(progress: HabitProgress?, stage: HabitStage) {
+private fun RowScope.HabitProgressSegment(
+    progress: HabitProgress?,
+    stage: HabitStage,
+) {
     val trackColor = if (progress != null && stage == progress.stage) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
     } else {
@@ -135,7 +140,10 @@ private fun RowScope.HabitProgressSegment(progress: HabitProgress?, stage: Habit
     }
 }
 
-private fun segmentProgress(progress: HabitProgress?, stage: HabitStage) = when {
+private fun segmentProgress(
+    progress: HabitProgress?,
+    stage: HabitStage,
+) = when {
     progress == null -> 0f
     progress.isComplete || stage.ordinal < progress.stage.ordinal -> 1f
     stage == progress.stage -> progress.stageFraction

@@ -44,7 +44,11 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HabitEventRecordSheet(habitId: Uuid, eventRecordId: Uuid?, onDismiss: () -> Unit) {
+fun HabitEventRecordSheet(
+    habitId: Uuid,
+    eventRecordId: Uuid?,
+    onDismiss: () -> Unit,
+) {
     val state = rememberHabitEventRecordEditingState(
         eventRecordId = eventRecordId,
         habitId = habitId,
@@ -132,7 +136,10 @@ internal fun HabitEventRecordSheetContent(
 }
 
 @Composable
-private fun HabitEventDurationArea(state: HabitEventRecordEditingScreenState, timeZone: TimeZone) {
+private fun HabitEventDurationArea(
+    state: HabitEventRecordEditingScreenState,
+    timeZone: TimeZone,
+) {
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
 
     Column {
@@ -221,7 +228,11 @@ internal sealed interface CustomDurationValidation {
     data object Future : CustomDurationValidation
 }
 
-internal fun validateCustomDuration(start: Instant, durationMinutes: Int, now: Instant): CustomDurationValidation {
+internal fun validateCustomDuration(
+    start: Instant,
+    durationMinutes: Int,
+    now: Instant,
+): CustomDurationValidation {
     val range = durationRange(start, durationMinutes.minutes)
     return when {
         durationMinutes <= 0 -> CustomDurationValidation.Zero
@@ -230,6 +241,12 @@ internal fun validateCustomDuration(start: Instant, durationMinutes: Int, now: I
     }
 }
 
-internal fun durationRange(start: Instant, duration: Duration): ClosedRange<Instant> = start..(start + duration)
+internal fun durationRange(
+    start: Instant,
+    duration: Duration,
+): ClosedRange<Instant> = start..(start + duration)
 
-internal fun isDurationAvailable(start: Instant, now: Instant): Boolean = start <= now - 10.minutes
+internal fun isDurationAvailable(
+    start: Instant,
+    now: Instant,
+): Boolean = start <= now - 10.minutes

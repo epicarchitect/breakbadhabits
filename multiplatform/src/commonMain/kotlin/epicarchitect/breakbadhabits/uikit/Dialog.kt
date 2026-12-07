@@ -14,9 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Dialog(modifier: Modifier = Modifier, onDismiss: () -> Unit = {}, content: @Composable () -> Unit) {
+fun Dialog(
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
     ) {

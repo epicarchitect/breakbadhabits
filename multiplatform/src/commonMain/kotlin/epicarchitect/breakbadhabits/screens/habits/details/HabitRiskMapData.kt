@@ -9,7 +9,10 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 @Immutable
-data class HabitRiskMapData(val highlightedCells: Map<Int, Int>, val maxCount: Int)
+data class HabitRiskMapData(
+    val highlightedCells: Map<Int, Int>,
+    val maxCount: Int,
+)
 
 private const val MIN_RISK_ZONE_EVENTS = 2
 private const val MAX_HIGHLIGHTED_RISK_CELLS = 5

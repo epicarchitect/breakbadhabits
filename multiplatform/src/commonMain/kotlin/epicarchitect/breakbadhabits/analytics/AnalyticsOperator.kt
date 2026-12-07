@@ -7,9 +7,15 @@ interface AnalyticsOperator {
 
     fun setEnabled(enabled: Boolean)
 
-    fun logEvent(name: String, parameters: Map<String, Any> = emptyMap())
+    fun logEvent(
+        name: String,
+        parameters: Map<String, Any> = emptyMap(),
+    )
 
-    fun setUserProperty(name: String, value: String?)
+    fun setUserProperty(
+        name: String,
+        value: String?,
+    )
 
     fun logError(throwable: Throwable)
 }

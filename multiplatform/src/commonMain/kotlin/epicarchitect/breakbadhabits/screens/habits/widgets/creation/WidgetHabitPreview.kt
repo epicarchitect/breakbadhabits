@@ -41,7 +41,10 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 @Composable
-internal fun WidgetHabitPreview(name: String, duration: Duration?) {
+internal fun WidgetHabitPreview(
+    name: String,
+    duration: Duration?,
+) {
     val progress = duration?.let(::habitProgress)
 
     Column(

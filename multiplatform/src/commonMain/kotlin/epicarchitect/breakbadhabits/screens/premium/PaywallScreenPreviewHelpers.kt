@@ -16,7 +16,10 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
-private fun PaywallScreenPreview(state: PaywallScreenState, platform: AppPlatform) {
+private fun PaywallScreenPreview(
+    state: PaywallScreenState,
+    platform: AppPlatform,
+) {
     PaywallScreenContent(
         state = state,
         isPremium = false,

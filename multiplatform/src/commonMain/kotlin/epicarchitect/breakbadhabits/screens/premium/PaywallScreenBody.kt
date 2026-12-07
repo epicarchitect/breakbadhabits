@@ -118,7 +118,10 @@ private fun PaywallFooterSection(state: PaywallScreenState) {
 }
 
 @Composable
-private fun PaywallCloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
+private fun PaywallCloseButton(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier

@@ -13,14 +13,16 @@ fun List<HabitEventRecord>.failedRanges() = map {
     it.startTime..it.endTime
 }.mergedByOverlappingRanges()
 
-fun habitAbstinenceRangesByFailedRanges(failedRanges: List<ClosedRange<Instant>>, currentTime: Instant) =
-    List(failedRanges.size) { index ->
-        if (index == failedRanges.lastIndex) {
-            failedRanges[index].endInclusive..currentTime
-        } else {
-            failedRanges[index].endInclusive..failedRanges[index + 1].start
-        }
+fun habitAbstinenceRangesByFailedRanges(
+    failedRanges: List<ClosedRange<Instant>>,
+    currentTime: Instant,
+) = List(failedRanges.size) { index ->
+    if (index == failedRanges.lastIndex) {
+        failedRanges[index].endInclusive..currentTime
+    } else {
+        failedRanges[index].endInclusive..failedRanges[index + 1].start
     }
+}
 
 fun HabitEventRecord.timeRange() = startTime..endTime
 

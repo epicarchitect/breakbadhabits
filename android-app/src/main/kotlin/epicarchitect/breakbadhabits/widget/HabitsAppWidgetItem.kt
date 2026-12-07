@@ -34,7 +34,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-internal data class HabitsAppWidgetItem(val habit: Habit, val abstinence: Duration?, val progress: HabitProgress?)
+internal data class HabitsAppWidgetItem(
+    val habit: Habit,
+    val abstinence: Duration?,
+    val progress: HabitProgress?,
+)
 
 @Suppress("TooGenericExceptionCaught")
 internal suspend fun updateHabitsAppWidgets(
@@ -117,7 +121,10 @@ internal fun habitsAppWidgetItems(
     }
 }
 
-internal suspend fun createHabitsWidget(context: Context, items: List<HabitsAppWidgetItem>): RemoteViews = RemoteViews(
+internal suspend fun createHabitsWidget(
+    context: Context,
+    items: List<HabitsAppWidgetItem>,
+): RemoteViews = RemoteViews(
     context.packageName,
     R.layout.habits_app_widget,
 ).apply {
@@ -147,33 +154,37 @@ internal suspend fun createHabitsWidget(context: Context, items: List<HabitsAppW
     setOnClickPendingIntent(R.id.widget_root, mainActivityPendingIntent(context))
 }
 
-internal fun createNotConfiguredWidget(context: Context, widgetSystemId: Int): RemoteViews =
-    RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
-        setViewVisibility(R.id.habits_listView, View.GONE)
-        setViewVisibility(R.id.empty_textView, View.VISIBLE)
-        setTextViewText(
-            R.id.empty_textView,
-            context.getString(R.string.widget_not_configured),
-        )
-        setOnClickPendingIntent(
-            R.id.widget_root,
-            widgetConfigPendingIntent(context, widgetSystemId),
-        )
-    }
+internal fun createNotConfiguredWidget(
+    context: Context,
+    widgetSystemId: Int,
+): RemoteViews = RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
+    setViewVisibility(R.id.habits_listView, View.GONE)
+    setViewVisibility(R.id.empty_textView, View.VISIBLE)
+    setTextViewText(
+        R.id.empty_textView,
+        context.getString(R.string.widget_not_configured),
+    )
+    setOnClickPendingIntent(
+        R.id.widget_root,
+        widgetConfigPendingIntent(context, widgetSystemId),
+    )
+}
 
-internal fun createPremiumLockedWidget(context: Context, widgetSystemId: Int): RemoteViews =
-    RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
-        setViewVisibility(R.id.habits_listView, View.GONE)
-        setViewVisibility(R.id.empty_textView, View.VISIBLE)
-        setTextViewText(
-            R.id.empty_textView,
-            context.getString(R.string.widget_premium_required),
-        )
-        setOnClickPendingIntent(
-            R.id.widget_root,
-            widgetConfigPendingIntent(context, widgetSystemId),
-        )
-    }
+internal fun createPremiumLockedWidget(
+    context: Context,
+    widgetSystemId: Int,
+): RemoteViews = RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
+    setViewVisibility(R.id.habits_listView, View.GONE)
+    setViewVisibility(R.id.empty_textView, View.VISIBLE)
+    setTextViewText(
+        R.id.empty_textView,
+        context.getString(R.string.widget_premium_required),
+    )
+    setOnClickPendingIntent(
+        R.id.widget_root,
+        widgetConfigPendingIntent(context, widgetSystemId),
+    )
+}
 
 internal suspend fun createHabitsAppWidgetItemView(
     context: Context,
@@ -233,7 +244,10 @@ private suspend fun buildRemoteCollectionItems(
     return builder.build()
 }
 
-private fun RemoteViews.setProgress(context: Context, progress: HabitProgress) {
+private fun RemoteViews.setProgress(
+    context: Context,
+    progress: HabitProgress,
+) {
     setViewVisibility(R.id.habitProgress_linearLayout, View.VISIBLE)
     val inactiveTrack = ColorStateList.valueOf(
         context.getColor(R.color.widget_progress_track),
@@ -268,7 +282,10 @@ private fun RemoteViews.setProgress(context: Context, progress: HabitProgress) {
     }
 }
 
-private suspend fun widgetTimeText(context: Context, duration: Duration): CharSequence {
+private suspend fun widgetTimeText(
+    context: Context,
+    duration: Duration,
+): CharSequence {
     if (duration < 1.hours) {
         return context.getString(R.string.widget_less_than_hour)
     }

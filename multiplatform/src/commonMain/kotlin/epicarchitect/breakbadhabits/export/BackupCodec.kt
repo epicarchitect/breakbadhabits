@@ -18,7 +18,10 @@ private val BackupJson = Json {
 
 internal fun encodeBackup(backup: BackupFile) = BackupJson.encodeToString(backup)
 
-internal fun decodeBackup(text: String, fileName: String): BackupResult {
+internal fun decodeBackup(
+    text: String,
+    fileName: String,
+): BackupResult {
     val normalized = text.removePrefix("\uFEFF").trim()
     return if (normalized.isEmpty() || normalized.length > MAX_BACKUP_BYTES) {
         BackupResult.Failed(BackupFailure.InvalidFile)
@@ -27,7 +30,10 @@ internal fun decodeBackup(text: String, fileName: String): BackupResult {
     }
 }
 
-private fun decodeBackupSafely(normalized: String, fileName: String): BackupResult = try {
+private fun decodeBackupSafely(
+    normalized: String,
+    fileName: String,
+): BackupResult = try {
     decodeBackupRoot(normalized, fileName)
 } catch (_: SerializationException) {
     BackupResult.Failed(BackupFailure.InvalidFile)
@@ -37,7 +43,10 @@ private fun decodeBackupSafely(normalized: String, fileName: String): BackupResu
     BackupResult.Failed(BackupFailure.InvalidFile)
 }
 
-private fun decodeBackupRoot(normalized: String, fileName: String): BackupResult {
+private fun decodeBackupRoot(
+    normalized: String,
+    fileName: String,
+): BackupResult {
     val root = BackupJson.parseToJsonElement(normalized).jsonObject
     val format = root["format"]?.jsonPrimitive?.contentOrNull
     val version = root["formatVersion"]?.jsonPrimitive?.intOrNull

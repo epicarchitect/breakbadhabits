@@ -38,7 +38,10 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDetailsCalendarCard(state: HabitDetailsScreenState, modifier: Modifier = Modifier) {
+fun HabitDetailsCalendarCard(
+    state: HabitDetailsScreenState,
+    modifier: Modifier = Modifier,
+) {
     val rangeColor = MaterialTheme.colorScheme.primary
     val calendarState = rememberEpicCalendarPagerState()
 
@@ -76,7 +79,10 @@ fun HabitDetailsCalendarCard(state: HabitDetailsScreenState, modifier: Modifier 
 }
 
 @Composable
-private fun CalendarDay(date: LocalDate, ranges: ImmutableList<ClosedRange<LocalDate>>) {
+private fun CalendarDay(
+    date: LocalDate,
+    ranges: ImmutableList<ClosedRange<LocalDate>>,
+) {
     val basisState = LocalBasisEpicCalendarState.current!!
     val isSelected = ranges.any { date in it }
     Text(

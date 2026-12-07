@@ -70,7 +70,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitDetailsRiskMapCard(riskMap: HabitRiskMapData, modifier: Modifier = Modifier) {
+fun HabitDetailsRiskMapCard(
+    riskMap: HabitRiskMapData,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -167,7 +170,10 @@ private fun RiskHeatmap(riskMap: HabitRiskMapData) {
 }
 
 @Composable
-private fun RiskHeatmapHeader(days: ImmutableList<StringResource>, labelWidth: Dp) {
+private fun RiskHeatmapHeader(
+    days: ImmutableList<StringResource>,
+    labelWidth: Dp,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -227,7 +233,10 @@ private fun RiskHeatmapRow(
 
 @Composable
 @ReadOnlyComposable
-private fun riskCellColor(count: Int?, riskMap: HabitRiskMapData) = when {
+private fun riskCellColor(
+    count: Int?,
+    riskMap: HabitRiskMapData,
+) = when {
     count == null -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)
 
     count >= riskMap.maxCount -> MaterialTheme.colorScheme.primary

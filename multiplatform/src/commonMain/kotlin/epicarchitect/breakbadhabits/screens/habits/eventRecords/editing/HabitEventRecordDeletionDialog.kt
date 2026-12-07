@@ -28,7 +28,11 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitEventRecordDeletionDialog(recordId: Uuid, onDismiss: () -> Unit, onDelete: () -> Unit) {
+fun HabitEventRecordDeletionDialog(
+    recordId: Uuid,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val deleteAction = rememberAsyncAction {
         AppDatabase.habitEventRecordsDao.deleteById(recordId)
         onDelete()
@@ -43,7 +47,10 @@ fun HabitEventRecordDeletionDialog(recordId: Uuid, onDismiss: () -> Unit, onDele
 }
 
 @Composable
-private fun HabitEventRecordDeletionDialogContent(action: AsyncAction, onDismiss: () -> Unit) {
+private fun HabitEventRecordDeletionDialogContent(
+    action: AsyncAction,
+    onDismiss: () -> Unit,
+) {
     Column(
         modifier = Modifier.padding(16.dp),
     ) {

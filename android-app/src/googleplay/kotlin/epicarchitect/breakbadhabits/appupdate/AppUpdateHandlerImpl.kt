@@ -124,7 +124,10 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         }
     }
 
-    private fun startUpdate(info: AppUpdateInfo, host: ComponentActivity) {
+    private fun startUpdate(
+        info: AppUpdateInfo,
+        host: ComponentActivity,
+    ) {
         if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
 
         storeUpdateAvailable.value = false

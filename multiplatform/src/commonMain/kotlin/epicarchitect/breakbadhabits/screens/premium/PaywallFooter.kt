@@ -31,7 +31,11 @@ import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallCta(state: PaywallScreenState, selectedProduct: PremiumProduct?, showCta: Boolean) {
+internal fun PaywallCta(
+    state: PaywallScreenState,
+    selectedProduct: PremiumProduct?,
+    showCta: Boolean,
+) {
     val actionState = state.actionState
     val actionInProgress = actionState.isInProgress()
 
@@ -101,7 +105,10 @@ internal fun PaywallFooterShimmer() {
 }
 
 @Composable
-private fun PaywallFooterShimmerBlock(text: String, progress: Float) {
+private fun PaywallFooterShimmerBlock(
+    text: String,
+    progress: Float,
+) {
     Box {
         Text(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -147,7 +154,10 @@ internal fun PaywallLegalFooter(state: PaywallScreenState) {
 }
 
 @Composable
-private fun PaywallFooterLink(text: String, onClick: () -> Unit) {
+private fun PaywallFooterLink(
+    text: String,
+    onClick: () -> Unit,
+) {
     Text(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
@@ -171,7 +181,12 @@ private fun PaywallFooterSeparator() {
 }
 
 @Composable
-private fun PaywallContinueButton(label: String, enabled: Boolean, purchasing: Boolean, onClick: () -> Unit) {
+private fun PaywallContinueButton(
+    label: String,
+    enabled: Boolean,
+    purchasing: Boolean,
+    onClick: () -> Unit,
+) {
     PrimaryButton(
         modifier = Modifier.fillMaxWidth(),
         text = label,

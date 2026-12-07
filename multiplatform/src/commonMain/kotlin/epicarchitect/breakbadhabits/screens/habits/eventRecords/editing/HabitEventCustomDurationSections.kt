@@ -106,7 +106,10 @@ internal fun CustomDurationDialogBody(
 }
 
 @Composable
-private fun CustomDurationFieldsSection(fields: CustomDurationFields, onFieldsChange: (CustomDurationFields) -> Unit) {
+private fun CustomDurationFieldsSection(
+    fields: CustomDurationFields,
+    onFieldsChange: (CustomDurationFields) -> Unit,
+) {
     Column {
         if (fields.showDays) {
             OutlinedTextField(
@@ -152,7 +155,11 @@ private fun CustomDurationFieldsSection(fields: CustomDurationFields, onFieldsCh
 }
 
 @Composable
-private fun CustomDurationPreview(start: Instant, timeZone: TimeZone, durationMinutes: Int) {
+private fun CustomDurationPreview(
+    start: Instant,
+    timeZone: TimeZone,
+    durationMinutes: Int,
+) {
     val durationPreview = durationRange(start, durationMinutes.minutes)
     val startLocal = start.toLocalDateTime(timeZone)
     val endLocal = durationPreview.endInclusive.toLocalDateTime(timeZone)
@@ -176,7 +183,10 @@ private fun CustomDurationPreview(start: Instant, timeZone: TimeZone, durationMi
 }
 
 @Composable
-private fun CustomDurationActions(onDismiss: () -> Unit, onDone: () -> Unit) {
+private fun CustomDurationActions(
+    onDismiss: () -> Unit,
+    onDone: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.End,
@@ -200,7 +210,10 @@ internal fun FormError(text: String) {
     )
 }
 
-private fun limitDurationValue(value: String, maxValue: Int): String {
+private fun limitDurationValue(
+    value: String,
+    maxValue: Int,
+): String {
     val digits = value.filter(Char::isDigit).take(2)
     return if ((digits.toIntOrNull() ?: 0) > maxValue) {
         maxValue.toString()
@@ -209,13 +222,19 @@ private fun limitDurationValue(value: String, maxValue: Int): String {
     }
 }
 
-internal fun customDurationInitialMinutes(currentDuration: Duration, maxDuration: Duration): Int {
+internal fun customDurationInitialMinutes(
+    currentDuration: Duration,
+    maxDuration: Duration,
+): Int {
     val maxMinutes = maxDuration.inWholeMinutes.toInt()
     return (currentDuration.inWholeMinutes.toInt().takeIf { it > 0 } ?: DEFAULT_DURATION_MINUTES)
         .coerceAtMost(maxMinutes.coerceAtLeast(1))
 }
 
-internal fun customDurationMinutes(daysText: String, hoursText: String, minutesText: String): Int =
-    (daysText.toIntOrNull() ?: 0) * MINUTES_PER_DAY +
-        (hoursText.toIntOrNull() ?: 0) * MINUTES_PER_HOUR +
-        (minutesText.toIntOrNull() ?: 0)
+internal fun customDurationMinutes(
+    daysText: String,
+    hoursText: String,
+    minutesText: String,
+): Int = (daysText.toIntOrNull() ?: 0) * MINUTES_PER_DAY +
+    (hoursText.toIntOrNull() ?: 0) * MINUTES_PER_HOUR +
+    (minutesText.toIntOrNull() ?: 0)

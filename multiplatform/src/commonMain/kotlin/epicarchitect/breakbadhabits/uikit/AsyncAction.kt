@@ -40,7 +40,12 @@ fun rememberAsyncAction(
 }
 
 @Composable
-fun AsyncPrimaryButton(action: AsyncAction, text: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun AsyncPrimaryButton(
+    action: AsyncAction,
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     PrimaryButton(
         modifier = modifier,
         text = text,

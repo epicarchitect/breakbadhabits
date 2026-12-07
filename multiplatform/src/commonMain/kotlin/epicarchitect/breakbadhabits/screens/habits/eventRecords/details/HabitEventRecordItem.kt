@@ -24,7 +24,11 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun LazyItemScope.HabitRecordItem(item: HabitEventRecord, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun LazyItemScope.HabitRecordItem(
+    item: HabitEventRecord,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier
             .animateItem()

@@ -64,7 +64,10 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallRestoreResultDialog(outcome: RestoreOutcome, onDismiss: () -> Unit) {
+internal fun PaywallRestoreResultDialog(
+    outcome: RestoreOutcome,
+    onDismiss: () -> Unit,
+) {
     val title = when (outcome) {
         RestoreOutcome.Success -> stringResource(Res.string.paywall_restore_success_title)
         is RestoreOutcome.Failed -> stringResource(Res.string.paywall_restore_failed_title)
@@ -101,7 +104,11 @@ internal fun PaywallRestoreResultDialog(outcome: RestoreOutcome, onDismiss: () -
 }
 
 @Composable
-internal fun PaywallPurchaseErrorDialog(failure: PurchaseFailure, versionName: String, onDismiss: () -> Unit) {
+internal fun PaywallPurchaseErrorDialog(
+    failure: PurchaseFailure,
+    versionName: String,
+    onDismiss: () -> Unit,
+) {
     PaywallAlertDialog(
         title = stringResource(Res.string.paywall_purchase_error_title),
         message = stringResource(failure.reason.messageResource()),
@@ -111,7 +118,10 @@ internal fun PaywallPurchaseErrorDialog(failure: PurchaseFailure, versionName: S
 }
 
 @Composable
-private fun PaywallPurchaseErrorDetails(failure: PurchaseFailure, versionName: String) {
+private fun PaywallPurchaseErrorDetails(
+    failure: PurchaseFailure,
+    versionName: String,
+) {
     val productLabel = stringResource(Res.string.paywall_purchase_error_product)
     val purchaseLabel = stringResource(Res.string.paywall_purchase_error_purchase_id)
     val orderLabel = stringResource(Res.string.paywall_purchase_error_order_id)

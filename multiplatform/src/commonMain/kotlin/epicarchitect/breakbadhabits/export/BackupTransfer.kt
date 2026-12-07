@@ -119,7 +119,10 @@ private suspend fun insertEvent(event: BackupEvent) {
     )
 }
 
-private suspend fun saveSettings(settings: BackupSettings, knownHabitIds: Set<String>) {
+private suspend fun saveSettings(
+    settings: BackupSettings,
+    knownHabitIds: Set<String>,
+) {
     AppDatabase.appSettingsDao.save(
         AppSettings(
             id = 0,

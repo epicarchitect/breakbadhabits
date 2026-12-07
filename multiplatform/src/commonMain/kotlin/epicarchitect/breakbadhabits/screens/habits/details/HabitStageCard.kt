@@ -124,7 +124,11 @@ private fun TimerRow(duration: Duration) {
 }
 
 @Composable
-private fun StageRow(stage: HabitStage, progress: HabitProgress, isLast: Boolean) {
+private fun StageRow(
+    stage: HabitStage,
+    progress: HabitProgress,
+    isLast: Boolean,
+) {
     val isDone = progress.isComplete || stage.ordinal < progress.stage.ordinal
     val isCurrent = !progress.isComplete && stage == progress.stage
     val total = stage.days.count()
@@ -167,7 +171,11 @@ private fun StageRow(stage: HabitStage, progress: HabitProgress, isLast: Boolean
     }
 }
 
-private fun stageFraction(progress: HabitProgress, isDone: Boolean, isCurrent: Boolean) = when {
+private fun stageFraction(
+    progress: HabitProgress,
+    isDone: Boolean,
+    isCurrent: Boolean,
+) = when {
     isCurrent -> progress.stageFraction
     isDone -> 1f
     else -> 0f
@@ -207,7 +215,12 @@ private fun StageRowHeader(
 }
 
 @Composable
-private fun StageDaysBadge(progress: HabitProgress, isDone: Boolean, isCurrent: Boolean, total: Int) {
+private fun StageDaysBadge(
+    progress: HabitProgress,
+    isDone: Boolean,
+    isCurrent: Boolean,
+    total: Int,
+) {
     Text(
         modifier = Modifier
             .background(
@@ -236,7 +249,12 @@ private fun StageDaysBadge(progress: HabitProgress, isDone: Boolean, isCurrent: 
 }
 
 @Composable
-private fun stageDaysText(progress: HabitProgress, isDone: Boolean, isCurrent: Boolean, total: Int) = when {
+private fun stageDaysText(
+    progress: HabitProgress,
+    isDone: Boolean,
+    isCurrent: Boolean,
+    total: Int,
+) = when {
     isDone -> pluralStringResource(
         Res.plurals.habit_stage_days_done,
         total,
@@ -283,7 +301,13 @@ private fun StageRail(
 }
 
 @Composable
-private fun BoxScope.StageRailLine(done: Boolean, current: Boolean, isLast: Boolean, fraction: Float, primary: Color) {
+private fun BoxScope.StageRailLine(
+    done: Boolean,
+    current: Boolean,
+    isLast: Boolean,
+    fraction: Float,
+    primary: Color,
+) {
     if (isLast) return
 
     Box(
@@ -313,7 +337,10 @@ private fun BoxScope.StageRailLine(done: Boolean, current: Boolean, isLast: Bool
     }
 }
 
-private fun Modifier.stageRailDotGlow(current: Boolean, primary: Color) = drawBehind {
+private fun Modifier.stageRailDotGlow(
+    current: Boolean,
+    primary: Color,
+) = drawBehind {
     if (current) {
         val inner = size.minDimension / 2f
         val outer = inner + 16.dp.toPx()
@@ -337,7 +364,11 @@ private fun Modifier.stageRailDotGlow(current: Boolean, primary: Color) = drawBe
 }
 
 @Composable
-private fun BoxScope.StageRailDot(done: Boolean, current: Boolean, primary: Color) {
+private fun BoxScope.StageRailDot(
+    done: Boolean,
+    current: Boolean,
+    primary: Color,
+) {
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)

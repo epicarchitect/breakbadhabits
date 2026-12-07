@@ -46,7 +46,10 @@ fun rememberRiskMapCanBeShown(): Boolean {
 }
 
 @Composable
-fun RiskMapOfferCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun RiskMapOfferCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scope = rememberCoroutineScope()
     PremiumOfferCard(
         title = stringResource(Res.string.risk_map_title),

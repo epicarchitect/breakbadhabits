@@ -47,14 +47,20 @@ private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Uni
     NSObject(),
     UIDocumentPickerDelegateProtocol {
 
-    override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
+    override fun documentPicker(
+        controller: UIDocumentPickerViewController,
+        didPickDocumentsAtURLs: List<*>,
+    ) {
         val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL ?: return onResult(
             BackupResult.Failed(BackupFailure.InvalidFile),
         )
         processPickedUrl(url, onResult)
     }
 
-    private fun processPickedUrl(url: NSURL, onResult: (BackupResult) -> Unit) {
+    private fun processPickedUrl(
+        url: NSURL,
+        onResult: (BackupResult) -> Unit,
+    ) {
         val path = url.path
         if (path == null) {
             onResult(BackupResult.Failed(BackupFailure.InvalidFile))

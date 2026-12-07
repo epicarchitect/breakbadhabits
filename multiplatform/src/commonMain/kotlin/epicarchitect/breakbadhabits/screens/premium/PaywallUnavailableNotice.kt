@@ -33,7 +33,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallUnavailableNotice(title: StringResource, message: StringResource) {
+internal fun PaywallUnavailableNotice(
+    title: StringResource,
+    message: StringResource,
+) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
 

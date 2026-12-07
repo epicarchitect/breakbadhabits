@@ -47,7 +47,10 @@ internal enum class DurationPartUnit {
     Minutes,
 }
 
-internal data class DurationPart(val amount: Int, val unit: DurationPartUnit)
+internal data class DurationPart(
+    val amount: Int,
+    val unit: DurationPartUnit,
+)
 
 internal fun durationParts(totalMinutes: Int): List<DurationPart> {
     val safeTotalMinutes = totalMinutes.coerceAtLeast(0)
@@ -142,11 +145,18 @@ fun Duration.formatted(
     }.joinToString(" ")
 }
 
-private fun shouldShowHours(daysVisible: Boolean, hours: Long, accuracy: Accuracy) =
-    hours != 0L && (!daysVisible || accuracy.order > 1)
+private fun shouldShowHours(
+    daysVisible: Boolean,
+    hours: Long,
+    accuracy: Accuracy,
+) = hours != 0L && (!daysVisible || accuracy.order > 1)
 
-private fun shouldShowMinutes(daysVisible: Boolean, hoursVisible: Boolean, minutes: Long, accuracy: Accuracy) =
-    minutes != 0L && ((!daysVisible && !hoursVisible) || accuracy.order > 2)
+private fun shouldShowMinutes(
+    daysVisible: Boolean,
+    hoursVisible: Boolean,
+    minutes: Long,
+    accuracy: Accuracy,
+) = minutes != 0L && ((!daysVisible && !hoursVisible) || accuracy.order > 2)
 
 private fun shouldShowSeconds(
     daysVisible: Boolean,

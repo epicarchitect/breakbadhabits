@@ -12,9 +12,15 @@ object IosAnalytics : AnalyticsOperator {
         isEnabledState.value = enabled
     }
 
-    override fun logEvent(name: String, parameters: Map<String, Any>) = Unit
+    override fun logEvent(
+        name: String,
+        parameters: Map<String, Any>,
+    ) = Unit
 
-    override fun setUserProperty(name: String, value: String?) = Unit
+    override fun setUserProperty(
+        name: String,
+        value: String?,
+    ) = Unit
 
     override fun logError(throwable: Throwable) = Unit
 }

@@ -4,9 +4,15 @@ import kotlin.math.roundToInt
 
 private const val MIN_SAVINGS_MINOR_UNITS = 100L
 
-data class PremiumYearSavings(val amountMinorUnits: Int, val discountPercent: Int?)
+data class PremiumYearSavings(
+    val amountMinorUnits: Int,
+    val discountPercent: Int?,
+)
 
-fun premiumYearSavings(monthly: PremiumProduct?, year: PremiumProduct?): PremiumYearSavings? {
+fun premiumYearSavings(
+    monthly: PremiumProduct?,
+    year: PremiumProduct?,
+): PremiumYearSavings? {
     val monthlyPrice = monthly?.priceMinorUnits
     val yearPrice = year?.priceMinorUnits
     if (monthlyPrice == null || yearPrice == null) return null

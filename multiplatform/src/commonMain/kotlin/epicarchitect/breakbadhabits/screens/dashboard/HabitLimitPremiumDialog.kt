@@ -23,7 +23,10 @@ import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitLimitPremiumDialog(onDismiss: () -> Unit, onOpenPremium: () -> Unit) {
+fun HabitLimitPremiumDialog(
+    onDismiss: () -> Unit,
+    onOpenPremium: () -> Unit,
+) {
     Dialog(onDismiss = onDismiss) {
         Column(
             modifier = Modifier.padding(20.dp),

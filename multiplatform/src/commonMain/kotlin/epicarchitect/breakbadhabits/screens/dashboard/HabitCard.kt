@@ -91,7 +91,11 @@ fun HabitCard(
 }
 
 @Composable
-private fun HabitCardContent(habitWithLastEvent: HabitWithLastEvent, duration: Duration?, progress: HabitProgress?) {
+private fun HabitCardContent(
+    habitWithLastEvent: HabitWithLastEvent,
+    duration: Duration?,
+    progress: HabitProgress?,
+) {
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
     val textMeasurer = rememberTextMeasurer()

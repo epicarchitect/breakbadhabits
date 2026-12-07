@@ -175,7 +175,11 @@ internal fun HabitEditingScreenContent(
 }
 
 @Composable
-private fun HabitEditingTopBar(isNew: Boolean, onBack: () -> Unit, onDelete: () -> Unit) {
+private fun HabitEditingTopBar(
+    isNew: Boolean,
+    onBack: () -> Unit,
+    onDelete: () -> Unit,
+) {
     AppTopBar(
         title = stringResource(
             if (isNew) {
@@ -241,7 +245,11 @@ private fun ColumnScope.HabitEditingBody(
 }
 
 @Composable
-private fun HabitEditingBottomBar(state: HabitEditingScreenState, isNew: Boolean, saveAction: AsyncAction) {
+private fun HabitEditingBottomBar(
+    state: HabitEditingScreenState,
+    isNew: Boolean,
+    saveAction: AsyncAction,
+) {
     AdaptiveContent(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -286,7 +294,10 @@ private fun habitTemplates(): List<HabitTemplate> = listOf(
 )
 
 @Composable
-private fun rememberHabitEditingSaveAction(state: HabitEditingScreenState, onSave: () -> Unit): AsyncAction {
+private fun rememberHabitEditingSaveAction(
+    state: HabitEditingScreenState,
+    onSave: () -> Unit,
+): AsyncAction {
     return rememberAsyncAction {
         state.habitNameError = checkHabitNewName(
             newName = state.habitName,
@@ -339,7 +350,11 @@ private fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant?
 }
 
 @Composable
-internal fun HabitIconPickerDialog(selectedIconId: Int, onDismiss: () -> Unit, onSelect: (HabitIcon) -> Unit) {
+internal fun HabitIconPickerDialog(
+    selectedIconId: Int,
+    onDismiss: () -> Unit,
+    onSelect: (HabitIcon) -> Unit,
+) {
     var pendingIconId by remember { mutableIntStateOf(selectedIconId) }
     Dialog(onDismiss = onDismiss) {
         Column(

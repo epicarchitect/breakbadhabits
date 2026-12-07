@@ -34,7 +34,10 @@ class HabitEventRecordEditingScreenState(
 }
 
 @Composable
-fun rememberHabitEventRecordEditingState(eventRecordId: Uuid?, habitId: Uuid): HabitEventRecordEditingScreenState? {
+fun rememberHabitEventRecordEditingState(
+    eventRecordId: Uuid?,
+    habitId: Uuid,
+): HabitEventRecordEditingScreenState? {
     val habitState = remember {
         AppDatabase.habitsDao.habitById(habitId)
     }.collectAsState(null)

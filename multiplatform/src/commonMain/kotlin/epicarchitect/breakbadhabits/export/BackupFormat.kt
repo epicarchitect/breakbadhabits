@@ -31,7 +31,11 @@ internal data class BackupData(
 )
 
 @Serializable
-internal data class BackupHabit(val id: String, val name: String, val iconId: Int)
+internal data class BackupHabit(
+    val id: String,
+    val name: String,
+    val iconId: Int,
+)
 
 @Serializable
 internal data class BackupEvent(
@@ -47,7 +51,10 @@ internal data class BackupEvent(
 internal data class BackupSettings(val habitOrder: List<String> = emptyList())
 
 internal sealed interface BackupResult {
-    data class Ready(val backup: BackupFile, val fileName: String) : BackupResult
+    data class Ready(
+        val backup: BackupFile,
+        val fileName: String,
+    ) : BackupResult
 
     data object Restored : BackupResult
 
@@ -60,7 +67,10 @@ internal enum class BackupFailure {
     Error,
 }
 
-internal fun backupExportDateText(exportedAt: Long, timeZoneId: String): String? {
+internal fun backupExportDateText(
+    exportedAt: Long,
+    timeZoneId: String,
+): String? {
     if (exportedAt <= 0) return null
 
     val timeZone = timeZoneId

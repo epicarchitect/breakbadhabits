@@ -317,9 +317,16 @@ class HabitRiskMapDataTest {
         assertNull(buildHabitRiskMapData(records, timeZone, now))
     }
 
-    private fun record(dateTime: LocalDateTime, count: Int = 1) = recordAt(dateTime, timeZone, count)
+    private fun record(
+        dateTime: LocalDateTime,
+        count: Int = 1,
+    ) = recordAt(dateTime, timeZone, count)
 
-    private fun recordAt(dateTime: LocalDateTime, zone: TimeZone, count: Int = 1): HabitEventRecord {
+    private fun recordAt(
+        dateTime: LocalDateTime,
+        zone: TimeZone,
+        count: Int = 1,
+    ): HabitEventRecord {
         val instant = dateTime.toInstant(zone)
         return HabitEventRecord(
             id = Uuid.random(),

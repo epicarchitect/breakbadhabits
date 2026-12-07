@@ -72,7 +72,10 @@ fun AppTopBar(
 }
 
 @Composable
-fun AppBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AppBackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     IconButton(modifier = modifier, onClick = onClick) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,

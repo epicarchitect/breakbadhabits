@@ -29,11 +29,14 @@ import kotlin.time.Duration.Companion.days
 
 private const val FREE_HABIT_LIMIT = 3L
 
-fun isHabitLimitReached(habitsCount: Long, premiumState: PremiumState, purchasesAvailable: Boolean): Boolean =
-    premiumState != PremiumState.Loading &&
-        purchasesAvailable &&
-        premiumState !is PremiumState.Active &&
-        habitsCount >= FREE_HABIT_LIMIT
+fun isHabitLimitReached(
+    habitsCount: Long,
+    premiumState: PremiumState,
+    purchasesAvailable: Boolean,
+): Boolean = premiumState != PremiumState.Loading &&
+    purchasesAvailable &&
+    premiumState !is PremiumState.Active &&
+    habitsCount >= FREE_HABIT_LIMIT
 
 const val PREMIUM_OFFER_HABIT_LIMIT_KEY = "habit_limit"
 
@@ -62,7 +65,10 @@ fun rememberHabitLimitOfferCanBeShown(): Boolean {
 }
 
 @Composable
-fun HabitLimitOfferCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HabitLimitOfferCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scope = rememberCoroutineScope()
     PremiumOfferCard(
         title = stringResource(Res.string.dashboard_habit_limit_title),

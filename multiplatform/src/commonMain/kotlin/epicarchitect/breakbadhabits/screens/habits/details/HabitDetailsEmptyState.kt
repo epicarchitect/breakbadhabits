@@ -36,7 +36,10 @@ import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HabitDetailsEmptyState(onRecordSlip: () -> Unit, modifier: Modifier = Modifier) {
+fun HabitDetailsEmptyState(
+    onRecordSlip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
     ) {

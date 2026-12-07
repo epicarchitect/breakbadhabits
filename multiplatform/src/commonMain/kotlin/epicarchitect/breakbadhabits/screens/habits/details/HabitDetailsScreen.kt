@@ -48,7 +48,10 @@ import epicarchitect.breakbadhabits.uikit.AppTopBar
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitDetailsScreen(habitId: Uuid, modifier: Modifier = Modifier) {
+fun HabitDetailsScreen(
+    habitId: Uuid,
+    modifier: Modifier = Modifier,
+) {
     val state = rememberHabitDetailsScreenState(habitId) ?: return
     val navBackStack = LocalNavBackStack.current
     var showCreation by rememberSaveable { mutableStateOf(false) }
@@ -267,7 +270,12 @@ private fun ColumnScope.HabitDetailsHistogramSection(
 }
 
 @Composable
-private fun HabitDetailsTopBar(title: String, titleIcon: ImageVector, onBack: () -> Unit, onEdit: () -> Unit) {
+private fun HabitDetailsTopBar(
+    title: String,
+    titleIcon: ImageVector,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+) {
     AppTopBar(
         title = title,
         titleIcon = titleIcon,

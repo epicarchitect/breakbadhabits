@@ -43,7 +43,11 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-internal fun HabitWidgetCreationContent(systemWidgetId: Int, onDone: () -> Unit, onCancel: () -> Unit) {
+internal fun HabitWidgetCreationContent(
+    systemWidgetId: Int,
+    onDone: () -> Unit,
+    onCancel: () -> Unit,
+) {
     val habitsWithLastEvent by remember {
         AppDatabase.habitsDao.habitsWithLastEvent()
     }.collectAsState(null)
@@ -165,7 +169,11 @@ private fun LazyListScope.habitWidgetCreationItems(
 }
 
 @Composable
-private fun HabitWidgetCreationCta(isEditing: Boolean, saveAction: AsyncAction, enabled: Boolean) {
+private fun HabitWidgetCreationCta(
+    isEditing: Boolean,
+    saveAction: AsyncAction,
+    enabled: Boolean,
+) {
     WidgetCreationItem(
         modifier = Modifier.padding(
             start = 16.dp,

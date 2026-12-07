@@ -24,7 +24,10 @@ internal class PreviewPremiumStore(
     override suspend fun restorePurchases(): RestoreOutcome = RestoreOutcome.Success
 }
 
-internal fun previewYearProduct(promotion: PremiumPromotion?, introOffer: PremiumIntroOffer?) = PremiumProduct(
+internal fun previewYearProduct(
+    promotion: PremiumPromotion?,
+    introOffer: PremiumIntroOffer?,
+) = PremiumProduct(
     id = PremiumProductId.Year,
     priceLabel = "2 990 ₽",
     monthlyPriceLabel = "249 ₽",
@@ -35,17 +38,20 @@ internal fun previewYearProduct(promotion: PremiumPromotion?, introOffer: Premiu
     introOffer = introOffer,
 )
 
-internal fun previewMonthProduct(trialDays: Int?, promotion: PremiumPromotion?, introOffer: PremiumIntroOffer?) =
-    PremiumProduct(
-        id = PremiumProductId.Month,
-        priceLabel = "490 ₽",
-        monthlyPriceLabel = null,
-        savingsAmountLabel = null,
-        trialDays = trialDays,
-        priceMinorUnits = 49_000,
-        promotion = promotion,
-        introOffer = introOffer,
-    )
+internal fun previewMonthProduct(
+    trialDays: Int?,
+    promotion: PremiumPromotion?,
+    introOffer: PremiumIntroOffer?,
+) = PremiumProduct(
+    id = PremiumProductId.Month,
+    priceLabel = "490 ₽",
+    monthlyPriceLabel = null,
+    savingsAmountLabel = null,
+    trialDays = trialDays,
+    priceMinorUnits = 49_000,
+    promotion = promotion,
+    introOffer = introOffer,
+)
 
 internal fun previewLifetimeProduct(promotion: PremiumPromotion?) = PremiumProduct(
     id = PremiumProductId.Lifetime,
@@ -58,7 +64,10 @@ internal fun previewLifetimeProduct(promotion: PremiumPromotion?) = PremiumProdu
     introOffer = null,
 )
 
-internal fun previewPromotion(basePriceLabel: String, percent: Int) = PremiumPromotion(
+internal fun previewPromotion(
+    basePriceLabel: String,
+    percent: Int,
+) = PremiumPromotion(
     basePriceLabel = basePriceLabel,
     percent = percent,
     endDate = null,

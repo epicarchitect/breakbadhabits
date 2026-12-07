@@ -38,7 +38,10 @@ internal class DashboardHabitOrderState(
         orderBeforeDrag = habits
     }
 
-    fun move(fromKey: Any?, toKey: Any?) {
+    fun move(
+        fromKey: Any?,
+        toKey: Any?,
+    ) {
         val fromIndex = habits.indexOfFirst { it.habit.id.toString() == fromKey }
         val toIndex = habits.indexOfFirst { it.habit.id.toString() == toKey }
         if (fromIndex >= 0 && toIndex >= 0) {

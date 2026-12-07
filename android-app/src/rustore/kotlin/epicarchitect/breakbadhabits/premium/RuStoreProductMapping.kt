@@ -43,7 +43,10 @@ internal fun Product.toPremiumProduct(): PremiumProduct? {
     )
 }
 
-internal fun savingsAmountLabel(savings: PremiumYearSavings?, rawProducts: List<Product>): String? {
+internal fun savingsAmountLabel(
+    savings: PremiumYearSavings?,
+    rawProducts: List<Product>,
+): String? {
     val amount = savings?.amountMinorUnits
     val currencyCode = rawProducts
         .firstOrNull { it.productId.value == PremiumProductId.Year.id }
@@ -78,11 +81,18 @@ private fun Product.introOffer(currencyCode: String): PremiumIntroOffer? {
     }
 }
 
-private fun displayPriceLabel(priceMinorUnits: Int?, currencyCode: String, fallback: String): String = priceMinorUnits
+private fun displayPriceLabel(
+    priceMinorUnits: Int?,
+    currencyCode: String,
+    fallback: String,
+): String = priceMinorUnits
     ?.let { formatWholePrice(minorUnits = it, currencyCode = currencyCode) }
     ?: fallback
 
-private fun formatWholePrice(minorUnits: Int, currencyCode: String): String {
+private fun formatWholePrice(
+    minorUnits: Int,
+    currencyCode: String,
+): String {
     val wholeUnits = (minorUnits / 100.0).roundToInt()
     val symbol = when (currencyCode.trim().uppercase()) {
         "RUB" -> "₽"
@@ -102,7 +112,10 @@ private const val DAYS_PER_WEEK = 7
 
 private fun String.groupedDigits() = reversed().chunked(DIGITS_PER_GROUP).joinToString("\u00A0").reversed()
 
-private fun PromotionInfo.toPremiumPromotion(currentPriceMinorUnits: Int?, currencyCode: String): PremiumPromotion? {
+private fun PromotionInfo.toPremiumPromotion(
+    currentPriceMinorUnits: Int?,
+    currencyCode: String,
+): PremiumPromotion? {
     val currentPrice = currentPriceMinorUnits
     val basePrice = basePrice.value
 

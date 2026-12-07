@@ -83,7 +83,10 @@ fun HabitWidgetCreationScreen(
 }
 
 @Composable
-internal fun WidgetCreationItem(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun WidgetCreationItem(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     AdaptiveContent {
         Box(
             modifier = modifier.fillMaxWidth(),
@@ -104,7 +107,11 @@ internal fun WidgetCreationLoading(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun HabitSelectionRow(habitWithLastEvent: HabitWithLastEvent, selected: Boolean, onToggle: () -> Unit) {
+internal fun HabitSelectionRow(
+    habitWithLastEvent: HabitWithLastEvent,
+    selected: Boolean,
+    onToggle: () -> Unit,
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

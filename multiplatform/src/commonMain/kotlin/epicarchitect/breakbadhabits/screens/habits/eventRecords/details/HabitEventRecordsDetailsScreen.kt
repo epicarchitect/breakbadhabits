@@ -59,7 +59,10 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitEventRecordsDetailsScreen(habitId: Uuid, modifier: Modifier = Modifier) {
+fun HabitEventRecordsDetailsScreen(
+    habitId: Uuid,
+    modifier: Modifier = Modifier,
+) {
     val state = rememberHabitEventRecordsDetailsScreenState(habitId) ?: return
     val navBackStack = LocalNavBackStack.current
     var showCreation by rememberSaveable { mutableStateOf(false) }
@@ -111,7 +114,11 @@ fun HabitEventRecordsDetailsScreen(habitId: Uuid, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun HabitEventRecordsTopBar(title: String, onBack: () -> Unit, onAdd: () -> Unit) {
+private fun HabitEventRecordsTopBar(
+    title: String,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+) {
     AppTopBar(
         title = title,
         navigationIcon = {
@@ -130,7 +137,10 @@ private fun HabitEventRecordsTopBar(title: String, onBack: () -> Unit, onAdd: ()
 }
 
 @Composable
-private fun HabitEventRecordsCalendarCard(state: HabitEventRecordsDetailsScreenState, rangeColor: Color) {
+private fun HabitEventRecordsCalendarCard(
+    state: HabitEventRecordsDetailsScreenState,
+    rangeColor: Color,
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -198,7 +208,10 @@ private fun HabitEventRecordsMonthNavigation(state: HabitEventRecordsDetailsScre
 }
 
 @Composable
-private fun HabitEventRecordsCalendarDay(date: LocalDate, state: HabitEventRecordsDetailsScreenState) {
+private fun HabitEventRecordsCalendarDay(
+    date: LocalDate,
+    state: HabitEventRecordsDetailsScreenState,
+) {
     val basisState = LocalBasisEpicCalendarState.current!!
     val isSelected = state.calendarRanges.any { date in it }
     Text(

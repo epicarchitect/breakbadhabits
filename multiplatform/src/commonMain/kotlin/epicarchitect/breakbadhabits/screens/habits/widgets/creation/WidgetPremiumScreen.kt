@@ -53,7 +53,11 @@ private val PreviewSmokingDuration = 34.days + 4.hours
 private val PreviewSweetsDuration = 18.days + 7.hours
 
 @Composable
-fun WidgetPremiumScreen(onBack: () -> Unit, onOpenPremium: () -> Unit, modifier: Modifier = Modifier) {
+fun WidgetPremiumScreen(
+    onBack: () -> Unit,
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -199,7 +203,11 @@ private fun WidgetFactsHeader() {
 }
 
 @Composable
-private fun WidgetFact(number: String, title: String, subtitle: String) {
+private fun WidgetFact(
+    number: String,
+    title: String,
+    subtitle: String,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

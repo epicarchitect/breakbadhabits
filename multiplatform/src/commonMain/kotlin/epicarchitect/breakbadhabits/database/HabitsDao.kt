@@ -33,12 +33,20 @@ interface HabitsDao {
         "INSERT INTO habits (id, name, iconId) " +
             "VALUES (:id, :name, :iconId)",
     )
-    suspend fun insert(id: Uuid, name: String, iconId: Int)
+    suspend fun insert(
+        id: Uuid,
+        name: String,
+        iconId: Int,
+    )
 
     @Query(
         "UPDATE habits SET name = :name, iconId = :iconId WHERE id = :id",
     )
-    suspend fun update(id: Uuid, name: String, iconId: Int)
+    suspend fun update(
+        id: Uuid,
+        name: String,
+        iconId: Int,
+    )
 
     @Query("DELETE FROM habits WHERE id = :id")
     suspend fun deleteById(id: Uuid)

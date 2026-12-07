@@ -8,15 +8,30 @@ internal class PurchaseCancellationTracker : PurchaseEventListener {
     @Volatile
     var cancelled = false
 
-    override fun onPurchaseCancelled(purchaseId: PurchaseId?, invoiceId: InvoiceId?) {
+    override fun onPurchaseCancelled(
+        purchaseId: PurchaseId?,
+        invoiceId: InvoiceId?,
+    ) {
         cancelled = true
     }
 
-    override fun onPurchaseCreated(purchaseId: PurchaseId, invoiceId: InvoiceId) = Unit
+    override fun onPurchaseCreated(
+        purchaseId: PurchaseId,
+        invoiceId: InvoiceId,
+    ) = Unit
 
-    override fun onPaymentStarted(purchaseId: PurchaseId, invoiceId: InvoiceId) = Unit
+    override fun onPaymentStarted(
+        purchaseId: PurchaseId,
+        invoiceId: InvoiceId,
+    ) = Unit
 
-    override fun onPaymentCompleted(purchaseId: PurchaseId, invoiceId: InvoiceId) = Unit
+    override fun onPaymentCompleted(
+        purchaseId: PurchaseId,
+        invoiceId: InvoiceId,
+    ) = Unit
 
-    override fun onPaymentFailed(purchaseId: PurchaseId?, invoiceId: InvoiceId?) = Unit
+    override fun onPaymentFailed(
+        purchaseId: PurchaseId?,
+        invoiceId: InvoiceId?,
+    ) = Unit
 }

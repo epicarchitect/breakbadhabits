@@ -67,7 +67,10 @@ private val HistogramBarMaxHeight = 140.dp
 private val HistogramChartHeight = 170.dp
 
 @Composable
-fun HabitDetailsHistogramCard(state: HabitDetailsScreenState, modifier: Modifier = Modifier) {
+fun HabitDetailsHistogramCard(
+    state: HabitDetailsScreenState,
+    modifier: Modifier = Modifier,
+) {
     val values = state.abstinenceHistogramValues
 
     Card(
@@ -211,7 +214,13 @@ private fun HistogramChart(
 }
 
 @Composable
-private fun HistogramBar(value: Float, maxValue: Float, isCurrent: Boolean, isRecord: Boolean, showLabel: Boolean) {
+private fun HistogramBar(
+    value: Float,
+    maxValue: Float,
+    isCurrent: Boolean,
+    isRecord: Boolean,
+    showLabel: Boolean,
+) {
     val colorScheme = MaterialTheme.colorScheme
     val ratio = (value / maxValue).coerceIn(0f, 1f)
     val barHeight = maxOf(2.dp, HistogramBarMaxHeight * ratio)
@@ -253,7 +262,11 @@ private fun HistogramBar(value: Float, maxValue: Float, isCurrent: Boolean, isRe
     }
 }
 
-private fun histogramBarBrush(colors: ColorScheme, isCurrent: Boolean, isRecord: Boolean) = when {
+private fun histogramBarBrush(
+    colors: ColorScheme,
+    isCurrent: Boolean,
+    isRecord: Boolean,
+) = when {
     isCurrent -> Brush.verticalGradient(
         listOf(colors.primary.copy(alpha = 0.85f), colors.primary),
     )
@@ -273,7 +286,10 @@ private fun histogramBarBrush(colors: ColorScheme, isCurrent: Boolean, isRecord:
     )
 }
 
-private fun histogramBarBorder(isRecord: Boolean, colors: ColorScheme) = if (isRecord) {
+private fun histogramBarBorder(
+    isRecord: Boolean,
+    colors: ColorScheme,
+) = if (isRecord) {
     Modifier.border(
         width = 1.dp,
         color = colors.primary.copy(alpha = 0.25f),

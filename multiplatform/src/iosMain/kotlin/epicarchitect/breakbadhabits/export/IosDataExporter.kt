@@ -18,7 +18,10 @@ import platform.UIKit.popoverPresentationController
 class IosDataExporter : DataExporter {
 
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-    override suspend fun exportBackup(fileName: String, content: ByteArray) {
+    override suspend fun exportBackup(
+        fileName: String,
+        content: ByteArray,
+    ) {
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + fileName)
         val data = content.usePinned { pinned ->
             NSData.create(

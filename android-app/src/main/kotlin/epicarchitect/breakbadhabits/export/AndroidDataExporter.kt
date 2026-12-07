@@ -9,7 +9,10 @@ import java.io.File
 
 class AndroidDataExporter(private val context: Context) : DataExporter {
 
-    override suspend fun exportBackup(fileName: String, content: ByteArray) {
+    override suspend fun exportBackup(
+        fileName: String,
+        content: ByteArray,
+    ) {
         val file = withContext(Dispatchers.IO) {
             File(exportDirectory(), fileName).apply {
                 writeBytes(content)
