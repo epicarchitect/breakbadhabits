@@ -27,6 +27,9 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val manager = AppUpdateManagerFactory.create(application)
     private val storeUpdateAvailable = MutableStateFlow(false)
+
+    // Product decision: when RuStore is installed, updates are routed through RuStore
+    // even in the Google Play build, so Play in-app updates are intentionally ignored.
     override val updateAvailable = combine(
         RemoteConfigStore.state,
         storeUpdateAvailable,
@@ -70,6 +73,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     }
 
     override fun handle() {
+        // RuStore takes precedence; Play update checks are skipped by the product decision above.
         if (application.isRuStoreInstalled()) {
             storeUpdateAvailable.value = false
             return

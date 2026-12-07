@@ -4,7 +4,7 @@ import KMPLib
 struct AppView: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIViewController {
-        let controller = IosAppKt.createAppViewController()
+        let controller = IosAppInitializerKt.createAppViewController()
         controller.view.backgroundColor = .clear
         return controller
     }
