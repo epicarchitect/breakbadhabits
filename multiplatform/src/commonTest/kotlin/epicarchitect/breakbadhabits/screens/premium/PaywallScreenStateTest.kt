@@ -29,6 +29,7 @@ class PaywallScreenStateTest {
                 gate.await()
                 PurchaseOutcome.Success
             },
+            onRestore = { RestoreOutcome.Success },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
@@ -51,6 +52,7 @@ class PaywallScreenStateTest {
     fun unexpectedPurchaseExceptionBecomesVisibleFailure() {
         val monetization = FakePremiumStore(
             onPurchase = { throw IllegalStateException("broken store") },
+            onRestore = { RestoreOutcome.Success },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
@@ -83,6 +85,7 @@ class PaywallScreenStateTest {
                     ),
                 )
             },
+            onRestore = { RestoreOutcome.Success },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
@@ -105,6 +108,7 @@ class PaywallScreenStateTest {
                 gate.await()
                 PurchaseOutcome.Success
             },
+            onRestore = { RestoreOutcome.Success },
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val state = PaywallScreenState(
@@ -125,6 +129,7 @@ class PaywallScreenStateTest {
     fun purchaseIsIgnoredWhileRestoreIsRunning() {
         val gate = CompletableDeferred<Unit>()
         val monetization = FakePremiumStore(
+            onPurchase = { PurchaseOutcome.Success },
             onRestore = {
                 gate.await()
                 RestoreOutcome.Success
@@ -147,8 +152,8 @@ class PaywallScreenStateTest {
     }
 
     private class FakePremiumStore(
-        private val onPurchase: suspend () -> PurchaseOutcome = { PurchaseOutcome.Success },
-        private val onRestore: suspend () -> RestoreOutcome = { RestoreOutcome.Success },
+        private val onPurchase: suspend () -> PurchaseOutcome,
+        private val onRestore: suspend () -> RestoreOutcome,
     ) : PremiumStore {
         var purchaseCalls = 0
 

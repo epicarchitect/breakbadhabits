@@ -62,7 +62,7 @@ class RuStorePremiumStore : PremiumStore {
         val rawProducts = RuStorePayClient.instance
             .getProductInteractor()
             .getProducts(PremiumProductId.entries.map { ProductId(it.id) })
-            .awaitResult()
+            .awaitResult(timeout = 30.seconds)
         val products = rawProducts.mapNotNull { it.toPremiumProduct() }
         val savings = savingsAmountLabel(
             savings = premiumYearSavings(
@@ -151,7 +151,7 @@ class RuStorePremiumStore : PremiumStore {
         val purchases = RuStorePayClient.instance
             .getPurchaseInteractor()
             .getPurchases()
-            .awaitResult()
+            .awaitResult(timeout = 30.seconds)
 
         acknowledgePurchases(purchases)
         val now = Clock.System.now()
@@ -183,7 +183,7 @@ class RuStorePremiumStore : PremiumStore {
                             state = AcknowledgementState.ACKNOWLEDGED,
                             developerPayload = null,
                         )
-                        .awaitResult()
+                        .awaitResult(timeout = 30.seconds)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (_: Throwable) {
@@ -272,7 +272,7 @@ private fun String.purchaseFailureReason() = when {
 private inline fun <reified T : Throwable> Throwable.findCause(): T? =
     generateSequence(this) { it.cause }.filterIsInstance<T>().firstOrNull()
 
-private suspend fun <T : Any> Task<T>.awaitResult(timeout: Duration = 30.seconds): T = withTimeoutOrNull(timeout) {
+private suspend fun <T : Any> Task<T>.awaitResult(timeout: Duration): T = withTimeoutOrNull(timeout) {
     toSuspendResult().getOrThrow()
 } ?: error("RuStore operation timed out")
 

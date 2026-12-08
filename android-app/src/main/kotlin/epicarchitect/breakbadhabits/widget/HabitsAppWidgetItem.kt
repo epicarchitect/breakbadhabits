@@ -47,7 +47,7 @@ internal suspend fun updateHabitsAppWidgets(
     widgets: List<HabitWidget>,
     habitsWithLastEvent: List<HabitWithLastEvent>,
     isPremium: Boolean,
-    widgetSystemIds: IntArray? = null,
+    widgetSystemIds: IntArray?,
 ) {
     val systemIds = widgetSystemIds ?: manager.getAppWidgetIds(
         ComponentName(context, HabitsAppWidgetProvider::class.java),
@@ -151,7 +151,10 @@ internal suspend fun createHabitsWidget(
             ),
         )
     }
-    setOnClickPendingIntent(R.id.widget_root, mainActivityPendingIntent(context))
+    setOnClickPendingIntent(
+        R.id.widget_root,
+        mainActivityPendingIntent(context = context, requestCode = 0, mutable = false),
+    )
 }
 
 internal fun createNotConfiguredWidget(

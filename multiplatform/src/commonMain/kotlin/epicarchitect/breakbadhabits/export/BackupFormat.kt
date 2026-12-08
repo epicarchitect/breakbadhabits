@@ -75,12 +75,20 @@ internal fun backupExportDateText(
 
     val timeZone = timeZoneId
         .takeIf { it.isNotBlank() }
-        ?.let { runCatching { TimeZone.of(it) }.getOrNull() }
+        ?.let {
+            try {
+                TimeZone.of(it)
+            } catch (_: Exception) {
+                null
+            }
+        }
         ?: AppTimeZone
 
-    return runCatching {
+    return try {
         Instant.fromEpochSeconds(exportedAt)
             .toLocalDateTime(timeZone)
             .formatted()
-    }.getOrNull()
+    } catch (_: Exception) {
+        null
+    }
 }

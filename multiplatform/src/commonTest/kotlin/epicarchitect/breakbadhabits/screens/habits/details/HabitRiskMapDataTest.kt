@@ -118,8 +118,14 @@ class HabitRiskMapDataTest {
     @Test
     fun ignoresEventsOlderThanNinetyDays() {
         val oldRecords = listOf(
-            record(dateTime = LocalDateTime(year = 2026, month = 9, day = 15, hour = 8, minute = 0), count = 5),
-            record(dateTime = LocalDateTime(year = 2026, month = 9, day = 22, hour = 8, minute = 0), count = 5),
+            recordWithCount(
+                dateTime = LocalDateTime(year = 2026, month = 9, day = 15, hour = 8, minute = 0),
+                count = 5,
+            ),
+            recordWithCount(
+                dateTime = LocalDateTime(year = 2026, month = 9, day = 22, hour = 8, minute = 0),
+                count = 5,
+            ),
         )
         val recentRecords = listOf(
             record(LocalDateTime(year = 2026, month = 12, day = 11, hour = 20, minute = 0)),
@@ -167,7 +173,7 @@ class HabitRiskMapDataTest {
     fun includesEventsExactlyAtNinetyDayBoundary() {
         val boundaryDateTime = (now - 90.days).toLocalDateTime(timeZone)
         val records = listOf(
-            record(dateTime = boundaryDateTime, count = 2),
+            recordWithCount(dateTime = boundaryDateTime, count = 2),
             record(LocalDateTime(year = 2026, month = 11, day = 10, hour = 10, minute = 0)),
             record(LocalDateTime(year = 2026, month = 11, day = 11, hour = 10, minute = 0)),
             record(LocalDateTime(year = 2026, month = 11, day = 12, hour = 10, minute = 0)),
@@ -183,7 +189,7 @@ class HabitRiskMapDataTest {
     fun excludesEventsJustBeforeNinetyDayBoundary() {
         val oldDateTime = (now - 90.days - 1.seconds).toLocalDateTime(timeZone)
         val records = listOf(
-            record(dateTime = oldDateTime, count = 100),
+            recordWithCount(dateTime = oldDateTime, count = 100),
             record(LocalDateTime(year = 2026, month = 12, day = 11, hour = 20, minute = 0)),
             record(LocalDateTime(year = 2026, month = 12, day = 11, hour = 20, minute = 30)),
             record(LocalDateTime(year = 2026, month = 12, day = 18, hour = 20, minute = 0)),
@@ -371,15 +377,22 @@ class HabitRiskMapDataTest {
         assertNull(buildHabitRiskMapData(records = records, timeZone = timeZone, currentTime = now))
     }
 
-    private fun record(
+    private fun record(dateTime: LocalDateTime) = recordAt(dateTime = dateTime, zone = timeZone)
+
+    private fun recordWithCount(
         dateTime: LocalDateTime,
-        count: Int = 1,
+        count: Int,
     ) = recordAt(dateTime = dateTime, zone = timeZone, count = count)
 
     private fun recordAt(
         dateTime: LocalDateTime,
         zone: TimeZone,
-        count: Int = 1,
+    ) = recordAt(dateTime = dateTime, zone = zone, count = 1)
+
+    private fun recordAt(
+        dateTime: LocalDateTime,
+        zone: TimeZone,
+        count: Int,
     ): HabitEventRecord {
         val instant = dateTime.toInstant(zone)
         return HabitEventRecord(

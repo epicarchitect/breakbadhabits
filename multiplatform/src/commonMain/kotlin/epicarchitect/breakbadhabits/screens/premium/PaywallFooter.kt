@@ -47,7 +47,6 @@ internal fun PaywallCta(
             .padding(top = 16.dp),
     ) {
         if (state.purchasesAvailable) {
-            val product = selectedProduct
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -62,7 +61,7 @@ internal fun PaywallCta(
                 ) { productsState ->
                     if (productsState is PaywallProductsState.Loading) {
                         PaywallCtaSkeleton()
-                    } else if (showCta && product != null) {
+                    } else if (showCta && selectedProduct != null) {
                         PaywallContinueButton(
                             label = stringResource(Res.string.paywall_continue),
                             enabled = actionInProgress.not(),

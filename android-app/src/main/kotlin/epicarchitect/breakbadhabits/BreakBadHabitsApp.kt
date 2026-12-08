@@ -73,6 +73,7 @@ class BreakBadHabitsApp : Application() {
                     widgets = state.widgets,
                     habitsWithLastEvent = state.habits,
                     isPremium = state.isPremium,
+                    widgetSystemIds = null,
                 )
             }
         }

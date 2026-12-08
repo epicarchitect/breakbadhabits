@@ -56,7 +56,7 @@ internal suspend fun exportBackup() {
     }
 
     val content = withContext(Dispatchers.Default) {
-        encodeBackup(backup).encodeToByteArray()
+        BackupJson.encodeToString(backup).encodeToByteArray()
     }
     if (content.size > MaxBackupBytes) {
         throw BackupTooLargeException()

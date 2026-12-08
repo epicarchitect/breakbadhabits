@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,7 +28,7 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
         if (uri == null) return@rememberLauncherForActivityResult
 
         coroutineScope.launch {
-            val result = runCatching {
+            val result = try {
                 withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver
                         .openInputStream(uri)
@@ -39,7 +40,9 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
                         fileName = displayName(context = context, uri = uri),
                     )
                 }
-            }.getOrElse {
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
                 BackupResult.Failed(BackupFailure.Error)
             }
             resultCallback.value(result)
@@ -57,7 +60,7 @@ private fun displayName(
     context: Context,
     uri: Uri,
 ): String {
-    val name = runCatching {
+    val name = try {
         context.contentResolver.query(
             uri,
             arrayOf(OpenableColumns.DISPLAY_NAME),
@@ -67,7 +70,9 @@ private fun displayName(
         )?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
         }
-    }.getOrNull()
+    } catch (_: Exception) {
+        null
+    }
 
     return name
         ?: uri.lastPathSegment?.substringAfterLast('/')

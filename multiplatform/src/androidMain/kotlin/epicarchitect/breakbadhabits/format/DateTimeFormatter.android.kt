@@ -14,9 +14,9 @@ import java.util.Locale
 
 actual fun LocalDate.formatted(): String {
     val locale = currentLocale()
-    val pattern = runCatching {
+    val pattern = try {
         DateFormat.getBestDateTimePattern(locale, "yMMMMd")
-    }.getOrElse {
+    } catch (_: Exception) {
         DateTimeFormatterBuilder.getLocalizedDateTimePattern(
             FormatStyle.LONG,
             null,
@@ -30,9 +30,9 @@ actual fun LocalDate.formatted(): String {
 actual fun LocalTime.formatted(): String {
     val locale = currentLocale()
     val use24Hour = is24HourFormat()
-    val pattern = runCatching {
+    val pattern = try {
         DateFormat.getBestDateTimePattern(locale, if (use24Hour) "Hm" else "hm")
-    }.getOrElse {
+    } catch (_: Exception) {
         if (use24Hour) "HH:mm" else "h:mm a"
     }
     return DateTimeFormatter.ofPattern(pattern, locale).format(toJavaLocalTime())

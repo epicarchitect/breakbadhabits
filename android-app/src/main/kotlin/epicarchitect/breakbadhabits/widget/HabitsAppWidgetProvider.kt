@@ -106,8 +106,8 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
 
 internal fun mainActivityPendingIntent(
     context: Context,
-    requestCode: Int = 0,
-    mutable: Boolean = false,
+    requestCode: Int,
+    mutable: Boolean,
 ): PendingIntent = PendingIntent.getActivity(
     context,
     requestCode,

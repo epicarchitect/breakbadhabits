@@ -4,5 +4,11 @@ import epicarchitect.breakbadhabits.screens.root.RootRoute
 import kotlin.uuid.Uuid
 
 fun parseHabitDetailsDeepLink(rawHabitId: String?) = rawHabitId
-    ?.let { raw -> runCatching { Uuid.parse(raw) }.getOrNull() }
+    ?.let { raw ->
+        try {
+            Uuid.parse(raw)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
     ?.let(RootRoute::HabitDetails)

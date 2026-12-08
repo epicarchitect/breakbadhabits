@@ -13,6 +13,14 @@ class ProjectRuleSetProvider : RuleSetProvider {
             listOf(
                 ::NoComposableModifier,
                 ::NoSelfVisibilityInComposable,
+                ::NoResultAsErrorContract,
+                ::NoDefaultArguments,
+                ::NoCleanArchitecture,
+                ::NoCallProxy,
+                ::NoSingleUseAlias,
+                ::NoContentDescription,
+                ::NoDeviceChecks,
+                ::PreviewRequired,
             ),
         )
 }

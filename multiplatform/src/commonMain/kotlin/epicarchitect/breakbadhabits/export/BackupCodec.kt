@@ -10,13 +10,11 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.uuid.Uuid
 
-private val BackupJson = Json {
+internal val BackupJson = Json {
     ignoreUnknownKeys = true
     encodeDefaults = true
     prettyPrint = true
 }
-
-internal fun encodeBackup(backup: BackupFile) = BackupJson.encodeToString(backup)
 
 internal fun decodeBackup(
     text: String,

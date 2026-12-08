@@ -18,7 +18,12 @@ class BackupCodecTest {
     fun roundTripPreservesBackupData() {
         val backup = validBackup()
 
-        val decoded = assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(backup), fileName = ""))
+        val decoded = assertIs<BackupResult.Ready>(
+            decodeBackup(
+                text = BackupJson.encodeToString(backup),
+                fileName = "",
+            ),
+        )
 
         assertEquals(expected = backup, actual = decoded.backup)
     }
@@ -29,14 +34,14 @@ class BackupCodecTest {
             data = validBackup().data.copy(settings = null),
         )
 
-        assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(backup), fileName = ""))
+        assertIs<BackupResult.Ready>(decodeBackup(text = BackupJson.encodeToString(backup), fileName = ""))
     }
 
     @Test
     fun newerFormatVersionIsRejected() {
         val backup = validBackup().copy(formatVersion = BackupFormatVersion + 1)
 
-        val result = decodeBackup(text = encodeBackup(backup), fileName = "")
+        val result = decodeBackup(text = BackupJson.encodeToString(backup), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
         assertEquals(expected = BackupFailure.NewerVersion, actual = failed.failure)
@@ -46,7 +51,7 @@ class BackupCodecTest {
     fun wrongFormatIsRejected() {
         val backup = validBackup().copy(format = "other.format")
 
-        val result = decodeBackup(text = encodeBackup(backup), fileName = "")
+        val result = decodeBackup(text = BackupJson.encodeToString(backup), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
         assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
@@ -55,7 +60,7 @@ class BackupCodecTest {
     @Test
     fun missingVersionIsRejected() {
         val backup = validBackup()
-        val json = encodeBackup(backup)
+        val json = BackupJson.encodeToString(backup)
             .replace(oldValue = "\"formatVersion\": $BackupFormatVersion,", newValue = "")
 
         val result = decodeBackup(text = json, fileName = "")
@@ -72,7 +77,7 @@ class BackupCodecTest {
             data = backup.data.copy(habits = listOf(duplicate, duplicate)),
         )
 
-        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
+        val result = decodeBackup(text = BackupJson.encodeToString(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
         assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
@@ -91,7 +96,7 @@ class BackupCodecTest {
             ),
         )
 
-        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
+        val result = decodeBackup(text = BackupJson.encodeToString(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
         assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
@@ -111,7 +116,7 @@ class BackupCodecTest {
             ),
         )
 
-        val result = decodeBackup(text = encodeBackup(invalid), fileName = "")
+        val result = decodeBackup(text = BackupJson.encodeToString(invalid), fileName = "")
 
         val failed = assertIs<BackupResult.Failed>(result)
         assertEquals(expected = BackupFailure.InvalidFile, actual = failed.failure)
@@ -119,7 +124,7 @@ class BackupCodecTest {
 
     @Test
     fun unknownFieldsAreIgnored() {
-        val json = encodeBackup(validBackup())
+        val json = BackupJson.encodeToString(validBackup())
             .replace(
                 oldValue = """"format": "$BackupFormat",""",
                 newValue = listOf(
@@ -133,7 +138,7 @@ class BackupCodecTest {
 
     @Test
     fun backupContainsFormatVersionAndDiscriminator() {
-        val json = encodeBackup(validBackup())
+        val json = BackupJson.encodeToString(validBackup())
 
         assertTrue(json.contains(""""format": "$BackupFormat""""))
         assertTrue(json.contains("\"formatVersion\": $BackupFormatVersion"))
@@ -142,7 +147,7 @@ class BackupCodecTest {
     @Test
     fun fileNameIsKeptForDisplay() {
         val result = assertIs<BackupResult.Ready>(
-            decodeBackup(text = encodeBackup(validBackup()), fileName = "my-backup.json"),
+            decodeBackup(text = BackupJson.encodeToString(validBackup()), fileName = "my-backup.json"),
         )
 
         assertEquals(expected = "my-backup.json", actual = result.fileName)
@@ -160,7 +165,12 @@ class BackupCodecTest {
             ),
         )
 
-        val result = assertIs<BackupResult.Ready>(decodeBackup(text = encodeBackup(oversized), fileName = ""))
+        val result = assertIs<BackupResult.Ready>(
+            decodeBackup(
+                text = BackupJson.encodeToString(oversized),
+                fileName = "",
+            ),
+        )
 
         assertEquals(
             expected = HabitsRules.MaxHabitNameLength,

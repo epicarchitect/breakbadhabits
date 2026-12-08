@@ -2,7 +2,7 @@ package epicarchitect.breakbadhabits.habits
 
 suspend fun checkHabitNewName(
     newName: String,
-    initialName: String? = null,
+    initialName: String?,
     maxLength: Int,
     nameIsExists: suspend (String) -> Boolean,
 ) = when {

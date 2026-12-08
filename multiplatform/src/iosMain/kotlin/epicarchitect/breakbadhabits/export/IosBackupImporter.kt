@@ -3,6 +3,7 @@ package epicarchitect.breakbadhabits.export
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,34 +63,46 @@ private class DocumentPickerDelegate(private val onResult: (BackupResult) -> Uni
         onResult: (BackupResult) -> Unit,
     ) {
         val path = url.path
-        if (path == null) {
+            ?: return onResult(BackupResult.Failed(BackupFailure.InvalidFile))
+        val fileName = url.lastPathComponent ?: path.substringAfterLast('/')
+        val data = readPickedBackupData(url = url, path = path)
+        if (data == null) {
             onResult(BackupResult.Failed(BackupFailure.InvalidFile))
         } else {
-            val fileName = url.lastPathComponent ?: path.substringAfterLast('/')
-            url.startAccessingSecurityScopedResource()
-            val fileSize = runCatching { fileSize(path) }.getOrNull()
-            if (fileSize == null || fileSize > MaxBackupBytes.toLong()) {
-                url.stopAccessingSecurityScopedResource()
-                onResult(BackupResult.Failed(BackupFailure.InvalidFile))
-            } else {
-                val data = runCatching { readData(path) }.getOrNull()
-                url.stopAccessingSecurityScopedResource()
-                if (data == null || data.size > MaxBackupBytes) {
-                    onResult(BackupResult.Failed(BackupFailure.InvalidFile))
-                } else {
-                    CoroutineScope(Dispatchers.Default).launch {
-                        val result = runCatching {
-                            decodeBackup(
-                                text = data.decodeToString(),
-                                fileName = fileName,
-                            )
-                        }.getOrElse { BackupResult.Failed(BackupFailure.Error) }
-                        dispatch_async(dispatch_get_main_queue()) {
-                            onResult(result)
-                        }
-                    }
+            CoroutineScope(Dispatchers.Default).launch {
+                val result = try {
+                    decodeBackup(
+                        text = data.decodeToString(),
+                        fileName = fileName,
+                    )
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    BackupResult.Failed(BackupFailure.Error)
+                }
+                dispatch_async(dispatch_get_main_queue()) {
+                    onResult(result)
                 }
             }
+        }
+    }
+
+    private fun readPickedBackupData(
+        url: NSURL,
+        path: String,
+    ): ByteArray? {
+        url.startAccessingSecurityScopedResource()
+        return try {
+            val fileSize = fileSize(path)
+            if (fileSize == null || fileSize > MaxBackupBytes.toLong()) {
+                null
+            } else {
+                readData(path)?.takeIf { it.size <= MaxBackupBytes }
+            }
+        } catch (_: Exception) {
+            null
+        } finally {
+            url.stopAccessingSecurityScopedResource()
         }
     }
 

@@ -9,7 +9,7 @@ interface AnalyticsOperator {
 
     fun logEvent(
         name: String,
-        parameters: Map<String, Any> = emptyMap(),
+        parameters: Map<String, Any>,
     )
 
     fun setUserProperty(
