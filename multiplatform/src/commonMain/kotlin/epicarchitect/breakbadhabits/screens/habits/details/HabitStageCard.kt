@@ -31,12 +31,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.currentStageDay
+import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
 import epicarchitect.breakbadhabits.resources.habit_details_without_slips
@@ -44,12 +46,17 @@ import epicarchitect.breakbadhabits.resources.habit_record_slip
 import epicarchitect.breakbadhabits.resources.habit_stage_days_current
 import epicarchitect.breakbadhabits.resources.habit_stage_days_done
 import epicarchitect.breakbadhabits.resources.habit_stage_days_total
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.description
 import epicarchitect.breakbadhabits.uikit.title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun HabitStageCard(
@@ -411,5 +418,67 @@ private fun BoxScope.StageRailDot(
                 tint = MaterialTheme.colorScheme.onPrimary,
             )
         }
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard current")
+@Composable
+private fun HabitStageCardPreview() {
+    PreviewTheme {
+        HabitStageCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            progress = habitProgress(34.days + 4.hours),
+            duration = 34.days + 4.hours,
+            onRecordSlip = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard hours")
+@Composable
+private fun HabitStageCardHoursPreview() {
+    val duration = 4.hours + 5.minutes + 6.seconds
+    PreviewTheme {
+        HabitStageCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            progress = habitProgress(duration),
+            duration = duration,
+            onRecordSlip = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard seconds")
+@Composable
+private fun HabitStageCardSecondsPreview() {
+    val duration = 6.seconds
+    PreviewTheme {
+        HabitStageCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            progress = habitProgress(duration),
+            duration = duration,
+            onRecordSlip = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 440, name = "HabitStageCard complete")
+@Composable
+private fun HabitStageCardCompletePreview() {
+    PreviewTheme {
+        HabitStageCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            progress = habitProgress(120.days),
+            duration = 120.days,
+            onRecordSlip = {},
+        )
     }
 }

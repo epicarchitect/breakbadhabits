@@ -42,7 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
@@ -78,10 +80,13 @@ import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.Dialog
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.SingleSelectionGrid
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toInstant
@@ -517,4 +522,99 @@ private fun TemplateCard(
             )
         }
     }
+}
+
+@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen create")
+@Composable
+private fun HabitEditingScreenCreatePreview() {
+    PreviewTheme {
+        val state = remember {
+            HabitEditingScreenState(initialHabit = null)
+        }
+        HabitEditingScreenContent(
+            state = state,
+            isNew = true,
+            saveAction = PreviewIdleHabitEditingSaveAction,
+            onBack = {},
+            onDelete = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen create with event")
+@Composable
+private fun HabitEditingScreenCreateEventPreview() {
+    PreviewTheme {
+        val state = remember {
+            HabitEditingScreenState(initialHabit = null).apply {
+                habitName = "Smoking"
+                lastEventDate = LocalDate(year = 2026, month = 11, day = 28)
+                lastEventTime = LocalTime(hour = 16, minute = 16)
+            }
+        }
+        HabitEditingScreenContent(
+            state = state,
+            isNew = true,
+            saveAction = PreviewIdleHabitEditingSaveAction,
+            onBack = {},
+            onDelete = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen edit")
+@Composable
+private fun HabitEditingScreenEditPreview() {
+    PreviewTheme {
+        val state = remember {
+            HabitEditingScreenState(
+                initialHabit = Habit(
+                    id = Uuid.random(),
+                    name = "Smoking",
+                    iconId = 0,
+                ),
+            )
+        }
+        HabitEditingScreenContent(
+            state = state,
+            isNew = false,
+            saveAction = PreviewIdleHabitEditingSaveAction,
+            onBack = {},
+            onDelete = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 750, name = "HabitTemplatesDialog")
+@Composable
+private fun HabitTemplatesDialogPreview() {
+    PreviewTheme {
+        HabitTemplatesDialog(
+            templates = persistentListOf(
+                HabitTemplate(iconId = 0, title = "Smoking"),
+                HabitTemplate(iconId = 23, title = "Energy drinks"),
+                HabitTemplate(iconId = 25, title = "Scrolling"),
+                HabitTemplate(iconId = 12, title = "Sweets"),
+            ),
+            onDismiss = {},
+            onApply = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 750, name = "HabitIconPickerDialog")
+@Composable
+private fun HabitIconPickerDialogPreview() {
+    PreviewTheme {
+        HabitIconPickerDialog(
+            selectedIconId = 0,
+            onDismiss = {},
+            onSelect = {},
+        )
+    }
+}
+
+private object PreviewIdleHabitEditingSaveAction : AsyncAction {
+    override val isRunning = false
+    override fun invoke() = Unit
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.premium.PremiumProduct
@@ -48,6 +49,7 @@ import epicarchitect.breakbadhabits.resources.paywall_retry
 import epicarchitect.breakbadhabits.resources.paywall_tariff_lifetime_note
 import epicarchitect.breakbadhabits.resources.paywall_tariff_month_note
 import epicarchitect.breakbadhabits.resources.paywall_trial_badge
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -347,6 +349,30 @@ private fun PaywallProductsError(state: PaywallScreenState) {
                 text = stringResource(Res.string.paywall_retry),
                 onClick = state::loadProducts,
             )
+        }
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 420, name = "Paywall plurals EN", locale = "en")
+@Preview(widthDp = 360, heightDp = 420, name = "Paywall plurals RU", locale = "ru")
+@Composable
+private fun PaywallTrialPluralPreview() {
+    PreviewTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            listOf(1, 2, 3, 4, 5, 11, 21, 22, 25).forEach { count ->
+                Text(
+                    text = pluralStringResource(
+                        Res.plurals.paywall_trial_badge,
+                        count,
+                        count,
+                    ),
+                )
+            }
         }
     }
 }

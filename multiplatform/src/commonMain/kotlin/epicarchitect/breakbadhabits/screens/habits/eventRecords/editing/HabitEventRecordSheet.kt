@@ -16,10 +16,13 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.resources.Res
@@ -28,8 +31,10 @@ import epicarchitect.breakbadhabits.resources.event_duration_error_zero
 import epicarchitect.breakbadhabits.resources.event_record_editing_title_editing
 import epicarchitect.breakbadhabits.resources.event_record_editing_title_new
 import epicarchitect.breakbadhabits.resources.event_record_save_short
+import epicarchitect.breakbadhabits.screens.habits.details.previewHabitState
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.Dialog
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -258,3 +263,117 @@ internal fun isDurationAvailable(
     start: Instant,
     now: Instant,
 ): Boolean = start <= now - 10.minutes
+
+@Preview(widthDp = 360, heightDp = 640, name = "HabitEventRecordSheet")
+@Composable
+private fun HabitEventRecordSheetPreview() {
+    PreviewTheme {
+        val now = Clock.System.now()
+        val state = remember {
+            HabitEventRecordEditingScreenState(
+                initialRecord = null,
+                habit = Habit(
+                    id = Uuid.random(),
+                    name = "Smoking",
+                    iconId = 0,
+                ),
+                defaultTimeRange = now..now,
+            )
+        }
+        HabitEventRecordSheetContent(
+            state = state,
+            timeZone = TimeZone.UTC,
+            saveAction = PreviewIdleAsyncAction,
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 900, name = "HabitEventRecordSheet editing")
+@Composable
+private fun HabitEventRecordSheetEditingPreview() {
+    PreviewTheme {
+        val preview = previewHabitState()
+        val record = preview.habitEventRecords.first()
+        val state = remember {
+            HabitEventRecordEditingScreenState(
+                initialRecord = record,
+                habit = preview.habit,
+                defaultTimeRange = record.startTime..record.endTime,
+            ).apply {
+                eventCount = 4
+            }
+        }
+        HabitEventRecordSheetContent(
+            state = state,
+            timeZone = TimeZone.UTC,
+            saveAction = PreviewIdleAsyncAction,
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, name = "HabitEventRecordSheet saving")
+@Composable
+private fun HabitEventRecordSheetSavingPreview() {
+    PreviewTheme {
+        val now = Clock.System.now()
+        val state = remember {
+            HabitEventRecordEditingScreenState(
+                initialRecord = null,
+                habit = Habit(
+                    id = Uuid.random(),
+                    name = "Smoking",
+                    iconId = 0,
+                ),
+                defaultTimeRange = now..now,
+            )
+        }
+        HabitEventRecordSheetContent(
+            state = state,
+            timeZone = TimeZone.UTC,
+            saveAction = PreviewRunningAsyncAction,
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, name = "HabitEventCustomDurationDialog")
+@Composable
+private fun HabitEventCustomDurationDialogPreview() {
+    PreviewTheme {
+        val start = Clock.System.now()
+        HabitEventCustomDurationDialog(
+            start = start,
+            currentDuration = 30.minutes,
+            timeZone = TimeZone.UTC,
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, name = "HabitEventCustomDurationDialog days")
+@Composable
+private fun HabitEventCustomDurationDialogDaysPreview() {
+    PreviewTheme {
+        val start = Clock.System.now() - 2.days
+        HabitEventCustomDurationDialog(
+            start = start,
+            currentDuration = 1.days + 2.hours,
+            timeZone = TimeZone.UTC,
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
+}
+
+private object PreviewIdleAsyncAction : AsyncAction {
+    override val isRunning = false
+    override fun invoke() = Unit
+}
+
+private object PreviewRunningAsyncAction : AsyncAction {
+    override val isRunning = true
+    override fun invoke() = Unit
+}

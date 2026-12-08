@@ -188,6 +188,14 @@ internal fun SettingsPrivacySection() {
     }
 }
 
+@Preview(widthDp = 360, heightDp = 440, name = "SettingsPrivacySection")
+@Composable
+private fun SettingsPrivacySectionPreview() {
+    PreviewTheme {
+        SettingsPrivacySection()
+    }
+}
+
 @Composable
 private fun SettingsAnalyticsItem(
     analyticsEnabled: Boolean,

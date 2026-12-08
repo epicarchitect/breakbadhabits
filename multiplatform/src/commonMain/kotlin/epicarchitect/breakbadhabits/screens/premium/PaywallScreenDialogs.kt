@@ -103,6 +103,33 @@ internal fun PaywallRestoreResultDialog(
     )
 }
 
+@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore success")
+@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore success RU", locale = "ru")
+@Composable
+private fun PaywallRestoreSuccessPreview() {
+    PreviewTheme {
+        PaywallRestoreResultDialog(
+            outcome = RestoreOutcome.Success,
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore failed")
+@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore failed RU", locale = "ru")
+@Composable
+private fun PaywallRestoreFailedPreview() {
+    PreviewTheme {
+        PaywallRestoreResultDialog(
+            outcome = RestoreOutcome.Failed(
+                reason = RestoreFailureReason.StoreError,
+                details = "Network timeout",
+            ),
+            onDismiss = {},
+        )
+    }
+}
+
 @Composable
 internal fun PaywallPurchaseErrorDialog(
     failure: PurchaseFailure,
@@ -135,6 +162,27 @@ internal fun PaywallPurchaseErrorDialog(
             { PaywallTechnicalDetails(rows = rows.toImmutableList()) }
         },
     )
+}
+
+@Preview(widthDp = 400, heightDp = 620, name = "Paywall purchase error")
+@Preview(widthDp = 400, heightDp = 620, name = "Paywall purchase error RU", locale = "ru")
+@Composable
+private fun PaywallPurchaseErrorPreview() {
+    PreviewTheme {
+        PaywallPurchaseErrorDialog(
+            failure = PurchaseFailure(
+                reason = PurchaseFailureReason.PaymentDeclined,
+                productId = "premium_year",
+                purchaseId = "purchase-8f3c2a",
+                orderId = "order-4d21b7",
+                invoiceId = "invoice-91a0c5",
+                errorCode = "PAYMENT_DECLINED",
+                technicalMessage = "The payment was declined by the issuer.",
+            ),
+            versionName = "5.0.4",
+            onDismiss = {},
+        )
+    }
 }
 
 @Composable

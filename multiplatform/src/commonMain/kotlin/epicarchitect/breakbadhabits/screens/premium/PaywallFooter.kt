@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.premium.PremiumProduct
 import epicarchitect.breakbadhabits.resources.Res
@@ -24,6 +25,7 @@ import epicarchitect.breakbadhabits.resources.paywall_continue
 import epicarchitect.breakbadhabits.resources.paywall_privacy
 import epicarchitect.breakbadhabits.resources.paywall_restore
 import epicarchitect.breakbadhabits.resources.paywall_terms
+import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.url.PrivacyPolicyUrl
 import epicarchitect.breakbadhabits.url.TermsOfUseUrl
@@ -194,4 +196,19 @@ private fun PaywallContinueButton(
         loading = purchasing,
         onClick = onClick,
     )
+}
+
+@Preview(widthDp = 412, heightDp = 80, name = "Paywall footer shimmer")
+@Preview(widthDp = 412, heightDp = 80, name = "Paywall footer shimmer RU", locale = "ru")
+@Composable
+private fun PaywallFooterShimmerPreview() {
+    PreviewTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+        ) {
+            PaywallFooterShimmer()
+        }
+    }
 }
