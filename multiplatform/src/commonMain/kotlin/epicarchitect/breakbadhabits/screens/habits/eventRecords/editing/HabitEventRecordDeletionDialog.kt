@@ -81,7 +81,8 @@ private fun HabitEventRecordDeletionDialogContent(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 220, name = "HabitEventRecordDeletionDialogContent")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventRecordDeletionDialogContentPreview() {
     PreviewTheme {

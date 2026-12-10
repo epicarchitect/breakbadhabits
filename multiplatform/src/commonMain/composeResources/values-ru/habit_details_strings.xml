@@ -43,6 +43,8 @@
     <string name="risk_map_summary_period_night">ночью</string>
     <string name="habit_details_current_progress">Текущий прогресс</string>
     <string name="habit_details_without_slips">без срывов</string>
-    <string name="abstinence_chart_premium_description">Вся история воздержания, рекорды, средняя длительность и сравнение попыток — в Premium.</string>
-    <string name="risk_map_description">Карта риска подсвечивает дни недели и время, когда вы чаще всего срываетесь. Один из способов предотвратить срыв — заранее знать, когда риск срыва выше.</string>
+    <string name="abstinence_chart_premium_description">История воздержания, рекорды и сравнение попыток — в Premium.</string>
+    <string name="risk_map_description">Узнайте, в какие дни и время вероятность срыва выше.</string>
+    <string name="premium_offer_sample_data">Пример</string>
+    <string name="premium_offer_action">Разблокировать</string>
 </resources>

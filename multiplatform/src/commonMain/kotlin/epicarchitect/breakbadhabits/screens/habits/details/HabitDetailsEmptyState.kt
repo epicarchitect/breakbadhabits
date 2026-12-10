@@ -100,7 +100,8 @@ fun HabitDetailsEmptyState(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 640, name = "HabitDetailsEmptyState")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDetailsEmptyStatePreview() {
     PreviewTheme {
@@ -111,7 +112,8 @@ private fun HabitDetailsEmptyStatePreview() {
     }
 }
 
-@Preview(widthDp = 640, heightDp = 280, name = "HabitDetailsEmptyState compact")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDetailsEmptyStateCompactPreview() {
     PreviewTheme {

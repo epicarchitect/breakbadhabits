@@ -20,9 +20,7 @@ fun PreviewTheme(content: @Composable () -> Unit) {
     val navBackStack = remember { NavBackStack<NavKey>() }
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
-        AppTheme {
-            content()
-        }
+        AppTheme(content)
     }
 }
 

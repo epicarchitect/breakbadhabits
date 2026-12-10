@@ -252,7 +252,8 @@ private fun PremiumCallToAction(onClick: () -> Unit) {
     )
 }
 
-@Preview(widthDp = 360, heightDp = 800, name = "WidgetPremiumScreen")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun WidgetPremiumScreenPreview() {
     PreviewTheme {

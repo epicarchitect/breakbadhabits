@@ -353,8 +353,8 @@ private fun PaywallProductsError(state: PaywallScreenState) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 420, name = "Paywall plurals EN", locale = "en")
-@Preview(widthDp = 360, heightDp = 420, name = "Paywall plurals RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallTrialPluralPreview() {
     PreviewTheme {

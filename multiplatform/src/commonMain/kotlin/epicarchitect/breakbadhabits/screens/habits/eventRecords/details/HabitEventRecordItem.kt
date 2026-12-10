@@ -64,7 +64,8 @@ fun LazyItemScope.HabitRecordItem(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "HabitRecordItem")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitRecordItemPreview() {
     PreviewTheme {

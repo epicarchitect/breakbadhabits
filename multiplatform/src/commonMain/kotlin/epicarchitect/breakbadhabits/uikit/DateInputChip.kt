@@ -80,7 +80,7 @@ fun DateInputChip(
     )
 }
 
-@Preview(widthDp = 360, heightDp = 120, name = "DateInputChip selected")
+@Preview
 @Composable
 private fun DateInputChipPreview() {
     PreviewTheme {

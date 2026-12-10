@@ -165,7 +165,8 @@ private fun shouldShowSeconds(
     accuracy: Accuracy,
 ) = (!daysVisible && !hoursVisible && !minutesVisible) || accuracy.order >= SecondsAccuracyOrder
 
-@Preview(widthDp = 260, heightDp = 120, name = "Duration")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun DurationPreview() {
     PreviewTheme {

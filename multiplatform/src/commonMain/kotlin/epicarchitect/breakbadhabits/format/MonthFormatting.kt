@@ -22,7 +22,8 @@ fun MonthOfYear.formatted(): String {
     return "${monthNames[month.ordinal]} $year"
 }
 
-@Preview(widthDp = 260, heightDp = 100, name = "MonthOfYear")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun MonthOfYearPreview() {
     PreviewTheme {

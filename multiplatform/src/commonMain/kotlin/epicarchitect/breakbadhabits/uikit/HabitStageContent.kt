@@ -29,7 +29,8 @@ fun HabitStage.description() = stringResource(
     },
 )
 
-@Preview(widthDp = 360, heightDp = 220, name = "HabitStageText")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitStageTextPreview() {
     PreviewTheme {

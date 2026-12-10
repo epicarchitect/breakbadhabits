@@ -71,7 +71,8 @@ internal fun SettingsTopBar() {
     )
 }
 
-@Preview(widthDp = 360, heightDp = 72, name = "SettingsTopBar")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun SettingsTopBarPreview() {
     PreviewTheme {
@@ -188,7 +189,8 @@ internal fun SettingsPrivacySection() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 440, name = "SettingsPrivacySection")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun SettingsPrivacySectionPreview() {
     PreviewTheme {

@@ -205,7 +205,8 @@ internal fun EmptyHabitsCard() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 460, name = "WidgetCreation components")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun WidgetCreationComponentsPreview() {
     PreviewTheme {
@@ -249,7 +250,7 @@ private object PreviewRunningAction : AsyncAction {
     override fun invoke() = Unit
 }
 
-@Preview(widthDp = 80, heightDp = 80, name = "SelectionIndicator")
+@Preview
 @Composable
 private fun SelectionIndicatorPreview() {
     PreviewTheme {

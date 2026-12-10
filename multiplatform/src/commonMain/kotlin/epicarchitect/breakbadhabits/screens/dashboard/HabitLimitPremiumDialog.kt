@@ -63,7 +63,8 @@ fun HabitLimitPremiumDialog(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 420, name = "HabitLimitPremiumDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitLimitPremiumDialogPreview() {
     PreviewTheme {

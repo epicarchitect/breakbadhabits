@@ -110,7 +110,7 @@ private fun <T> RowScope.SingleSelectionCell(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 260, name = "SingleSelectionGrid compact")
+@Preview
 @Composable
 private fun SingleSelectionGridCompactPreview() {
     PreviewTheme {
@@ -129,7 +129,7 @@ private fun SingleSelectionGridCompactPreview() {
     }
 }
 
-@Preview(widthDp = 900, heightDp = 260, name = "SingleSelectionGrid wide")
+@Preview
 @Composable
 private fun SingleSelectionGridWidePreview() {
     PreviewTheme {

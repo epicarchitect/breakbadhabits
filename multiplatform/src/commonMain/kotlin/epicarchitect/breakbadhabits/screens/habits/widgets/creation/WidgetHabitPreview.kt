@@ -166,7 +166,8 @@ private fun WidgetProgressSegments(progress: HabitProgress) {
     }
 }
 
-@Preview(widthDp = 300, heightDp = 90, name = "WidgetHabitPreview")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun WidgetHabitPreviewPreview() {
     PreviewTheme {

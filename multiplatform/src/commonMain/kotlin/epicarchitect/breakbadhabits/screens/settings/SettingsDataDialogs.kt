@@ -266,7 +266,8 @@ internal fun DeleteAllDataDialog(
     )
 }
 
-@Preview(widthDp = 360, heightDp = 300, name = "DeleteAllDataDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun DeleteAllDataDialogPreview() {
     PreviewTheme {
@@ -278,7 +279,8 @@ private fun DeleteAllDataDialogPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 480, name = "RestoreBackupDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun RestoreBackupDialogPreview() {
     PreviewTheme {
@@ -293,7 +295,8 @@ private fun RestoreBackupDialogPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 240, name = "RestoreResultDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun RestoreResultDialogPreview() {
     PreviewTheme {

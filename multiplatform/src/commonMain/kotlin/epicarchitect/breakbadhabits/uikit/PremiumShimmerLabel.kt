@@ -87,7 +87,8 @@ private fun PremiumText(modifier: Modifier = Modifier) {
     )
 }
 
-@Preview(widthDp = 160, heightDp = 80, name = "PremiumShimmerLabel")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PremiumShimmerLabelPreview() {
     PreviewTheme {

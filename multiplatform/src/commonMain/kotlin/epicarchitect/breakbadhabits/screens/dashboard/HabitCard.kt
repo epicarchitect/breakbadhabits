@@ -215,7 +215,8 @@ private fun TimerText(duration: Duration) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "HabitCard active")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitCardActivePreview() {
     PreviewTheme {
@@ -236,7 +237,8 @@ private fun HabitCardActivePreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "HabitCard freedom")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitCardFreedomPreview() {
     PreviewTheme {
@@ -257,7 +259,8 @@ private fun HabitCardFreedomPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "HabitCard hours")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitCardHoursPreview() {
     PreviewTheme {
@@ -278,7 +281,8 @@ private fun HabitCardHoursPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "HabitCard seconds")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitCardSecondsPreview() {
     PreviewTheme {
@@ -299,7 +303,8 @@ private fun HabitCardSecondsPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 130, name = "HabitCard empty")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitCardEmptyPreview() {
     PreviewTheme {

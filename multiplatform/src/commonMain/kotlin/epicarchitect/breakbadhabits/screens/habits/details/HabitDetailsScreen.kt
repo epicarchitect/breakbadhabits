@@ -52,6 +52,9 @@ fun HabitDetailsScreen(
 ) {
     val state = rememberHabitDetailsScreenState(habitId)
     val navBackStack = LocalNavBackStack.current
+    val premiumState by premiumStore.premiumState.collectAsState()
+    val riskMapCanBeShown = rememberRiskMapCanBeShown()
+    val histogramCanBeShown = rememberHistogramCanBeShown()
     var showCreation by rememberSaveable { mutableStateOf(false) }
 
     if (state != null) {
@@ -65,9 +68,17 @@ fun HabitDetailsScreen(
                     onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
                 )
-            } else {
+            } else if (habitDetailsContentReady(
+                    premiumState = premiumState,
+                    riskMapCanBeShown = riskMapCanBeShown,
+                    histogramCanBeShown = histogramCanBeShown,
+                )
+            ) {
                 HabitDetailsRecordsContent(
                     state = state,
+                    isPremium = premiumState is PremiumState.Active,
+                    riskMapCanBeShown = riskMapCanBeShown == true,
+                    histogramCanBeShown = histogramCanBeShown == true,
                     onBack = { navBackStack.removeLastOrNull() },
                     onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
@@ -118,6 +129,9 @@ private fun HabitDetailsEmptyContent(
 @Composable
 private fun HabitDetailsRecordsContent(
     state: HabitDetailsScreenState,
+    isPremium: Boolean,
+    riskMapCanBeShown: Boolean,
+    histogramCanBeShown: Boolean,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onRecordSlip: () -> Unit,
@@ -146,6 +160,9 @@ private fun HabitDetailsRecordsContent(
         item(key = "content") {
             HabitDetailsRecordsBody(
                 state = state,
+                isPremium = isPremium,
+                riskMapCanBeShown = riskMapCanBeShown,
+                histogramCanBeShown = histogramCanBeShown,
                 onRecordSlip = onRecordSlip,
                 onOpenPaywall = onOpenPaywall,
             )
@@ -153,18 +170,21 @@ private fun HabitDetailsRecordsContent(
     }
 }
 
+internal fun habitDetailsContentReady(
+    premiumState: PremiumState,
+    riskMapCanBeShown: Boolean?,
+    histogramCanBeShown: Boolean?,
+) = premiumState != PremiumState.Loading && riskMapCanBeShown != null && histogramCanBeShown != null
+
 @Composable
 private fun HabitDetailsRecordsBody(
     state: HabitDetailsScreenState,
+    isPremium: Boolean,
+    riskMapCanBeShown: Boolean,
+    histogramCanBeShown: Boolean,
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
-    val premiumState by premiumStore.premiumState.collectAsState()
-    val isPremium = premiumState is PremiumState.Active
-    val premiumLoaded = premiumState != PremiumState.Loading
-    val riskMapCanBeShown = rememberRiskMapCanBeShown()
-    val histogramCanBeShown = rememberHistogramCanBeShown()
-
     AdaptiveContent {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -191,24 +211,22 @@ private fun HabitDetailsRecordsBody(
             )
             Spacer(Modifier.height(12.dp))
 
-            if (premiumLoaded) {
-                val riskMap = state.riskMap
-                if (riskMap != null) {
-                    HabitDetailsRiskMapSection(
-                        riskMap = riskMap,
-                        isPremium = isPremium,
-                        offerCanBeShown = riskMapCanBeShown,
-                        onOpenPaywall = onOpenPaywall,
-                    )
-                }
-                if (state.abstinenceHistogramValues.size > 2) {
-                    HabitDetailsHistogramSection(
-                        state = state,
-                        isPremium = isPremium,
-                        offerCanBeShown = histogramCanBeShown,
-                        onOpenPaywall = onOpenPaywall,
-                    )
-                }
+            val riskMap = state.riskMap
+            if (riskMap != null) {
+                HabitDetailsRiskMapSection(
+                    riskMap = riskMap,
+                    isPremium = isPremium,
+                    offerCanBeShown = riskMapCanBeShown,
+                    onOpenPaywall = onOpenPaywall,
+                )
+            }
+            if (state.abstinenceHistogramValues.size > 2) {
+                HabitDetailsHistogramSection(
+                    state = state,
+                    isPremium = isPremium,
+                    offerCanBeShown = histogramCanBeShown,
+                    onOpenPaywall = onOpenPaywall,
+                )
             }
 
             Spacer(Modifier.height(24.dp))

@@ -1,6 +1,10 @@
+@file:Suppress("MagicNumber")
+
 package epicarchitect.breakbadhabits.screens.offers
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -15,9 +19,11 @@ import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.common_learn_more
+import epicarchitect.breakbadhabits.resources.premium_offer_action
 import epicarchitect.breakbadhabits.resources.risk_map_description
 import epicarchitect.breakbadhabits.resources.risk_map_title
+import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsRiskMapContent
+import epicarchitect.breakbadhabits.screens.habits.details.HabitRiskMapData
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
@@ -30,18 +36,27 @@ import kotlin.time.Duration.Companion.days
 const val PremiumOfferRiskMapKey = "risk_map"
 
 private val PremiumOfferCooldown = 7.days
+private val RiskMapOfferData = HabitRiskMapData(
+    highlightedCells = mapOf(
+        0 to 4,
+        1 to 2,
+        10 to 5,
+        11 to 3,
+        19 to 4,
+    ),
+    maxCount = 5,
+)
 
 @Composable
-fun rememberRiskMapCanBeShown(): Boolean {
+fun rememberRiskMapCanBeShown(): Boolean? {
     val info by remember {
         AppDatabase.offerInfoDao.get(PremiumOfferRiskMapKey)
             .map { it ?: OfferInfo(id = PremiumOfferRiskMapKey, dismissTime = null) }
     }.collectAsState(initial = null)
     val premiumState by premiumStore.premiumState.collectAsState()
+    if (info == null || premiumState == PremiumState.Loading) return null
     val dismissTime = info?.dismissTime
-    return info != null &&
-        premiumState != PremiumState.Loading &&
-        premiumState !is PremiumState.Active &&
+    return premiumState !is PremiumState.Active &&
         (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
 }
 
@@ -54,7 +69,7 @@ fun RiskMapOfferCard(
     PremiumOfferCard(
         title = stringResource(Res.string.risk_map_title),
         description = stringResource(Res.string.risk_map_description),
-        actionText = stringResource(Res.string.common_learn_more),
+        actionText = stringResource(Res.string.premium_offer_action),
         onClick = onClick,
         onDismiss = {
             scope.launch {
@@ -69,10 +84,21 @@ fun RiskMapOfferCard(
             }
         },
         modifier = modifier,
-    )
+    ) {
+        Spacer(Modifier.height(12.dp))
+        PremiumOfferSampleFrame(
+            modifier = Modifier.padding(horizontal = 18.dp),
+        ) {
+            HabitDetailsRiskMapContent(
+                modifier = Modifier.padding(12.dp),
+                riskMap = RiskMapOfferData,
+            )
+        }
+    }
 }
 
-@Preview(widthDp = 360, heightDp = 380, name = "RiskMapOfferCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun RiskMapOfferCardPreview() {
     PreviewTheme {

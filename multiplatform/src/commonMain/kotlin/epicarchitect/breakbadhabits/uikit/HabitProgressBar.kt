@@ -155,7 +155,8 @@ private fun segmentProgress(
     else -> 0f
 }
 
-@Preview(widthDp = 360, heightDp = 220, name = "HabitProgressBar")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitProgressBarPreview() {
     PreviewTheme {

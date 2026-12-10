@@ -103,8 +103,8 @@ internal fun PaywallRestoreResultDialog(
     )
 }
 
-@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore success")
-@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore success RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallRestoreSuccessPreview() {
     PreviewTheme {
@@ -115,8 +115,8 @@ private fun PaywallRestoreSuccessPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore failed")
-@Preview(widthDp = 360, heightDp = 260, name = "Paywall restore failed RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallRestoreFailedPreview() {
     PreviewTheme {
@@ -164,8 +164,8 @@ internal fun PaywallPurchaseErrorDialog(
     )
 }
 
-@Preview(widthDp = 400, heightDp = 620, name = "Paywall purchase error")
-@Preview(widthDp = 400, heightDp = 620, name = "Paywall purchase error RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallPurchaseErrorPreview() {
     PreviewTheme {
@@ -252,7 +252,7 @@ private fun PaywallTechnicalDetailsContent(rows: ImmutableList<Pair<String, Stri
     }
 }
 
-@Preview(widthDp = 400, heightDp = 620, name = "Paywall technical details")
+@Preview
 @Composable
 private fun PaywallTechnicalDetailsContentPreview() {
     PreviewTheme {

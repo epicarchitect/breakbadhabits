@@ -196,8 +196,10 @@ private fun DashboardEmptyState(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 700, name = "Dashboard empty")
-@Preview(widthDp = 320, heightDp = 700, fontScale = 2f, name = "Dashboard empty 2x")
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 2f)
+@Preview(locale = "ru", fontScale = 2f)
 @Composable
 private fun DashboardEmptyStatePreview() {
     PreviewTheme {

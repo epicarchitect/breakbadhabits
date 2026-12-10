@@ -421,7 +421,8 @@ private fun BoxScope.StageRailDot(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard current")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitStageCardPreview() {
     PreviewTheme {
@@ -436,7 +437,8 @@ private fun HabitStageCardPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard hours")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitStageCardHoursPreview() {
     val duration = 4.hours + 5.minutes + 6.seconds
@@ -452,7 +454,8 @@ private fun HabitStageCardHoursPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 480, name = "HabitStageCard seconds")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitStageCardSecondsPreview() {
     val duration = 6.seconds
@@ -468,7 +471,8 @@ private fun HabitStageCardSecondsPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 440, name = "HabitStageCard complete")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitStageCardCompletePreview() {
     PreviewTheme {

@@ -91,7 +91,8 @@ fun HabitLimitOfferCard(
     )
 }
 
-@Preview(widthDp = 360, heightDp = 380, name = "HabitLimitOfferCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitLimitOfferCardPreview() {
     PreviewTheme {

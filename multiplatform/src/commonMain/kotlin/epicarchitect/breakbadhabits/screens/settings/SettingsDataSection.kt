@@ -216,7 +216,8 @@ private fun SettingsDataDialogs(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 320, name = "SettingsDataItems")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun SettingsDataItemsPreview() {
     PreviewTheme {
@@ -229,7 +230,8 @@ private fun SettingsDataItemsPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 100, name = "SettingsDeleteAllDataItem")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun SettingsDeleteAllDataItemPreview() {
     PreviewTheme {

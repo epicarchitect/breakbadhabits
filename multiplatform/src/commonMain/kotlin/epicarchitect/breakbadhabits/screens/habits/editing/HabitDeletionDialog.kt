@@ -81,7 +81,8 @@ private fun HabitDeletionDialogContent(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 220, name = "HabitDeletionDialogContent")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDeletionDialogContentPreview() {
     PreviewTheme {

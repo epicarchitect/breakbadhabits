@@ -43,6 +43,8 @@
     <string name="risk_map_summary_period_night">at night</string>
     <string name="habit_details_current_progress">Current progress</string>
     <string name="habit_details_without_slips">no slips</string>
-    <string name="abstinence_chart_premium_description">Full abstinence history, best streaks, average duration, and comparison across attempts are available in Premium.</string>
-    <string name="risk_map_description">The risk map highlights the days of the week and times when you slip most often. One way to prevent a slip is to know in advance when you are most likely to slip.</string>
+    <string name="abstinence_chart_premium_description">Explore your streaks, records, and progress across attempts.</string>
+    <string name="risk_map_description">See which days and times carry the highest risk of slipping.</string>
+    <string name="premium_offer_sample_data">Example</string>
+    <string name="premium_offer_action">Unlock</string>
 </resources>

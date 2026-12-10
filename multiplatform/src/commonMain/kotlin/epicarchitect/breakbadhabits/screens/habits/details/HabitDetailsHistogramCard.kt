@@ -63,7 +63,7 @@ private val HistogramBarShape = RoundedCornerShape(
 )
 private val HistogramBarWidth = 40.dp
 private val HistogramBarGap = 8.dp
-private val HistogramBarMaxHeight = 140.dp
+private val HistogramChartLabelSpace = 30.dp
 private val HistogramChartHeight = 170.dp
 
 @Composable
@@ -77,26 +77,6 @@ fun HabitDetailsHistogramCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         if (values.isNotEmpty()) {
-            val maxValue = values.maxOrNull() ?: 0f
-            val recordValue = maxValue
-            val currentValue = values.last()
-            val currentIsRecord = currentValue >= recordValue
-            val recordIndex = if (currentIsRecord) {
-                values.lastIndex
-            } else {
-                values.indexOf(recordValue)
-            }
-            val recordText = recordValue.toInt().seconds.formatted(Accuracy.DAYS)
-            val averageText = values.average().toInt().seconds.formatted(Accuracy.DAYS)
-            val insightText = if (currentIsRecord) {
-                stringResource(Res.string.abstinence_chart_record_reached)
-            } else {
-                stringResource(
-                    Res.string.abstinence_chart_until_record,
-                    (recordValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS),
-                )
-            }
-
             Column(
                 modifier = Modifier.padding(vertical = 18.dp),
             ) {
@@ -107,35 +87,76 @@ fun HabitDetailsHistogramCard(
                     )
 
                     Spacer(Modifier.height(4.dp))
-
-                    HistogramInsight(text = insightText)
                 }
 
-                Spacer(Modifier.height(10.dp))
-
-                HistogramChart(
-                    modifier = Modifier.fillMaxWidth(),
-                    values = values.toImmutableList(),
-                    maxValue = maxValue,
-                    recordIndex = recordIndex,
-                )
-
-                Spacer(Modifier.height(14.dp))
-
-                HistogramSummary(
-                    modifier = Modifier.padding(horizontal = 18.dp),
-                    recordText = recordText,
-                    averageText = averageText,
-                    attemptsCount = values.size,
-                )
+                HabitDetailsHistogramContent(values = values)
             }
         }
     }
 }
 
 @Composable
-private fun HistogramInsight(text: String) {
+fun HabitDetailsHistogramContent(
+    values: List<Float>,
+    modifier: Modifier = Modifier,
+    chartHeight: Dp = HistogramChartHeight,
+    summaryContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+) {
+    val maxValue = values.maxOrNull() ?: 0f
+    val recordValue = maxValue
+    val currentValue = values.last()
+    val currentIsRecord = currentValue >= recordValue
+    val recordIndex = if (currentIsRecord) {
+        values.lastIndex
+    } else {
+        values.indexOf(recordValue)
+    }
+    val recordText = recordValue.toInt().seconds.formatted(Accuracy.DAYS)
+    val averageText = values.average().toInt().seconds.formatted(Accuracy.DAYS)
+    val insightText = if (currentIsRecord) {
+        stringResource(Res.string.abstinence_chart_record_reached)
+    } else {
+        stringResource(
+            Res.string.abstinence_chart_until_record,
+            (recordValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS),
+        )
+    }
+
+    Column(modifier = modifier) {
+        HistogramInsight(
+            modifier = Modifier.padding(horizontal = 18.dp),
+            text = insightText,
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        HistogramChart(
+            modifier = Modifier.fillMaxWidth(),
+            values = values.toImmutableList(),
+            maxValue = maxValue,
+            recordIndex = recordIndex,
+            chartHeight = chartHeight,
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        HistogramSummary(
+            modifier = Modifier.padding(horizontal = 18.dp),
+            recordText = recordText,
+            averageText = averageText,
+            attemptsCount = values.size,
+            containerColor = summaryContainerColor,
+        )
+    }
+}
+
+@Composable
+private fun HistogramInsight(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Row(
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -159,15 +180,16 @@ private fun HistogramChart(
     values: ImmutableList<Float>,
     maxValue: Float,
     recordIndex: Int,
+    chartHeight: Dp,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
     val normalizedMaxValue = maxValue.coerceAtLeast(1f)
+    val barMaxHeight = chartHeight - HistogramChartLabelSpace
     val showBarLabels = LocalDensity.current.fontScale < 1.3f
 
     Box(
-        modifier = modifier.height(HistogramChartHeight),
+        modifier = modifier.height(chartHeight),
     ) {
         LazyRow(
             modifier = Modifier.fillMaxSize(),
@@ -187,32 +209,13 @@ private fun HistogramChart(
                 HistogramBar(
                     value = value,
                     maxValue = normalizedMaxValue,
+                    maxHeight = barMaxHeight,
                     isCurrent = originalIndex == values.lastIndex,
                     isRecord = originalIndex == recordIndex,
                     showLabel = showBarLabels,
                 )
             }
         }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .fillMaxHeight()
-                .width(18.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(cardColor, cardColor.copy(alpha = 0.3f), Color.Transparent)),
-                ),
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(18.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(Color.Transparent, cardColor.copy(alpha = 0.3f), cardColor)),
-                ),
-        )
     }
 }
 
@@ -220,13 +223,14 @@ private fun HistogramChart(
 private fun HistogramBar(
     value: Float,
     maxValue: Float,
+    maxHeight: Dp,
     isCurrent: Boolean,
     isRecord: Boolean,
     showLabel: Boolean,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val ratio = (value / maxValue).coerceIn(minimumValue = 0f, maximumValue = 1f)
-    val barHeight = maxOf(a = 2.dp, b = HistogramBarMaxHeight * ratio)
+    val barHeight = maxOf(a = 2.dp, b = maxHeight * ratio)
     val label = value.toInt().seconds.formatted(Accuracy.HOURS)
     val labelColor = if (isCurrent || isRecord) {
         colorScheme.primary
@@ -347,15 +351,14 @@ private fun HistogramSummary(
     recordText: String,
     averageText: String,
     attemptsCount: Int,
+    containerColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(colorScheme.onSurface.copy(alpha = 0.04f))
+            .background(containerColor)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -446,7 +449,8 @@ private fun HistogramSummaryDivider() {
     )
 }
 
-@Preview(widthDp = 360, heightDp = 430, name = "HabitDetailsHistogramCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDetailsHistogramCardPreview() {
     PreviewTheme {

@@ -84,7 +84,7 @@ fun SecondaryButton(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 180, name = "AppButtons")
+@Preview
 @Composable
 private fun AppButtonsPreview() {
     PreviewTheme {

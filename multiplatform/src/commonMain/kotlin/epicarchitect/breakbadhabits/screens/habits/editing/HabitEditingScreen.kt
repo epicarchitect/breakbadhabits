@@ -524,7 +524,8 @@ private fun TemplateCard(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen create")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEditingScreenCreatePreview() {
     PreviewTheme {
@@ -541,7 +542,8 @@ private fun HabitEditingScreenCreatePreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen create with event")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEditingScreenCreateEventPreview() {
     PreviewTheme {
@@ -562,7 +564,8 @@ private fun HabitEditingScreenCreateEventPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 800, name = "HabitEditingScreen edit")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEditingScreenEditPreview() {
     PreviewTheme {
@@ -585,7 +588,8 @@ private fun HabitEditingScreenEditPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 750, name = "HabitTemplatesDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitTemplatesDialogPreview() {
     PreviewTheme {
@@ -602,7 +606,8 @@ private fun HabitTemplatesDialogPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 750, name = "HabitIconPickerDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitIconPickerDialogPreview() {
     PreviewTheme {

@@ -32,8 +32,7 @@ fun AdaptiveContent(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 240, name = "AdaptiveContent compact")
-@Preview(widthDp = 900, heightDp = 240, name = "AdaptiveContent wide")
+@Preview
 @Composable
 private fun AdaptiveContentPreview() {
     PreviewTheme {

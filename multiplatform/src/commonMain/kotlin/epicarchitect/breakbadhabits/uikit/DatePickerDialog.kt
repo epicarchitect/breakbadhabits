@@ -84,7 +84,8 @@ private fun LocalDate.toUtcEpochMillis() = LocalDateTime(
 private fun utcDateFromEpochMillis(epochMilliseconds: Long) =
     Instant.fromEpochMilliseconds(epochMilliseconds).toLocalDateTime(TimeZone.UTC).date
 
-@Preview(widthDp = 360, heightDp = 600, name = "DatePickerDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun DatePickerDialogPreview() {
     PreviewTheme {

@@ -264,7 +264,8 @@ internal fun isDurationAvailable(
     now: Instant,
 ): Boolean = start <= now - 10.minutes
 
-@Preview(widthDp = 360, heightDp = 640, name = "HabitEventRecordSheet")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventRecordSheetPreview() {
     PreviewTheme {
@@ -289,7 +290,8 @@ private fun HabitEventRecordSheetPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 900, name = "HabitEventRecordSheet editing")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventRecordSheetEditingPreview() {
     PreviewTheme {
@@ -313,7 +315,8 @@ private fun HabitEventRecordSheetEditingPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 640, name = "HabitEventRecordSheet saving")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventRecordSheetSavingPreview() {
     PreviewTheme {
@@ -338,7 +341,8 @@ private fun HabitEventRecordSheetSavingPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 640, name = "HabitEventCustomDurationDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventCustomDurationDialogPreview() {
     PreviewTheme {
@@ -353,7 +357,8 @@ private fun HabitEventCustomDurationDialogPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 640, name = "HabitEventCustomDurationDialog days")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitEventCustomDurationDialogDaysPreview() {
     PreviewTheme {

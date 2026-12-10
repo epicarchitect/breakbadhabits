@@ -197,8 +197,8 @@ private fun PaywallContinueButton(
     )
 }
 
-@Preview(widthDp = 412, heightDp = 80, name = "Paywall footer shimmer")
-@Preview(widthDp = 412, heightDp = 80, name = "Paywall footer shimmer RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallFooterShimmerPreview() {
     PreviewTheme {

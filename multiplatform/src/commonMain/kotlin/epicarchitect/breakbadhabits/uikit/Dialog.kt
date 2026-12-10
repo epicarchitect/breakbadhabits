@@ -33,7 +33,7 @@ fun Dialog(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 220, name = "Dialog")
+@Preview
 @Composable
 private fun DialogPreview() {
     PreviewTheme {

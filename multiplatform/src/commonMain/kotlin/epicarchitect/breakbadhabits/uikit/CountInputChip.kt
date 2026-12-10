@@ -184,7 +184,7 @@ private suspend fun PressGestureScope.awaitPressRelease(
     return release.await()
 }
 
-@Preview(widthDp = 200, heightDp = 80, name = "CountInputChip")
+@Preview
 @Composable
 private fun CountInputChipPreview() {
     PreviewTheme {
@@ -196,7 +196,7 @@ private fun CountInputChipPreview() {
     }
 }
 
-@Preview(widthDp = 200, heightDp = 80, name = "CountInputChip minimum")
+@Preview
 @Composable
 private fun CountInputChipMinimumPreview() {
     PreviewTheme {

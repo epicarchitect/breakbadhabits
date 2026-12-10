@@ -22,6 +22,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -89,14 +90,24 @@ fun HabitDetailsRiskMapCard(
             )
 
             Spacer(Modifier.height(16.dp))
-            RiskHeatmap(riskMap)
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = riskMapSummary(riskMap),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            HabitDetailsRiskMapContent(riskMap = riskMap)
         }
+    }
+}
+
+@Composable
+fun HabitDetailsRiskMapContent(
+    riskMap: HabitRiskMapData,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        RiskHeatmap(riskMap)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = riskMapSummary(riskMap),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -153,7 +164,7 @@ private fun RiskHeatmap(riskMap: HabitRiskMapData) {
         Res.string.risk_map_period_night to Res.string.risk_map_period_night_range,
     )
 
-    val labelWidth = 64.dp
+    val labelWidth = if (LocalDensity.current.fontScale >= 1.5f) 80.dp else 64.dp
     Column(Modifier.fillMaxWidth()) {
         RiskHeatmapHeader(days = days, labelWidth = labelWidth)
         Spacer(Modifier.height(4.dp))
@@ -174,18 +185,22 @@ private fun RiskHeatmapHeader(
     days: ImmutableList<StringResource>,
     labelWidth: Dp,
 ) {
+    val compactDayLabels = LocalDensity.current.fontScale >= 1.5f
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Spacer(Modifier.width(labelWidth))
         days.forEach { day ->
+            val dayLabel = stringResource(day)
             Text(
                 modifier = Modifier.weight(1f),
-                text = stringResource(day),
+                text = if (compactDayLabels) dayLabel.take(2) else dayLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -246,7 +261,8 @@ private fun riskCellColor(
     )
 }
 
-@Preview(widthDp = 360, heightDp = 420, name = "HabitDetailsRiskMapCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDetailsRiskMapCardPreview() {
     PreviewTheme {

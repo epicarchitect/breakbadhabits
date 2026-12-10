@@ -134,8 +134,10 @@ private fun AnalyticsOfferActions(scope: CoroutineScope) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 220, name = "Analytics offer")
-@Preview(widthDp = 320, heightDp = 380, fontScale = 1.5f, name = "Analytics offer 1.5x")
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 1.5f)
+@Preview(locale = "ru", fontScale = 1.5f)
 @Composable
 private fun AnalyticsOfferCardPreview() {
     PreviewTheme {

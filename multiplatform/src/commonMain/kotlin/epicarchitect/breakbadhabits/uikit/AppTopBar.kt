@@ -85,8 +85,8 @@ fun AppBackButton(
     }
 }
 
-@Preview(widthDp = 360, name = "AppTopBar brand")
-@Preview(widthDp = 320, fontScale = 2f, name = "AppTopBar brand 2x")
+@Preview
+@Preview(fontScale = 2f)
 @Composable
 private fun AppTopBarPreview() {
     PreviewTheme {

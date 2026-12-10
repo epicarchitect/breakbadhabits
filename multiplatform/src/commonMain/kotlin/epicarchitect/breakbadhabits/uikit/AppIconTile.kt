@@ -46,7 +46,7 @@ fun AppIconTile(
     }
 }
 
-@Preview(widthDp = 80, heightDp = 80, name = "AppIconTile")
+@Preview
 @Composable
 private fun AppIconTilePreview() {
     PreviewTheme {

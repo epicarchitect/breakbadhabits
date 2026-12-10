@@ -78,7 +78,7 @@ fun TimeInputChip(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 120, name = "TimeInputChip selected")
+@Preview
 @Composable
 private fun TimeInputChipPreview() {
     PreviewTheme {

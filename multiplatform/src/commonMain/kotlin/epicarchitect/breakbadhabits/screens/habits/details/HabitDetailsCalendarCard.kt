@@ -124,7 +124,8 @@ private fun ShowAllEventsRow(habitId: Uuid) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 520, name = "HabitDetailsCalendarCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun HabitDetailsCalendarCardPreview() {
     PreviewTheme {

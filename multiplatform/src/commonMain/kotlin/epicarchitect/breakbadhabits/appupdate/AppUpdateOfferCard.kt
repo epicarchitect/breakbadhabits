@@ -48,7 +48,8 @@ fun AppUpdateOfferCard(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 120, name = "AppUpdateOfferCard")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun AppUpdateOfferCardPreview() {
     PreviewTheme {

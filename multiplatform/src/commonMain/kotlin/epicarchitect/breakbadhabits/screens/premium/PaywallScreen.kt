@@ -195,8 +195,8 @@ private fun PreviewPaywall(
     }
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall trial")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall trial RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallTrialPreview() {
     PreviewPaywall(
@@ -208,8 +208,8 @@ private fun PaywallTrialPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall promo")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall promo RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallPromoPreview() {
     PreviewPaywall(
@@ -221,8 +221,8 @@ private fun PaywallPromoPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall intro")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall intro RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallIntroPreview() {
     PreviewPaywall(
@@ -234,8 +234,8 @@ private fun PaywallIntroPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall loading")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall loading RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallLoadingPreview() {
     PreviewPaywall(
@@ -247,8 +247,8 @@ private fun PaywallLoadingPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall error")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall error RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallErrorPreview() {
     PreviewPaywall(
@@ -260,8 +260,8 @@ private fun PaywallErrorPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall google play")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall google play RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallGooglePlayPreview() {
     PreviewPaywall(
@@ -273,8 +273,8 @@ private fun PaywallGooglePlayPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall iOS")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall iOS RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallIosPreview() {
     PreviewPaywall(
@@ -286,8 +286,8 @@ private fun PaywallIosPreview() {
     )
 }
 
-@Preview(widthDp = 891, heightDp = 412, name = "Paywall landscape")
-@Preview(widthDp = 891, heightDp = 412, name = "Paywall landscape RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallLandscapePreview() {
     PreviewPaywall(
@@ -299,8 +299,8 @@ private fun PaywallLandscapePreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall 2x", fontScale = 2f)
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall 2x RU", locale = "ru", fontScale = 2f)
+@Preview(locale = "en", fontScale = 2f)
+@Preview(locale = "ru", fontScale = 2f)
 @Composable
 private fun PaywallLargeFontPreview() {
     PreviewPaywall(
@@ -312,8 +312,8 @@ private fun PaywallLargeFontPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall year promo")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall year promo RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallYearPromoPreview() {
     PreviewPaywall(
@@ -325,8 +325,8 @@ private fun PaywallYearPromoPreview() {
     )
 }
 
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall lifetime promo")
-@Preview(widthDp = 412, heightDp = 915, name = "Paywall lifetime promo RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallLifetimePromoPreview() {
     PreviewPaywall(
@@ -338,8 +338,8 @@ private fun PaywallLifetimePromoPreview() {
     )
 }
 
-@Preview(widthDp = 800, heightDp = 900, name = "Paywall tablet")
-@Preview(widthDp = 800, heightDp = 900, name = "Paywall tablet RU", locale = "ru")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun PaywallTabletPreview() {
     PreviewPaywall(

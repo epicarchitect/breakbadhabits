@@ -115,7 +115,8 @@ private fun Modifier.addHabitPulse(
     }
 }
 
-@Preview(widthDp = 360, name = "DashboardTopBar")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun DashboardTopBarPreview() {
     PreviewTheme {

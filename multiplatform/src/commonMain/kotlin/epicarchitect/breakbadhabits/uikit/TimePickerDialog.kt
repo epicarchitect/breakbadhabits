@@ -70,7 +70,8 @@ fun TimePickerDialog(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 600, name = "TimePickerDialog")
+@Preview(locale = "en")
+@Preview(locale = "ru")
 @Composable
 private fun TimePickerDialogPreview() {
     PreviewTheme {

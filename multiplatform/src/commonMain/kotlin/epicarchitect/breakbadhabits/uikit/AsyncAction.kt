@@ -80,7 +80,7 @@ internal class AsyncActionImpl(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 160, name = "AsyncPrimaryButton")
+@Preview
 @Composable
 private fun AsyncPrimaryButtonPreview() {
     PreviewTheme {
