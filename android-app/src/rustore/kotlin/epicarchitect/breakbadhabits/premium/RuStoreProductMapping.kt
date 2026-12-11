@@ -8,39 +8,51 @@ import ru.rustore.sdk.pay.model.TrialPeriod
 import kotlin.math.roundToInt
 import kotlin.time.toKotlinInstant
 
-internal fun Product.toPremiumProduct(): PremiumProduct? {
-    val productId = PremiumProductId.entries.firstOrNull {
+internal fun Product.toStoreProduct(): StoreProduct? {
+    val productId = ProductId.entries.firstOrNull {
         it.id == this.productId.value
     } ?: return null
 
     val priceMinorUnits = price?.value
 
-    return PremiumProduct(
-        id = productId,
-        priceLabel = displayPriceLabel(
-            priceMinorUnits = priceMinorUnits,
-            currencyCode = currency.value,
-            fallback = amountLabel.value,
-        ),
-        monthlyPriceLabel = if (productId == PremiumProductId.Year) {
-            priceMinorUnits?.let {
-                formatWholePrice(
-                    minorUnits = (it / 12.0).roundToInt(),
-                    currencyCode = currency.value,
-                )
-            }
-        } else {
-            null
-        },
-        savingsAmountLabel = null,
-        trialDays = if (productId == PremiumProductId.Month) trialPeriodDays() else null,
+    val priceLabel = displayPriceLabel(
         priceMinorUnits = priceMinorUnits,
-        promotion = promotionInfo?.toPremiumPromotion(
-            currentPriceMinorUnits = priceMinorUnits,
-            currencyCode = currency.value,
-        ),
-        introOffer = introOffer(currency.value),
+        currencyCode = currency.value,
+        fallback = amountLabel.value,
     )
+    val promotion = promotionInfo?.toPromotion(
+        currentPriceMinorUnits = priceMinorUnits,
+        currencyCode = currency.value,
+    )
+
+    return when (productId) {
+        ProductId.Lifetime -> StoreProduct.OneTime(
+            id = productId,
+            priceLabel = priceLabel,
+            priceMinorUnits = priceMinorUnits,
+            promotion = promotion,
+        )
+
+        ProductId.Month, ProductId.Year -> StoreProduct.Subscription(
+            id = productId,
+            priceLabel = priceLabel,
+            priceMinorUnits = priceMinorUnits,
+            promotion = promotion,
+            trialDays = if (productId == ProductId.Month) trialPeriodDays() else null,
+            monthlyPriceLabel = if (productId == ProductId.Year) {
+                priceMinorUnits?.let {
+                    formatWholePrice(
+                        minorUnits = (it / 12.0).roundToInt(),
+                        currencyCode = currency.value,
+                    )
+                }
+            } else {
+                null
+            },
+            savingsAmountLabel = null,
+            introOffer = introOffer(currency.value),
+        )
+    }
 }
 
 internal fun savingsAmountLabel(
@@ -49,7 +61,7 @@ internal fun savingsAmountLabel(
 ): String? {
     val amount = savings?.amountMinorUnits
     val currencyCode = rawProducts
-        .firstOrNull { it.productId.value == PremiumProductId.Year.id }
+        .firstOrNull { it.productId.value == ProductId.Year.id }
         ?.currency
         ?.value
     return if (amount == null || currencyCode == null) {
@@ -59,7 +71,7 @@ internal fun savingsAmountLabel(
     }
 }
 
-private fun Product.introOffer(currencyCode: String): PremiumIntroOffer? {
+private fun Product.introOffer(currencyCode: String): IntroOffer? {
     val promo = subscriptionInfo
         ?.periods
         ?.filterIsInstance<PromoPeriod>()
@@ -72,7 +84,7 @@ private fun Product.introOffer(currencyCode: String): PremiumIntroOffer? {
         ?: price?.value
 
     return if (promo != null && nextPrice != null && promo.price < nextPrice) {
-        PremiumIntroOffer(
+        IntroOffer(
             priceLabel = formatWholePrice(minorUnits = promo.price, currencyCode = currencyCode),
             nextPriceLabel = formatWholePrice(minorUnits = nextPrice, currencyCode = currencyCode),
         )
@@ -112,17 +124,17 @@ private const val DaysPerWeek = 7
 
 private fun String.groupedDigits() = reversed().chunked(DigitsPerGroup).joinToString("\u00A0").reversed()
 
-private fun PromotionInfo.toPremiumPromotion(
+private fun PromotionInfo.toPromotion(
     currentPriceMinorUnits: Int?,
     currencyCode: String,
-): PremiumPromotion? {
+): Promotion? {
     val currentPrice = currentPriceMinorUnits
     val basePrice = basePrice.value
 
     return if (currentPrice == null || basePrice <= currentPrice) {
         null
     } else {
-        PremiumPromotion(
+        Promotion(
             basePriceLabel = formatWholePrice(minorUnits = basePrice, currencyCode = currencyCode),
             percent = ((1.0 - currentPrice.toDouble() / basePrice) * 100.0)
                 .roundToInt()

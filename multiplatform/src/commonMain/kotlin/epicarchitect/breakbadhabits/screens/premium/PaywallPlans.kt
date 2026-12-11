@@ -33,21 +33,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.premium.premiumYearSavings
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.paywall_analytics_per_year
 import epicarchitect.breakbadhabits.resources.paywall_googleplay_unavailable_message
 import epicarchitect.breakbadhabits.resources.paywall_googleplay_unavailable_title
 import epicarchitect.breakbadhabits.resources.paywall_ios_message
 import epicarchitect.breakbadhabits.resources.paywall_ios_title
-import epicarchitect.breakbadhabits.resources.paywall_per_month
 import epicarchitect.breakbadhabits.resources.paywall_products_error
 import epicarchitect.breakbadhabits.resources.paywall_products_error_reason
 import epicarchitect.breakbadhabits.resources.paywall_retry
-import epicarchitect.breakbadhabits.resources.paywall_tariff_lifetime_note
-import epicarchitect.breakbadhabits.resources.paywall_tariff_month_note
 import epicarchitect.breakbadhabits.resources.paywall_trial_badge
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
@@ -119,54 +115,30 @@ private fun PaywallPlansContent(
 @Composable
 private fun PaywallTariffs(
     state: PaywallScreenState,
-    products: ImmutableList<PremiumProduct>,
+    products: ImmutableList<StoreProduct>,
 ) {
-    val monthly = products.find { it.id == PremiumProductId.Month }
-    val year = products.find { it.id == PremiumProductId.Year }
-    val lifetime = products.find { it.id == PremiumProductId.Lifetime }
-    val savings = premiumYearSavings(monthly = monthly, year = year)
-    val discount = savings?.discountPercent
-    val savingsAmount = year?.savingsAmountLabel
-    val yearNote = year?.monthlyPriceLabel?.let { monthlyLabel ->
-        stringResource(Res.string.paywall_per_month, monthlyLabel)
-    } ?: stringResource(Res.string.paywall_analytics_per_year)
-    val monthNote = monthly?.trialDays?.let { trialDays ->
-        pluralStringResource(Res.plurals.paywall_trial_badge, trialDays, trialDays)
-    } ?: stringResource(Res.string.paywall_tariff_month_note)
-
-    val tariffs = listOf(
-        PaywallTariffOption(
-            id = PremiumProductId.Month,
-            product = monthly,
-            note = monthNote,
-            discountPercent = null,
-            savingsAmount = null,
-        ),
-        PaywallTariffOption(
-            id = PremiumProductId.Year,
-            product = year,
-            note = yearNote,
-            discountPercent = discount,
-            savingsAmount = savingsAmount,
-        ),
-        PaywallTariffOption(
-            id = PremiumProductId.Lifetime,
-            product = lifetime,
-            note = stringResource(Res.string.paywall_tariff_lifetime_note),
-            discountPercent = null,
-            savingsAmount = null,
-        ),
+    val savings = premiumYearSavings(
+        monthly = products.find { it.id == ProductId.Month },
+        year = products.find { it.id == ProductId.Year },
     )
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        tariffs.forEach { tariff ->
+        val ordered = products.sortedBy { product ->
+            when (product.id) {
+                ProductId.Month -> 0
+                ProductId.Year -> 1
+                ProductId.Lifetime -> 2
+            }
+        }
+        ordered.forEach { product ->
             PaywallTariffRow(
-                tariff = tariff,
-                selected = state.selectedProductId == tariff.id,
-                onSelect = { state.selectProduct(tariff.id) },
+                product = product,
+                savings = savings,
+                selected = state.selectedProductId == product.id,
+                onSelect = { state.selectProduct(product.id) },
             )
         }
     }

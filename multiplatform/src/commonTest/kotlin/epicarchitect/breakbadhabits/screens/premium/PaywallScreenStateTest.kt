@@ -1,13 +1,13 @@
 package epicarchitect.breakbadhabits.screens.premium
 
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.PremiumStore
+import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
 import epicarchitect.breakbadhabits.premium.PurchaseOutcome
 import epicarchitect.breakbadhabits.premium.RestoreOutcome
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -160,9 +160,9 @@ class PaywallScreenStateTest {
         override val purchasesAvailable = true
         override val premiumState = MutableStateFlow<PremiumState>(PremiumState.NotActive)
 
-        override suspend fun loadProducts(): List<PremiumProduct> = emptyList()
+        override suspend fun loadProducts(): List<StoreProduct> = emptyList()
 
-        override suspend fun purchase(productId: PremiumProductId): PurchaseOutcome {
+        override suspend fun purchase(productId: ProductId): PurchaseOutcome {
             purchaseCalls++
             return onPurchase()
         }

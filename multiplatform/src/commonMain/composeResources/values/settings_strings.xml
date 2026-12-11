@@ -28,5 +28,14 @@
     <string name="settings_privacy_title">Privacy</string>
     <string name="settings_analytics_description">Helps find crashes and improve the app</string>
     <string name="settings_premium_active_description">Active</string>
+    <string name="settings_premium_manage_title">Manage subscription</string>
+    <string name="settings_premium_lifetime_title">Premium purchase</string>
+    <string name="settings_premium_manage_active_until">Active until %1$s</string>
+    <string name="settings_premium_active_forever">Active indefinitely</string>
+    <string name="settings_premium_manage_lifetime_instructions">You can see the purchase and receipt in RuStore: Me → Subscriptions and payments → Payment history.</string>
+    <string name="settings_premium_link_subscriptions">Subscriptions</string>
+    <string name="settings_premium_link_payment_history">Payment history</string>
+    <string name="settings_premium_manage_instructions">Turn off auto-renewal or change the payment method in RuStore: Me → Subscriptions and payments → Subscriptions.</string>
     <string name="settings_premium_unlock_description">Unlock all features</string>
+    <string name="settings_support_contact">Contact support</string>
 </resources>

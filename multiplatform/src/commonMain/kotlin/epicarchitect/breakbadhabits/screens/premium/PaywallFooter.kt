@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -17,11 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.premium.PremiumProduct
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.paywall_autorenew_hint
 import epicarchitect.breakbadhabits.resources.paywall_continue
+import epicarchitect.breakbadhabits.resources.paywall_lifetime_note
 import epicarchitect.breakbadhabits.resources.paywall_privacy
 import epicarchitect.breakbadhabits.resources.paywall_restore
 import epicarchitect.breakbadhabits.resources.paywall_terms
@@ -35,41 +41,92 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PaywallCta(
     state: PaywallScreenState,
-    selectedProduct: PremiumProduct?,
+    selectedProduct: StoreProduct?,
     showCta: Boolean,
 ) {
-    val actionState = state.actionState
-    val actionInProgress = actionState.isInProgress()
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 16.dp),
     ) {
         if (state.purchasesAvailable) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-            ) {
-                AnimatedContent(
-                    modifier = Modifier.fillMaxWidth(),
-                    targetState = state.productsState,
-                    transitionSpec = { paywallContentTransition() },
-                    contentAlignment = Alignment.Center,
-                    label = "paywallCta",
-                ) { productsState ->
-                    if (productsState is PaywallProductsState.Loading) {
-                        PaywallCtaSkeleton()
-                    } else if (showCta && selectedProduct != null) {
-                        PaywallContinueButton(
-                            label = stringResource(Res.string.paywall_continue),
-                            enabled = actionInProgress.not(),
-                            purchasing = actionState is PaywallActionState.Purchasing,
-                            onClick = state::purchase,
-                        )
-                    }
-                }
+            if (selectedProduct != null) {
+                PaywallPlanNote(product = selectedProduct)
+            }
+            PaywallCtaButton(
+                state = state,
+                selectedProduct = selectedProduct,
+                showCta = showCta,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaywallPlanNote(product: StoreProduct) {
+    val noteHeight = with(LocalDensity.current) {
+        (MaterialTheme.typography.bodySmall.lineHeight * 3).toPx().toDp()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = noteHeight)
+            .padding(bottom = 10.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        val text = stringResource(
+            if (product.id == ProductId.Lifetime) {
+                Res.string.paywall_lifetime_note
+            } else {
+                Res.string.paywall_autorenew_hint
+            },
+        )
+        AnimatedContent(
+            modifier = Modifier.fillMaxWidth(),
+            targetState = text,
+            contentAlignment = Alignment.BottomCenter,
+            label = "paywallPlanNote",
+        ) { text ->
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaywallCtaButton(
+    state: PaywallScreenState,
+    selectedProduct: StoreProduct?,
+    showCta: Boolean,
+) {
+    val actionState = state.actionState
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+    ) {
+        AnimatedContent(
+            modifier = Modifier.fillMaxWidth(),
+            targetState = state.productsState,
+            transitionSpec = { paywallContentTransition() },
+            contentAlignment = Alignment.Center,
+            label = "paywallCta",
+        ) { productsState ->
+            if (productsState is PaywallProductsState.Loading) {
+                PaywallCtaSkeleton()
+            } else if (showCta && selectedProduct != null) {
+                PaywallContinueButton(
+                    label = stringResource(Res.string.paywall_continue),
+                    enabled = actionState.isInProgress().not(),
+                    purchasing = actionState is PaywallActionState.Purchasing,
+                    onClick = state::purchase,
+                )
             }
         }
     }

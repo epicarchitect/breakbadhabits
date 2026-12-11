@@ -23,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -33,6 +35,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
+import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.premiumStore
@@ -89,6 +92,8 @@ internal fun SettingsPremiumItem() {
     val premiumState by premiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
+    val premiumStatus by AppDatabase.premiumStatusDao.get().collectAsState(initial = null)
+    var manageDialogVisible by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
@@ -96,8 +101,12 @@ internal fun SettingsPremiumItem() {
             .padding(start = 16.dp, top = 8.dp, end = 16.dp),
     ) {
         ListItem(
-            modifier = Modifier.clickable(enabled = premiumLoaded && !isPremium) {
-                navBackStack.push(RootRoute.Paywall)
+            modifier = Modifier.clickable(enabled = premiumLoaded) {
+                if (isPremium) {
+                    manageDialogVisible = true
+                } else {
+                    navBackStack.push(RootRoute.Paywall)
+                }
             },
             leadingContent = {
                 Icon(
@@ -114,11 +123,19 @@ internal fun SettingsPremiumItem() {
             } else {
                 null
             },
-            trailingContent = if (isPremium || !premiumLoaded) {
-                null
-            } else {
+            trailingContent = if (premiumLoaded) {
                 { SettingsPremiumTrailingIcon() }
+            } else {
+                null
             },
+        )
+    }
+
+    val currentPremiumStatus = premiumStatus
+    if (manageDialogVisible && currentPremiumStatus != null) {
+        PremiumStatusDialog(
+            premiumStatus = currentPremiumStatus,
+            onDismiss = { manageDialogVisible = false },
         )
     }
 }
@@ -231,10 +248,11 @@ private fun SettingsAnalyticsItem(
 }
 
 @Composable
-private fun SettingsLinkItem(
+internal fun SettingsLinkItem(
     imageVector: ImageVector,
     text: String,
     onClick: () -> Unit,
+    supportingText: String? = null,
 ) {
     ListItem(
         modifier = Modifier.clickable { onClick() },
@@ -246,6 +264,9 @@ private fun SettingsLinkItem(
         },
         content = {
             Text(text = text)
+        },
+        supportingContent = supportingText?.let { value ->
+            { Text(text = value) }
         },
         trailingContent = {
             Icon(

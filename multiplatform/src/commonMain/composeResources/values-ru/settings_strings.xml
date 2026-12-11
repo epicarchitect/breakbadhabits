@@ -28,5 +28,14 @@
     <string name="settings_privacy_title">Приватность</string>
     <string name="settings_analytics_description">Помогает находить сбои и улучшать приложение</string>
     <string name="settings_premium_active_description">Активен</string>
+    <string name="settings_premium_manage_title">Управление подпиской</string>
+    <string name="settings_premium_lifetime_title">Покупка Premium</string>
+    <string name="settings_premium_manage_active_until">Активна до %1$s</string>
+    <string name="settings_premium_active_forever">Активна навсегда</string>
+    <string name="settings_premium_manage_lifetime_instructions">Покупку и чек можно посмотреть в RuStore: Моё → Подписки и платежи → История платежей.</string>
+    <string name="settings_premium_link_subscriptions">Подписки</string>
+    <string name="settings_premium_link_payment_history">История платежей</string>
+    <string name="settings_premium_manage_instructions">Отключить автопродление и сменить способ оплаты можно в RuStore: Моё → Подписки и платежи → Подписки.</string>
     <string name="settings_premium_unlock_description">Открыть все возможности</string>
+    <string name="settings_support_contact">Написать в поддержку</string>
 </resources>

@@ -40,6 +40,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 if (AppBuildConfig.platform != AppPlatform.Ios) {
                     SettingsPremiumItem()
                 }
+                SettingsSupportItem()
                 if (appUpdateCanBeShown) {
                     SettingsUpdateItem()
                 }

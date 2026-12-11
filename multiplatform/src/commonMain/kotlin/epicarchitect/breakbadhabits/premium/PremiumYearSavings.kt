@@ -10,8 +10,8 @@ data class PremiumYearSavings(
 )
 
 fun premiumYearSavings(
-    monthly: PremiumProduct?,
-    year: PremiumProduct?,
+    monthly: StoreProduct?,
+    year: StoreProduct?,
 ): PremiumYearSavings? {
     val monthlyPrice = monthly?.priceMinorUnits
     val yearPrice = year?.priceMinorUnits

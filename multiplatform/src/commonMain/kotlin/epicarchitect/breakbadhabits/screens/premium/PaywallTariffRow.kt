@@ -31,7 +31,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import epicarchitect.breakbadhabits.premium.PremiumProductId
+import epicarchitect.breakbadhabits.premium.PremiumYearSavings
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.Promotion
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_discount
 import epicarchitect.breakbadhabits.resources.paywall_plan_savings
@@ -41,29 +44,25 @@ import kotlin.time.Clock
 
 @Composable
 internal fun PaywallTariffRow(
-    tariff: PaywallTariffOption,
+    product: StoreProduct,
+    savings: PremiumYearSavings?,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val id = product.id
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
     val softAccent = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.45f)
-    val promotion = tariff.product.activePromotion(now = Clock.System.now())
-    val unit = tariff.unitLabel()
-    val price = PaywallTariffPrice(
-        priceLabel = tariff.product?.priceLabel ?: "—",
-        basePriceLabel = promotion?.basePriceLabel,
-        unit = unit,
-        savingsAmount = if (promotion == null) tariff.savingsAmount else null,
-        promotionUntil = promotion?.endDateLabel(),
-    )
+    val promotion = product.activePromotion(now = Clock.System.now())
+    val unit = product.unitLabel()
+    val savingsAmount = if (promotion == null) (product as? StoreProduct.Subscription)?.savingsAmountLabel else null
+    val discountPercent = if (id == ProductId.Year) savings?.discountPercent else null
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 80.dp),
         onClick = onSelect,
-        enabled = tariff.product != null,
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(
@@ -84,14 +83,17 @@ internal fun PaywallTariffRow(
         ) {
             PaywallTariffIndicator(selected = selected)
             PaywallTariffTitleColumn(
-                title = stringResource(tariff.id.titleResource()),
-                note = tariff.displayNote(introNote = tariff.introNote(unit = unit.orEmpty())),
-                highlighted = tariff.id == PremiumProductId.Year,
-                badgeDiscountPercent = promotion?.percent ?: tariff.discountPercent,
+                title = stringResource(id.titleResource()),
+                note = product.tariffNote(introNote = product.introNote(unit = unit.orEmpty())),
+                highlighted = id == ProductId.Year,
+                badgeDiscountPercent = promotion?.percent ?: discountPercent,
                 softAccent = softAccent,
             )
             PaywallTariffPriceColumn(
-                price = price,
+                product = product,
+                promotion = promotion,
+                unit = unit,
+                savingsAmount = savingsAmount,
                 softAccent = softAccent,
             )
         }
@@ -201,7 +203,10 @@ private fun PaywallTariffDiscountBadge(
 
 @Composable
 private fun PaywallTariffPriceColumn(
-    price: PaywallTariffPrice,
+    product: StoreProduct,
+    promotion: Promotion?,
+    unit: String?,
+    savingsAmount: String?,
     softAccent: Color,
     modifier: Modifier = Modifier,
 ) {
@@ -211,10 +216,14 @@ private fun PaywallTariffPriceColumn(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        PaywallTariffPriceRow(price = price)
-        price.savingsAmount?.let { savingsAmount ->
+        PaywallTariffPriceRow(
+            priceLabel = product.priceLabel,
+            basePriceLabel = promotion?.basePriceLabel,
+            unit = unit,
+        )
+        savingsAmount?.let { savingsLabel ->
             Text(
-                text = stringResource(Res.string.paywall_plan_savings, savingsAmount),
+                text = stringResource(Res.string.paywall_plan_savings, savingsLabel),
                 color = softAccent,
                 style = MaterialTheme.typography.labelMedium.copy(
                     lineHeight = 14.sp,
@@ -223,7 +232,7 @@ private fun PaywallTariffPriceColumn(
                 ),
             )
         }
-        price.promotionUntil?.let { promotionUntil ->
+        promotion?.endDateLabel()?.let { promotionUntil ->
             Text(
                 text = stringResource(Res.string.paywall_promotion_until, promotionUntil),
                 color = scheme.onSurface.copy(alpha = 0.45f),
@@ -239,7 +248,9 @@ private fun PaywallTariffPriceColumn(
 
 @Composable
 private fun PaywallTariffPriceRow(
-    price: PaywallTariffPrice,
+    priceLabel: String,
+    basePriceLabel: String?,
+    unit: String?,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -248,10 +259,10 @@ private fun PaywallTariffPriceRow(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        price.basePriceLabel?.let { basePriceLabel ->
+        basePriceLabel?.let { label ->
             Text(
                 modifier = Modifier.alignByBaseline(),
-                text = basePriceLabel,
+                text = label,
                 color = scheme.onSurface.copy(alpha = 0.45f),
                 style = MaterialTheme.typography.labelMedium.copy(
                     lineHeight = 14.sp,
@@ -265,7 +276,7 @@ private fun PaywallTariffPriceRow(
         }
         Text(
             modifier = Modifier.alignByBaseline(),
-            text = price.priceLabel,
+            text = priceLabel,
             color = scheme.onBackground,
             style = MaterialTheme.typography.titleLarge.copy(
                 lineHeight = 24.sp,
@@ -274,7 +285,7 @@ private fun PaywallTariffPriceRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        price.unit?.let { unitText ->
+        unit?.let { unitText ->
             Text(
                 modifier = Modifier.alignByBaseline(),
                 text = unitText,

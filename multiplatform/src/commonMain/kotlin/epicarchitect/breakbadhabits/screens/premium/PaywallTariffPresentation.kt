@@ -3,62 +3,67 @@ package epicarchitect.breakbadhabits.screens.premium
 import androidx.compose.runtime.Composable
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
-import epicarchitect.breakbadhabits.premium.PremiumPromotion
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.Promotion
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.paywall_analytics_per_year
 import epicarchitect.breakbadhabits.resources.paywall_intro_offer
 import epicarchitect.breakbadhabits.resources.paywall_offer_lifetime
 import epicarchitect.breakbadhabits.resources.paywall_offer_month
 import epicarchitect.breakbadhabits.resources.paywall_offer_year
+import epicarchitect.breakbadhabits.resources.paywall_per_month
 import epicarchitect.breakbadhabits.resources.paywall_plan_unit_month
 import epicarchitect.breakbadhabits.resources.paywall_plan_unit_year
+import epicarchitect.breakbadhabits.resources.paywall_tariff_lifetime_note
+import epicarchitect.breakbadhabits.resources.paywall_tariff_month_note
+import epicarchitect.breakbadhabits.resources.paywall_trial_badge
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-internal data class PaywallTariffOption(
-    val id: PremiumProductId,
-    val product: PremiumProduct?,
-    val note: String?,
-    val discountPercent: Int?,
-    val savingsAmount: String?,
-)
-
-internal data class PaywallTariffPrice(
-    val priceLabel: String,
-    val basePriceLabel: String?,
-    val unit: String?,
-    val savingsAmount: String?,
-    val promotionUntil: String?,
-)
-
-internal fun PremiumProduct?.activePromotion(now: Instant): PremiumPromotion? =
+internal fun StoreProduct?.activePromotion(now: Instant): Promotion? =
     this?.promotion?.takeIf { it.endDate == null || it.endDate > now }
 
-internal fun PremiumPromotion.endDateLabel(): String? = endDate
+internal fun Promotion.endDateLabel(): String? = endDate
     ?.toLocalDateTime(AppTimeZone)
     ?.date
     ?.formatted()
 
-internal fun PaywallTariffOption.displayNote(introNote: String?): String? =
-    if (product?.trialDays == null && introNote != null) introNote else note
-
 @Composable
-internal fun PaywallTariffOption.unitLabel(): String? = when (id) {
-    PremiumProductId.Month -> stringResource(Res.string.paywall_plan_unit_month)
-    PremiumProductId.Year -> stringResource(Res.string.paywall_plan_unit_year)
-    PremiumProductId.Lifetime -> null
+internal fun StoreProduct.unitLabel(): String? = when (id) {
+    ProductId.Month -> stringResource(Res.string.paywall_plan_unit_month)
+    ProductId.Year -> stringResource(Res.string.paywall_plan_unit_year)
+    ProductId.Lifetime -> null
 }
 
 @Composable
-internal fun PaywallTariffOption.introNote(unit: String): String? =
-    product?.introOffer?.let { (priceLabel, nextPriceLabel) ->
+internal fun StoreProduct.tariffNote(introNote: String?): String {
+    val subscription = this as? StoreProduct.Subscription
+    val note = when (id) {
+        ProductId.Month -> subscription?.trialDays?.let { trialDays ->
+            pluralStringResource(Res.plurals.paywall_trial_badge, trialDays, trialDays)
+        } ?: stringResource(Res.string.paywall_tariff_month_note)
+
+        ProductId.Year -> subscription?.monthlyPriceLabel?.let { monthlyLabel ->
+            stringResource(Res.string.paywall_per_month, monthlyLabel)
+        } ?: stringResource(Res.string.paywall_analytics_per_year)
+
+        ProductId.Lifetime -> stringResource(Res.string.paywall_tariff_lifetime_note)
+    }
+
+    return if (subscription?.trialDays == null && introNote != null) introNote else note
+}
+
+@Composable
+internal fun StoreProduct?.introNote(unit: String): String? =
+    (this as? StoreProduct.Subscription)?.introOffer?.let { (priceLabel, nextPriceLabel) ->
         stringResource(Res.string.paywall_intro_offer, priceLabel, nextPriceLabel, unit)
     }
 
-internal fun PremiumProductId.titleResource() = when (this) {
-    PremiumProductId.Lifetime -> Res.string.paywall_offer_lifetime
-    PremiumProductId.Month -> Res.string.paywall_offer_month
-    PremiumProductId.Year -> Res.string.paywall_offer_year
+internal fun ProductId.titleResource() = when (this) {
+    ProductId.Lifetime -> Res.string.paywall_offer_lifetime
+    ProductId.Month -> Res.string.paywall_offer_month
+    ProductId.Year -> Res.string.paywall_offer_year
 }

@@ -6,9 +6,9 @@ object UnavailablePremiumStore : PremiumStore {
     override val purchasesAvailable = false
     override val premiumState = MutableStateFlow<PremiumState>(PremiumState.NotActive)
 
-    override suspend fun loadProducts(): List<PremiumProduct> = emptyList()
+    override suspend fun loadProducts(): List<StoreProduct> = emptyList()
 
-    override suspend fun purchase(productId: PremiumProductId): PurchaseOutcome = PurchaseOutcome.Failed(
+    override suspend fun purchase(productId: ProductId): PurchaseOutcome = PurchaseOutcome.Failed(
         PurchaseFailure(
             reason = PurchaseFailureReason.Unavailable,
             productId = productId.id,

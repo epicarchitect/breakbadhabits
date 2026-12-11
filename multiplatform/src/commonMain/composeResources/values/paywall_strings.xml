@@ -64,4 +64,6 @@
     <string name="paywall_ios_title">Purchases unavailable</string>
     <string name="paywall_ios_message">Purchases are not available in this version of the app.</string>
     <string name="paywall_analytics_per_year">annual plan</string>
+    <string name="paywall_lifetime_note">One purchase, lifetime access.</string>
+    <string name="paywall_autorenew_hint">Your&#160;subscription&#160;renews&#160;automatically. Turn&#160;it&#160;off&#160;in&#160;RuStore: Me&#160;→&#160;Subscriptions&#160;and&#160;payments&#160;→&#160;Subscriptions.</string>
 </resources>

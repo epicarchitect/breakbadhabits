@@ -15,7 +15,6 @@ import ru.rustore.sdk.core.tasks.Task
 import ru.rustore.sdk.core.util.toSuspendResult
 import ru.rustore.sdk.pay.RuStorePayClient
 import ru.rustore.sdk.pay.model.AcknowledgementState
-import ru.rustore.sdk.pay.model.ProductId
 import ru.rustore.sdk.pay.model.ProductPurchase
 import ru.rustore.sdk.pay.model.ProductPurchaseParams
 import ru.rustore.sdk.pay.model.ProductPurchaseStatus
@@ -30,6 +29,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toKotlinInstant
+import ru.rustore.sdk.pay.model.ProductId as StoreProductId
 
 class RuStorePremiumStore : PremiumStore {
 
@@ -58,22 +58,22 @@ class RuStorePremiumStore : PremiumStore {
         }
     }
 
-    override suspend fun loadProducts(): List<PremiumProduct> {
+    override suspend fun loadProducts(): List<StoreProduct> {
         val rawProducts = RuStorePayClient.instance
             .getProductInteractor()
-            .getProducts(PremiumProductId.entries.map { ProductId(it.id) })
+            .getProducts(ProductId.entries.map { StoreProductId(it.id) })
             .awaitResult(timeout = 30.seconds)
-        val products = rawProducts.mapNotNull { it.toPremiumProduct() }
+        val products = rawProducts.mapNotNull { it.toStoreProduct() }
         val savings = savingsAmountLabel(
             savings = premiumYearSavings(
-                monthly = products.find { it.id == PremiumProductId.Month },
-                year = products.find { it.id == PremiumProductId.Year },
+                monthly = products.find { it.id == ProductId.Month },
+                year = products.find { it.id == ProductId.Year },
             ),
             rawProducts = rawProducts,
         )
 
         return products.map { product ->
-            if (product.id == PremiumProductId.Year) {
+            if (product is StoreProduct.Subscription && product.id == ProductId.Year) {
                 product.copy(savingsAmountLabel = savings)
             } else {
                 product
@@ -82,14 +82,14 @@ class RuStorePremiumStore : PremiumStore {
     }
 
     @Suppress("TooGenericExceptionCaught")
-    override suspend fun purchase(productId: PremiumProductId): PurchaseOutcome {
+    override suspend fun purchase(productId: ProductId): PurchaseOutcome {
         val cancellationTracker = PurchaseCancellationTracker()
         return try {
             RuStorePayClient.instance
                 .getPurchaseInteractor()
                 .purchase(
                     params = ProductPurchaseParams(
-                        productId = ProductId(productId.id),
+                        productId = StoreProductId(productId.id),
                         quantity = null,
                         orderId = null,
                         developerPayload = null,
@@ -278,7 +278,7 @@ private suspend fun <T : Any> Task<T>.awaitResult(timeout: Duration): T = withTi
 
 private fun List<Purchase>.toPremiumStatus(now: Instant): PremiumStatus? {
     val lifetime = filterIsInstance<ProductPurchase>().firstOrNull {
-        it.productId.value == PremiumProductId.Lifetime.id &&
+        it.productId.value == ProductId.Lifetime.id &&
             (
                 it.status == ProductPurchaseStatus.CONFIRMED ||
                     it.status == ProductPurchaseStatus.PAID
@@ -293,8 +293,8 @@ private fun List<Purchase>.toPremiumStatus(now: Instant): PremiumStatus? {
 
     val activeSubscription = filterIsInstance<SubscriptionPurchase>()
         .filter { purchase ->
-            purchase.productId.value == PremiumProductId.Month.id ||
-                purchase.productId.value == PremiumProductId.Year.id
+            purchase.productId.value == ProductId.Month.id ||
+                purchase.productId.value == ProductId.Year.id
         }
         .filter { purchase ->
             val isUnexpired = purchase.expirationDate.toInstant().toKotlinInstant() > now

@@ -6,8 +6,8 @@ interface PremiumStore {
     val purchasesAvailable: Boolean
     val premiumState: StateFlow<PremiumState>
 
-    suspend fun loadProducts(): List<PremiumProduct>
-    suspend fun purchase(productId: PremiumProductId): PurchaseOutcome
+    suspend fun loadProducts(): List<StoreProduct>
+    suspend fun purchase(productId: ProductId): PurchaseOutcome
     suspend fun restorePurchases(): RestoreOutcome
 }
 

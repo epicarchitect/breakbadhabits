@@ -1,34 +1,35 @@
 package epicarchitect.breakbadhabits.screens.premium
 
-import epicarchitect.breakbadhabits.premium.PremiumIntroOffer
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
-import epicarchitect.breakbadhabits.premium.PremiumPromotion
+import epicarchitect.breakbadhabits.premium.IntroOffer
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.PremiumStore
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.Promotion
 import epicarchitect.breakbadhabits.premium.PurchaseOutcome
 import epicarchitect.breakbadhabits.premium.RestoreOutcome
+import epicarchitect.breakbadhabits.premium.StoreProduct
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class PreviewPremiumStore(
-    private val products: List<PremiumProduct>,
+    private val products: List<StoreProduct>,
     override val purchasesAvailable: Boolean,
 ) : PremiumStore {
     override val premiumState = MutableStateFlow<PremiumState>(PremiumState.NotActive)
 
-    override suspend fun loadProducts(): List<PremiumProduct> = products
+    override suspend fun loadProducts(): List<StoreProduct> = products
 
-    override suspend fun purchase(productId: PremiumProductId): PurchaseOutcome = PurchaseOutcome.Success
+    override suspend fun purchase(productId: ProductId): PurchaseOutcome = PurchaseOutcome.Success
 
     override suspend fun restorePurchases(): RestoreOutcome = RestoreOutcome.Success
 }
 
 internal fun previewYearProduct(
-    promotion: PremiumPromotion?,
-    introOffer: PremiumIntroOffer?,
-) = PremiumProduct(
-    id = PremiumProductId.Year,
+    promotion: Promotion?,
+    introOffer: IntroOffer?,
+) = StoreProduct.Subscription(
+    id = ProductId.Year,
     priceLabel = "2 990 ₽",
     monthlyPriceLabel = "249 ₽",
     savingsAmountLabel = "2 890 ₽",
@@ -40,10 +41,10 @@ internal fun previewYearProduct(
 
 internal fun previewMonthProduct(
     trialDays: Int?,
-    promotion: PremiumPromotion?,
-    introOffer: PremiumIntroOffer?,
-) = PremiumProduct(
-    id = PremiumProductId.Month,
+    promotion: Promotion?,
+    introOffer: IntroOffer?,
+) = StoreProduct.Subscription(
+    id = ProductId.Month,
     priceLabel = "490 ₽",
     monthlyPriceLabel = null,
     savingsAmountLabel = null,
@@ -53,33 +54,29 @@ internal fun previewMonthProduct(
     introOffer = introOffer,
 )
 
-internal fun previewLifetimeProduct(promotion: PremiumPromotion?) = PremiumProduct(
-    id = PremiumProductId.Lifetime,
+internal fun previewLifetimeProduct(promotion: Promotion?) = StoreProduct.OneTime(
+    id = ProductId.Lifetime,
     priceLabel = "5 990 ₽",
-    monthlyPriceLabel = null,
-    savingsAmountLabel = null,
-    trialDays = null,
     priceMinorUnits = 599_000,
     promotion = promotion,
-    introOffer = null,
 )
 
 internal fun previewPromotion(
     basePriceLabel: String,
     percent: Int,
-) = PremiumPromotion(
+) = Promotion(
     basePriceLabel = basePriceLabel,
     percent = percent,
     endDate = null,
 )
 
-internal val previewTrialProducts = persistentListOf(
+internal val previewTrialProducts: ImmutableList<StoreProduct> = persistentListOf(
     previewYearProduct(promotion = null, introOffer = null),
     previewMonthProduct(trialDays = 3, promotion = null, introOffer = null),
     previewLifetimeProduct(promotion = null),
 )
 
-internal val previewPromoProducts = persistentListOf(
+internal val previewPromoProducts: ImmutableList<StoreProduct> = persistentListOf(
     previewYearProduct(promotion = null, introOffer = null),
     previewMonthProduct(
         trialDays = 3,
@@ -92,10 +89,10 @@ internal val previewPromoProducts = persistentListOf(
     previewLifetimeProduct(promotion = null),
 )
 
-internal val previewIntroProducts = persistentListOf(
+internal val previewIntroProducts: ImmutableList<StoreProduct> = persistentListOf(
     previewYearProduct(
         promotion = null,
-        introOffer = PremiumIntroOffer(
+        introOffer = IntroOffer(
             priceLabel = "1 990 ₽",
             nextPriceLabel = "2 990 ₽",
         ),
@@ -106,7 +103,7 @@ internal val previewIntroProducts = persistentListOf(
             basePriceLabel = "980 ₽",
             percent = 50,
         ),
-        introOffer = PremiumIntroOffer(
+        introOffer = IntroOffer(
             priceLabel = "149 ₽",
             nextPriceLabel = "490 ₽",
         ),
@@ -114,7 +111,7 @@ internal val previewIntroProducts = persistentListOf(
     previewLifetimeProduct(promotion = null),
 )
 
-internal val previewYearPromoProducts = persistentListOf(
+internal val previewYearPromoProducts: ImmutableList<StoreProduct> = persistentListOf(
     previewYearProduct(
         promotion = previewPromotion(
             basePriceLabel = "3 990 ₽",
@@ -126,7 +123,7 @@ internal val previewYearPromoProducts = persistentListOf(
     previewLifetimeProduct(promotion = null),
 )
 
-internal val previewLifetimePromoProducts = persistentListOf(
+internal val previewLifetimePromoProducts: ImmutableList<StoreProduct> = persistentListOf(
     previewYearProduct(promotion = null, introOffer = null),
     previewMonthProduct(trialDays = 3, promotion = null, introOffer = null),
     previewLifetimeProduct(

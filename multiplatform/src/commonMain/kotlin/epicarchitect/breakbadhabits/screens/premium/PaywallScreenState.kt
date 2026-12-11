@@ -7,14 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
 import epicarchitect.breakbadhabits.premium.PremiumStore
+import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
 import epicarchitect.breakbadhabits.premium.PurchaseOutcome
 import epicarchitect.breakbadhabits.premium.RestoreFailureReason
 import epicarchitect.breakbadhabits.premium.RestoreOutcome
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -22,7 +22,7 @@ import epicarchitect.breakbadhabits.infrastructure.premiumStore as PremiumStoreH
 
 sealed interface PaywallProductsState {
     data object Loading : PaywallProductsState
-    data class Loaded(val products: List<PremiumProduct>) : PaywallProductsState
+    data class Loaded(val products: List<StoreProduct>) : PaywallProductsState
 
     data object Error : PaywallProductsState
 }
@@ -41,7 +41,7 @@ class PaywallScreenState(
 ) {
     var productsState by mutableStateOf(initialProductsState)
         private set
-    var selectedProductId by mutableStateOf(PremiumProductId.Year)
+    var selectedProductId by mutableStateOf(ProductId.Year)
         private set
     val purchasesAvailable: Boolean
         get() = premiumStore.purchasesAvailable
@@ -77,7 +77,7 @@ class PaywallScreenState(
         }
     }
 
-    fun selectProduct(productId: PremiumProductId) {
+    fun selectProduct(productId: ProductId) {
         selectedProductId = productId
     }
 

@@ -29,9 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.premiumStore
-import epicarchitect.breakbadhabits.premium.PremiumProduct
-import epicarchitect.breakbadhabits.premium.PremiumProductId
 import epicarchitect.breakbadhabits.premium.PremiumState
+import epicarchitect.breakbadhabits.premium.ProductId
+import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_message
 import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_title
@@ -164,8 +164,8 @@ internal fun paywallContentTransition() = fadeIn(
 @Composable
 private fun PreviewPaywall(
     initialState: PaywallProductsState,
-    selectedProduct: PremiumProductId?,
-    products: ImmutableList<PremiumProduct>,
+    selectedProduct: ProductId?,
+    products: ImmutableList<StoreProduct>,
     purchasesAvailable: Boolean,
     platform: AppPlatform,
 ) {
@@ -201,7 +201,7 @@ private fun PreviewPaywall(
 private fun PaywallTrialPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewTrialProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewTrialProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -214,7 +214,7 @@ private fun PaywallTrialPreview() {
 private fun PaywallPromoPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -227,7 +227,7 @@ private fun PaywallPromoPreview() {
 private fun PaywallIntroPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewIntroProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewIntroProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -266,7 +266,7 @@ private fun PaywallErrorPreview() {
 private fun PaywallGooglePlayPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewTrialProducts),
-        selectedProduct = PremiumProductId.Year,
+        selectedProduct = ProductId.Year,
         products = previewTrialProducts,
         purchasesAvailable = false,
         platform = AppPlatform.Android,
@@ -292,7 +292,7 @@ private fun PaywallIosPreview() {
 private fun PaywallLandscapePreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -305,7 +305,7 @@ private fun PaywallLandscapePreview() {
 private fun PaywallLargeFontPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -318,7 +318,7 @@ private fun PaywallLargeFontPreview() {
 private fun PaywallYearPromoPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewYearPromoProducts),
-        selectedProduct = PremiumProductId.Year,
+        selectedProduct = ProductId.Year,
         products = previewYearPromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -331,7 +331,7 @@ private fun PaywallYearPromoPreview() {
 private fun PaywallLifetimePromoPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewLifetimePromoProducts),
-        selectedProduct = PremiumProductId.Lifetime,
+        selectedProduct = ProductId.Lifetime,
         products = previewLifetimePromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
@@ -344,7 +344,7 @@ private fun PaywallLifetimePromoPreview() {
 private fun PaywallTabletPreview() {
     PreviewPaywall(
         initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = PremiumProductId.Month,
+        selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
         platform = AppPlatform.Android,
