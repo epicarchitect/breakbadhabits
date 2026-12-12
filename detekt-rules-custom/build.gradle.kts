@@ -1,5 +1,3 @@
-import org.gradle.api.plugins.jvm.JvmTestSuite
-
 plugins {
     alias(libs.plugins.jetbrains.kotlinJvm)
 }

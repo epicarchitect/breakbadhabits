@@ -8,10 +8,10 @@ import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtProperty
+import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
@@ -42,6 +42,7 @@ class NoSingleUseAlias(config: Config) : Rule(
         is KtNameReferenceExpression -> true
         is KtDotQualifiedExpression -> selectorExpression is KtNameReferenceExpression &&
             receiverExpression.isReferenceChain()
+
         is KtParenthesizedExpression -> expression?.isReferenceChain() == true
         else -> false
     }

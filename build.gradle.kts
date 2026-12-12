@@ -1,6 +1,5 @@
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.FailOnSeverity
-import org.gradle.api.artifacts.VersionCatalogsExtension
 
 val libsCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 

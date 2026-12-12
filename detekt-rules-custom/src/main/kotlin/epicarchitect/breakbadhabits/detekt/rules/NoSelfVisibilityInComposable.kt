@@ -169,7 +169,8 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
         is KtUnaryExpression,
         is KtObjectLiteralExpression,
         is KtLambdaExpression,
-        is KtBlockExpression -> false
+        is KtBlockExpression,
+            -> false
 
         is KtLabeledExpression -> baseExpression?.isContentCandidate() == true
         is KtAnnotatedExpression -> baseExpression?.isContentCandidate() == true
@@ -179,18 +180,20 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
 
     private fun KtExpression.hasUiContent(): Boolean {
         var found = false
-        accept(object : KtTreeVisitorVoid() {
-            override fun visitCallExpression(expression: KtCallExpression) {
-                if (found) return
-                val name = expression.calleeExpression?.text
-                if (name != null && name.isNonContentCall()) return
-                if (name != null && name.first().isUpperCase()) {
-                    found = true
-                    return
+        accept(
+            object : KtTreeVisitorVoid() {
+                override fun visitCallExpression(expression: KtCallExpression) {
+                    if (found) return
+                    val name = expression.calleeExpression?.text
+                    if (name != null && name.isNonContentCall()) return
+                    if (name != null && name.first().isUpperCase()) {
+                        found = true
+                        return
+                    }
+                    super.visitCallExpression(expression)
                 }
-                super.visitCallExpression(expression)
-            }
-        })
+            },
+        )
         return found
     }
 

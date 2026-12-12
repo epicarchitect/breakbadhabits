@@ -1,13 +1,15 @@
 # Mobile design and QA checklist
 
-Use this checklist for every screen, flow, paywall, onboarding step, or widget. Skip items that do not apply and say why.
+Use this checklist for every screen, flow, paywall, onboarding step, or widget. Skip items that do
+not apply and say why.
 
 ## 0. Concept work (design or redesign only)
 
 - [ ] Research was done before proposing concepts.
 - [ ] Five distinct concepts were proposed, not five color variants.
 - [ ] Each concept has a name, one-line idea, pros/cons, and a reference note.
-- [ ] Concepts were rendered as HTML mockups in a phone-sized frame, with the same content and the app's dark tokens.
+- [ ] Concepts were rendered as HTML mockups in a phone-sized frame, with the same content and the
+  app's dark tokens.
 - [ ] Concepts were compared in a real browser render.
 - [ ] The user chose a concept before implementation started.
 - [ ] Small UI fixes that did not change the concept skipped this step.
@@ -34,7 +36,8 @@ Use this checklist for every screen, flow, paywall, onboarding step, or widget. 
 ## 3. Typography and color
 
 - [ ] Type roles come from `MaterialTheme.typography`; no ad-hoc font sizes.
-- [ ] Body copy is at least 14 sp on Android and 17 pt on iOS; smaller roles are reserved for badges and secondary metadata.
+- [ ] Body copy is at least 14 sp on Android and 17 pt on iOS; smaller roles are reserved for badges
+  and secondary metadata.
 - [ ] Text scales to 200% without clipping or overlap.
 - [ ] Line length is comfortable on a phone; no dense paragraphs.
 - [ ] Body contrast meets 4.5:1; large text and UI components meet 3:1.
@@ -146,14 +149,16 @@ Use this checklist for every screen, flow, paywall, onboarding step, or widget. 
 - [ ] Android uses Material 3, edge-to-edge, and predictive back conventions.
 - [ ] Icons and controls use the platform's expected weight and alignment.
 - [ ] System UI, status bar, and navigation bar treatment match the platform.
-- [ ] The shared Compose code does not force one platform's behavior onto the other without a reason.
+- [ ] The shared Compose code does not force one platform's behavior onto the other without a
+  reason.
 
 ## 15. Compose implementation
 
 - [ ] Colors, typography, shapes, and surfaces come from `MaterialTheme`.
 - [ ] The dark-only `AppTheme` is respected; a light theme is a separate product decision.
 - [ ] Standard Material components are used; wrappers exist only for their own logic.
-- [ ] Previews cover normal, loading, empty, error, locked/premium, selected, and saving states where relevant.
+- [ ] Previews cover normal, loading, empty, error, locked/premium, selected, and saving states
+  where relevant.
 - [ ] Previews use `PreviewTheme` and fake data; no real database, network, or payments.
 - [ ] `fontScale` 1.0, 1.3, 1.5, and 2.0 are checked.
 - [ ] The screen has no unnecessary new layers, model copies, mappers, or single-use abstractions.
@@ -177,4 +182,5 @@ Use this checklist for every screen, flow, paywall, onboarding step, or widget. 
 - [ ] `values` and `values-ru` keys are in parity.
 - [ ] `ios-app/app/ru.lproj` is updated when platform text changes.
 - [ ] Preview coverage was updated when the UI changed.
-- [ ] Font scale, fold, keyboard, gesture/3-button navigation, cutout, scroll, focus, selection, and top bar were checked.
+- [ ] Font scale, fold, keyboard, gesture/3-button navigation, cutout, scroll, focus, selection, and
+  top bar were checked.

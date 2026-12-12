@@ -9,8 +9,8 @@ import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
+import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtReturnExpression
@@ -64,6 +64,7 @@ class NoCallProxy(config: Config) : Rule(
         is KtThisExpression -> true
         is KtDotQualifiedExpression -> selectorExpression is KtNameReferenceExpression &&
             receiverExpression.isSimpleReference()
+
         is KtParenthesizedExpression -> expression?.isSimpleReference() == true
         else -> false
     }

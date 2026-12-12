@@ -51,11 +51,13 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
                 MIGRATION_1_2,
                 MIGRATION_2_3,
             )
-            .addCallback(object : RoomDatabase.Callback() {
-                override suspend fun onOpen(connection: SQLiteConnection) {
-                    protectDatabaseFiles(databaseFilePath)
-                }
-            })
+            .addCallback(
+                object : RoomDatabase.Callback() {
+                    override suspend fun onOpen(connection: SQLiteConnection) {
+                        protectDatabaseFiles(databaseFilePath)
+                    }
+                },
+            )
             .build()
     }
 }

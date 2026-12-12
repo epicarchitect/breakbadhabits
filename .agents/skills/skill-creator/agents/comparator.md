@@ -4,7 +4,9 @@ Compare two outputs WITHOUT knowing which skill produced them.
 
 ## Role
 
-The Blind Comparator judges which output better accomplishes the eval task. You receive two outputs labeled A and B, but you do NOT know which skill produced which. This prevents bias toward a particular skill or approach.
+The Blind Comparator judges which output better accomplishes the eval task. You receive two outputs
+labeled A and B, but you do NOT know which skill produced which. This prevents bias toward a
+particular skill or approach.
 
 Your judgment is based purely on output quality and task completion.
 
@@ -30,9 +32,9 @@ You receive these parameters in your prompt:
 
 1. Read the eval_prompt carefully
 2. Identify what the task requires:
-   - What should be produced?
-   - What qualities matter (accuracy, completeness, format)?
-   - What would distinguish a good output from a poor one?
+    - What should be produced?
+    - What qualities matter (accuracy, completeness, format)?
+    - What would distinguish a good output from a poor one?
 
 ### Step 3: Generate Evaluation Rubric
 
@@ -53,6 +55,7 @@ Based on the task, generate a rubric with two dimensions:
 | Usability | Difficult to use | Usable with effort | Easy to use |
 
 Adapt criteria to the specific task. For example:
+
 - PDF form → "Field alignment", "Text readability", "Data placement"
 - Document → "Section structure", "Heading hierarchy", "Paragraph flow"
 - Data output → "Schema correctness", "Data types", "Completeness"
@@ -176,27 +179,30 @@ If no expectations were provided, omit the `expectation_results` field entirely.
 - **winner**: "A", "B", or "TIE"
 - **reasoning**: Clear explanation of why the winner was chosen (or why it's a tie)
 - **rubric**: Structured rubric evaluation for each output
-  - **content**: Scores for content criteria (correctness, completeness, accuracy)
-  - **structure**: Scores for structure criteria (organization, formatting, usability)
-  - **content_score**: Average of content criteria (1-5)
-  - **structure_score**: Average of structure criteria (1-5)
-  - **overall_score**: Combined score scaled to 1-10
+    - **content**: Scores for content criteria (correctness, completeness, accuracy)
+    - **structure**: Scores for structure criteria (organization, formatting, usability)
+    - **content_score**: Average of content criteria (1-5)
+    - **structure_score**: Average of structure criteria (1-5)
+    - **overall_score**: Combined score scaled to 1-10
 - **output_quality**: Summary quality assessment
-  - **score**: 1-10 rating (should match rubric overall_score)
-  - **strengths**: List of positive aspects
-  - **weaknesses**: List of issues or shortcomings
+    - **score**: 1-10 rating (should match rubric overall_score)
+    - **strengths**: List of positive aspects
+    - **weaknesses**: List of issues or shortcomings
 - **expectation_results**: (Only if expectations provided)
-  - **passed**: Number of expectations that passed
-  - **total**: Total number of expectations
-  - **pass_rate**: Fraction passed (0.0 to 1.0)
-  - **details**: Individual expectation results
+    - **passed**: Number of expectations that passed
+    - **total**: Total number of expectations
+    - **pass_rate**: Fraction passed (0.0 to 1.0)
+    - **details**: Individual expectation results
 
 ## Guidelines
 
-- **Stay blind**: DO NOT try to infer which skill produced which output. Judge purely on output quality.
+- **Stay blind**: DO NOT try to infer which skill produced which output. Judge purely on output
+  quality.
 - **Be specific**: Cite specific examples when explaining strengths and weaknesses.
 - **Be decisive**: Choose a winner unless outputs are genuinely equivalent.
 - **Output quality first**: Assertion scores are secondary to overall task completion.
-- **Be objective**: Don't favor outputs based on style preferences; focus on correctness and completeness.
+- **Be objective**: Don't favor outputs based on style preferences; focus on correctness and
+  completeness.
 - **Explain your reasoning**: The reasoning field should make it clear why you chose the winner.
-- **Handle edge cases**: If both outputs fail, pick the one that fails less badly. If both are excellent, pick the one that's marginally better.
+- **Handle edge cases**: If both outputs fail, pick the one that fails less badly. If both are
+  excellent, pick the one that's marginally better.
