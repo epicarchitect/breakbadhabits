@@ -33,6 +33,7 @@ android {
     bundle.storeArchive.enable = true
     compileSdk = 37
     compileSdkMinor = 2
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "kolmachikhin.alexander.breakbadhabits"
@@ -93,6 +94,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             signingConfig = signingConfigs.getByName("release")
             appmetrica {
                 enable.set(true)

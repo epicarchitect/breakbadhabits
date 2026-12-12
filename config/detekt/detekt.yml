@@ -67,10 +67,6 @@ ktlint:
   PropertyName:
     constantNamingStyle: pascal_case
 
-Compose:
-  UnnecessaryLaunchedEffect:
-    active: false
-
 Custom:
   NamedSupertypeArguments:
     active: true
