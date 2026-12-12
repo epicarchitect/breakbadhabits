@@ -1,7 +1,7 @@
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -171,7 +171,7 @@ fun rememberPaywallScreenState(): PaywallScreenState {
             initialProductsState = PaywallProductsState.Loading,
         )
     }
-    LaunchedEffect(state) {
+    SideEffect(state) {
         if (PremiumStoreHolder.purchasesAvailable &&
             state.productsState !is PaywallProductsState.Loaded
         ) {

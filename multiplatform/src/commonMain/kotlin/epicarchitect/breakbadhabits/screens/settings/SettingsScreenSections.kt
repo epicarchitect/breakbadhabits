@@ -92,7 +92,9 @@ internal fun SettingsPremiumItem() {
     val premiumState by premiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
-    val premiumStatus by AppDatabase.premiumStatusDao.get().collectAsState(initial = null)
+    val premiumStatus by remember {
+        AppDatabase.premiumStatusDao.get()
+    }.collectAsState(initial = null)
     var manageDialogVisible by remember { mutableStateOf(false) }
 
     Card(

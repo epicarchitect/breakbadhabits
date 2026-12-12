@@ -13,11 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
@@ -50,22 +52,28 @@ fun PremiumShimmerLabel(modifier: Modifier = Modifier) {
             .graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
             }
-            .drawWithContent {
-                drawContent()
+            .drawWithCache {
                 val bandWidth = size.width * 0.55f
-                val startX = -bandWidth + progress * (size.width + bandWidth * 2f)
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            highlight.copy(alpha = 0.90f),
-                            Color.Transparent,
-                        ),
-                        startX = startX,
-                        endX = startX + bandWidth,
+                val brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        highlight.copy(alpha = 0.90f),
+                        Color.Transparent,
                     ),
-                    blendMode = BlendMode.SrcAtop,
+                    startX = 0f,
+                    endX = bandWidth,
                 )
+                onDrawWithContent {
+                    drawContent()
+                    val startX = -bandWidth + progress * (size.width + bandWidth * 2f)
+                    translate(left = startX) {
+                        drawRect(
+                            brush = brush,
+                            size = Size(width = bandWidth, height = size.height),
+                            blendMode = BlendMode.SrcAtop,
+                        )
+                    }
+                }
             },
     ) {
         PremiumText()

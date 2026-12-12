@@ -146,14 +146,14 @@ private fun PaywallTariffs(
 
 @Composable
 private fun PaywallPlansSkeleton() {
-    val progress = rememberPaywallShimmerProgress()
+    val progressProvider = rememberPaywallShimmerProgress()
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         repeat(3) { index ->
             PaywallTariffSkeleton(
-                progress = progress,
+                progressProvider = progressProvider,
                 withSavings = index == 1,
             )
         }
@@ -162,7 +162,7 @@ private fun PaywallPlansSkeleton() {
 
 @Composable
 private fun PaywallTariffSkeleton(
-    progress: Float,
+    progressProvider: () -> Float,
     withSavings: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -185,17 +185,17 @@ private fun PaywallTariffSkeleton(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SkeletonBlock(
-                progress = progress,
+                progressProvider = progressProvider,
                 modifier = Modifier.size(20.dp),
                 shape = CircleShape,
             )
             SkeletonTitleColumn(
-                progress = progress,
+                progressProvider = progressProvider,
                 withSavings = withSavings,
                 modifier = Modifier.weight(1f),
             )
             SkeletonPriceColumn(
-                progress = progress,
+                progressProvider = progressProvider,
                 withSavings = withSavings,
             )
         }
@@ -204,7 +204,7 @@ private fun PaywallTariffSkeleton(
 
 @Composable
 private fun SkeletonTitleColumn(
-    progress: Float,
+    progressProvider: () -> Float,
     withSavings: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -217,7 +217,7 @@ private fun SkeletonTitleColumn(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SkeletonBlock(
-                progress = progress,
+                progressProvider = progressProvider,
                 modifier = Modifier
                     .width(72.dp)
                     .height(14.dp),
@@ -225,7 +225,7 @@ private fun SkeletonTitleColumn(
             )
             if (withSavings) {
                 SkeletonBlock(
-                    progress = progress,
+                    progressProvider = progressProvider,
                     modifier = Modifier
                         .width(38.dp)
                         .height(18.dp),
@@ -234,7 +234,7 @@ private fun SkeletonTitleColumn(
             }
         }
         SkeletonBlock(
-            progress = progress,
+            progressProvider = progressProvider,
             modifier = Modifier
                 .width(92.dp)
                 .height(9.dp),
@@ -245,7 +245,7 @@ private fun SkeletonTitleColumn(
 
 @Composable
 private fun SkeletonPriceColumn(
-    progress: Float,
+    progressProvider: () -> Float,
     withSavings: Boolean,
 ) {
     Column(
@@ -253,14 +253,14 @@ private fun SkeletonPriceColumn(
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         SkeletonBlock(
-            progress = progress,
+            progressProvider = progressProvider,
             modifier = Modifier
                 .width(78.dp)
                 .height(20.dp),
             shape = RoundedCornerShape(6.dp),
         )
         SkeletonBlock(
-            progress = progress,
+            progressProvider = progressProvider,
             modifier = Modifier
                 .width(if (withSavings) 78.dp else 40.dp)
                 .height(9.dp),

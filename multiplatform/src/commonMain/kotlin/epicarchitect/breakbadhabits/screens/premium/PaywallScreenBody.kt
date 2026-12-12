@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PaywallScreenBody(
     state: PaywallScreenState,
     platform: AppPlatform,
-    contentAlpha: Float,
+    contentAlphaProvider: () -> Float,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -71,7 +71,7 @@ internal fun PaywallScreenBody(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
-                .graphicsLayer { alpha = contentAlpha },
+                .graphicsLayer { alpha = contentAlphaProvider() },
         ) {
             PaywallBrandHeader(onClose = onClose)
             Column(

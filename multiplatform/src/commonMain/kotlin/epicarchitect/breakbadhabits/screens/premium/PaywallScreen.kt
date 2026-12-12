@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,7 +94,7 @@ internal fun PaywallScreenContent(
         PaywallScreenBody(
             state = state,
             platform = platform,
-            contentAlpha = contentAlpha,
+            contentAlphaProvider = contentAlpha,
             onClose = onClose,
             modifier = modifier,
         )
@@ -127,10 +127,10 @@ private fun rememberPaywallContentAlpha(
     isPremium: Boolean,
     restoreFlowActive: Boolean,
     onClose: () -> Unit,
-): Float {
+): () -> Float {
     val inspectionMode = LocalInspectionMode.current
     var contentVisible by remember { mutableStateOf(inspectionMode) }
-    val contentAlpha by animateFloatAsState(
+    val contentAlpha = animateFloatAsState(
         targetValue = if (contentVisible || inspectionMode) 1f else 0f,
         animationSpec = tween(
             durationMillis = 280,
@@ -140,15 +140,15 @@ private fun rememberPaywallContentAlpha(
     )
     val currentOnClose by rememberUpdatedState(onClose)
 
-    LaunchedEffect(Unit) {
+    SideEffect(Unit) {
         contentVisible = true
     }
 
-    LaunchedEffect(isPremium, restoreFlowActive) {
+    SideEffect(isPremium, restoreFlowActive) {
         if (isPremium && !restoreFlowActive) currentOnClose()
     }
 
-    return contentAlpha
+    return { contentAlpha.value }
 }
 
 internal fun PaywallActionState.isInProgress() =
@@ -181,7 +181,7 @@ private fun PreviewPaywall(
         )
     }
 
-    LaunchedEffect(state, selectedProduct) {
+    SideEffect(state, selectedProduct) {
         selectedProduct?.let(state::selectProduct)
     }
 

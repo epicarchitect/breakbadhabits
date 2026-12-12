@@ -1,7 +1,7 @@
 package epicarchitect.breakbadhabits.screens.dashboard
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import epicarchitect.breakbadhabits.database.AppSettings
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import kotlinx.collections.immutable.ImmutableList
+import epicarchitect.breakbadhabits.settings.orderedBy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,12 +30,14 @@ internal class DashboardHabitOrderState(
 ) {
     var habits by mutableStateOf(initialHabits)
         private set
+    private var keys = initialHabits.map { it.habit.id.toString() }
     private var orderBeforeDrag by mutableStateOf(initialHabits)
     var suppressClick by mutableStateOf(false)
         private set
 
     fun update(habits: List<HabitWithLastEvent>) {
         this.habits = habits
+        keys = habits.map { it.habit.id.toString() }
         orderBeforeDrag = habits
     }
 
@@ -43,10 +45,13 @@ internal class DashboardHabitOrderState(
         fromKey: Any?,
         toKey: Any?,
     ) {
-        val fromIndex = habits.indexOfFirst { it.habit.id.toString() == fromKey }
-        val toIndex = habits.indexOfFirst { it.habit.id.toString() == toKey }
+        val fromIndex = keys.indexOfFirst { it == fromKey }
+        val toIndex = keys.indexOfFirst { it == toKey }
         if (fromIndex >= 0 && toIndex >= 0) {
             habits = habits.toMutableList().apply {
+                add(index = toIndex, element = removeAt(fromIndex))
+            }
+            keys = keys.toMutableList().apply {
                 add(index = toIndex, element = removeAt(fromIndex))
             }
         }
@@ -72,15 +77,18 @@ internal class DashboardHabitOrderState(
 
 @Composable
 internal fun rememberDashboardHabitOrderState(
-    baseHabits: ImmutableList<HabitWithLastEvent>,
+    habits: List<HabitWithLastEvent>,
     settings: AppSettings,
 ): DashboardHabitOrderState {
     val hapticFeedback = LocalHapticFeedback.current
+    val orderedHabits = remember(habits, settings.habitOrder) {
+        habits.orderedBy(settings.habitOrder) { it.habit.id.toString() }
+    }
     val coroutineScope = rememberCoroutineScope()
     val latestSettings = rememberUpdatedState(settings)
     val state = remember(coroutineScope, hapticFeedback) {
         DashboardHabitOrderState(
-            initialHabits = baseHabits,
+            initialHabits = orderedHabits,
             coroutineScope = coroutineScope,
             hapticFeedback = hapticFeedback,
             saveOrder = { newOrder ->
@@ -92,8 +100,8 @@ internal fun rememberDashboardHabitOrderState(
             },
         )
     }
-    LaunchedEffect(baseHabits) {
-        state.update(baseHabits)
+    SideEffect(orderedHabits) {
+        state.update(orderedHabits)
     }
     return state
 }

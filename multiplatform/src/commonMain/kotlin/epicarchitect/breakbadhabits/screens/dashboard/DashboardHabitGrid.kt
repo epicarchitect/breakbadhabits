@@ -84,6 +84,7 @@ internal fun DashboardHabitGrid(
         items(
             items = state.habits,
             key = { habit -> habit.habit.id.toString() },
+            contentType = { "habit" },
         ) { habit ->
             DashboardHabitGridItem(
                 habit = habit,

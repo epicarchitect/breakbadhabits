@@ -2,7 +2,6 @@
 
 package epicarchitect.breakbadhabits.screens.premium
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -157,58 +157,52 @@ private fun PaywallFeatureRow(
 @Composable
 private fun UnlimitedArt() {
     val scheme = MaterialTheme.colorScheme
-    Canvas(
+    Box(
         modifier = Modifier
             .width(72.dp)
-            .height(40.dp),
-    ) {
-        val scale = minOf(a = size.width / 80f, b = size.height / 48f)
-        val offsetX = (size.width - 80f * scale) / 2f
-        val offsetY = (size.height - 48f * scale) / 2f
-        fun x(value: Float) = value * scale + offsetX
-        fun y(value: Float) = value * scale + offsetY
+            .height(40.dp)
+            .drawWithCache {
+                val scale = minOf(a = size.width / 80f, b = size.height / 48f)
+                val offsetX = (size.width - 80f * scale) / 2f
+                val offsetY = (size.height - 48f * scale) / 2f
 
-        val leftBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
-        val rightBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
-        val darkenTarget = if (scheme.background.luminance() < 0.5f) {
-            scheme.background
-        } else {
-            scheme.onBackground
-        }
-        val lightBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.12f)
-        val darkBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.38f)
-        drawPath(path = leftBody, color = lightBody)
-        drawPath(path = rightBody, color = darkBody)
-        drawUnlimitedTips(
-            scale = scale,
-            offsetX = offsetX,
-            offsetY = offsetY,
-            lightBody = lightBody,
-            darkBody = darkBody,
-        )
+                fun x(value: Float) = value * scale + offsetX
+                fun y(value: Float) = value * scale + offsetY
 
-        drawRect(
-            color = lightBody.copy(alpha = 0.84f),
-            topLeft = Offset(x = x(16f), y = y(40f)),
-            size = Size(width = 24f * scale, height = 5f * scale),
-        )
-        drawRect(
-            color = darkBody.copy(alpha = 0.84f),
-            topLeft = Offset(x = x(40f), y = y(40f)),
-            size = Size(width = 24f * scale, height = 5f * scale),
-        )
+                val leftBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
+                val rightBody = unlimitedBodyPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
+                val darkenTarget = if (scheme.background.luminance() < 0.5f) {
+                    scheme.background
+                } else {
+                    scheme.onBackground
+                }
+                val lightBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.12f)
+                val darkBody = lerp(start = scheme.primary, stop = darkenTarget, fraction = 0.38f)
+                val leftGemBase = Offset(x = x(16f), y = y(40f))
+                val rightGemBase = Offset(x = x(40f), y = y(40f))
+                val gemSize = Size(width = 24f * scale, height = 5f * scale)
+                val gemLeft = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
+                val gemRight = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
+                val lightGem = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.42f)
+                val darkGem = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.16f)
 
-        val gemLeft = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = true)
-        val gemRight = unlimitedGemPath(scale = scale, offsetX = offsetX, offsetY = offsetY, left = false)
-        drawPath(
-            path = gemLeft,
-            color = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.42f),
-        )
-        drawPath(
-            path = gemRight,
-            color = lerp(start = scheme.primary, stop = scheme.onPrimary, fraction = 0.16f),
-        )
-    }
+                onDrawBehind {
+                    drawPath(path = leftBody, color = lightBody)
+                    drawPath(path = rightBody, color = darkBody)
+                    drawUnlimitedTips(
+                        scale = scale,
+                        offsetX = offsetX,
+                        offsetY = offsetY,
+                        lightBody = lightBody,
+                        darkBody = darkBody,
+                    )
+                    drawRect(color = lightBody.copy(alpha = 0.84f), topLeft = leftGemBase, size = gemSize)
+                    drawRect(color = darkBody.copy(alpha = 0.84f), topLeft = rightGemBase, size = gemSize)
+                    drawPath(path = gemLeft, color = lightGem)
+                    drawPath(path = gemRight, color = darkGem)
+                }
+            },
+    )
 }
 
 private fun DrawScope.drawUnlimitedTips(

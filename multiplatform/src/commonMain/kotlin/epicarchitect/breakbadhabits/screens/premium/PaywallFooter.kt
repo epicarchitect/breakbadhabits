@@ -134,7 +134,7 @@ private fun PaywallCtaButton(
 
 @Composable
 internal fun PaywallFooterShimmer() {
-    val progress = rememberPaywallShimmerProgress()
+    val progressProvider = rememberPaywallShimmerProgress()
 
     FlowRow(
         modifier = Modifier
@@ -147,17 +147,17 @@ internal fun PaywallFooterShimmer() {
     ) {
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_restore),
-            progress = progress,
+            progressProvider = progressProvider,
         )
         PaywallFooterSeparator()
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_terms),
-            progress = progress,
+            progressProvider = progressProvider,
         )
         PaywallFooterSeparator()
         PaywallFooterShimmerBlock(
             text = stringResource(Res.string.paywall_privacy),
-            progress = progress,
+            progressProvider = progressProvider,
         )
     }
 }
@@ -165,7 +165,7 @@ internal fun PaywallFooterShimmer() {
 @Composable
 private fun PaywallFooterShimmerBlock(
     text: String,
-    progress: Float,
+    progressProvider: () -> Float,
 ) {
     Box {
         Text(
@@ -176,7 +176,7 @@ private fun PaywallFooterShimmerBlock(
             maxLines = 1,
         )
         SkeletonBlock(
-            progress = progress,
+            progressProvider = progressProvider,
             modifier = Modifier.matchParentSize(),
             shape = RoundedCornerShape(8.dp),
         )

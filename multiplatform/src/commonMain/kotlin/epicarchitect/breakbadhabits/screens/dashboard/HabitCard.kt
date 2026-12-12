@@ -15,8 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,19 +57,10 @@ fun HabitCard(
     dragHandleModifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val now by Ticks.collectAsState()
     val duration = habitWithLastEvent.lastEventEndTime?.let { lastEventEndTime ->
-        (lastEventEndTime..now).duration()
+        (lastEventEndTime..Ticks.value).duration()
     }
     val progress = duration?.let(::habitProgress)
-
-    val content: @Composable () -> Unit = {
-        HabitCardContent(
-            habitWithLastEvent = habitWithLastEvent,
-            duration = duration,
-            progress = progress,
-        )
-    }
 
     Surface(
         onClick = onClick,
@@ -85,7 +74,11 @@ fun HabitCard(
                 .fillMaxWidth()
                 .then(dragHandleModifier),
         ) {
-            content()
+            HabitCardContent(
+                habitWithLastEvent = habitWithLastEvent,
+                duration = duration,
+                progress = progress,
+            )
         }
     }
 }

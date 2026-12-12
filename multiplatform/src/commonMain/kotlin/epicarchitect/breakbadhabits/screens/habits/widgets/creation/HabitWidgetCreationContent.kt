@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,8 +34,6 @@ import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
@@ -49,13 +46,13 @@ internal fun HabitWidgetCreationContent(
     val habitsWithLastEvent by remember {
         AppDatabase.habitsDao.habitsWithLastEvent()
     }.collectAsState(null)
-    val selectedHabitIds = remember { mutableStateListOf<Uuid>() }
+    val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
     var isEditing by remember { mutableStateOf(false) }
     var isLoaded by remember(systemWidgetId) { mutableStateOf(false) }
     val saveAction = rememberHabitWidgetSaveAction(
         systemWidgetId = systemWidgetId,
-        habits = habitsWithLastEvent?.toImmutableList(),
-        selectedHabitIds = selectedHabitIds.toImmutableList(),
+        habits = habitsWithLastEvent,
+        selectedHabitIds = selectedHabitIds.value,
         onDone = onDone,
     )
 
@@ -67,8 +64,7 @@ internal fun HabitWidgetCreationContent(
         if (existingWidget != null) {
             val existingHabitIds = habits.mapTo(mutableSetOf()) { it.habit.id }
             isEditing = true
-            selectedHabitIds.clear()
-            selectedHabitIds.addAll(existingWidget.habitIds.filter { it in existingHabitIds })
+            selectedHabitIds.value = existingWidget.habitIds.filter { it in existingHabitIds }.toSet()
         }
         isLoaded = true
     }
@@ -94,12 +90,21 @@ internal fun HabitWidgetCreationContent(
         } else {
             habitWidgetCreationItems(
                 habits = habits,
-                selectedHabitIds = selectedHabitIds,
+                selectedHabitIds = selectedHabitIds.value,
                 isEditing = isEditing,
                 saveAction = saveAction,
+                onSelectionChange = { habitId ->
+                    selectedHabitIds.value = selectedHabitIds.value.toggleHabit(habitId)
+                },
             )
         }
     }
+}
+
+private fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in this) {
+    this - habitId
+} else {
+    this + habitId
 }
 
 @Composable
@@ -119,9 +124,10 @@ private fun HabitWidgetCreationTopBar(onCancel: () -> Unit) {
 
 private fun LazyListScope.habitWidgetCreationItems(
     habits: List<HabitWithLastEvent>,
-    selectedHabitIds: MutableList<Uuid>,
+    selectedHabitIds: Set<Uuid>,
     isEditing: Boolean,
     saveAction: AsyncAction,
+    onSelectionChange: (Uuid) -> Unit,
 ) {
     if (habits.isEmpty()) {
         item(key = "empty_habits") {
@@ -138,19 +144,15 @@ private fun LazyListScope.habitWidgetCreationItems(
     } else {
         items(
             items = habits,
-            key = { habitWithLastEvent -> habitWithLastEvent.habit.id },
+            key = { habitWithLastEvent -> habitWithLastEvent.habit.id.toString() },
+            contentType = { "habit" },
         ) { habitWithLastEvent ->
             WidgetCreationItem {
                 HabitSelectionRow(
                     habitWithLastEvent = habitWithLastEvent,
                     selected = habitWithLastEvent.habit.id in selectedHabitIds,
                     onToggle = {
-                        val habitId = habitWithLastEvent.habit.id
-                        if (habitId in selectedHabitIds) {
-                            selectedHabitIds.remove(habitId)
-                        } else {
-                            selectedHabitIds.add(habitId)
-                        }
+                        onSelectionChange(habitWithLastEvent.habit.id)
                     },
                 )
             }
@@ -198,8 +200,8 @@ private fun HabitWidgetCreationCta(
 @Composable
 private fun rememberHabitWidgetSaveAction(
     systemWidgetId: Int,
-    habits: ImmutableList<HabitWithLastEvent>?,
-    selectedHabitIds: ImmutableList<Uuid>,
+    habits: List<HabitWithLastEvent>?,
+    selectedHabitIds: Set<Uuid>,
     onDone: () -> Unit,
 ): AsyncAction = rememberAsyncAction {
     val existingWidget = AppDatabase.habitWidgetDao

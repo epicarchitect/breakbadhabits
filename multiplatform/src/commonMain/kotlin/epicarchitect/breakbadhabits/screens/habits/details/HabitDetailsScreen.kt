@@ -4,15 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -28,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.infrastructure.premiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
@@ -138,35 +136,28 @@ private fun HabitDetailsRecordsContent(
     onOpenPaywall: () -> Unit,
 ) {
     val navigationBarBottom = navigationBarsBottomPadding()
-    val listState = rememberLazyListState()
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(
-            bottom = navigationBarBottom,
-        ),
-        state = listState,
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = navigationBarBottom),
     ) {
-        item(key = "top_bar") {
-            HabitDetailsTopBar(
-                title = state.habit.name,
-                titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
-                onBack = onBack,
-                onEdit = onEdit,
-            )
-        }
-        item(key = "content") {
-            HabitDetailsRecordsBody(
-                state = state,
-                isPremium = isPremium,
-                riskMapCanBeShown = riskMapCanBeShown,
-                histogramCanBeShown = histogramCanBeShown,
-                onRecordSlip = onRecordSlip,
-                onOpenPaywall = onOpenPaywall,
-            )
-        }
+        HabitDetailsTopBar(
+            title = state.habit.name,
+            titleIcon = HabitIcons.getById(state.habit.iconId).imageVector,
+            onBack = onBack,
+            onEdit = onEdit,
+        )
+        HabitDetailsRecordsBody(
+            state = state,
+            isPremium = isPremium,
+            riskMapCanBeShown = riskMapCanBeShown,
+            histogramCanBeShown = histogramCanBeShown,
+            onRecordSlip = onRecordSlip,
+            onOpenPaywall = onOpenPaywall,
+        )
     }
 }
 
@@ -191,10 +182,9 @@ private fun HabitDetailsRecordsBody(
         ) {
             Spacer(Modifier.height(12.dp))
 
-            state.abstinence?.let { abstinence ->
+            state.lastEventEndTime?.let { lastEventEndTime ->
                 HabitStageCard(
-                    progress = habitProgress(abstinence),
-                    duration = abstinence,
+                    lastEventEndTime = lastEventEndTime,
                     onRecordSlip = onRecordSlip,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -220,7 +210,7 @@ private fun HabitDetailsRecordsBody(
                     onOpenPaywall = onOpenPaywall,
                 )
             }
-            if (state.abstinenceHistogramValues.size > 2) {
+            if (state.failedRanges.size > 2) {
                 HabitDetailsHistogramSection(
                     state = state,
                     isPremium = isPremium,

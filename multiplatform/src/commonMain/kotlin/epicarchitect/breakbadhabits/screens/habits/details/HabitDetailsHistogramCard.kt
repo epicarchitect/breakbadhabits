@@ -39,8 +39,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
+import epicarchitect.breakbadhabits.habits.habitAbstinenceRangesByFailedRanges
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.abstinence_chart_attempts
 import epicarchitect.breakbadhabits.resources.abstinence_chart_average
@@ -50,8 +53,6 @@ import epicarchitect.breakbadhabits.resources.abstinence_chart_record_reached
 import epicarchitect.breakbadhabits.resources.abstinence_chart_title
 import epicarchitect.breakbadhabits.resources.abstinence_chart_until_record
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -71,7 +72,10 @@ fun HabitDetailsHistogramCard(
     state: HabitDetailsScreenState,
     modifier: Modifier = Modifier,
 ) {
-    val values = state.abstinenceHistogramValues
+    val values = habitAbstinenceRangesByFailedRanges(
+        failedRanges = state.failedRanges,
+        currentTime = Ticks.value,
+    ).map { it.duration().inWholeSeconds.toFloat() }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -102,23 +106,18 @@ fun HabitDetailsHistogramContent(
     chartHeight: Dp = HistogramChartHeight,
     summaryContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
 ) {
-    val maxValue = values.maxOrNull() ?: 0f
-    val recordValue = maxValue
+    val stats = histogramStats(values)
     val currentValue = values.last()
-    val currentIsRecord = currentValue >= recordValue
-    val recordIndex = if (currentIsRecord) {
-        values.lastIndex
-    } else {
-        values.indexOf(recordValue)
-    }
-    val recordText = recordValue.toInt().seconds.formatted(Accuracy.DAYS)
-    val averageText = values.average().toInt().seconds.formatted(Accuracy.DAYS)
+    val currentIsRecord = currentValue >= stats.maxValue
+    val recordIndex = if (currentIsRecord) values.lastIndex else stats.recordIndex
+    val recordText = stats.maxValue.toInt().seconds.formatted(Accuracy.DAYS)
+    val averageText = stats.average.toInt().seconds.formatted(Accuracy.DAYS)
     val insightText = if (currentIsRecord) {
         stringResource(Res.string.abstinence_chart_record_reached)
     } else {
         stringResource(
             Res.string.abstinence_chart_until_record,
-            (recordValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS),
+            (stats.maxValue - currentValue).toInt().seconds.formatted(Accuracy.HOURS),
         )
     }
 
@@ -132,8 +131,8 @@ fun HabitDetailsHistogramContent(
 
         HistogramChart(
             modifier = Modifier.fillMaxWidth(),
-            values = values.toImmutableList(),
-            maxValue = maxValue,
+            values = values,
+            maxValue = stats.maxValue,
             recordIndex = recordIndex,
             chartHeight = chartHeight,
         )
@@ -177,7 +176,7 @@ private fun HistogramInsight(
 
 @Composable
 private fun HistogramChart(
-    values: ImmutableList<Float>,
+    values: List<Float>,
     maxValue: Float,
     recordIndex: Int,
     chartHeight: Dp,
@@ -202,7 +201,10 @@ private fun HistogramChart(
             ),
             verticalAlignment = Alignment.Bottom,
         ) {
-            items(count = values.size) { index ->
+            items(
+                count = values.size,
+                contentType = { "histogram_bar" },
+            ) { index ->
                 val originalIndex = values.lastIndex - index
                 val value = values[originalIndex]
 

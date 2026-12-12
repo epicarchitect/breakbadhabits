@@ -15,6 +15,7 @@ complexity:
     allowedArguments: 1
     ignoreMethods:
       - 'androidx.compose.runtime.LaunchedEffect'
+      - 'androidx.compose.runtime.SideEffect'
       - 'androidx.compose.runtime.remember'
       - 'kotlinx.coroutines.flow.combine'
   NestedBlockDepth:

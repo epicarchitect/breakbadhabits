@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -23,7 +22,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun PaywallCtaSkeleton() {
     SkeletonBlock(
-        progress = rememberPaywallShimmerProgress(),
+        progressProvider = rememberPaywallShimmerProgress(),
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
@@ -32,9 +31,9 @@ internal fun PaywallCtaSkeleton() {
 }
 
 @Composable
-internal fun rememberPaywallShimmerProgress(): Float {
+internal fun rememberPaywallShimmerProgress(): () -> Float {
     val transition = rememberInfiniteTransition(label = "paywallSkeleton")
-    val progress by transition.animateFloat(
+    val progress = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -46,12 +45,12 @@ internal fun rememberPaywallShimmerProgress(): Float {
         ),
         label = "paywallSkeletonProgress",
     )
-    return progress
+    return { progress.value }
 }
 
 @Composable
 internal fun SkeletonBlock(
-    progress: Float,
+    progressProvider: () -> Float,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -63,13 +62,13 @@ internal fun SkeletonBlock(
             .clip(shape)
             .drawWithCache {
                 val bandWidth = size.width * 0.9f
-                val startX = -bandWidth + progress * (size.width + bandWidth * 2f)
-                val brush = Brush.linearGradient(
-                    colors = listOf(base, highlight, base),
-                    start = Offset(x = startX, y = 0f),
-                    end = Offset(x = startX + bandWidth, y = 0f),
-                )
                 onDrawBehind {
+                    val startX = -bandWidth + progressProvider() * (size.width + bandWidth * 2f)
+                    val brush = Brush.linearGradient(
+                        colors = listOf(base, highlight, base),
+                        start = Offset(x = startX, y = 0f),
+                        end = Offset(x = startX + bandWidth, y = 0f),
+                    )
                     drawRect(brush)
                 }
             },

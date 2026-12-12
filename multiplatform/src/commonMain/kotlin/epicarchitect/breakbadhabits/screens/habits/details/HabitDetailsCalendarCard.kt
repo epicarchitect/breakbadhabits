@@ -12,12 +12,14 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.datetime.toDateSet
 import epicarchitect.breakbadhabits.datetime.toMonthOfYear
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.resources.Res
@@ -31,8 +33,6 @@ import epicarchitect.calendar.compose.basis.state.LocalBasisEpicCalendarState
 import epicarchitect.calendar.compose.pager.EpicCalendarPager
 import epicarchitect.calendar.compose.pager.state.rememberEpicCalendarPagerState
 import epicarchitect.calendar.compose.ranges.drawEpicRanges
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
@@ -44,6 +44,9 @@ fun HabitDetailsCalendarCard(
 ) {
     val rangeColor = MaterialTheme.colorScheme.primary
     val calendarState = rememberEpicCalendarPagerState()
+    val selectedDates = remember(state.calendarRanges) {
+        state.calendarRanges.toDateSet()
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -66,7 +69,7 @@ fun HabitDetailsCalendarCard(
             dayOfMonthContent = { date ->
                 CalendarDay(
                     date = date,
-                    ranges = state.calendarRanges.toImmutableList(),
+                    selectedDates = selectedDates,
                 )
             },
             state = calendarState,
@@ -81,10 +84,10 @@ fun HabitDetailsCalendarCard(
 @Composable
 private fun CalendarDay(
     date: LocalDate,
-    ranges: ImmutableList<ClosedRange<LocalDate>>,
+    selectedDates: Set<LocalDate>,
 ) {
     val basisState = LocalBasisEpicCalendarState.current!!
-    val isSelected = ranges.any { date in it }
+    val isSelected = date in selectedDates
     Text(
         modifier = Modifier.alpha(
             if (date in basisState.currentMonth) {

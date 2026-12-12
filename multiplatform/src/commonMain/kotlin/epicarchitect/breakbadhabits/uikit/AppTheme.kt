@@ -11,7 +11,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -153,26 +153,26 @@ fun AppTheme(content: @Composable () -> Unit) {
 fun Modifier.appGlow(
     background: Color,
     glow: Color,
-): Modifier = drawBehind {
-    drawRect(background)
-    drawRect(
-        brush = Brush.radialGradient(
-            colors = listOf(
-                glow.copy(alpha = 0.20f),
-                Color.Transparent,
-            ),
-            center = Offset(x = size.width / 2f, y = -size.height * 0.08f),
-            radius = size.width * 1.20f,
+): Modifier = drawWithCache {
+    val glowBrush = Brush.radialGradient(
+        colors = listOf(
+            glow.copy(alpha = 0.20f),
+            Color.Transparent,
         ),
+        center = Offset(x = size.width / 2f, y = -size.height * 0.08f),
+        radius = size.width * 1.20f,
     )
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(
-                Color.Transparent,
-                background,
-            ),
-            startY = size.height * 0.24f,
-            endY = size.height,
+    val bottomBrush = Brush.verticalGradient(
+        colors = listOf(
+            Color.Transparent,
+            background,
         ),
+        startY = size.height * 0.24f,
+        endY = size.height,
     )
+    onDrawBehind {
+        drawRect(background)
+        drawRect(glowBrush)
+        drawRect(bottomBrush)
+    }
 }

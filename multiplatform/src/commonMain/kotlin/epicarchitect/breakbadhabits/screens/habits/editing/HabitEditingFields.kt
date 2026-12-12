@@ -27,7 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -199,7 +199,7 @@ private fun HabitNameField(
         mutableStateOf(TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length)))
     }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(nameTemplateApplyRequest) {
+    SideEffect(nameTemplateApplyRequest) {
         if (nameTemplateApplyRequest > 0) {
             nameFieldValue = TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length))
         }

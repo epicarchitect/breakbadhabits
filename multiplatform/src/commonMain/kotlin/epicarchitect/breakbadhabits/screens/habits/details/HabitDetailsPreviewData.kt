@@ -30,12 +30,16 @@ internal fun previewHabitState(): HabitDetailsScreenState {
                 comment = "После кофе",
             ),
         ),
-        abstinence = 34.days + 4.hours,
+        lastEventEndTime = now - 20.days + 2.hours,
         calendarRanges = listOf(
             LocalDate(year = 2026, month = 11, day = 3)..LocalDate(year = 2026, month = 11, day = 4),
             LocalDate(year = 2026, month = 11, day = 12)..LocalDate(year = 2026, month = 11, day = 13),
         ),
-        abstinenceHistogramValues = listOf(1f, 2f, 3f, 2.5f, 4f),
+        failedRanges = listOf(
+            now - 60.days..now - 60.days + 2.hours,
+            now - 45.days..now - 45.days + 3.hours,
+            now - 20.days..now - 20.days + 2.hours,
+        ),
         riskMap = HabitRiskMapData(
             highlightedCells = mapOf(9 to 3, 12 to 2, 20 to 1),
             maxCount = 3,

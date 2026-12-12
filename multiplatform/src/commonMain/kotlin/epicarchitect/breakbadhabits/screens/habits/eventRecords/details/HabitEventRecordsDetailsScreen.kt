@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.HabitEventRecord
+import epicarchitect.breakbadhabits.datetime.toDateSet
 import epicarchitect.breakbadhabits.datetime.toMonthOfYear
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.resources.Res
@@ -150,6 +152,9 @@ private fun HabitEventRecordsCalendarCard(
             ),
     ) {
         HabitEventRecordsMonthNavigation(state = state)
+        val selectedDates = remember(state.calendarRanges) {
+            state.calendarRanges.toDateSet()
+        }
         EpicCalendarPager(
             pageModifier = {
                 Modifier.drawEpicRanges(ranges = state.calendarRanges, color = rangeColor)
@@ -157,7 +162,7 @@ private fun HabitEventRecordsCalendarCard(
             dayOfMonthContent = { date ->
                 HabitEventRecordsCalendarDay(
                     date = date,
-                    state = state,
+                    selectedDates = selectedDates,
                 )
             },
             state = state.calendarState,
@@ -210,10 +215,10 @@ private fun HabitEventRecordsMonthNavigation(state: HabitEventRecordsDetailsScre
 @Composable
 private fun HabitEventRecordsCalendarDay(
     date: LocalDate,
-    state: HabitEventRecordsDetailsScreenState,
+    selectedDates: Set<LocalDate>,
 ) {
     val basisState = LocalBasisEpicCalendarState.current!!
-    val isSelected = state.calendarRanges.any { date in it }
+    val isSelected = date in selectedDates
     Text(
         modifier = Modifier.alpha(
             if (date in basisState.currentMonth) {
@@ -263,7 +268,8 @@ private fun HabitEventRecordsList(
         }
         items(
             items = state.currentMonthRecords,
-            key = { it.id },
+            key = { it.id.toString() },
+            contentType = { "record" },
         ) {
             HabitRecordItem(
                 item = it,

@@ -27,18 +27,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.currentStageDay
 import epicarchitect.breakbadhabits.habits.habitProgress
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
 import epicarchitect.breakbadhabits.resources.habit_details_without_slips
@@ -52,19 +55,22 @@ import epicarchitect.breakbadhabits.uikit.description
 import epicarchitect.breakbadhabits.uikit.title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @Composable
 fun HabitStageCard(
-    progress: HabitProgress,
-    duration: Duration,
+    lastEventEndTime: Instant,
     onRecordSlip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val duration = (lastEventEndTime..Ticks.value).duration()
+    val progress = habitProgress(duration)
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -349,27 +355,33 @@ private fun BoxScope.StageRailLine(
 private fun Modifier.stageRailDotGlow(
     current: Boolean,
     primary: Color,
-) = drawBehind {
-    if (current) {
+): Modifier = if (current) {
+    drawWithCache {
         val inner = size.minDimension / 2f
         val outer = inner + 16.dp.toPx()
-        drawCircle(
-            brush = Brush.radialGradient(
-                colorStops = arrayOf(
-                    0f to primary.copy(alpha = 0.5f),
-                    10f / 26f to primary.copy(alpha = 0.32f),
-                    14f / 26f to primary.copy(alpha = 0.19f),
-                    18f / 26f to primary.copy(alpha = 0.09f),
-                    22f / 26f to primary.copy(alpha = 0.03f),
-                    1f to primary.copy(alpha = 0f),
-                ),
-                center = center,
-                radius = outer,
+        val center = Offset(x = size.width / 2f, y = size.height / 2f)
+        val brush = Brush.radialGradient(
+            colorStops = arrayOf(
+                0f to primary.copy(alpha = 0.5f),
+                10f / 26f to primary.copy(alpha = 0.32f),
+                14f / 26f to primary.copy(alpha = 0.19f),
+                18f / 26f to primary.copy(alpha = 0.09f),
+                22f / 26f to primary.copy(alpha = 0.03f),
+                1f to primary.copy(alpha = 0f),
             ),
-            radius = outer,
             center = center,
+            radius = outer,
         )
+        onDrawBehind {
+            drawCircle(
+                brush = brush,
+                radius = outer,
+                center = center,
+            )
+        }
     }
+} else {
+    this
 }
 
 @Composable
@@ -430,8 +442,7 @@ private fun HabitStageCardPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            progress = habitProgress(34.days + 4.hours),
-            duration = 34.days + 4.hours,
+            lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
             onRecordSlip = {},
         )
     }
@@ -441,14 +452,12 @@ private fun HabitStageCardPreview() {
 @Preview(locale = "ru")
 @Composable
 private fun HabitStageCardHoursPreview() {
-    val duration = 4.hours + 5.minutes + 6.seconds
     PreviewTheme {
         HabitStageCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            progress = habitProgress(duration),
-            duration = duration,
+            lastEventEndTime = Clock.System.now() - 4.hours - 5.minutes - 6.seconds,
             onRecordSlip = {},
         )
     }
@@ -458,14 +467,12 @@ private fun HabitStageCardHoursPreview() {
 @Preview(locale = "ru")
 @Composable
 private fun HabitStageCardSecondsPreview() {
-    val duration = 6.seconds
     PreviewTheme {
         HabitStageCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            progress = habitProgress(duration),
-            duration = duration,
+            lastEventEndTime = Clock.System.now() - 6.seconds,
             onRecordSlip = {},
         )
     }
@@ -480,8 +487,7 @@ private fun HabitStageCardCompletePreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            progress = habitProgress(120.days),
-            duration = 120.days,
+            lastEventEndTime = Clock.System.now() - 120.days,
             onRecordSlip = {},
         )
     }

@@ -31,7 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -320,7 +320,7 @@ internal fun HabitEventNoteSection(
     val noteFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(shouldFocusNote, noteExpanded) {
+    SideEffect(shouldFocusNote, noteExpanded) {
         if (shouldFocusNote && noteExpanded) {
             noteFocusRequester.requestFocus()
             keyboardController?.show()

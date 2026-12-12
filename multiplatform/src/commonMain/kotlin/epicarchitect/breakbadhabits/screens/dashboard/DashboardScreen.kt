@@ -25,7 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -40,13 +41,11 @@ import epicarchitect.breakbadhabits.screens.offers.isHabitLimitReached
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
-import epicarchitect.breakbadhabits.settings.orderedBy
 import epicarchitect.breakbadhabits.settings.rememberAppSettings
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
-import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyGridState
@@ -57,10 +56,9 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
     val state = rememberDashboardScreenState()
     val settings = rememberAppSettings()
     val lazyGridState = rememberLazyGridState()
-    val baseHabits = state?.habits.orEmpty().orderedBy(settings.habitOrder) { it.habit.id.toString() }
-    val showEmptyState = state != null && baseHabits.isEmpty()
+    val showEmptyState = state != null && state.habits.isEmpty()
     val habitOrderState = rememberDashboardHabitOrderState(
-        baseHabits = baseHabits.toImmutableList(),
+        habits = state?.habits.orEmpty(),
         settings = settings,
     )
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
@@ -158,20 +156,24 @@ private fun ColumnScope.DashboardContent(
 private fun DashboardEmptyState(modifier: Modifier = Modifier) {
     val glowColor = MaterialTheme.colorScheme.primary
     Box(
-        modifier = modifier.drawBehind {
+        modifier = modifier.drawWithCache {
             val glowRadius = minOf(a = size.minDimension * 0.55f, b = 180.dp.toPx())
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        glowColor.copy(alpha = 0.16f),
-                        Color.Transparent,
-                    ),
-                    center = center,
-                    radius = glowRadius,
+            val center = Offset(x = size.width / 2f, y = size.height / 2f)
+            val brush = Brush.radialGradient(
+                colors = listOf(
+                    glowColor.copy(alpha = 0.16f),
+                    Color.Transparent,
                 ),
-                radius = glowRadius,
                 center = center,
+                radius = glowRadius,
             )
+            onDrawBehind {
+                drawCircle(
+                    brush = brush,
+                    radius = glowRadius,
+                    center = center,
+                )
+            }
         },
         contentAlignment = Alignment.Center,
     ) {

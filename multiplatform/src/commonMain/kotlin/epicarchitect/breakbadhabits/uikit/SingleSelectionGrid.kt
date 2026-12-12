@@ -1,14 +1,7 @@
 package epicarchitect.breakbadhabits.uikit
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Card
@@ -18,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -35,54 +30,56 @@ fun <T> SingleSelectionGrid(
     maxItemsInRow: Int = 10,
     cell: @Composable BoxScope.(T) -> Unit,
 ) {
-    BoxWithConstraints(modifier = modifier) {
-        val itemsInRow = (
-            (maxWidth + SelectionCellSpacing) /
-                (SelectionCellMinSize + SelectionCellSpacing)
-            )
-            .toInt()
+    Layout(
+        modifier = modifier,
+        content = {
+            items.forEach { item ->
+                SingleSelectionCell(
+                    item = item,
+                    selected = item == selectedItem,
+                    onSelect = onSelect,
+                    cell = cell,
+                )
+            }
+        },
+    ) { measurables, constraints ->
+        val spacing = SelectionCellSpacing.roundToPx()
+        val minCellSize = SelectionCellMinSize.roundToPx()
+        val width = constraints.maxWidth
+        val itemsInRow = ((width + spacing) / (minCellSize + spacing))
             .coerceIn(minimumValue = 1, maximumValue = maxItemsInRow)
+        val cellSize = (width - spacing * (itemsInRow - 1)) / itemsInRow
+        val cellConstraints = Constraints.fixed(width = cellSize, height = cellSize)
+        val placeables = measurables.map { it.measure(cellConstraints) }
+        val rows = (placeables.size + itemsInRow - 1) / itemsInRow
+        val height = if (rows == 0) {
+            0
+        } else {
+            rows * cellSize + (rows - 1) * spacing
+        }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SelectionCellSpacing),
-        ) {
-            items.chunked(itemsInRow).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(SelectionCellSpacing),
-                ) {
-                    rowItems.forEach { item ->
-                        SingleSelectionCell(
-                            item = item,
-                            selected = item == selectedItem,
-                            onSelect = onSelect,
-                            cell = cell,
-                        )
-                    }
-                    repeat(itemsInRow - rowItems.size) {
-                        Spacer(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f),
-                        )
-                    }
-                }
+        layout(width = width, height = height) {
+            placeables.forEachIndexed { index, placeable ->
+                val row = index / itemsInRow
+                val column = index % itemsInRow
+                placeable.placeRelative(
+                    x = column * (cellSize + spacing),
+                    y = row * (cellSize + spacing),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun <T> RowScope.SingleSelectionCell(
+private fun <T> SingleSelectionCell(
     item: T,
     selected: Boolean,
     onSelect: (T) -> Unit,
     cell: @Composable BoxScope.(T) -> Unit,
 ) {
     Card(
-        modifier = Modifier
-            .weight(1f)
-            .aspectRatio(1f),
+        modifier = Modifier.fillMaxSize(),
         shape = MaterialTheme.shapes.medium,
         onClick = {
             onSelect(item)
