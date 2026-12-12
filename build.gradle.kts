@@ -38,6 +38,7 @@ subprojects {
 
     plugins.withId("com.android.application") { apply(plugin = "dev.detekt") }
     plugins.withId("org.jetbrains.kotlin.multiplatform") { apply(plugin = "dev.detekt") }
+    plugins.withId("org.jetbrains.kotlin.jvm") { apply(plugin = "dev.detekt") }
 
     plugins.withId("dev.detekt") {
         dependencies {

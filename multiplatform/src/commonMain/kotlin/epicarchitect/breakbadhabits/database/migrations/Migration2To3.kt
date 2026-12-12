@@ -3,7 +3,7 @@ package epicarchitect.breakbadhabits.database.migrations
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 
-val MIGRATION_2_3 = object : Migration(2, 3) {
+val MIGRATION_2_3 = object : Migration(startVersion = 2, endVersion = 3) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.exec(
             "CREATE TABLE IF NOT EXISTS `offer_info` (" +

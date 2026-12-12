@@ -16,34 +16,44 @@ import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
 class NoSingleUseAlias(config: Config) : Rule(
-    config,
-    "A local val that only renames a parameter and is used once adds a name without behavior. " +
+    config = config,
+    description = "A local val that only renames a parameter and is used once adds a name without behavior. " +
         "Inline the expression at its usage.",
 ) {
     override fun visitProperty(property: KtProperty) {
         super.visitProperty(property)
-        if (property.parent !is KtBlockExpression || property.isVar || property.hasDelegate()) return
-        val initializer = property.initializer ?: return
-        if (!initializer.isReferenceChain()) return
-        val rootName = initializer.rootName() ?: return
-        val function = property.getParentOfType<KtNamedFunction>(strict = true) ?: return
-        if (function.valueParameters.none { it.name == rootName }) return
-        if (property.usageCount() != 1) return
+        val rootName = property.renamedParameter() ?: return
         report(
             Finding(
-                Entity.from(property),
-                "Local '${property.name}' only renames '$rootName' and is used once. " +
+                entity = Entity.from(property),
+                message = "Local '${property.name}' only renames '$rootName' and is used once. " +
                     "Inline '$rootName' at the usage.",
             ),
         )
     }
 
+    private fun KtProperty.renamedParameter(): String? {
+        val property = this
+        return takeIf { parent is KtBlockExpression && !isVar && !hasDelegate() && usageCount() == 1 }
+            ?.initializer
+            ?.takeIf { it.isReferenceChain() }
+            ?.rootName()
+            ?.takeIf { root ->
+                property.getParentOfType<KtNamedFunction>(strict = true)
+                    ?.valueParameters
+                    ?.any { it.name == root } == true
+            }
+    }
+
     private fun KtExpression.isReferenceChain(): Boolean = when (this) {
         is KtNameReferenceExpression -> true
-        is KtDotQualifiedExpression -> selectorExpression is KtNameReferenceExpression &&
-            receiverExpression.isReferenceChain()
+
+        is KtDotQualifiedExpression ->
+            selectorExpression is KtNameReferenceExpression &&
+                receiverExpression.isReferenceChain()
 
         is KtParenthesizedExpression -> expression?.isReferenceChain() == true
+
         else -> false
     }
 
@@ -55,8 +65,9 @@ class NoSingleUseAlias(config: Config) : Rule(
     }
 
     private fun KtProperty.usageCount(): Int {
-        val scope = getParentOfType<KtBlockExpression>(strict = true) ?: return -1
-        val propertyName = name ?: return -1
+        val scope = getParentOfType<KtBlockExpression>(strict = true)
+        val propertyName = name
+        if (scope == null || propertyName == null) return -1
         val declaration = this
         var count = 0
         scope.accept(

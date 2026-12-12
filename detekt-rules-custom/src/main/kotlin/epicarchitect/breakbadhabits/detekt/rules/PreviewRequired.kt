@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 class PreviewRequired(config: Config) : Rule(
-    config,
-    "A file with a public UI component must contain a @Preview. " +
+    config = config,
+    description = "A file with a public UI component must contain a @Preview. " +
         "Wrappers, themes and private subcomponents are exempt.",
 ) {
     private var fileHasPreview = false
@@ -32,26 +32,24 @@ class PreviewRequired(config: Config) : Rule(
         if (!function.requiresPreview()) return
         report(
             Finding(
-                Entity.from(function),
-                "Public UI component '${function.name}' has no @Preview in this file. " +
+                entity = Entity.from(function),
+                message = "Public UI component '${function.name}' has no @Preview in this file. " +
                     "Add a preview with fake data.",
             ),
         )
     }
 
-    private fun KtNamedFunction.requiresPreview(): Boolean =
-        isAnnotated("Composable") &&
-            isPublic() &&
-            parent !is KtBlockExpression &&
-            returnsUnit() &&
-            name?.firstOrNull()?.isUpperCase() == true &&
-            name?.let { wrapperSuffixes.none(it::endsWith) } == true &&
-            hasUiContent()
+    private fun KtNamedFunction.requiresPreview(): Boolean = isAnnotated("Composable") &&
+        isPublic() &&
+        parent !is KtBlockExpression &&
+        returnsUnit() &&
+        name?.firstOrNull()?.isUpperCase() == true &&
+        name?.let { wrapperSuffixes.none(it::endsWith) } == true &&
+        hasUiContent()
 
-    private fun KtNamedFunction.isPublic(): Boolean =
-        !hasModifier(KtTokens.PRIVATE_KEYWORD) &&
-            !hasModifier(KtTokens.INTERNAL_KEYWORD) &&
-            !hasModifier(KtTokens.PROTECTED_KEYWORD)
+    private fun KtNamedFunction.isPublic(): Boolean = !hasModifier(KtTokens.PRIVATE_KEYWORD) &&
+        !hasModifier(KtTokens.INTERNAL_KEYWORD) &&
+        !hasModifier(KtTokens.PROTECTED_KEYWORD)
 
     private fun KtNamedFunction.returnsUnit(): Boolean =
         typeReference?.text?.let { it == "Unit" || it == "kotlin.Unit" } ?: true
@@ -77,11 +75,10 @@ class PreviewRequired(config: Config) : Rule(
         return found
     }
 
-    private fun String.isNonContentCall(): Boolean =
-        this in nonContentCalls ||
-            startsWith("remember") ||
-            startsWith("animate") ||
-            startsWith("collectAsState")
+    private fun String.isNonContentCall(): Boolean = this in nonContentCalls ||
+        startsWith("remember") ||
+        startsWith("animate") ||
+        startsWith("collectAsState")
 
     private fun KtNamedFunction.isAnnotated(name: String): Boolean =
         annotationEntries.any { it.shortName?.asString() == name }

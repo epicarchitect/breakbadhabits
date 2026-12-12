@@ -10,33 +10,31 @@ import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 
 class NoDeviceChecks(config: Config) : Rule(
-    config,
-    "Adapt to the app window, not the device: no isTablet/isLandscape, orientation constants, " +
+    config = config,
+    description = "Adapt to the app window, not the device: no isTablet/isLandscape, orientation constants, " +
         "LocalConfiguration, raw screen sizes or Build model checks. Use WindowSizeClass.",
 ) {
     override fun visitNamedDeclaration(declaration: KtNamedDeclaration) {
         super.visitNamedDeclaration(declaration)
         val name = declaration.name ?: return
         if (name !in forbiddenNames) return
-        report(Finding(Entity.from(declaration), message(name)))
+        report(Finding(entity = Entity.from(declaration), message = message(name)))
     }
 
     override fun visitSimpleNameExpression(expression: KtSimpleNameExpression) {
         super.visitSimpleNameExpression(expression)
         val name = expression.getReferencedName()
         if (name !in forbiddenNames) return
-        report(Finding(Entity.from(expression), message(name)))
+        report(Finding(entity = Entity.from(expression), message = message(name)))
     }
 
     override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
         super.visitDotQualifiedExpression(expression)
         val field = (expression.selectorExpression as? KtNameReferenceExpression)
             ?.getReferencedName()
-            ?: return
-        if (field !in buildFields) return
         val receiver = expression.receiverExpression.text
-        if (receiver != "Build" && !receiver.endsWith(".Build")) return
-        report(Finding(Entity.from(expression), message("Build.$field")))
+        if (field !in buildFields || (receiver != "Build" && !receiver.endsWith(".Build"))) return
+        report(Finding(entity = Entity.from(expression), message = message("Build.$field")))
     }
 
     private fun message(name: String): String =

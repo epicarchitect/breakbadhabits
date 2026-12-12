@@ -7,7 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-private const val RemoteConfigUrl = "https://epicarchitect.github.io/break-bad-habits/config.json"
+private const val RemoteConfigUrl = "https://epicarchitect.github.io/breakbadhabits/config.json"
 
 object RemoteConfigStore {
     val state: StateFlow<RemoteConfig?>

@@ -9,8 +9,8 @@ import org.jetbrains.kotlin.psi.KtPackageDirective
 import org.jetbrains.kotlin.psi.KtTypeAlias
 
 class NoCleanArchitecture(config: Config) : Rule(
-    config,
-    "Repositories, use cases, interactors, mappers, data sources and their packages add proxy layers. " +
+    config = config,
+    description = "Repositories, use cases, interactors, mappers, data sources and their packages add proxy layers. " +
         "Use the database or DAO directly and keep scenarios next to their usage.",
 ) {
     override fun visitClassOrObject(classOrObject: KtClassOrObject) {
@@ -19,8 +19,8 @@ class NoCleanArchitecture(config: Config) : Rule(
         if (!name.hasForbiddenSuffix()) return
         report(
             Finding(
-                Entity.from(classOrObject),
-                "Name '$name' marks a Clean Architecture proxy layer. " +
+                entity = Entity.from(classOrObject),
+                message = "Name '$name' marks a Clean Architecture proxy layer. " +
                     "Use the database or DAO directly and keep scenarios next to their usage.",
             ),
         )
@@ -32,8 +32,8 @@ class NoCleanArchitecture(config: Config) : Rule(
         if (!name.hasForbiddenSuffix()) return
         report(
             Finding(
-                Entity.from(typeAlias),
-                "Name '$name' marks a Clean Architecture proxy layer. " +
+                entity = Entity.from(typeAlias),
+                message = "Name '$name' marks a Clean Architecture proxy layer. " +
                     "Use the database or DAO directly and keep scenarios next to their usage.",
             ),
         )
@@ -47,15 +47,14 @@ class NoCleanArchitecture(config: Config) : Rule(
         if (forbidden.isEmpty()) return
         report(
             Finding(
-                Entity.from(directive),
-                "Package segment ${forbidden.joinToString { "'$it'" }} is not allowed. " +
+                entity = Entity.from(directive),
+                message = "Package segment ${forbidden.joinToString { "'$it'" }} is not allowed. " +
                     "Keep scenarios next to their usage instead of a dedicated layer.",
             ),
         )
     }
 
-    private fun String.hasForbiddenSuffix(): Boolean =
-        forbiddenSuffixes.any(::endsWith)
+    private fun String.hasForbiddenSuffix(): Boolean = forbiddenSuffixes.any(::endsWith)
 
     private companion object {
         private val forbiddenSuffixes = listOf(

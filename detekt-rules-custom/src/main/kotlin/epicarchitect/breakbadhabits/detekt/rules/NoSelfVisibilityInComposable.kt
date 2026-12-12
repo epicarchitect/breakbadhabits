@@ -35,19 +35,18 @@ import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
 class NoSelfVisibilityInComposable(config: Config) : Rule(
-    config,
-    "Composable functions must not decide whether to show themselves. Visibility is decided by the caller.",
+    config = config,
+    description = "Composable functions must not decide whether to show themselves. " +
+        "Visibility is decided by the caller.",
 ) {
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
-        if (!function.isComposableUnit()) return
+        val isComposableUnit = function.annotationEntries.any { it.shortName?.asString() == "Composable" } &&
+            function.hasBlockBody() &&
+            (function.typeReference?.text?.let { it == "Unit" || it == "kotlin.Unit" } ?: true)
+        if (!isComposableUnit) return
         if (!function.reportConditionalReturns()) function.reportConditionalContent()
     }
-
-    private fun KtNamedFunction.isComposableUnit(): Boolean =
-        annotationEntries.any { it.shortName?.asString() == "Composable" } &&
-            hasBlockBody() &&
-            returnsUnit()
 
     private fun KtNamedFunction.reportConditionalReturns(): Boolean {
         var hasFinding = false
@@ -61,8 +60,8 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
                 hasFinding = true
                 report(
                     Finding(
-                        Entity.from(expression),
-                        "Composable function must not guard its visibility with an early return. " +
+                        entity = Entity.from(expression),
+                        message = "Composable function must not guard its visibility with an early return. " +
                             "Move the check to the caller.",
                     ),
                 )
@@ -72,88 +71,87 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
 
     private fun KtNamedFunction.reportConditionalContent() {
         val body = bodyBlockExpression ?: return
-        var hasConditionalContent = false
-        var hasUnconditionalContent = false
-
-        body.statements.forEach { statement ->
-            if (!statement.isContentCandidate()) return@forEach
-            when (statement) {
-                is KtIfExpression -> {
-                    if (statement.isStateReadinessGuard(this)) return@forEach
-                    val thenContent = statement.then?.hasUiContent() == true
-                    val elseContent = statement.`else`?.hasUiContent() == true
-                    if (thenContent && elseContent) {
-                        hasUnconditionalContent = true
-                    } else if (thenContent || elseContent) {
-                        hasConditionalContent = true
-                    }
-                }
-
-                is KtSafeQualifiedExpression -> {
-                    val callName = (statement.selectorExpression as? KtCallExpression)
-                        ?.calleeExpression
-                        ?.text
-                    if (callName in conditionalScopeCalls && statement.hasUiContent()) {
-                        hasConditionalContent = true
-                    } else if (statement.hasUiContent()) {
-                        hasUnconditionalContent = true
-                    }
-                }
-
-                is KtDotQualifiedExpression -> {
-                    val callName = (statement.selectorExpression as? KtCallExpression)
-                        ?.calleeExpression
-                        ?.text
-                    if (callName in loopContentCalls && statement.hasUiContent()) {
-                        hasConditionalContent = true
-                    } else if (statement.hasUiContent()) {
-                        hasUnconditionalContent = true
-                    }
-                }
-
-                is KtCallExpression -> {
-                    if (statement.calleeExpression?.text in loopContentCalls && statement.hasUiContent()) {
-                        hasConditionalContent = true
-                    } else if (statement.hasUiContent()) {
-                        hasUnconditionalContent = true
-                    }
-                }
-
-                is KtLoopExpression -> if (statement.hasUiContent()) hasConditionalContent = true
-                else -> if (statement.hasUiContent()) hasUnconditionalContent = true
-            }
-        }
-
+        val content = body.statements
+            .filter { it.isContentCandidate() }
+            .map { it.contentKind(this) }
+        val hasConditionalContent = content.any { it == Content.CONDITIONAL }
+        val hasUnconditionalContent = content.any { it == Content.UNCONDITIONAL }
         if (hasConditionalContent && !hasUnconditionalContent) {
             report(
                 Finding(
-                    Entity.from(this),
-                    "Composable function must not wrap all of its content in a conditional. " +
+                    entity = Entity.from(this),
+                    message = "Composable function must not wrap all of its content in a conditional. " +
                         "Move the condition to the caller.",
                 ),
             )
         }
     }
 
-    private fun KtIfExpression.isStateReadinessGuard(function: KtNamedFunction): Boolean {
-        val binary = condition as? KtBinaryExpression ?: return false
-        if (binary.operationToken != KtTokens.EXCLEQ) return false
-        val referencedName = binary.nullCheckedName() ?: return false
-        val stateProperty = function.bodyBlockExpression
+    private fun KtExpression.contentKind(function: KtNamedFunction): Content = when (this) {
+        is KtIfExpression -> conditionalKind(function)
+
+        is KtSafeQualifiedExpression -> callKind(
+            calleeName = (selectorExpression as? KtCallExpression)?.calleeExpression?.text,
+            conditionalCalls = conditionalScopeCalls,
+        )
+
+        is KtDotQualifiedExpression -> callKind(
+            calleeName = (selectorExpression as? KtCallExpression)?.calleeExpression?.text,
+            conditionalCalls = loopContentCalls,
+        )
+
+        is KtCallExpression -> callKind(
+            calleeName = calleeExpression?.text,
+            conditionalCalls = loopContentCalls,
+        )
+
+        is KtLoopExpression -> if (hasUiContent()) Content.CONDITIONAL else Content.NONE
+
+        else -> if (hasUiContent()) Content.UNCONDITIONAL else Content.NONE
+    }
+
+    private fun KtIfExpression.conditionalKind(function: KtNamedFunction): Content {
+        val binary = condition as? KtBinaryExpression
+        val referencedName = binary?.nullCheckedName()
+        val rememberedInitializer = function.bodyBlockExpression
             ?.statements
             ?.filterIsInstance<KtProperty>()
             ?.firstOrNull { it.name == referencedName }
-            ?: return false
-        val initializer = stateProperty.initializer as? KtCallExpression ?: return false
-        return initializer.calleeExpression?.text?.startsWith("remember") == true
+            ?.initializer as? KtCallExpression
+        val isReadinessGuard = binary?.operationToken == KtTokens.EXCLEQ &&
+            rememberedInitializer?.calleeExpression?.text?.startsWith("remember") == true
+        if (isReadinessGuard) return Content.SKIP
+        val thenContent = then?.hasUiContent() == true
+        val elseContent = `else`?.hasUiContent() == true
+        return when {
+            thenContent && elseContent -> Content.UNCONDITIONAL
+            thenContent || elseContent -> Content.CONDITIONAL
+            else -> Content.NONE
+        }
+    }
+
+    private fun KtExpression.callKind(
+        calleeName: String?,
+        conditionalCalls: Set<String>,
+    ): Content {
+        val hasContent = hasUiContent()
+        return when {
+            calleeName in conditionalCalls && hasContent -> Content.CONDITIONAL
+            hasContent -> Content.UNCONDITIONAL
+            else -> Content.NONE
+        }
     }
 
     private fun KtBinaryExpression.nullCheckedName(): String? {
         val leftName = (left as? KtNameReferenceExpression)?.getReferencedName()
-        if (leftName != null && (right as? KtConstantExpression)?.text == "null") return leftName
         val rightName = (right as? KtNameReferenceExpression)?.getReferencedName()
-        if (rightName != null && (left as? KtConstantExpression)?.text == "null") return rightName
-        return null
+        val leftIsNull = (left as? KtConstantExpression)?.text == "null"
+        val rightIsNull = (right as? KtConstantExpression)?.text == "null"
+        return when {
+            leftName != null && rightIsNull -> leftName
+            rightName != null && leftIsNull -> rightName
+            else -> null
+        }
     }
 
     private fun KtExpression.isContentCandidate(): Boolean = when (this) {
@@ -170,11 +168,14 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
         is KtObjectLiteralExpression,
         is KtLambdaExpression,
         is KtBlockExpression,
-            -> false
+        -> false
 
         is KtLabeledExpression -> baseExpression?.isContentCandidate() == true
+
         is KtAnnotatedExpression -> baseExpression?.isContentCandidate() == true
+
         is KtParenthesizedExpression -> expression?.isContentCandidate() == true
+
         else -> true
     }
 
@@ -183,25 +184,23 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
         accept(
             object : KtTreeVisitorVoid() {
                 override fun visitCallExpression(expression: KtCallExpression) {
-                    if (found) return
                     val name = expression.calleeExpression?.text
-                    if (name != null && name.isNonContentCall()) return
-                    if (name != null && name.first().isUpperCase()) {
-                        found = true
-                        return
+                    when {
+                        found -> Unit
+                        name != null && name.isNonContentCall() -> Unit
+                        name != null && name.first().isUpperCase() -> found = true
+                        else -> super.visitCallExpression(expression)
                     }
-                    super.visitCallExpression(expression)
                 }
             },
         )
         return found
     }
 
-    private fun String.isNonContentCall(): Boolean =
-        this in nonContentCalls ||
-            startsWith("remember") ||
-            startsWith("animate") ||
-            startsWith("collectAsState")
+    private fun String.isNonContentCall(): Boolean = this in nonContentCalls ||
+        startsWith("remember") ||
+        startsWith("animate") ||
+        startsWith("collectAsState")
 
     private fun KtReturnExpression.isConditionalExit(function: KtNamedFunction): Boolean {
         val block = parent as? KtBlockExpression
@@ -213,8 +212,12 @@ class NoSelfVisibilityInComposable(config: Config) : Rule(
         return block != function.bodyBlockExpression || block.statements.lastOrNull() != this
     }
 
-    private fun KtNamedFunction.returnsUnit(): Boolean =
-        typeReference?.text?.let { it == "Unit" || it == "kotlin.Unit" } ?: true
+    private enum class Content {
+        CONDITIONAL,
+        UNCONDITIONAL,
+        NONE,
+        SKIP,
+    }
 
     private companion object {
         private val conditionalScopeCalls = setOf("let", "run", "apply", "also")

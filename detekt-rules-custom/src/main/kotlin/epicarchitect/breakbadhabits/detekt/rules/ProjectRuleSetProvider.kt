@@ -7,20 +7,20 @@ import dev.detekt.api.RuleSetProvider
 class ProjectRuleSetProvider : RuleSetProvider {
     override val ruleSetId = RuleSetId("Custom")
 
-    override fun instance(): RuleSet =
-        RuleSet(
-            ruleSetId,
-            listOf(
-                ::NoComposableModifier,
-                ::NoSelfVisibilityInComposable,
-                ::NoResultAsErrorContract,
-                ::NoDefaultArguments,
-                ::NoCleanArchitecture,
-                ::NoCallProxy,
-                ::NoSingleUseAlias,
-                ::NoContentDescription,
-                ::NoDeviceChecks,
-                ::PreviewRequired,
-            ),
-        )
+    override fun instance(): RuleSet = RuleSet(
+        id = ruleSetId,
+        rules = listOf(
+            ::NoComposableModifier,
+            ::NoSelfVisibilityInComposable,
+            ::NoResultAsErrorContract,
+            ::NoDefaultArguments,
+            ::NoCleanArchitecture,
+            ::NoCallProxy,
+            ::NoSingleUseAlias,
+            ::NoContentDescription,
+            ::NoDeviceChecks,
+            ::NamedSupertypeArguments,
+            ::PreviewRequired,
+        ),
+    )
 }

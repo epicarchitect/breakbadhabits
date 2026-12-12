@@ -7,23 +7,22 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
 class NoComposableModifier(config: Config) : Rule(
-    config,
-    "Composable Modifier extension functions cause unnecessary recomposition. " +
+    config = config,
+    description = "Composable Modifier extension functions cause unnecessary recomposition. " +
         "Use Modifier.Node or a standard modifier instead.",
 ) {
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
-        if (function.annotationEntries.none { it.shortName?.asString() == "Composable" }) return
-        val receiverName = function.receiverTypeReference
-            ?.text
-            ?.removeSuffix("?")
-            ?.substringAfterLast('.')
-            ?: return
-        if (receiverName != "Modifier") return
+        val isModifierExtension = function.annotationEntries.any { it.shortName?.asString() == "Composable" } &&
+            function.receiverTypeReference
+                ?.text
+                ?.removeSuffix("?")
+                ?.substringAfterLast('.') == "Modifier"
+        if (!isModifierExtension) return
         report(
             Finding(
-                Entity.from(function),
-                "Composable Modifier extension functions are not allowed. " +
+                entity = Entity.from(function),
+                message = "Composable Modifier extension functions are not allowed. " +
                     "Use Modifier.Node or a standard modifier instead.",
             ),
         )

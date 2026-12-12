@@ -18,33 +18,31 @@ import org.jetbrains.kotlin.psi.KtSafeQualifiedExpression
 import org.jetbrains.kotlin.psi.KtThisExpression
 
 class NoCallProxy(config: Config) : Rule(
-    config,
-    "A function whose whole body calls another entity is a proxy layer. " +
+    config = config,
+    description = "A function whose whole body calls another entity is a proxy layer. " +
         "Inline the call or add behavior.",
 ) {
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
-        if (!function.canBeProxy()) return
-        val call = function.singleCall() ?: return
-        if (!function.passesArguments(call)) return
+        val call = function.proxyCall() ?: return
         report(
             Finding(
-                Entity.from(function),
-                "Function '${function.name}' only delegates to '${call.calleeExpression?.text}'. " +
+                entity = Entity.from(function),
+                message = "Function '${function.name}' only delegates to '${call.calleeExpression?.text}'. " +
                     "Inline the call or add behavior.",
             ),
         )
     }
 
-    private fun KtNamedFunction.canBeProxy(): Boolean =
-        name != null &&
-            !hasModifier(KtTokens.OVERRIDE_KEYWORD) &&
-            !hasModifier(KtTokens.OPERATOR_KEYWORD) &&
-            !hasModifier(KtTokens.ACTUAL_KEYWORD) &&
-            annotationEntries.none { it.shortName?.asString() in ignoredAnnotations }
+    private fun KtNamedFunction.canBeProxy(): Boolean = name != null &&
+        !hasModifier(KtTokens.OVERRIDE_KEYWORD) &&
+        !hasModifier(KtTokens.OPERATOR_KEYWORD) &&
+        !hasModifier(KtTokens.ACTUAL_KEYWORD) &&
+        annotationEntries.none { it.shortName?.asString() in ignoredAnnotations }
 
-    private fun KtNamedFunction.singleCall(): KtCallExpression? =
-        bodyExpression?.singleCall()
+    private fun KtNamedFunction.proxyCall(): KtCallExpression? = bodyExpression
+        ?.singleCall()
+        ?.takeIf { canBeProxy() && passesArguments(it) }
 
     private fun KtExpression.singleCall(): KtCallExpression? = when (this) {
         is KtBlockExpression -> statements.singleOrNull()?.singleCall()
@@ -56,34 +54,38 @@ class NoCallProxy(config: Config) : Rule(
         else -> null
     }
 
-    private fun KtCallExpression.isBodyCall(): Boolean =
-        calleeExpression?.text?.firstOrNull()?.isUpperCase() != true
+    private fun KtCallExpression.isBodyCall(): Boolean = calleeExpression?.text?.firstOrNull()?.isUpperCase() != true
 
     private fun KtExpression.isSimpleReference(): Boolean = when (this) {
         is KtNameReferenceExpression -> true
+
         is KtThisExpression -> true
-        is KtDotQualifiedExpression -> selectorExpression is KtNameReferenceExpression &&
-            receiverExpression.isSimpleReference()
+
+        is KtDotQualifiedExpression ->
+            selectorExpression is KtNameReferenceExpression &&
+                receiverExpression.isSimpleReference()
 
         is KtParenthesizedExpression -> expression?.isSimpleReference() == true
+
         else -> false
     }
 
     private fun KtNamedFunction.passesArguments(call: KtCallExpression): Boolean {
-        if (call.lambdaArguments.isNotEmpty()) return false
-        if (call.typeArgumentList != null) return false
         val receiver = (call.parent as? KtQualifiedExpression)
             ?.takeIf { it.selectorExpression == call }
             ?.receiverExpression
-        if (receiver == null && call.calleeExpression?.text == name) return false
-        if (receiver?.text == "this" && call.calleeExpression?.text == name) return false
-        if (receiver != null && !receiver.isSimpleReference()) return false
+        val calleeName = call.calleeExpression?.text
         val parameterNames = valueParameters.mapNotNull { it.name }.toSet()
         val argumentNames = call.valueArguments.mapNotNull { argument ->
             val expression = argument.getArgumentExpression()
             (expression as? KtNameReferenceExpression)?.getReferencedName()
         }
-        return argumentNames.size == call.valueArguments.size &&
+        val delegatesToSameName = calleeName == name && (receiver == null || receiver.text == "this")
+        return call.lambdaArguments.isEmpty() &&
+            call.typeArgumentList == null &&
+            (receiver == null || receiver.isSimpleReference()) &&
+            !delegatesToSameName &&
+            argumentNames.size == call.valueArguments.size &&
             argumentNames.toSet() == parameterNames
     }
 
