@@ -1,6 +1,6 @@
 package epicarchitect.breakbadhabits.premium
 
 import epicarchitect.breakbadhabits.appupdate.isRuStoreInstalled
-import epicarchitect.breakbadhabits.infrastructure.application
+import epicarchitect.breakbadhabits.infrastructure.Application
 
-actual fun isRuStoreInstalled() = application.isRuStoreInstalled()
+actual fun isRuStoreInstalled() = Application.isRuStoreInstalled()

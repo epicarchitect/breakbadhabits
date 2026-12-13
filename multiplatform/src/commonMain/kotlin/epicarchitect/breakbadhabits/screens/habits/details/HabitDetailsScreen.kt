@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.offers.HistogramOfferCard
@@ -50,7 +50,7 @@ fun HabitDetailsScreen(
 ) {
     val state = rememberHabitDetailsScreenState(habitId)
     val navBackStack = LocalNavBackStack.current
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     val riskMapCanBeShown = rememberRiskMapCanBeShown()
     val histogramCanBeShown = rememberHistogramCanBeShown()
     var showCreation by rememberSaveable { mutableStateOf(false) }

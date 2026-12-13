@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PaywallScreen(modifier: Modifier = Modifier) {
     val state = rememberPaywallScreenState()
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
     val navBackStack = LocalNavBackStack.current

@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.update_available_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -26,7 +26,7 @@ fun AppUpdateOfferCard(modifier: Modifier = Modifier) {
     Card(modifier = modifier) {
         ListItem(
             modifier = Modifier.clickable {
-                appUpdateHandler.requestUpdate()
+                AppUpdateHandler.requestUpdate()
             },
             leadingContent = {
                 Icon(

@@ -3,11 +3,11 @@ package epicarchitect.breakbadhabits.export
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.database.AppSettings
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
-import epicarchitect.breakbadhabits.infrastructure.dataExporter
+import epicarchitect.breakbadhabits.infrastructure.DataExporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -61,7 +61,7 @@ internal suspend fun exportBackup() {
     if (content.size > MaxBackupBytes) {
         throw BackupTooLargeException()
     }
-    dataExporter.exportBackup(
+    DataExporter.exportBackup(
         fileName = "breakbadhabits-backup-${fileDate(AppTimeZone)}.json",
         content = content,
     )
@@ -75,7 +75,7 @@ internal suspend fun restoreBackup(backup: BackupFile): BackupResult = try {
 } catch (cancellation: CancellationException) {
     throw cancellation
 } catch (exception: Exception) {
-    analyticsOperator.logError(exception)
+    AnalyticsOperator.logError(exception)
     BackupResult.Failed(BackupFailure.Error)
 }
 

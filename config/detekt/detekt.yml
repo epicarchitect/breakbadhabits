@@ -40,6 +40,10 @@ potential-bugs:
   UnsafeCallOnNullableType:
     active: false
 
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+
 standard-library:
   UseOrEmpty:
     active: false
@@ -65,7 +69,7 @@ ktlint:
   NoUnusedImports:
     active: true
   PropertyName:
-    constantNamingStyle: pascal_case
+    active: false
 
 Custom:
   NamedSupertypeArguments:

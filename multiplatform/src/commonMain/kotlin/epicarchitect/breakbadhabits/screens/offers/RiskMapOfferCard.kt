@@ -16,7 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.premium_offer_action
@@ -53,7 +53,7 @@ fun rememberRiskMapCanBeShown(): Boolean? {
         AppDatabase.offerInfoDao.get(PremiumOfferRiskMapKey)
             .map { it ?: OfferInfo(id = PremiumOfferRiskMapKey, dismissTime = null) }
     }.collectAsState(initial = null)
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     if (info == null || premiumState == PremiumState.Loading) return null
     val dismissTime = info?.dismissTime
     return premiumState !is PremiumState.Active &&

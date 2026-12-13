@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumStore
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
@@ -18,7 +19,6 @@ import epicarchitect.breakbadhabits.premium.StoreProduct
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import epicarchitect.breakbadhabits.infrastructure.premiumStore as PremiumStoreHolder
 
 sealed interface PaywallProductsState {
     data object Loading : PaywallProductsState
@@ -166,13 +166,13 @@ fun rememberPaywallScreenState(): PaywallScreenState {
     val coroutineScope = rememberCoroutineScope()
     val state = remember {
         PaywallScreenState(
-            premiumStore = PremiumStoreHolder,
+            premiumStore = PremiumStore,
             coroutineScope = coroutineScope,
             initialProductsState = PaywallProductsState.Loading,
         )
     }
     SideEffect(state) {
-        if (PremiumStoreHolder.purchasesAvailable &&
+        if (PremiumStore.purchasesAvailable &&
             state.productsState !is PaywallProductsState.Loaded
         ) {
             state.loadProducts()

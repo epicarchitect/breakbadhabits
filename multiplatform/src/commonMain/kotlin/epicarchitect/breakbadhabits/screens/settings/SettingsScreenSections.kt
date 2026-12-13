@@ -34,11 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_title
@@ -89,7 +89,7 @@ private fun SettingsTopBarPreview() {
 @Composable
 internal fun SettingsPremiumItem() {
     val navBackStack = LocalNavBackStack.current
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
     val premiumStatus by remember {
@@ -175,7 +175,7 @@ internal fun SettingsUpdateItem() {
 
 @Composable
 internal fun SettingsPrivacySection() {
-    val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
+    val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
 
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         SettingsSectionTitle(stringResource(Res.string.settings_privacy_title))
@@ -201,7 +201,7 @@ internal fun SettingsPrivacySection() {
                 SettingsDivider()
                 SettingsAnalyticsItem(
                     analyticsEnabled = analyticsEnabled,
-                    onAnalyticsChange = analyticsOperator::setEnabled,
+                    onAnalyticsChange = AnalyticsOperator::setEnabled,
                 )
             }
         }

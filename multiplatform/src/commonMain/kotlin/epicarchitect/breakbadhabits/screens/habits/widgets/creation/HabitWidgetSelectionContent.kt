@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,17 +14,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,48 +43,153 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
-import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.habit_widget_add
+import epicarchitect.breakbadhabits.resources.habit_widget_creation_title
 import epicarchitect.breakbadhabits.resources.habit_widget_empty_habits
+import epicarchitect.breakbadhabits.resources.habit_widget_save_changes
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AppIconTile
+import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-fun HabitWidgetCreationScreen(
-    systemWidgetId: Int,
-    onDone: () -> Unit,
+internal fun HabitWidgetSelectionContent(
+    habits: List<HabitWithLastEvent>?,
+    isLoaded: Boolean,
+    selectedHabitIds: Set<Uuid>,
+    isEditing: Boolean,
+    saveAction: AsyncAction,
     onCancel: () -> Unit,
-    onOpenPremium: () -> Unit,
-    modifier: Modifier = Modifier,
+    onSelectionChange: (Uuid) -> Unit,
 ) {
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val navigationBarBottom = navigationBarsBottomPadding()
+    val listState = rememberLazyListState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center,
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom = navigationBarBottom,
+        ),
+        state = listState,
     ) {
-        when {
-            premiumState == PremiumState.Loading -> CircularProgressIndicator()
-
-            premiumState !is PremiumState.Active -> WidgetPremiumScreen(
-                onBack = onCancel,
-                onOpenPremium = onOpenPremium,
-            )
-
-            else -> HabitWidgetCreationContent(
-                systemWidgetId = systemWidgetId,
-                onDone = onDone,
-                onCancel = onCancel,
+        item(key = "top_bar") { HabitWidgetCreationTopBar(onCancel = onCancel) }
+        if (isLoaded.not() || habits == null) {
+            item(key = "loading") {
+                WidgetCreationItem {
+                    WidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
+                }
+            }
+        } else {
+            habitWidgetCreationItems(
+                habits = habits,
+                selectedHabitIds = selectedHabitIds,
+                isEditing = isEditing,
+                saveAction = saveAction,
+                onSelectionChange = onSelectionChange,
             )
         }
+    }
+}
+
+internal fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in this) {
+    this - habitId
+} else {
+    this + habitId
+}
+
+@Composable
+private fun HabitWidgetCreationTopBar(onCancel: () -> Unit) {
+    AppTopBar(
+        title = stringResource(Res.string.habit_widget_creation_title),
+        navigationIcon = {
+            IconButton(onClick = onCancel) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = null,
+                )
+            }
+        },
+    )
+}
+
+private fun LazyListScope.habitWidgetCreationItems(
+    habits: List<HabitWithLastEvent>,
+    selectedHabitIds: Set<Uuid>,
+    isEditing: Boolean,
+    saveAction: AsyncAction,
+    onSelectionChange: (Uuid) -> Unit,
+) {
+    if (habits.isEmpty()) {
+        item(key = "empty_habits") {
+            WidgetCreationItem(
+                modifier = Modifier.padding(
+                    start = 16.dp,
+                    top = 16.dp,
+                    end = 16.dp,
+                ),
+            ) {
+                EmptyHabitsCard()
+            }
+        }
+    } else {
+        items(
+            items = habits,
+            key = { habitWithLastEvent -> habitWithLastEvent.habit.id.toString() },
+            contentType = { "habit" },
+        ) { habitWithLastEvent ->
+            WidgetCreationItem {
+                HabitSelectionRow(
+                    habitWithLastEvent = habitWithLastEvent,
+                    selected = habitWithLastEvent.habit.id in selectedHabitIds,
+                    onToggle = {
+                        onSelectionChange(habitWithLastEvent.habit.id)
+                    },
+                )
+            }
+        }
+    }
+
+    item(key = "cta") {
+        HabitWidgetCreationCta(
+            isEditing = isEditing,
+            saveAction = saveAction,
+            enabled = selectedHabitIds.isNotEmpty(),
+        )
+    }
+}
+
+@Composable
+private fun HabitWidgetCreationCta(
+    isEditing: Boolean,
+    saveAction: AsyncAction,
+    enabled: Boolean,
+) {
+    WidgetCreationItem(
+        modifier = Modifier.padding(
+            start = 16.dp,
+            top = 24.dp,
+            end = 16.dp,
+            bottom = 24.dp,
+        ),
+    ) {
+        AsyncPrimaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            action = saveAction,
+            text = stringResource(
+                if (isEditing) {
+                    Res.string.habit_widget_save_changes
+                } else {
+                    Res.string.habit_widget_add
+                },
+            ),
+            enabled = enabled,
+        )
     }
 }
 

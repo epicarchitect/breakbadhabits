@@ -3,7 +3,7 @@ package epicarchitect.breakbadhabits.appupdate
 import android.app.Activity
 import androidx.activity.ComponentActivity
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.application
+import epicarchitect.breakbadhabits.infrastructure.Application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.openUrl
@@ -28,7 +28,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val manager = RuStoreAppUpdateManagerFactory.create(application)
+    private val manager = RuStoreAppUpdateManagerFactory.create(Application)
     private val flexibleUpdateOptions = AppUpdateOptions.Builder()
         .appUpdateType(AppUpdateType.FLEXIBLE)
         .build()
@@ -40,7 +40,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         val versionCode = config?.ruStoreAppInfo?.versionCode
         storeUpdate ||
             (
-                application.isRuStoreInstalled() &&
+                Application.isRuStoreInstalled() &&
                     versionCode != null &&
                     versionCode > AppBuildConfig.versionCode
                 )

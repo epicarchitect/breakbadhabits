@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.common_learn_more
@@ -51,7 +51,7 @@ fun rememberHabitLimitOfferCanBeShown(): Boolean {
     val habitsCount by remember {
         AppDatabase.habitsDao.countFlow()
     }.collectAsState(initial = null)
-    val premiumState by premiumStore.premiumState.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
     val count = habitsCount
     return info != null &&
@@ -59,7 +59,7 @@ fun rememberHabitLimitOfferCanBeShown(): Boolean {
         isHabitLimitReached(
             habitsCount = count,
             premiumState = premiumState,
-            purchasesAvailable = premiumStore.purchasesAvailable,
+            purchasesAvailable = PremiumStore.purchasesAvailable,
         ) &&
         (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
 }

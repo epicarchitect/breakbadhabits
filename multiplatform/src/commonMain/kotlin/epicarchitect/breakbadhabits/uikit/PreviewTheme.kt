@@ -6,16 +6,16 @@ import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.analytics.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator as AnalyticsOperatorHolder
 
 @Composable
 fun PreviewTheme(content: @Composable () -> Unit) {
     remember {
-        AnalyticsOperatorHolder = PreviewAnalyticsOperator
+        AnalyticsOperator = PreviewAnalyticsOperator
     }
     val navBackStack = remember { NavBackStack<NavKey>() }
 

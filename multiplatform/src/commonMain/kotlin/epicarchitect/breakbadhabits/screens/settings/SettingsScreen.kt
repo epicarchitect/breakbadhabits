@@ -16,12 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
+import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
+import epicarchitect.breakbadhabits.screens.root.RootRoute
+import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
-    val appUpdateCanBeShown by appUpdateHandler.updateAvailable.collectAsState()
+    val navBackStack = LocalNavBackStack.current
+    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
+    val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
 
     Column(
         modifier = modifier
@@ -39,6 +45,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             ) {
                 if (AppBuildConfig.platform != AppPlatform.Ios) {
                     SettingsPremiumItem()
+                }
+                if (widgetAvailable) {
+                    SettingsWidgetItem(
+                        onClick = { navBackStack.push(RootRoute.HabitWidgetPin) },
+                    )
                 }
                 SettingsSupportItem()
                 if (appUpdateCanBeShown) {

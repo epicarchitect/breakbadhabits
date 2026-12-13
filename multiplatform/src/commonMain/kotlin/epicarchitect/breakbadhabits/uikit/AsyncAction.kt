@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -24,7 +24,7 @@ interface AsyncAction {
 
 @Composable
 fun rememberAsyncAction(
-    onError: suspend (Throwable) -> Unit = analyticsOperator::logError,
+    onError: suspend (Throwable) -> Unit = AnalyticsOperator::logError,
     action: suspend () -> Unit,
 ): AsyncAction {
     val coroutineScope = rememberCoroutineScope()

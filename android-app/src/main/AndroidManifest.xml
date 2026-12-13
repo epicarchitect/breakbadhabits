@@ -56,6 +56,10 @@
         </activity>
 
         <receiver
+            android:name="epicarchitect.breakbadhabits.widget.HabitsAppWidgetPinReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name="epicarchitect.breakbadhabits.widget.HabitsAppWidgetProvider"
             android:exported="true"
             android:label="@string/widget_name">

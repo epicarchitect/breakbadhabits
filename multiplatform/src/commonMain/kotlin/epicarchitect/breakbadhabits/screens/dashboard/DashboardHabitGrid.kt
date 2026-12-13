@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
-import epicarchitect.breakbadhabits.infrastructure.appUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
 import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
@@ -60,7 +60,7 @@ internal fun DashboardHabitGrid(
     val navigationBarBottom = navigationBarsBottomPadding()
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
     val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown()
-    val appUpdateCanBeShown by appUpdateHandler.updateAvailable.collectAsState()
+    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (isWide) 2 else 1),

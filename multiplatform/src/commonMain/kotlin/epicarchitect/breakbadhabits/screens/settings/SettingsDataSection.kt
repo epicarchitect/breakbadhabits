@@ -29,8 +29,8 @@ import epicarchitect.breakbadhabits.export.BackupTooLargeException
 import epicarchitect.breakbadhabits.export.exportBackup
 import epicarchitect.breakbadhabits.export.rememberBackupImportLauncher
 import epicarchitect.breakbadhabits.export.restoreBackup
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.settings_backup_create
 import epicarchitect.breakbadhabits.resources.settings_backup_restore
@@ -58,7 +58,7 @@ internal fun SettingsDataSection() {
     }
     val exportAction = rememberAsyncAction(
         onError = { throwable ->
-            analyticsOperator.logError(throwable)
+            AnalyticsOperator.logError(throwable)
             backupExportTooLarge = throwable is BackupTooLargeException
             showBackupErrorDialog = true
         },
@@ -67,7 +67,7 @@ internal fun SettingsDataSection() {
     }
     val restoreAction = rememberAsyncAction(
         onError = { throwable ->
-            analyticsOperator.logError(throwable)
+            AnalyticsOperator.logError(throwable)
             BackupCache.pending = null
             pendingBackup = null
             restoreResult = BackupResult.Failed(BackupFailure.Error)
@@ -149,7 +149,7 @@ private fun SettingsDeleteAllDataItem() {
         withContext(Dispatchers.Default) {
             AppDatabase.clearAllUserDataPreservingPremium(Clock.System.now())
         }
-        analyticsOperator.setEnabled(false)
+        AnalyticsOperator.setEnabled(false)
         showDeleteDataDialog = false
     }
 

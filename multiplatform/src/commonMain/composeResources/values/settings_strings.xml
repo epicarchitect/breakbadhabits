@@ -38,4 +38,6 @@
     <string name="settings_premium_manage_instructions">Turn off auto-renewal or change the payment method in RuStore: Me → Subscriptions and payments → Subscriptions.</string>
     <string name="settings_premium_unlock_description">Unlock all features</string>
     <string name="settings_support_contact">Contact support</string>
+    <string name="settings_widget_add">Add home screen widget</string>
+    <string name="settings_widget_description">Show your habits on the home screen</string>
 </resources>

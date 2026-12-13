@@ -16,11 +16,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
-import epicarchitect.breakbadhabits.infrastructure.reviewPrompter
+import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
+import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPinScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
@@ -92,6 +93,13 @@ fun RootScreen(modifier: Modifier = Modifier) {
                     entry<RootRoute.HabitEventRecordsDetails> {
                         HabitEventRecordsDetailsScreen(it.habitId)
                     }
+                    entry<RootRoute.HabitWidgetPin> {
+                        HabitWidgetPinScreen(
+                            onDone = { navBackStack.removeLastOrNull() },
+                            onCancel = { navBackStack.removeLastOrNull() },
+                            onOpenPremium = { navBackStack.push(RootRoute.Paywall) },
+                        )
+                    }
                 },
             )
         }
@@ -112,7 +120,7 @@ private fun RootEffects(navBackStack: NavBackStack<NavKey>) {
             if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
                 delay(200.milliseconds)
                 if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
-                    reviewPrompter.requestReview()
+                    ReviewPrompter.requestReview()
                 }
             }
             previousRoute = route

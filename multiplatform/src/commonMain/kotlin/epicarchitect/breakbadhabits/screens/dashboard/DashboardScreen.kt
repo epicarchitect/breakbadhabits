@@ -33,7 +33,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.dashboard_empty_hint
 import epicarchitect.breakbadhabits.resources.dashboard_empty_title
@@ -86,8 +86,8 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
             onAddHabit = {
                 val limitReached = isHabitLimitReached(
                     habitsCount = habitOrderState.habits.size.toLong(),
-                    premiumState = premiumStore.premiumState.value,
-                    purchasesAvailable = premiumStore.purchasesAvailable,
+                    premiumState = PremiumStore.premiumState.value,
+                    purchasesAvailable = PremiumStore.purchasesAvailable,
                 )
                 if (limitReached) {
                     showHabitLimitDialog = true

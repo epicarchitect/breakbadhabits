@@ -22,10 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.OfferInfo
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
-import epicarchitect.breakbadhabits.infrastructure.analyticsOperator
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_description
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_enable
@@ -51,7 +51,7 @@ fun rememberAnalyticsOfferCanBeShown(): Boolean {
         AppDatabase.offerInfoDao.get(AnalyticsOfferKey)
             .map { it ?: OfferInfo(id = AnalyticsOfferKey, dismissTime = null) }
     }.collectAsState(initial = null)
-    val analyticsEnabled by analyticsOperator.isEnabled.collectAsState()
+    val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
     val dismissTime = info?.dismissTime
     return info != null &&
         AppBuildConfig.platform != AppPlatform.Ios && analyticsEnabled.not() &&
@@ -120,7 +120,7 @@ private fun AnalyticsOfferActions(scope: CoroutineScope) {
         }
         TextButton(
             onClick = {
-                analyticsOperator.setEnabled(true)
+                AnalyticsOperator.setEnabled(true)
             },
             colors = ButtonDefaults.textButtonColors(
                 contentColor = MaterialTheme.colorScheme.primary,

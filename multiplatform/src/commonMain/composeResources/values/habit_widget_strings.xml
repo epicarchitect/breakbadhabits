@@ -16,4 +16,11 @@
     <string name="habit_widget_fact_composition_subtitle">choose which habits appear</string>
     <string name="habit_widget_premium_open">Get Premium</string>
     <string name="habit_widget_preview_label">Example widget</string>
+    <string name="habit_widget_add_error_title">Couldn\'t add widget</string>
+    <string name="habit_widget_add_error_message">Try adding the widget from your home screen.</string>
+    <string name="habit_widget_add_error_details">Details: %1$s</string>
+    <string name="habit_widget_add_error_close">Close</string>
+    <string name="habit_widget_added_title">Widget added</string>
+    <string name="habit_widget_added_message">The widget has been added to your home screen.</string>
+    <string name="habit_widget_added_done">Done</string>
 </resources>

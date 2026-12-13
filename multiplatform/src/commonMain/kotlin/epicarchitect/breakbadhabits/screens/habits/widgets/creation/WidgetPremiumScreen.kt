@@ -16,18 +16,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_widget_fact_composition_subtitle
 import epicarchitect.breakbadhabits.resources.habit_widget_fact_composition_title
@@ -51,6 +56,37 @@ import kotlin.time.Duration.Companion.hours
 
 private val PreviewSmokingDuration = 34.days + 4.hours
 private val PreviewSweetsDuration = 18.days + 7.hours
+
+@Composable
+internal fun HabitWidgetPremiumGate(
+    onBack: () -> Unit,
+    onOpenPremium: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val premiumState by PremiumStore.premiumState.collectAsState()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        when (premiumState) {
+            PremiumState.Loading -> {
+                CircularProgressIndicator()
+            }
+
+            !is PremiumState.Active -> {
+                WidgetPremiumScreen(
+                    onBack = onBack,
+                    onOpenPremium = onOpenPremium,
+                )
+            }
+
+            else -> content()
+        }
+    }
+}
 
 @Composable
 fun WidgetPremiumScreen(

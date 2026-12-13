@@ -78,7 +78,7 @@ fun HabitWidgetCreationRoot(
                 },
                 entryProvider = entryProvider {
                     entry<WidgetCreationRoute.Config> { route ->
-                        HabitWidgetCreationScreen(
+                        HabitWidgetConfigScreen(
                             systemWidgetId = route.systemWidgetId,
                             onDone = onDone,
                             onCancel = onCancel,

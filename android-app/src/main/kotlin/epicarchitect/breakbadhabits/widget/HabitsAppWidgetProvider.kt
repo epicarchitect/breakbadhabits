@@ -11,7 +11,7 @@ import android.os.Bundle
 import android.util.Log
 import epicarchitect.breakbadhabits.MainActivity
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.infrastructure.premiumStore
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -31,8 +31,8 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                premiumStore.premiumState.first { it != PremiumState.Loading }
-                val premium = premiumStore.premiumState.value
+                PremiumStore.premiumState.first { it != PremiumState.Loading }
+                val premium = PremiumStore.premiumState.value
 
                 updateHabitsAppWidgets(
                     context = context,

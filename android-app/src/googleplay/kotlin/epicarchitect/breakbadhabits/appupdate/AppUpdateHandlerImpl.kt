@@ -11,7 +11,7 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.application
+import epicarchitect.breakbadhabits.infrastructure.Application
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.openUrl
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.stateIn
 
 class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val manager = AppUpdateManagerFactory.create(application)
+    private val manager = AppUpdateManagerFactory.create(Application)
     private val storeUpdateAvailable = MutableStateFlow(false)
 
     // Product decision: when RuStore is installed, updates are routed through RuStore
@@ -34,7 +34,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         RemoteConfigStore.state,
         storeUpdateAvailable,
     ) { config, storeUpdate ->
-        if (application.isRuStoreInstalled()) {
+        if (Application.isRuStoreInstalled()) {
             val versionCode = config?.ruStoreAppInfo?.versionCode
             versionCode != null && versionCode > AppBuildConfig.versionCode
         } else {
@@ -74,7 +74,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
 
     override fun handle() {
         // RuStore takes precedence; Play update checks are skipped by the product decision above.
-        if (application.isRuStoreInstalled()) {
+        if (Application.isRuStoreInstalled()) {
             storeUpdateAvailable.value = false
             return
         }
@@ -109,7 +109,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
 
     override fun requestUpdate() {
         when {
-            application.isRuStoreInstalled() -> openUrl(RuStoreAppUrl)
+            Application.isRuStoreInstalled() -> openUrl(RuStoreAppUrl)
 
             updateStarted || !storeUpdateAvailable.value -> Unit
 

@@ -38,4 +38,6 @@
     <string name="settings_premium_manage_instructions">Отключить автопродление и сменить способ оплаты можно в RuStore: Моё → Подписки и платежи → Подписки.</string>
     <string name="settings_premium_unlock_description">Открыть все возможности</string>
     <string name="settings_support_contact">Написать в поддержку</string>
+    <string name="settings_widget_add">Добавить виджет на главный экран</string>
+    <string name="settings_widget_description">Показывать привычки на главном экране</string>
 </resources>
