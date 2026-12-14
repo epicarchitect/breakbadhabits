@@ -1,7 +1,6 @@
 package epicarchitect.breakbadhabits.export
 
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -33,11 +32,7 @@ private fun decodeBackupSafely(
     fileName: String,
 ): BackupResult = try {
     decodeBackupRoot(normalized = normalized, fileName = fileName)
-} catch (_: SerializationException) {
-    BackupResult.Failed(BackupFailure.InvalidFile)
-} catch (_: IllegalArgumentException) {
-    BackupResult.Failed(BackupFailure.InvalidFile)
-} catch (_: IllegalStateException) {
+} catch (_: Exception) {
     BackupResult.Failed(BackupFailure.InvalidFile)
 }
 
@@ -111,6 +106,6 @@ private fun BackupFile.isValid(): Boolean {
 
 private fun parseUuid(value: String): Uuid? = try {
     Uuid.parse(value)
-} catch (_: IllegalArgumentException) {
+} catch (_: Exception) {
     null
 }

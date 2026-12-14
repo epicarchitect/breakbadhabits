@@ -1,6 +1,5 @@
 package epicarchitect.breakbadhabits.url
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.core.net.toUri
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
@@ -12,9 +11,7 @@ actual fun openUrl(url: String) {
             Intent(Intent.ACTION_VIEW, url.toUri())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-    } catch (exception: ActivityNotFoundException) {
-        AnalyticsOperator.logError(exception)
-    } catch (exception: SecurityException) {
+    } catch (exception: Exception) {
         AnalyticsOperator.logError(exception)
     }
 }

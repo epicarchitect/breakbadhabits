@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.database.sqlite.SQLiteException
 import android.os.Bundle
 import android.util.Log
 import epicarchitect.breakbadhabits.MainActivity
@@ -77,7 +76,7 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                         AppDatabase.habitWidgetDao.deleteBySystemId(widgetSystemId)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
-                    } catch (exception: SQLiteException) {
+                    } catch (exception: Exception) {
                         Log.w("HabitsAppWidget", "Failed to delete widget $widgetSystemId", exception)
                     }
                 }

@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
@@ -47,7 +46,7 @@ class HabitsAppWidgetPinReceiver : BroadcastReceiver() {
                     },
                 )
                 HabitsAppWidgetProvider.sendUpdateBroadcast(context)
-            } catch (exception: SQLiteException) {
+            } catch (exception: Exception) {
                 Log.w("HabitsAppWidget", "Failed to configure widget $widgetSystemId", exception)
                 AnalyticsOperator.logError(exception)
             } finally {

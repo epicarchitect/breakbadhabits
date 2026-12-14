@@ -16,6 +16,6 @@ fun Context.installTime() = try {
         packageManager.getPackageInfo(packageName, 0)
     }
     Instant.fromEpochMilliseconds(packageInfo.firstInstallTime)
-} catch (_: PackageManager.NameNotFoundException) {
+} catch (_: Exception) {
     null
 }

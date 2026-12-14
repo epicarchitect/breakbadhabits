@@ -7,7 +7,7 @@ fun parseHabitDetailsDeepLink(rawHabitId: String?) = rawHabitId
     ?.let { raw ->
         try {
             Uuid.parse(raw)
-        } catch (_: IllegalArgumentException) {
+        } catch (_: Exception) {
             null
         }
     }

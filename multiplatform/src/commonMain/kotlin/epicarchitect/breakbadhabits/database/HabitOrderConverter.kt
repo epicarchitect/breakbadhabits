@@ -1,7 +1,6 @@
 package epicarchitect.breakbadhabits.database
 
 import androidx.room3.ColumnTypeConverter
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 class HabitOrderConverter {
@@ -13,7 +12,7 @@ class HabitOrderConverter {
     @ColumnTypeConverter
     fun toHabitOrder(value: String) = try {
         json.decodeFromString<List<String>>(value)
-    } catch (_: SerializationException) {
+    } catch (_: Exception) {
         emptyList()
     }
 }
