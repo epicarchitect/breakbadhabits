@@ -4,9 +4,9 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import epicarchitect.breakbadhabits.widget.miui.isMiuiPinningBlocked
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import java.util.concurrent.atomic.AtomicInteger
 import kotlin.uuid.Uuid
 import android.appwidget.AppWidgetManager as SystemAppWidgetManager
 
@@ -15,17 +15,23 @@ class AndroidAppWidgetManager(
 ) : AppWidgetManager {
 
     private val systemManager = SystemAppWidgetManager.getInstance(context)
-    private val configureRequestCode = AtomicInteger()
 
     override val isAvailable: StateFlow<Boolean>
-        field = MutableStateFlow(systemManager.isRequestPinAppWidgetSupported)
+        field = MutableStateFlow(isRequestPinAppWidgetSupported())
+
+    override fun refresh() {
+        isAvailable.value = isRequestPinAppWidgetSupported()
+    }
+
+    private fun isRequestPinAppWidgetSupported(): Boolean =
+        systemManager.isRequestPinAppWidgetSupported && !isMiuiPinningBlocked(context)
 
     override fun requestPin(habitIds: List<Uuid>) {
         check(isAvailable.value) { "Widget pinning is not supported" }
 
         val successCallback = PendingIntent.getBroadcast(
             context,
-            configureRequestCode.incrementAndGet(),
+            0,
             Intent(context, HabitsAppWidgetPinReceiver::class.java).apply {
                 putStringArrayListExtra(
                     HabitWidgetHabitIdsExtra,

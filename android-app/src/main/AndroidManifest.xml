@@ -8,6 +8,7 @@
 
     <queries>
         <package android:name="ru.vk.store" />
+        <package android:name="com.miui.home" />
     </queries>
 
     <application

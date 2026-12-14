@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.deeplink.MainIntentDeepLinkParser
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
+import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
         (ReviewPrompter as AndroidReviewPrompt).attach(this)
         (AppUpdateHandler as AndroidAppUpdateHandler).attach(this)
         (AppUpdateHandler as AndroidAppUpdateHandler).handle()
+        AppWidgetManager.refresh()
     }
 
     override fun onPause() {
