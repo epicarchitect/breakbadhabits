@@ -5,5 +5,11 @@ const val PrivacyPolicyUrl = "https://epicarchitect.github.io/breakbadhabits/pri
 const val TermsOfUseUrl = "https://epicarchitect.github.io/breakbadhabits/terms.html"
 const val SourceCodeUrl = "https://github.com/epicarchitect/breakbadhabits"
 const val RuStoreAppUrl = "https://rustore.ru/catalog/app/kolmachikhin.alexander.breakbadhabits"
+const val GooglePlayAppUrl =
+    "https://play.google.com/store/apps/details?id=kolmachikhin.alexander.breakbadhabits"
+const val EpicTodoListGooglePlayUrl =
+    "https://play.google.com/store/apps/details?id=kolmachikhin.alexander.epicto_dolist"
+const val EpicTodoListRuStoreUrl =
+    "https://www.rustore.ru/catalog/app/kolmachikhin.alexander.epicto_dolist"
 const val RuStoreSubscriptionsUrl = "rustore://profile/subscriptions"
 const val RuStorePaymentHistoryUrl = "rustore://profile/paymenthistory"

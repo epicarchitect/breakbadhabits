@@ -13,10 +13,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 @Composable
-fun PreviewTheme(content: @Composable () -> Unit) {
-    remember {
-        AnalyticsOperator = PreviewAnalyticsOperator
-    }
+expect fun PreviewTheme(content: @Composable () -> Unit)
+
+@Composable
+internal fun PreviewThemeContent(content: @Composable () -> Unit) {
+    AnalyticsOperator = PreviewAnalyticsOperator
     val navBackStack = remember { NavBackStack<NavKey>() }
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {

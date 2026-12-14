@@ -2,12 +2,12 @@ package epicarchitect.breakbadhabits.screens.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -48,7 +48,6 @@ import epicarchitect.breakbadhabits.resources.settings_premium_active_descriptio
 import epicarchitect.breakbadhabits.resources.settings_premium_unlock_description
 import epicarchitect.breakbadhabits.resources.settings_privacy_policy
 import epicarchitect.breakbadhabits.resources.settings_privacy_title
-import epicarchitect.breakbadhabits.resources.settings_source_code
 import epicarchitect.breakbadhabits.resources.settings_terms_of_use
 import epicarchitect.breakbadhabits.resources.settings_title
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
@@ -58,7 +57,6 @@ import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.url.PrivacyPolicyUrl
-import epicarchitect.breakbadhabits.url.SourceCodeUrl
 import epicarchitect.breakbadhabits.url.TermsOfUseUrl
 import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
@@ -177,33 +175,24 @@ internal fun SettingsUpdateItem() {
 internal fun SettingsPrivacySection() {
     val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
 
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        SettingsSectionTitle(stringResource(Res.string.settings_privacy_title))
-        Card(modifier = Modifier.fillMaxWidth()) {
-            SettingsLinkItem(
-                imageVector = Icons.Filled.PrivacyTip,
-                text = stringResource(Res.string.settings_privacy_policy),
-                onClick = { openUrl(PrivacyPolicyUrl) },
-            )
+    SettingsSection(title = stringResource(Res.string.settings_privacy_title)) {
+        SettingsLinkItem(
+            imageVector = Icons.Filled.PrivacyTip,
+            text = stringResource(Res.string.settings_privacy_policy),
+            onClick = { openUrl(PrivacyPolicyUrl) },
+        )
+        SettingsDivider()
+        SettingsLinkItem(
+            imageVector = Icons.Filled.Description,
+            text = stringResource(Res.string.settings_terms_of_use),
+            onClick = { openUrl(TermsOfUseUrl) },
+        )
+        if (AppBuildConfig.platform != AppPlatform.Ios) {
             SettingsDivider()
-            SettingsLinkItem(
-                imageVector = Icons.Filled.Description,
-                text = stringResource(Res.string.settings_terms_of_use),
-                onClick = { openUrl(TermsOfUseUrl) },
+            SettingsAnalyticsItem(
+                analyticsEnabled = analyticsEnabled,
+                onAnalyticsChange = AnalyticsOperator::setEnabled,
             )
-            SettingsDivider()
-            SettingsLinkItem(
-                imageVector = Icons.Filled.Code,
-                text = stringResource(Res.string.settings_source_code),
-                onClick = { openUrl(SourceCodeUrl) },
-            )
-            if (AppBuildConfig.platform != AppPlatform.Ios) {
-                SettingsDivider()
-                SettingsAnalyticsItem(
-                    analyticsEnabled = analyticsEnabled,
-                    onAnalyticsChange = AnalyticsOperator::setEnabled,
-                )
-            }
         }
     }
 }
@@ -281,13 +270,21 @@ internal fun SettingsLinkItem(
 }
 
 @Composable
-internal fun SettingsSectionTitle(text: String) {
-    Text(
-        modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 8.dp),
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+internal fun SettingsSection(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 8.dp),
+            text = title.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(modifier = Modifier.fillMaxWidth()) {
+            content()
+        }
+    }
 }
 
 @Composable

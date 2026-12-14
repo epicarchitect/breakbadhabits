@@ -37,7 +37,14 @@
     <string name="settings_premium_link_payment_history">История платежей</string>
     <string name="settings_premium_manage_instructions">Отключить автопродление и сменить способ оплаты можно в RuStore: Моё → Подписки и платежи → Подписки.</string>
     <string name="settings_premium_unlock_description">Открыть все возможности</string>
+    <string name="settings_about_title">О приложении</string>
+    <string name="settings_about_version">Версия</string>
+    <string name="settings_about_rate">Оценить приложение</string>
     <string name="settings_support_contact">Написать в поддержку</string>
-    <string name="settings_widget_add">Добавить виджет на главный экран</string>
-    <string name="settings_widget_description">Показывать привычки на главном экране</string>
+    <string name="settings_widgets_title">Виджеты на главный экран</string>
+    <string name="settings_widget_add">Добавить виджет</string>
+    <string name="settings_widget_description">Список выбранных привычек</string>
+    <string name="settings_other_apps_title">Другие приложения от автора</string>
+    <string name="settings_other_apps_epictodolist_title">Epic to-do list</string>
+    <string name="settings_other_apps_epictodolist_description">Для борьбы с прокрастинацией</string>
 </resources>

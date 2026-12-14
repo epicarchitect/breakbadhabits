@@ -1,14 +1,10 @@
 package epicarchitect.breakbadhabits.screens.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.clearAllUserDataPreservingPremium
 import epicarchitect.breakbadhabits.export.BackupCache
 import epicarchitect.breakbadhabits.export.BackupFailure
@@ -108,37 +103,34 @@ private fun SettingsDataItems(
     onCreateBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        SettingsSectionTitle(stringResource(Res.string.settings_data_title))
-        Card(modifier = Modifier.fillMaxWidth()) {
-            ListItem(
-                modifier = Modifier.clickable { onCreateBackup() },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.FileUpload,
-                        contentDescription = null,
-                    )
-                },
-                content = {
-                    Text(text = stringResource(Res.string.settings_backup_create))
-                },
-            )
-            SettingsDivider()
-            ListItem(
-                modifier = Modifier.clickable { onRestoreBackup() },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.FileDownload,
-                        contentDescription = null,
-                    )
-                },
-                content = {
-                    Text(text = stringResource(Res.string.settings_backup_restore))
-                },
-            )
-            SettingsDivider()
-            SettingsDeleteAllDataItem()
-        }
+    SettingsSection(title = stringResource(Res.string.settings_data_title)) {
+        ListItem(
+            modifier = Modifier.clickable { onCreateBackup() },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.FileUpload,
+                    contentDescription = null,
+                )
+            },
+            content = {
+                Text(text = stringResource(Res.string.settings_backup_create))
+            },
+        )
+        SettingsDivider()
+        ListItem(
+            modifier = Modifier.clickable { onRestoreBackup() },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.FileDownload,
+                    contentDescription = null,
+                )
+            },
+            content = {
+                Text(text = stringResource(Res.string.settings_backup_restore))
+            },
+        )
+        SettingsDivider()
+        SettingsDeleteAllDataItem()
     }
 }
 

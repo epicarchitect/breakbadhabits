@@ -25,10 +25,6 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
-    val navBackStack = LocalNavBackStack.current
-    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
-    val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -43,21 +39,33 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     .navigationBarsPadding()
                     .padding(bottom = 24.dp),
             ) {
-                if (AppBuildConfig.platform != AppPlatform.Ios) {
-                    SettingsPremiumItem()
-                }
-                if (widgetAvailable) {
-                    SettingsWidgetItem(
-                        onClick = { navBackStack.push(RootRoute.HabitWidgetPin) },
-                    )
-                }
-                SettingsSupportItem()
-                if (appUpdateCanBeShown) {
-                    SettingsUpdateItem()
-                }
-                SettingsDataSection()
-                SettingsPrivacySection()
+                SettingsScreenContent()
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsScreenContent() {
+    val navBackStack = LocalNavBackStack.current
+    val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
+    val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
+
+    if (AppBuildConfig.platform != AppPlatform.Ios) {
+        SettingsPremiumItem()
+    }
+    if (appUpdateCanBeShown) {
+        SettingsUpdateItem()
+    }
+    if (widgetAvailable) {
+        SettingsWidgetsSection(
+            onClick = { navBackStack.push(RootRoute.HabitWidgetPin) },
+        )
+    }
+    SettingsDataSection()
+    SettingsPrivacySection()
+    SettingsAboutSection()
+    if (AppBuildConfig.platform != AppPlatform.Ios) {
+        SettingsOtherAppsSection()
     }
 }
