@@ -8,12 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlin.uuid.Uuid
 
@@ -28,18 +30,23 @@ internal fun HabitWidgetPinScreen(
     }.collectAsState(null)
     val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
     var pinBaseline by remember { mutableStateOf<Set<Int>?>(null) }
+    var pinHabitIds by remember { mutableStateOf<List<Uuid>?>(null) }
     var pinError by remember { mutableStateOf<Throwable?>(null) }
     var isAdded by remember { mutableStateOf(false) }
 
     val saveAction = rememberHabitWidgetPinAction(
         habits = habitsWithLastEvent,
         selectedHabitIds = selectedHabitIds.value,
-        onPinStart = { widgetIds -> pinBaseline = widgetIds },
+        onPinStart = { widgetIds, habitIds ->
+            pinBaseline = widgetIds
+            pinHabitIds = habitIds
+        },
         onPinError = { error -> pinError = error },
     )
 
     HabitWidgetPinSuccessWatcher(
         widgetIdsBeforePin = pinBaseline,
+        habitIds = pinHabitIds,
         onAddSuccess = { isAdded = true },
     )
 
@@ -81,7 +88,7 @@ internal fun HabitWidgetPinScreen(
 private fun rememberHabitWidgetPinAction(
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,
-    onPinStart: (Set<Int>) -> Unit,
+    onPinStart: (Set<Int>, List<Uuid>) -> Unit,
     onPinError: (Throwable) -> Unit,
 ): AsyncAction = rememberAsyncAction {
     try {
@@ -94,7 +101,9 @@ private fun rememberHabitWidgetPinAction(
             .orEmpty()
 
         AppWidgetManager.requestPin(habitIds)
-        onPinStart(widgetIdsBeforePin)
+        onPinStart(widgetIdsBeforePin, habitIds)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
     } catch (exception: Exception) {
         AnalyticsOperator.logError(exception)
         onPinError(exception)
@@ -104,14 +113,30 @@ private fun rememberHabitWidgetPinAction(
 @Composable
 private fun HabitWidgetPinSuccessWatcher(
     widgetIdsBeforePin: Set<Int>?,
+    habitIds: List<Uuid>?,
     onAddSuccess: () -> Unit,
 ) {
     val currentOnAddSuccess by rememberUpdatedState(onAddSuccess)
 
-    LaunchedEffect(widgetIdsBeforePin) {
+    LaunchedEffect(widgetIdsBeforePin, habitIds) {
         val baseline = widgetIdsBeforePin ?: return@LaunchedEffect
+        val expectedHabitIds = habitIds ?: return@LaunchedEffect
         AppDatabase.habitWidgetDao.habitWidgets()
-            .first { widgets -> widgets.any { it.systemId !in baseline } }
+            .first { widgets ->
+                hasNewWidgetForHabits(
+                    widgets = widgets,
+                    widgetIdsBeforePin = baseline,
+                    habitIds = expectedHabitIds,
+                )
+            }
         currentOnAddSuccess()
     }
+}
+
+internal fun hasNewWidgetForHabits(
+    widgets: List<HabitWidget>,
+    widgetIdsBeforePin: Set<Int>,
+    habitIds: List<Uuid>,
+): Boolean = widgets.any { widget ->
+    widget.systemId !in widgetIdsBeforePin && widget.habitIds.toSet() == habitIds.toSet()
 }

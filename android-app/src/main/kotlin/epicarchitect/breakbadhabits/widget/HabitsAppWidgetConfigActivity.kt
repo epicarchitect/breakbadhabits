@@ -59,12 +59,4 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
             )
         }
     }
-
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (isFinishing.not()) {
-            setResult(RESULT_CANCELED)
-            finish()
-        }
-    }
 }

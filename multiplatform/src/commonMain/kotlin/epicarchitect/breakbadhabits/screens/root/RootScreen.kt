@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
@@ -28,6 +29,7 @@ import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
 import epicarchitect.breakbadhabits.uikit.appNavTransition
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.plus
@@ -110,12 +112,41 @@ fun RootScreen(modifier: Modifier = Modifier) {
     }
 }
 
+internal fun deepLinkTarget(
+    deepLink: NavKey,
+    habitExists: Boolean,
+): NavKey? = when {
+    deepLink is RootRoute.HabitDetails && habitExists.not() -> null
+    else -> deepLink
+}
+
+private suspend fun habitExistsForDeepLink(deepLink: NavKey): Boolean {
+    if (deepLink !is RootRoute.HabitDetails) return true
+    return AppDatabase.habitsDao
+        .habitById(deepLink.habitId)
+        .first() != null
+}
+
+private suspend fun applyDeepLinks(navBackStack: NavBackStack<NavKey>) {
+    for (deepLink in DeepLinkChannel) {
+        val target = deepLinkTarget(
+            deepLink = deepLink,
+            habitExists = habitExistsForDeepLink(deepLink),
+        )
+        if (target == null) {
+            while (navBackStack.size > 1) {
+                navBackStack.removeLastOrNull()
+            }
+        } else {
+            navBackStack.push(target)
+        }
+    }
+}
+
 @Composable
 private fun RootEffects(navBackStack: NavBackStack<NavKey>) {
     LaunchedEffect(Unit) {
-        for (deepLink in DeepLinkChannel) {
-            navBackStack.push(deepLink)
-        }
+        applyDeepLinks(navBackStack)
     }
 
     LaunchedEffect(Unit) {

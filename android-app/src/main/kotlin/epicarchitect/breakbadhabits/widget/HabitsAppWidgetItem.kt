@@ -150,11 +150,11 @@ internal suspend fun createHabitsWidget(
                 mutable = true,
             ),
         )
+        setOnClickPendingIntent(
+            R.id.widget_root,
+            mainActivityPendingIntent(context = context, requestCode = 0, mutable = false),
+        )
     }
-    setOnClickPendingIntent(
-        R.id.widget_root,
-        mainActivityPendingIntent(context = context, requestCode = 0, mutable = false),
-    )
 }
 
 internal fun createNotConfiguredWidget(
