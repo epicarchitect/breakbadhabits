@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,31 +72,43 @@ internal fun HabitWidgetSelectionContent(
     val navigationBarBottom = navigationBarsBottomPadding()
     val listState = rememberLazyListState()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            bottom = navigationBarBottom,
-        ),
-        state = listState,
-    ) {
-        item(key = "top_bar") { HabitWidgetCreationTopBar(onCancel = onCancel) }
-        if (isLoaded.not() || habits == null) {
-            item(key = "loading") {
-                WidgetCreationItem {
-                    WidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
+    Column(modifier = Modifier.fillMaxSize()) {
+        HabitWidgetCreationTopBar(onCancel = onCancel)
+        AdaptiveContent(modifier = Modifier.weight(1f)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    bottom = navigationBarBottom,
+                ),
+                state = listState,
+            ) {
+                if (isLoaded.not() || habits == null) {
+                    item(key = "loading") {
+                        WidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
+                    }
+                } else {
+                    habitWidgetCreationItems(
+                        habits = habits,
+                        selectedHabitIds = selectedHabitIds,
+                        isEditing = isEditing,
+                        saveAction = saveAction,
+                        onSelectionChange = onSelectionChange,
+                    )
                 }
             }
-        } else {
-            habitWidgetCreationItems(
-                habits = habits,
-                selectedHabitIds = selectedHabitIds,
-                isEditing = isEditing,
-                saveAction = saveAction,
-                onSelectionChange = onSelectionChange,
-            )
         }
     }
 }
+
+internal val HabitIdSetSaver = Saver<Set<Uuid>, ArrayList<String>>(
+    save = { ids -> ArrayList(ids.map(Uuid::toString)) },
+    restore = { ids -> ids.mapTo(destination = mutableSetOf(), transform = Uuid::parse) },
+)
+
+internal val HabitIdListSaver = Saver<List<Uuid>, ArrayList<String>>(
+    save = { ids -> ArrayList(ids.map(Uuid::toString)) },
+    restore = { ids -> ids.map(Uuid::parse) },
+)
 
 internal fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in this) {
     this - habitId
@@ -127,12 +140,10 @@ private fun LazyListScope.habitWidgetCreationItems(
 ) {
     if (habits.isEmpty()) {
         item(key = "empty_habits") {
-            WidgetCreationItem(
-                modifier = Modifier.padding(
-                    start = 16.dp,
-                    top = 16.dp,
-                    end = 16.dp,
-                ),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
             ) {
                 EmptyHabitsCard()
             }
@@ -143,15 +154,13 @@ private fun LazyListScope.habitWidgetCreationItems(
             key = { habitWithLastEvent -> habitWithLastEvent.habit.id.toString() },
             contentType = { "habit" },
         ) { habitWithLastEvent ->
-            WidgetCreationItem {
-                HabitSelectionRow(
-                    habitWithLastEvent = habitWithLastEvent,
-                    selected = habitWithLastEvent.habit.id in selectedHabitIds,
-                    onToggle = {
-                        onSelectionChange(habitWithLastEvent.habit.id)
-                    },
-                )
-            }
+            HabitSelectionRow(
+                habitWithLastEvent = habitWithLastEvent,
+                selected = habitWithLastEvent.habit.id in selectedHabitIds,
+                onToggle = {
+                    onSelectionChange(habitWithLastEvent.habit.id)
+                },
+            )
         }
     }
 
@@ -170,41 +179,25 @@ private fun HabitWidgetCreationCta(
     saveAction: AsyncAction,
     enabled: Boolean,
 ) {
-    WidgetCreationItem(
-        modifier = Modifier.padding(
-            start = 16.dp,
-            top = 24.dp,
-            end = 16.dp,
-            bottom = 24.dp,
-        ),
-    ) {
-        AsyncPrimaryButton(
-            modifier = Modifier.fillMaxWidth(),
-            action = saveAction,
-            text = stringResource(
-                if (isEditing) {
-                    Res.string.habit_widget_save_changes
-                } else {
-                    Res.string.habit_widget_add
-                },
+    AsyncPrimaryButton(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = 16.dp,
+                top = 24.dp,
+                end = 16.dp,
+                bottom = 24.dp,
             ),
-            enabled = enabled,
-        )
-    }
-}
-
-@Composable
-internal fun WidgetCreationItem(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    AdaptiveContent {
-        Box(
-            modifier = modifier.fillMaxWidth(),
-        ) {
-            content()
-        }
-    }
+        action = saveAction,
+        text = stringResource(
+            if (isEditing) {
+                Res.string.habit_widget_save_changes
+            } else {
+                Res.string.habit_widget_add
+            },
+        ),
+        enabled = enabled,
+    )
 }
 
 @Composable
@@ -253,7 +246,7 @@ internal fun HabitSelectionRow(
                 text = habitWithLastEvent.habit.name,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             SelectionIndicator(selected = selected)
@@ -362,7 +355,11 @@ private fun HabitWidgetSelectionContentPreviewContent(isEditing: Boolean) {
                 lastEventEndTime = null,
             ),
             HabitWithLastEvent(
-                habit = Habit(id = secondHabitId, name = "Сладкое после обеда", iconId = 1),
+                habit = Habit(
+                    id = secondHabitId,
+                    name = "Сладкое после обеда и поздний перекус перед сном",
+                    iconId = 1,
+                ),
                 lastEventEndTime = null,
             ),
         ),
@@ -377,6 +374,7 @@ private fun HabitWidgetSelectionContentPreviewContent(isEditing: Boolean) {
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
+@Preview(locale = "ru", fontScale = 2f)
 @Composable
 private fun HabitWidgetSelectionContentPreview() {
     PreviewTheme {

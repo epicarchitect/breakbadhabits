@@ -12,6 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
@@ -50,6 +53,7 @@ private fun SettingsScreenContent() {
     val navBackStack = LocalNavBackStack.current
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
     val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
+    var showManualWidgetAddDialog by rememberSaveable { mutableStateOf(false) }
 
     if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsPremiumItem()
@@ -57,9 +61,15 @@ private fun SettingsScreenContent() {
     if (appUpdateCanBeShown) {
         SettingsUpdateItem()
     }
-    if (widgetAvailable) {
+    if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsWidgetsSection(
-            onClick = { navBackStack.push(RootRoute.HabitWidgetPin) },
+            onClick = {
+                if (widgetAvailable) {
+                    navBackStack.push(RootRoute.HabitWidgetPin)
+                } else {
+                    showManualWidgetAddDialog = true
+                }
+            },
         )
     }
     SettingsDataSection()
@@ -67,5 +77,11 @@ private fun SettingsScreenContent() {
     SettingsAboutSection()
     if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsOtherAppsSection()
+    }
+
+    if (showManualWidgetAddDialog) {
+        HabitWidgetManualAddDialog(
+            onDismiss = { showManualWidgetAddDialog = false },
+        )
     }
 }

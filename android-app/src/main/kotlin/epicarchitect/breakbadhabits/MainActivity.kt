@@ -35,8 +35,8 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) {
             PurchasePlatform.handlePayIntent(intent)
+            handleDeepLink(intent)
         }
-        handleDeepLink(intent)
 
         setContent {
             RootScreen()

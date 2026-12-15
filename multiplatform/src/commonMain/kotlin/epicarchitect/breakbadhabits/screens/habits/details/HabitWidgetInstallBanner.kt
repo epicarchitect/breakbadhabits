@@ -1,10 +1,7 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -164,18 +160,19 @@ internal fun HabitWidgetInstallBanner(
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 6.dp, end = 4.dp, bottom = 4.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 6.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 36.dp),
+                        .weight(1f)
+                        .padding(top = 8.dp),
                 ) {
                     Text(
                         text = stringResource(Res.string.habit_widget_banner_title),
@@ -188,14 +185,23 @@ internal fun HabitWidgetInstallBanner(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.height(2.dp))
-                HabitWidgetInstallAction(
-                    isPremium = isPremium,
-                    onInstall = onInstall,
-                    isInstalling = isInstalling,
-                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            HabitWidgetInstallDismissButton(onDismiss = onDismiss)
+            HabitWidgetInstallAction(
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(end = 4.dp, bottom = 2.dp),
+                isPremium = isPremium,
+                onInstall = onInstall,
+                isInstalling = isInstalling,
+            )
         }
     }
 }
@@ -205,54 +211,30 @@ private fun HabitWidgetInstallAction(
     isPremium: Boolean,
     onInstall: () -> Unit,
     isInstalling: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = 4.dp,
-            alignment = Alignment.End,
-        ),
+    TextButton(
+        modifier = modifier,
+        enabled = isInstalling.not(),
+        onClick = onInstall,
     ) {
-        TextButton(
-            enabled = isInstalling.not(),
-            onClick = onInstall,
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary,
-            ),
-        ) {
-            if (isInstalling) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 1.5.dp,
-                )
-            } else {
-                Text(
-                    text = stringResource(
-                        if (isPremium) {
-                            Res.string.habit_widget_add
-                        } else {
-                            Res.string.habit_widget_premium_open
-                        },
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+        if (isInstalling) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 1.5.dp,
+            )
+        } else {
+            Text(
+                text = stringResource(
+                    if (isPremium) {
+                        Res.string.habit_widget_add
+                    } else {
+                        Res.string.habit_widget_premium_open
+                    },
+                ),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
-    }
-}
-
-@Composable
-private fun BoxScope.HabitWidgetInstallDismissButton(onDismiss: () -> Unit) {
-    IconButton(
-        modifier = Modifier.align(Alignment.TopEnd),
-        onClick = onDismiss,
-    ) {
-        Icon(
-            modifier = Modifier.size(18.dp),
-            imageVector = Icons.Filled.Close,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

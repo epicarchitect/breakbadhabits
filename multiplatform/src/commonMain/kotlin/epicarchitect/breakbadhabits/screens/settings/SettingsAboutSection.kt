@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
+import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.premium.isRuStoreInstalled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.settings_about_rate
@@ -20,6 +21,7 @@ import epicarchitect.breakbadhabits.resources.settings_about_version
 import epicarchitect.breakbadhabits.resources.settings_source_code
 import epicarchitect.breakbadhabits.resources.settings_support_contact
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.url.AppStoreAppUrl
 import epicarchitect.breakbadhabits.url.GooglePlayAppUrl
 import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.SourceCodeUrl
@@ -33,15 +35,7 @@ internal fun SettingsAboutSection() {
         SettingsLinkItem(
             imageVector = Icons.Filled.Star,
             text = stringResource(Res.string.settings_about_rate),
-            onClick = {
-                openUrl(
-                    if (isRuStoreInstalled()) {
-                        RuStoreAppUrl
-                    } else {
-                        GooglePlayAppUrl
-                    },
-                )
-            },
+            onClick = { openUrl(appRatingUrl()) },
         )
         SettingsDivider()
         SettingsLinkItem(
@@ -75,6 +69,16 @@ internal fun SettingsAboutSection() {
                 )
             },
         )
+    }
+}
+
+private fun appRatingUrl(): String = when (AppBuildConfig.platform) {
+    AppPlatform.Ios -> AppStoreAppUrl
+
+    AppPlatform.Android -> if (isRuStoreInstalled()) {
+        RuStoreAppUrl
+    } else {
+        GooglePlayAppUrl
     }
 }
 

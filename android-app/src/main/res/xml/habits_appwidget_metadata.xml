@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Default height is intentionally 1 cell; the taller preview is deliberately clipped in the picker. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="epicarchitect.breakbadhabits.widget.HabitsAppWidgetConfigActivity"
     android:initialLayout="@layout/habits_app_widget"

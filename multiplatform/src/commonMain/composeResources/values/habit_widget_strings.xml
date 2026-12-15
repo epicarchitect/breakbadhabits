@@ -16,9 +16,13 @@
     <string name="habit_widget_fact_composition_subtitle">choose which habits appear</string>
     <string name="habit_widget_premium_open">Get Premium</string>
     <string name="habit_widget_preview_label">Example widget</string>
-    <string name="habit_widget_add_error_title">Couldn\'t add widget</string>
+    <string name="habit_widget_add_error_title">Couldn't add widget</string>
     <string name="habit_widget_add_error_message">Try adding the widget from the home screen: touch and hold an empty spot, tap Widgets, then choose this app.</string>
+    <string name="habit_widget_manual_add_title">Add widget manually</string>
     <string name="habit_widget_add_error_close">Close</string>
+    <string name="habit_widget_save_error_title">Couldn't save widget</string>
+    <string name="habit_widget_save_error_message">Check your changes and try again.</string>
+    <string name="habit_widget_save_error_retry">Retry</string>
     <string name="habit_widget_banner_title">Home screen widget</string>
-    <string name="habit_widget_banner_description">Track this habit\'s progress right from your home screen.</string>
+    <string name="habit_widget_banner_description">Track this habit's progress right from your home screen.</string>
 </resources>

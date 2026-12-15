@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.psi.KtProperty
 
 class NoContentDescription(config: Config) : Rule(
     config = config,
-    description = "contentDescription is not supported: controls are labeled by visible text. " +
-        "Do not add the parameter to own APIs and pass null to standard icons.",
+    description = "TalkBack is not supported: controls are labeled by visible text. " +
+        "Do not add contentDescription to own APIs and pass null to standard icons.",
 ) {
     override fun visitParameter(parameter: KtParameter) {
         super.visitParameter(parameter)

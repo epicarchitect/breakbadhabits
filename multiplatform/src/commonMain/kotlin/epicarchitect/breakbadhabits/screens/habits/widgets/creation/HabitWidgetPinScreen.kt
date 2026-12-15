@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
@@ -28,24 +29,30 @@ internal fun HabitWidgetPinScreen(
     val habitsWithLastEvent by remember {
         AppDatabase.habitsDao.habitsWithLastEvent()
     }.collectAsState(null)
-    val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
-    var pinBaseline by remember { mutableStateOf<Set<Int>?>(null) }
-    var pinHabitIds by remember { mutableStateOf<List<Uuid>?>(null) }
-    var showPinError by remember { mutableStateOf(false) }
+    var selectedHabitIds by rememberSaveable(stateSaver = HabitIdSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    var pinStarted by rememberSaveable { mutableStateOf(false) }
+    var pinBaseline by rememberSaveable { mutableStateOf(intArrayOf()) }
+    var pinHabitIds by rememberSaveable(stateSaver = HabitIdListSaver) {
+        mutableStateOf(emptyList())
+    }
+    var showPinError by rememberSaveable { mutableStateOf(false) }
 
     val saveAction = rememberHabitWidgetPinAction(
         habits = habitsWithLastEvent,
-        selectedHabitIds = selectedHabitIds.value,
+        selectedHabitIds = selectedHabitIds,
         onPinStart = { widgetIds, habitIds ->
-            pinBaseline = widgetIds
+            pinBaseline = widgetIds.toIntArray()
             pinHabitIds = habitIds
+            pinStarted = true
         },
         onPinError = { showPinError = true },
     )
 
     HabitWidgetPinSuccessWatcher(
-        widgetIdsBeforePin = pinBaseline,
-        habitIds = pinHabitIds,
+        widgetIdsBeforePin = pinBaseline.toSet().takeIf { pinStarted },
+        habitIds = pinHabitIds.takeIf { pinStarted },
         onPinSuccess = onDone,
     )
 
@@ -56,12 +63,12 @@ internal fun HabitWidgetPinScreen(
         HabitWidgetSelectionContent(
             habits = habitsWithLastEvent,
             isLoaded = true,
-            selectedHabitIds = selectedHabitIds.value,
+            selectedHabitIds = selectedHabitIds,
             isEditing = false,
             saveAction = saveAction,
             onCancel = onCancel,
             onSelectionChange = { habitId ->
-                selectedHabitIds.value = selectedHabitIds.value.toggleHabit(habitId)
+                selectedHabitIds = selectedHabitIds.toggleHabit(habitId)
             },
         )
     }
@@ -110,6 +117,7 @@ private fun HabitWidgetPinSuccessWatcher(
     LaunchedEffect(widgetIdsBeforePin, habitIds) {
         val baseline = widgetIdsBeforePin ?: return@LaunchedEffect
         val expectedHabitIds = habitIds ?: return@LaunchedEffect
+        if (expectedHabitIds.isEmpty()) return@LaunchedEffect
         AppDatabase.habitWidgetDao.habitWidgets()
             .first { widgets ->
                 hasNewWidgetForHabits(

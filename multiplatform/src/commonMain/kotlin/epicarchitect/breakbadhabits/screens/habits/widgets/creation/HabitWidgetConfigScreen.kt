@@ -6,7 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.database.saveWidget
@@ -26,94 +26,59 @@ internal fun HabitWidgetConfigScreen(
     val habitsWithLastEvent by remember {
         AppDatabase.habitsDao.habitsWithLastEvent()
     }.collectAsState(null)
-    val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
-    var isEditing by remember { mutableStateOf(false) }
-    var isLoaded by remember(systemWidgetId) { mutableStateOf(false) }
-    var showSaveError by remember { mutableStateOf(false) }
+    var selectedHabitIds by rememberSaveable(stateSaver = HabitIdSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    var isEditing by rememberSaveable(systemWidgetId) { mutableStateOf(false) }
+    var isLoaded by rememberSaveable(systemWidgetId) { mutableStateOf(false) }
+    var showSaveError by rememberSaveable { mutableStateOf(false) }
 
     val saveAction = rememberHabitWidgetConfigSaveAction(
         systemWidgetId = systemWidgetId,
         habits = habitsWithLastEvent,
-        selectedHabitIds = selectedHabitIds.value,
+        selectedHabitIds = selectedHabitIds,
         onDone = onDone,
         onSaveError = { showSaveError = true },
     )
 
-    HabitWidgetConfigInitialStateEffect(
-        systemWidgetId = systemWidgetId,
-        habits = habitsWithLastEvent,
-        onLoad = { editing, habitIds ->
-            isEditing = editing
-            selectedHabitIds.value = habitIds
-            isLoaded = true
-        },
-    )
+    LaunchedEffect(systemWidgetId, habitsWithLastEvent, isLoaded) {
+        val habits = habitsWithLastEvent ?: return@LaunchedEffect
+        if (isLoaded) return@LaunchedEffect
 
-    HabitWidgetConfigContent(
-        habits = habitsWithLastEvent,
-        isLoaded = isLoaded,
-        selectedHabitIds = selectedHabitIds.value,
-        isEditing = isEditing,
-        saveAction = saveAction,
-        onCancel = onCancel,
-        onOpenPremium = onOpenPremium,
-        onSelectionChange = { habitId ->
-            selectedHabitIds.value = selectedHabitIds.value.toggleHabit(habitId)
-        },
-    )
-
-    if (showSaveError) {
-        HabitWidgetAddErrorDialog(
-            onDismiss = { showSaveError = false },
-        )
+        val existingWidget = AppDatabase.habitWidgetDao.widgetBySystemId(systemWidgetId)
+        val existingHabitIds = habits.mapTo(mutableSetOf()) { it.habit.id }
+        isEditing = existingWidget != null
+        selectedHabitIds = existingWidget?.habitIds
+            ?.filter { it in existingHabitIds }
+            ?.toSet()
+            .orEmpty()
+        isLoaded = true
     }
-}
 
-@Composable
-private fun HabitWidgetConfigInitialStateEffect(
-    systemWidgetId: Int,
-    habits: List<HabitWithLastEvent>?,
-    onLoad: (Boolean, Set<Uuid>) -> Unit,
-) {
-    val currentOnLoad by rememberUpdatedState(onLoad)
-    var loaded by remember(systemWidgetId) { mutableStateOf(false) }
-
-    LaunchedEffect(systemWidgetId, habits) {
-        if (habits != null && loaded.not()) {
-            val existingWidget = AppDatabase.habitWidgetDao.widgetBySystemId(systemWidgetId)
-            val existingHabitIds = habits.mapTo(mutableSetOf()) { it.habit.id }
-            currentOnLoad(
-                existingWidget != null,
-                existingWidget?.habitIds?.filter { it in existingHabitIds }?.toSet().orEmpty(),
-            )
-            loaded = true
-        }
-    }
-}
-
-@Composable
-private fun HabitWidgetConfigContent(
-    habits: List<HabitWithLastEvent>?,
-    isLoaded: Boolean,
-    selectedHabitIds: Set<Uuid>,
-    isEditing: Boolean,
-    saveAction: AsyncAction,
-    onCancel: () -> Unit,
-    onOpenPremium: () -> Unit,
-    onSelectionChange: (Uuid) -> Unit,
-) {
     HabitWidgetPremiumGate(
         onBack = onCancel,
         onOpenPremium = onOpenPremium,
     ) {
         HabitWidgetSelectionContent(
-            habits = habits,
+            habits = habitsWithLastEvent,
             isLoaded = isLoaded,
             selectedHabitIds = selectedHabitIds,
             isEditing = isEditing,
             saveAction = saveAction,
             onCancel = onCancel,
-            onSelectionChange = onSelectionChange,
+            onSelectionChange = { habitId ->
+                selectedHabitIds = selectedHabitIds.toggleHabit(habitId)
+            },
+        )
+    }
+
+    if (showSaveError) {
+        HabitWidgetSaveErrorDialog(
+            onDismiss = { showSaveError = false },
+            onRetry = {
+                showSaveError = false
+                saveAction.invoke()
+            },
         )
     }
 }

@@ -18,7 +18,11 @@
     <string name="habit_widget_preview_label">Пример виджета</string>
     <string name="habit_widget_add_error_title">Не удалось добавить виджет</string>
     <string name="habit_widget_add_error_message">Попробуйте добавить виджет на главном экране: нажмите и удерживайте пустое место, выберите «Виджеты», затем выберите это приложение.</string>
+    <string name="habit_widget_manual_add_title">Добавить виджет вручную</string>
     <string name="habit_widget_add_error_close">Закрыть</string>
+    <string name="habit_widget_save_error_title">Не удалось сохранить виджет</string>
+    <string name="habit_widget_save_error_message">Проверьте изменения и попробуйте ещё раз.</string>
+    <string name="habit_widget_save_error_retry">Повторить</string>
     <string name="habit_widget_banner_title">Виджет на главном экране</string>
     <string name="habit_widget_banner_description">Следите за прогрессом привычки прямо на главном экране.</string>
 </resources>
