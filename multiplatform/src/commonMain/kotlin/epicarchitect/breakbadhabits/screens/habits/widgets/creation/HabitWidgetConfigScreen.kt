@@ -8,8 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
+import epicarchitect.breakbadhabits.database.saveWidget
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.uikit.AsyncAction
@@ -29,17 +29,14 @@ internal fun HabitWidgetConfigScreen(
     val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
     var isEditing by remember { mutableStateOf(false) }
     var isLoaded by remember(systemWidgetId) { mutableStateOf(false) }
-    var isAdded by remember { mutableStateOf(false) }
-    var saveError by remember { mutableStateOf<Throwable?>(null) }
+    var showSaveError by remember { mutableStateOf(false) }
 
     val saveAction = rememberHabitWidgetConfigSaveAction(
         systemWidgetId = systemWidgetId,
         habits = habitsWithLastEvent,
         selectedHabitIds = selectedHabitIds.value,
-        isEditing = isEditing,
         onDone = onDone,
-        onAddSuccess = { isAdded = true },
-        onSaveError = { error -> saveError = error },
+        onSaveError = { showSaveError = true },
     )
 
     HabitWidgetConfigInitialStateEffect(
@@ -65,19 +62,9 @@ internal fun HabitWidgetConfigScreen(
         },
     )
 
-    saveError?.let { error ->
+    if (showSaveError) {
         HabitWidgetAddErrorDialog(
-            error = error,
-            onDismiss = { saveError = null },
-        )
-    }
-
-    if (isAdded) {
-        HabitWidgetAddSuccessDialog(
-            onDismiss = {
-                isAdded = false
-                onDone()
-            },
+            onDismiss = { showSaveError = false },
         )
     }
 }
@@ -136,14 +123,12 @@ private fun rememberHabitWidgetConfigSaveAction(
     systemWidgetId: Int,
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,
-    isEditing: Boolean,
     onDone: () -> Unit,
-    onAddSuccess: () -> Unit,
-    onSaveError: (Throwable) -> Unit,
+    onSaveError: () -> Unit,
 ): AsyncAction = rememberAsyncAction(
     onError = { exception ->
         AnalyticsOperator.logError(exception)
-        onSaveError(exception)
+        onSaveError()
     },
 ) {
     val habitIds = habits
@@ -151,19 +136,9 @@ private fun rememberHabitWidgetConfigSaveAction(
         ?.filter { it in selectedHabitIds }
         .orEmpty()
 
-    val existingWidget = AppDatabase.habitWidgetDao
-        .widgetBySystemId(systemWidgetId)
-    AppDatabase.habitWidgetDao.save(
-        HabitWidget(
-            systemId = systemWidgetId,
-            habitIds = habitIds,
-        ).apply {
-            id = existingWidget?.id ?: 0
-        },
+    AppDatabase.habitWidgetDao.saveWidget(
+        systemId = systemWidgetId,
+        habitIds = habitIds,
     )
-    if (isEditing) {
-        onDone()
-    } else {
-        onAddSuccess()
-    }
+    onDone()
 }

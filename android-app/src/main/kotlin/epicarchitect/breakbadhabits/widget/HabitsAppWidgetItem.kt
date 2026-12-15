@@ -90,6 +90,7 @@ private suspend fun createWidget(
 
     else -> createHabitsWidget(
         context = context,
+        widgetSystemId = widgetSystemId,
         items = habitsAppWidgetItems(
             widget = widget,
             habitsWithLastEvent = habitsWithLastEvent,
@@ -123,6 +124,7 @@ internal fun habitsAppWidgetItems(
 
 internal suspend fun createHabitsWidget(
     context: Context,
+    widgetSystemId: Int,
     items: List<HabitsAppWidgetItem>,
 ): RemoteViews = RemoteViews(
     context.packageName,
@@ -150,11 +152,15 @@ internal suspend fun createHabitsWidget(
                 mutable = true,
             ),
         )
-        setOnClickPendingIntent(
-            R.id.widget_root,
-            mainActivityPendingIntent(context = context, requestCode = 0, mutable = false),
-        )
     }
+    setOnClickPendingIntent(
+        R.id.widget_root,
+        if (items.isEmpty()) {
+            widgetConfigPendingIntent(context = context, widgetSystemId = widgetSystemId)
+        } else {
+            mainActivityPendingIntent(context = context, requestCode = 0, mutable = false)
+        },
+    )
 }
 
 internal fun createNotConfiguredWidget(

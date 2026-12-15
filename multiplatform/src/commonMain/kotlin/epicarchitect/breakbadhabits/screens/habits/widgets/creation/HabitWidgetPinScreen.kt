@@ -31,8 +31,7 @@ internal fun HabitWidgetPinScreen(
     val selectedHabitIds = remember { mutableStateOf(emptySet<Uuid>()) }
     var pinBaseline by remember { mutableStateOf<Set<Int>?>(null) }
     var pinHabitIds by remember { mutableStateOf<List<Uuid>?>(null) }
-    var pinError by remember { mutableStateOf<Throwable?>(null) }
-    var isAdded by remember { mutableStateOf(false) }
+    var showPinError by remember { mutableStateOf(false) }
 
     val saveAction = rememberHabitWidgetPinAction(
         habits = habitsWithLastEvent,
@@ -41,13 +40,13 @@ internal fun HabitWidgetPinScreen(
             pinBaseline = widgetIds
             pinHabitIds = habitIds
         },
-        onPinError = { error -> pinError = error },
+        onPinError = { showPinError = true },
     )
 
     HabitWidgetPinSuccessWatcher(
         widgetIdsBeforePin = pinBaseline,
         habitIds = pinHabitIds,
-        onAddSuccess = { isAdded = true },
+        onPinSuccess = onDone,
     )
 
     HabitWidgetPremiumGate(
@@ -67,19 +66,9 @@ internal fun HabitWidgetPinScreen(
         )
     }
 
-    pinError?.let { error ->
+    if (showPinError) {
         HabitWidgetAddErrorDialog(
-            error = error,
-            onDismiss = { pinError = null },
-        )
-    }
-
-    if (isAdded) {
-        HabitWidgetAddSuccessDialog(
-            onDismiss = {
-                isAdded = false
-                onDone()
-            },
+            onDismiss = { showPinError = false },
         )
     }
 }
@@ -89,7 +78,7 @@ private fun rememberHabitWidgetPinAction(
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,
     onPinStart: (Set<Int>, List<Uuid>) -> Unit,
-    onPinError: (Throwable) -> Unit,
+    onPinError: () -> Unit,
 ): AsyncAction = rememberAsyncAction {
     try {
         val widgetIdsBeforePin = AppDatabase.habitWidgetDao.habitWidgets()
@@ -106,7 +95,7 @@ private fun rememberHabitWidgetPinAction(
         throw cancellation
     } catch (exception: Exception) {
         AnalyticsOperator.logError(exception)
-        onPinError(exception)
+        onPinError()
     }
 }
 
@@ -114,9 +103,9 @@ private fun rememberHabitWidgetPinAction(
 private fun HabitWidgetPinSuccessWatcher(
     widgetIdsBeforePin: Set<Int>?,
     habitIds: List<Uuid>?,
-    onAddSuccess: () -> Unit,
+    onPinSuccess: () -> Unit,
 ) {
-    val currentOnAddSuccess by rememberUpdatedState(onAddSuccess)
+    val currentOnPinSuccess by rememberUpdatedState(onPinSuccess)
 
     LaunchedEffect(widgetIdsBeforePin, habitIds) {
         val baseline = widgetIdsBeforePin ?: return@LaunchedEffect
@@ -129,7 +118,7 @@ private fun HabitWidgetPinSuccessWatcher(
                     habitIds = expectedHabitIds,
                 )
             }
-        currentOnAddSuccess()
+        currentOnPinSuccess()
     }
 }
 

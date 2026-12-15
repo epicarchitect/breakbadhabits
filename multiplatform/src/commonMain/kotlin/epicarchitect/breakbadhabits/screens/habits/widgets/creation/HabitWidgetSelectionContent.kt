@@ -351,6 +351,48 @@ private fun WidgetCreationComponentsPreview() {
     }
 }
 
+@Composable
+private fun HabitWidgetSelectionContentPreviewContent(isEditing: Boolean) {
+    val firstHabitId = Uuid.parse("00000000-0000-0000-0000-000000000001")
+    val secondHabitId = Uuid.parse("00000000-0000-0000-0000-000000000002")
+    HabitWidgetSelectionContent(
+        habits = listOf(
+            HabitWithLastEvent(
+                habit = Habit(id = firstHabitId, name = "Курение", iconId = 0),
+                lastEventEndTime = null,
+            ),
+            HabitWithLastEvent(
+                habit = Habit(id = secondHabitId, name = "Сладкое после обеда", iconId = 1),
+                lastEventEndTime = null,
+            ),
+        ),
+        isLoaded = true,
+        selectedHabitIds = setOf(firstHabitId),
+        isEditing = isEditing,
+        saveAction = PreviewIdleAction,
+        onCancel = {},
+        onSelectionChange = {},
+    )
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun HabitWidgetSelectionContentPreview() {
+    PreviewTheme {
+        HabitWidgetSelectionContentPreviewContent(isEditing = false)
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun HabitWidgetSelectionContentEditingPreview() {
+    PreviewTheme {
+        HabitWidgetSelectionContentPreviewContent(isEditing = true)
+    }
+}
+
 private object PreviewIdleAction : AsyncAction {
     override val isRunning = false
     override fun invoke() = Unit

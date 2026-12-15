@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
+import kotlin.uuid.Uuid
 
 @Dao
 interface HabitWidgetDao {
@@ -21,4 +22,18 @@ interface HabitWidgetDao {
 
     @Query("DELETE FROM habit_widgets")
     suspend fun deleteAll()
+}
+
+suspend fun HabitWidgetDao.saveWidget(
+    systemId: Int,
+    habitIds: List<Uuid>,
+) {
+    val existingWidget = widgetBySystemId(systemId)
+    save(
+        HabitWidget(
+            systemId = systemId,
+            habitIds = habitIds,
+            id = existingWidget?.id ?: 0,
+        ),
+    )
 }

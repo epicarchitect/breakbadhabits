@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,9 +40,10 @@ import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_widget_banner_action
+import epicarchitect.breakbadhabits.resources.habit_widget_add
 import epicarchitect.breakbadhabits.resources.habit_widget_banner_description
 import epicarchitect.breakbadhabits.resources.habit_widget_banner_title
+import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
@@ -101,11 +103,11 @@ internal fun HabitWidgetInstallSection(
     val premiumState by PremiumStore.premiumState.collectAsState()
     val navBackStack = LocalNavBackStack.current
     val onDismiss = rememberHabitWidgetBannerDismiss(habitId = habitId)
-    var pinError by remember { mutableStateOf<Throwable?>(null) }
+    var showPinError by remember { mutableStateOf(false) }
     val pinAction = rememberAsyncAction(
         onError = { exception ->
             AnalyticsOperator.logError(exception)
-            pinError = exception
+            showPinError = true
         },
     ) {
         AppWidgetManager.requestPin(listOf(habitId))
@@ -113,6 +115,7 @@ internal fun HabitWidgetInstallSection(
 
     HabitWidgetInstallBanner(
         modifier = modifier,
+        isPremium = premiumState is PremiumState.Active,
         isInstalling = pinAction.isRunning,
         onInstall = {
             if (premiumState is PremiumState.Active) {
@@ -124,10 +127,9 @@ internal fun HabitWidgetInstallSection(
         onDismiss = onDismiss,
     )
 
-    pinError?.let { error ->
+    if (showPinError) {
         HabitWidgetAddErrorDialog(
-            error = error,
-            onDismiss = { pinError = null },
+            onDismiss = { showPinError = false },
         )
     }
 }
@@ -153,6 +155,7 @@ private fun rememberHabitWidgetBannerDismiss(habitId: Uuid): () -> Unit {
 
 @Composable
 internal fun HabitWidgetInstallBanner(
+    isPremium: Boolean,
     onInstall: () -> Unit,
     onDismiss: () -> Unit,
     isInstalling: Boolean,
@@ -187,6 +190,7 @@ internal fun HabitWidgetInstallBanner(
                 }
                 Spacer(Modifier.height(2.dp))
                 HabitWidgetInstallAction(
+                    isPremium = isPremium,
                     onInstall = onInstall,
                     isInstalling = isInstalling,
                 )
@@ -198,6 +202,7 @@ internal fun HabitWidgetInstallBanner(
 
 @Composable
 private fun HabitWidgetInstallAction(
+    isPremium: Boolean,
     onInstall: () -> Unit,
     isInstalling: Boolean,
 ) {
@@ -222,7 +227,13 @@ private fun HabitWidgetInstallAction(
                 )
             } else {
                 Text(
-                    text = stringResource(Res.string.habit_widget_banner_action),
+                    text = stringResource(
+                        if (isPremium) {
+                            Res.string.habit_widget_add
+                        } else {
+                            Res.string.habit_widget_premium_open
+                        },
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -254,6 +265,7 @@ private fun HabitWidgetInstallBannerPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
+            isPremium = true,
             isInstalling = false,
             onInstall = {},
             onDismiss = {},
@@ -270,6 +282,7 @@ private fun HabitWidgetInstallBannerInstallingPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
+            isPremium = true,
             isInstalling = true,
             onInstall = {},
             onDismiss = {},
@@ -286,9 +299,50 @@ private fun HabitWidgetInstallBannerLargeFontPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
+            isPremium = true,
             isInstalling = false,
             onInstall = {},
             onDismiss = {},
         )
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun HabitWidgetInstallBannerNonPremiumPreview() {
+    PreviewTheme {
+        HabitWidgetInstallBanner(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            isPremium = false,
+            isInstalling = false,
+            onInstall = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(locale = "en", fontScale = 2f)
+@Preview(locale = "ru", fontScale = 2f)
+@Composable
+private fun HabitWidgetInstallBannerEmptyDetailsPreview() {
+    PreviewTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            HabitDetailsEmptyState(
+                modifier = Modifier.weight(1f),
+                onRecordSlip = {},
+            )
+            HabitWidgetInstallBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                isPremium = true,
+                isInstalling = false,
+                onInstall = {},
+                onDismiss = {},
+            )
+        }
     }
 }

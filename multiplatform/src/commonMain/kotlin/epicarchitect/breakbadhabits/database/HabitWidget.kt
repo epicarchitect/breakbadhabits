@@ -11,12 +11,11 @@ import kotlin.uuid.Uuid
     indices = [Index(value = ["systemId"], unique = true)],
 )
 data class HabitWidget(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo("id")
+    val id: Int,
     @ColumnInfo("systemId")
     val systemId: Int,
     @ColumnInfo("habitIds")
     val habitIds: List<Uuid>,
-) {
-    @PrimaryKey(autoGenerate = true)
-    @ColumnInfo("id")
-    var id = 0
-}
+)

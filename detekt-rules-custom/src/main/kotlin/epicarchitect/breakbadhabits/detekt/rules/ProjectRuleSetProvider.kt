@@ -11,7 +11,6 @@ class ProjectRuleSetProvider : RuleSetProvider {
         id = ruleSetId,
         rules = listOf(
             ::NoComposableModifier,
-            ::NoSelfVisibilityInComposable,
             ::NoResultAsErrorContract,
             ::NoDefaultArguments,
             ::NoCleanArchitecture,

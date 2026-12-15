@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">Привычки</string>
-    <string name="widget_not_configured">Виджет не настроен\nУдалите и добавьте заново или отредактируйте</string>
+    <string name="widget_not_configured">Виджет не настроен\nНажмите, чтобы настроить</string>
     <string name="widget_premium_required">Доступно в Premium\nНажмите, чтобы оформить</string>
     <string name="widget_no_habits">Выберите привычки в настройках виджета</string>
     <string name="widget_has_no_events">События отсутствуют</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">Habits</string>
-    <string name="widget_not_configured">Widget is not configured\nRemove and re-add it, or edit it</string>
+    <string name="widget_not_configured">Widget is not configured\nTap to set up</string>
     <string name="widget_premium_required">Available in Premium\nTap to subscribe</string>
     <string name="widget_no_habits">Choose habits in widget settings</string>
     <string name="widget_has_no_events">No events</string>

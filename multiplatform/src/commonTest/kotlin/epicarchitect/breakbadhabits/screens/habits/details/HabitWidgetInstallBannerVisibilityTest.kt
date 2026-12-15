@@ -82,6 +82,7 @@ class HabitWidgetInstallBannerVisibilityTest {
                 dismissed = false,
                 widgets = listOf(
                     HabitWidget(
+                        id = 0,
                         systemId = 1,
                         habitIds = listOf(otherHabitId, habitId),
                     ),
@@ -95,6 +96,7 @@ class HabitWidgetInstallBannerVisibilityTest {
     fun shownWhenHabitIsAvailableAndNotConfigured() {
         val widgets = listOf(
             HabitWidget(
+                id = 0,
                 systemId = 1,
                 habitIds = listOf(otherHabitId),
             ),

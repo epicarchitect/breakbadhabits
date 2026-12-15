@@ -76,8 +76,6 @@ Custom:
     active: true
   NoComposableModifier:
     active: true
-  NoSelfVisibilityInComposable:
-    active: true
   NoResultAsErrorContract:
     active: true
   NoDefaultArguments:

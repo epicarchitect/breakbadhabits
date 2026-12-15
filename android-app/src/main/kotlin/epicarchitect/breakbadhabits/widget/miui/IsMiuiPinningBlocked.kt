@@ -36,5 +36,5 @@ internal fun isMiuiPinningBlocked(context: Context): Boolean = try {
     }
 } catch (exception: Exception) {
     Log.w("HabitsAppWidget", "Failed to check MIUI widget pinning permission", exception)
-    false
+    true
 }

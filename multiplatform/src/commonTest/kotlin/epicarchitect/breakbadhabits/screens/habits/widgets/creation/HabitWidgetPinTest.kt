@@ -19,6 +19,7 @@ class HabitWidgetPinTest {
             hasNewWidgetForHabits(
                 widgets = listOf(
                     HabitWidget(
+                        id = 0,
                         systemId = newWidgetId,
                         habitIds = listOf(secondHabitId, firstHabitId),
                     ),
@@ -35,6 +36,7 @@ class HabitWidgetPinTest {
             hasNewWidgetForHabits(
                 widgets = listOf(
                     HabitWidget(
+                        id = 0,
                         systemId = existingWidgetId,
                         habitIds = listOf(firstHabitId),
                     ),
@@ -51,6 +53,7 @@ class HabitWidgetPinTest {
             hasNewWidgetForHabits(
                 widgets = listOf(
                     HabitWidget(
+                        id = 0,
                         systemId = newWidgetId,
                         habitIds = listOf(secondHabitId),
                     ),

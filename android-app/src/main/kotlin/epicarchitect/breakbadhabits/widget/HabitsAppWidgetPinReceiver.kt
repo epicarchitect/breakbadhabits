@@ -5,7 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import epicarchitect.breakbadhabits.database.HabitWidget
+import epicarchitect.breakbadhabits.database.saveWidget
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -28,22 +28,15 @@ class HabitsAppWidgetPinReceiver : BroadcastReceiver() {
         )
         if (widgetSystemId == AppWidgetManager.INVALID_APPWIDGET_ID) return
 
-        val habitIds = intent.getStringArrayListExtra(HabitWidgetHabitIdsExtra)
-            ?.map(Uuid::parse)
-            .orEmpty()
-
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val existingWidget = AppDatabase.habitWidgetDao
-                    .widgetBySystemId(widgetSystemId)
-                AppDatabase.habitWidgetDao.save(
-                    HabitWidget(
-                        systemId = widgetSystemId,
-                        habitIds = habitIds,
-                    ).apply {
-                        id = existingWidget?.id ?: 0
-                    },
+                val habitIds = intent.getStringArrayListExtra(HabitWidgetHabitIdsExtra)
+                    ?.map(Uuid::parse)
+                    .orEmpty()
+                AppDatabase.habitWidgetDao.saveWidget(
+                    systemId = widgetSystemId,
+                    habitIds = habitIds,
                 )
                 HabitsAppWidgetProvider.sendUpdateBroadcast(context)
             } catch (exception: Exception) {
