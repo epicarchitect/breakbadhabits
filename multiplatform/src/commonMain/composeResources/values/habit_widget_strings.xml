@@ -23,4 +23,7 @@
     <string name="habit_widget_added_title">Widget added</string>
     <string name="habit_widget_added_message">The widget has been added to your home screen.</string>
     <string name="habit_widget_added_done">Done</string>
+    <string name="habit_widget_banner_title">Home screen widget</string>
+    <string name="habit_widget_banner_description">Track this habit\'s progress right from your home screen.</string>
+    <string name="habit_widget_banner_action">Install widget</string>
 </resources>

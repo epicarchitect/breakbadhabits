@@ -22,6 +22,7 @@ import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPinScreen
+import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPremiumScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
@@ -99,6 +100,9 @@ fun RootScreen(modifier: Modifier = Modifier) {
                             onCancel = { navBackStack.removeLastOrNull() },
                             onOpenPremium = { navBackStack.push(RootRoute.Paywall) },
                         )
+                    }
+                    entry<RootRoute.HabitWidgetPremium> {
+                        HabitWidgetPremiumScreen()
                     }
                 },
             )

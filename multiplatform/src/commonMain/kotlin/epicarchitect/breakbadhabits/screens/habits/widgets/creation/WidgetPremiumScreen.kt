@@ -46,6 +46,9 @@ import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_smoking
 import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_sweets
 import epicarchitect.breakbadhabits.resources.habit_widget_preview_label
 import epicarchitect.breakbadhabits.resources.habit_widget_screen_title
+import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
+import epicarchitect.breakbadhabits.screens.root.RootRoute
+import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -86,6 +89,18 @@ internal fun HabitWidgetPremiumGate(
             else -> content()
         }
     }
+}
+
+@Composable
+internal fun HabitWidgetPremiumScreen() {
+    val navBackStack = LocalNavBackStack.current
+    WidgetPremiumScreen(
+        onBack = { navBackStack.removeLastOrNull() },
+        onOpenPremium = {
+            navBackStack.removeLastOrNull()
+            navBackStack.push(RootRoute.Paywall)
+        },
+    )
 }
 
 @Composable

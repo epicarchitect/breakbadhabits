@@ -101,6 +101,9 @@ private fun HabitDetailsEmptyContent(
     onEdit: () -> Unit,
     onRecordSlip: () -> Unit,
 ) {
+    val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
+        habitId = state.habit.id,
+    )
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -116,10 +119,22 @@ private fun HabitDetailsEmptyContent(
         AdaptiveContent(
             modifier = Modifier.weight(1f),
         ) {
-            HabitDetailsEmptyState(
+            Column(
                 modifier = Modifier.fillMaxSize(),
-                onRecordSlip = onRecordSlip,
-            )
+            ) {
+                HabitDetailsEmptyState(
+                    modifier = Modifier.weight(1f),
+                    onRecordSlip = onRecordSlip,
+                )
+                if (widgetInstallBannerVisible == true) {
+                    HabitWidgetInstallSection(
+                        habitId = state.habit.id,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -176,6 +191,9 @@ private fun HabitDetailsRecordsBody(
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
+    val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
+        habitId = state.habit.id,
+    )
     AdaptiveContent {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -216,6 +234,15 @@ private fun HabitDetailsRecordsBody(
                     isPremium = isPremium,
                     offerCanBeShown = histogramCanBeShown,
                     onOpenPaywall = onOpenPaywall,
+                )
+            }
+
+            if (widgetInstallBannerVisible == true) {
+                HabitWidgetInstallSection(
+                    habitId = state.habit.id,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                 )
             }
 

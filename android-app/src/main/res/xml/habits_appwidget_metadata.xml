@@ -8,6 +8,6 @@
     android:previewLayout="@layout/habits_app_widget_preview"
     android:resizeMode="vertical|horizontal"
     android:targetCellWidth="3"
-    android:targetCellHeight="2"
+    android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
     android:widgetFeatures="reconfigurable" />

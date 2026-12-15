@@ -343,4 +343,256 @@ class NoSelfVisibilityInComposableTest {
             ).size,
         )
     }
+
+    @Test
+    fun `reports banner visibility decided inside section`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                @Composable
+                fun InstallSection() {
+                    val bannerVisible = rememberBannerVisible()
+
+                    TrackPin()
+
+                    when (bannerVisible) {
+                        true -> InstallBanner()
+                        null, false -> Unit
+                    }
+
+                    Feedback()
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report dialog before unconditional content`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Screen(showDialog: Boolean) {
+                    if (showDialog) {
+                        AlertDialog()
+                    }
+                    Column {
+                        Text("content")
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report dialog after unconditional content`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Screen(showDialog: Boolean) {
+                    Column {
+                        Text("content")
+                    }
+                    if (showDialog) {
+                        AlertDialog()
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report optional sections before unconditional sections`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Sections(showPremium: Boolean, showWidget: Boolean) {
+                    if (showPremium) {
+                        PremiumItem()
+                    }
+                    if (showWidget) {
+                        WidgetSection()
+                    }
+                    DataSection()
+                    AboutSection()
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report conditional content inside nested layout containers`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Banner(visible: Boolean) {
+                    Box {
+                        Column {
+                            if (visible) {
+                                Text("banner")
+                            }
+                        }
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report conditional decoration inside layout container`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Banner(showBadge: Boolean) {
+                    Card {
+                        if (showBadge) {
+                            Text("badge")
+                        }
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report optional content beside unconditional content in container`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun Screen(showExtra: Boolean) {
+                    Column {
+                        Header()
+                        if (showExtra) {
+                            Extra()
+                        }
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `reports conditional content beside local effect composable`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                @Composable
+                fun ObserveSomething() {
+                    LaunchedEffect(Unit) {
+                        println("observe")
+                    }
+                }
+
+                @Composable
+                fun Screen(visible: Boolean) {
+                    ObserveSomething()
+                    if (visible) {
+                        Banner()
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `reports when without subject and else`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                @Composable
+                fun Screen(first: Boolean, second: Boolean) {
+                    when {
+                        first -> FirstDialog()
+                        second -> SecondDialog()
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `reports nested conditional content`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                @Composable
+                fun Screen(first: Boolean, second: Boolean) {
+                    if (first) {
+                        if (second) {
+                            Banner()
+                        }
+                    }
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `reports only conditional local helper`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                @Composable
+                fun MaybeBanner(visible: Boolean) {
+                    if (visible) {
+                        Banner()
+                    }
+                }
+
+                @Composable
+                fun Screen(visible: Boolean) {
+                    MaybeBanner(visible)
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report local ui helper`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun ActionButton(onClick: () -> Unit) {
+                    TextButton(onClick = onClick) {
+                        Text("ok")
+                    }
+                }
+
+                @Composable
+                fun Screen() {
+                    ActionButton(onClick = {})
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
 }

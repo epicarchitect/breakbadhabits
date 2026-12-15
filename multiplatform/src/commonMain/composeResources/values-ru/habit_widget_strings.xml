@@ -23,4 +23,7 @@
     <string name="habit_widget_added_title">Виджет добавлен</string>
     <string name="habit_widget_added_message">Виджет успешно установлен на главный экран.</string>
     <string name="habit_widget_added_done">Готово</string>
+    <string name="habit_widget_banner_title">Виджет на главном экране</string>
+    <string name="habit_widget_banner_description">Следите за прогрессом привычки прямо на главном экране.</string>
+    <string name="habit_widget_banner_action">Установить виджет</string>
 </resources>

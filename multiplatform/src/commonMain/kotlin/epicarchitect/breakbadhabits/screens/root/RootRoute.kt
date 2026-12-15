@@ -20,6 +20,9 @@ sealed interface RootRoute : NavKey {
     data object HabitWidgetPin : RootRoute
 
     @Serializable
+    data object HabitWidgetPremium : RootRoute
+
+    @Serializable
     data class HabitDetails(val habitId: Uuid) : RootRoute
 
     @Serializable
