@@ -98,9 +98,12 @@ List concrete runtime checks (LeakCanary loops, meminfo, crash/ANR, gfxinfo, sta
 
 ```text
 You are the independent verifier for a release-audit presentation at <repo>/build/release-audit/<run>/
-(presentation-data.json + presentation.html) against the internal evidence in that same folder.
-Read <repo>/AGENTS.md and <repo>/.agents/skills/release-audit/SKILL.md. Do not edit.
+(presentation-data.json + evidence.json + presentation.html + fix-plan.md) against the internal
+evidence in that same folder. Read <repo>/AGENTS.md and
+<repo>/.agents/skills/release-audit/SKILL.md. Do not edit.
 Verify:
+- every executed case id has an evidence.json entry; referenced artifacts exist, belong to this run
+  and support its exact result; FLAKY contains both attempts; stale evidence entries are rejected;
 - every visible claim in presentation-data.json / presentation.html matches fresh internal evidence
   (file:line still matches, command output/log/screenshot is from this run, screenshot + caption
   show the claimed defect/result);
@@ -108,9 +111,18 @@ Verify:
   .png, logcat, LeakCanary, raw commands or "evidence" dumps in visible fields; screenshots all
   have human captions; findings have plain-language impact + fix (and optional code where);
   checks/details are human, not log dumps;
-- every changed behavior has at least one scenario/result; every PASS has evidence; UNVERIFIED
-  and manual steps are honest; the verdict (BLOCKED/READY WITH RISKS/READY) is supported;
-- device settings restored, no outside-build artifacts or unintended git changes.
+- severity follows SKILL.md and project-rules.md (including Major for missing tests of changed
+  logic); every changed behavior has at least one scenario/result; every PASS has evidence;
+  coverage dimensions are COVERED with case ids or N/A/UNVERIFIED with concrete reasons;
+  UNVERIFIED and manual steps are honest; the verdict (BLOCKED/READY WITH RISKS/READY) is supported;
+- fix-plan.md contains every open finding exactly once in the supplied execution/dependency order,
+  excludes fixed findings, includes concrete regression tests and valid linked cases/checks with
+  reproduction details, covers every failed/flaky result, and prohibits automatic fixes and an
+  automatic follow-up audit; the presentation command points to this exact plan;
+- device settings restored and proven by the saved post-reset status, no outside-build artifacts or
+  unintended git changes.
 Return: confirmed claims, rejected/downgraded claims with reasons, human-readability violations,
-missing coverage, and whether the verdict is supported.
+missing coverage, and whether the verdict is supported. Include SHA-256 of presentation-data.json,
+evidence.json, presentation.html and fix-plan.md so the main agent can prove that no files changed
+after review.
 ```

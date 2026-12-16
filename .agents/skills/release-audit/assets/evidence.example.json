@@ -1,0 +1,39 @@
+{
+  "cases": {
+    "C1": {
+      "commands": ["maestro --udid emulator-5554 test --test-output-dir build/release-audit/<run-id>/maestro build/release-audit/<run-id>/flows/01-limit.yaml"],
+      "artifacts": [
+        "screens/01-dashboard-3-habits.png",
+        "screens/02-habit-limit-dialog.png",
+        "ui/02-habit-limit-dialog.xml"
+      ]
+    },
+    "C2": {
+      "commands": ["AUDIT_OUT=build/release-audit/<run-id> .agents/skills/release-audit/scripts/device.sh font 2.0"],
+      "artifacts": [
+        "screens/03-limit-dialog-font200.png",
+        "ui/03-limit-dialog-font200.xml"
+      ]
+    }
+  },
+  "coverage": [
+    {
+      "change": "Лимит бесплатных привычек и диалог Premium",
+      "dimension": "Основной сценарий и граница бесплатного лимита",
+      "status": "COVERED",
+      "cases": ["C1"]
+    },
+    {
+      "change": "Лимит бесплатных привычек и диалог Premium",
+      "dimension": "Крупный шрифт",
+      "status": "COVERED",
+      "cases": ["C2"]
+    },
+    {
+      "change": "Лимит бесплатных привычек и диалог Premium",
+      "dimension": "Реальная покупка",
+      "status": "UNVERIFIED",
+      "reason": "Нужен тестовый аккаунт магазина"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Reusable create-habit template for the known English empty-dashboard UI.
+# Copy into $AUDIT_OUT/flows before running; see references/runtime-emulator.md.
+# Preconditions: Pixel 7 1080x2400, googleplay debug, English locale, fresh app data.
+# The add button and name input are targeted by UI-tree-derived relative coordinates.
+appId: kolmachikhin.alexander.breakbadhabits
+---
+- launchApp:
+    clearState: true
+- assertVisible: "You have no bad habits!.. Or do you?"
+- assertVisible: "To add a habit, tap the “+” button in the top left corner."
+- tapOn:
+    point: "7%,9%"
+- assertVisible: "New habit"
+- assertVisible: "Habit name"
+- tapOn:
+    point: "60%,18%"
+- inputText: "Smoking"
+- hideKeyboard
+- assertVisible: "Save"
+- tapOn: "Save"
+- assertVisible: "Smoking"
+- takeScreenshot: create-habit-saved

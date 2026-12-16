@@ -2,10 +2,12 @@
 """Build a self-contained HTML presentation about release changes and test cases.
 
 Usage:
-    build_presentation.py <presentation-data.json> --screens-dir <dir> --out <presentation.html>
+    build_presentation.py <presentation-data.json> --screens-dir <dir>
+        --evidence <evidence.json> --out <presentation.html>
 
-Input schema: see assets/presentation-data.example.json. Screenshots are embedded as
-base64 data URIs, so the output is one portable HTML file.
+Input schema: see assets/presentation-data.example.json and assets/evidence.example.json.
+Screenshots are embedded as base64 data URIs, so the output is one portable HTML file.
+The generator also writes fix-plan.md beside the input data for explicit execution in a new session.
 """
 import argparse
 import base64
@@ -15,7 +17,10 @@ import os
 import re
 import sys
 
+from store_notes_check import validate_pair
+
 RESULTS = {"PASS", "FAIL", "UNVERIFIED", "FLAKY"}
+COVERAGE_STATUSES = {"COVERED", "N/A", "UNVERIFIED"}
 VERDICTS = {"BLOCKED", "READY WITH RISKS", "READY"}
 SEVERITIES = {"Blocker", "Critical", "Major", "Minor", "Nit"}
 KIND_LABELS = {
@@ -47,6 +52,7 @@ CHECK_RESULT_LABELS = {
     "PASS": "Пройдено",
     "FAIL": "Есть проблемы",
     "UNVERIFIED": "Не проверено",
+    "FLAKY": "Нестабильно",
 }
 STATUS_LABELS = {
     "open": "Открыто",
@@ -122,6 +128,123 @@ def bullet_list(value, context):
     )
 
 
+def evidence_artifacts(entry, key, audit_out, context):
+    values = as_list(entry.get(key), context + "." + key)
+    if not values:
+        die("%s.%s: at least one internal artifact is required" % (context, key))
+    root = os.path.realpath(audit_out)
+    for value in values:
+        if os.path.isabs(value):
+            die("%s.%s: artifact paths must be relative to the audit directory" % (context, key))
+        path = os.path.realpath(os.path.join(root, value))
+        if os.path.commonpath([root, path]) != root or not os.path.isfile(path):
+            die("%s.%s: artifact not found inside audit directory: %s" % (
+                context, key, value))
+
+
+def validate_case_evidence(case_id, result, evidence_cases, audit_out):
+    if result == "UNVERIFIED":
+        if case_id in evidence_cases:
+            die("evidence.cases[%s]: UNVERIFIED case must not claim evidence" % case_id)
+        return
+    context = "evidence.cases[%s]" % case_id
+    entry = evidence_cases.get(case_id)
+    if not isinstance(entry, dict):
+        die("%s: executed case requires an evidence entry" % context)
+    evidence_artifacts(entry, "artifacts", audit_out, context)
+    as_list(entry.get("commands"), context + ".commands")
+    if result == "FLAKY":
+        evidence_artifacts(entry, "rerun_artifacts", audit_out, context)
+
+
+def validate_coverage(coverage, changes, case_results, case_changes):
+    if not isinstance(coverage, list) or not coverage:
+        die("evidence.coverage: expected a non-empty list")
+    change_names = {change["title"] for change in changes}
+    if len(change_names) != len(changes):
+        die("changes: change titles must be unique for coverage mapping")
+    covered_changes = set()
+    for index, item in enumerate(coverage):
+        context = "evidence.coverage[%d]" % index
+        if not isinstance(item, dict):
+            die("%s: expected object" % context)
+        change = require(item, "change", context)
+        dimension = require(item, "dimension", context)
+        if not isinstance(change, str) or change not in change_names:
+            die("%s.change: unknown or non-string change %s" % (context, change))
+        if not isinstance(dimension, str) or not dimension.strip():
+            die("%s.dimension: must not be empty" % context)
+        covered_changes.add(change)
+        status = require(item, "status", context)
+        if not isinstance(status, str) or status not in COVERAGE_STATUSES:
+            die("%s.status: expected one of %s" % (context, sorted(COVERAGE_STATUSES)))
+        cases = as_list(item.get("cases"), context + ".cases")
+        if status == "COVERED":
+            if not cases:
+                die("%s.cases: COVERED requires case ids" % context)
+            for case_id in cases:
+                if case_id not in case_results:
+                    die("%s.cases: unknown case id %s" % (context, case_id))
+                if case_results[case_id] == "UNVERIFIED":
+                    die("%s.cases: COVERED cannot reference UNVERIFIED case %s" % (
+                        context, case_id))
+                if case_changes[case_id] != change:
+                    die("%s.cases: case %s belongs to change %s" % (
+                        context, case_id, case_changes[case_id]))
+        else:
+            if cases:
+                die("%s.cases: %s row must use reason instead of case ids" % (context, status))
+            reason = require(item, "reason", context)
+            if not isinstance(reason, str) or not reason.strip():
+                die("%s.reason: must not be empty" % context)
+    missing = change_names - covered_changes
+    if missing:
+        die("evidence.coverage: changes have no coverage rows: %s" % ", ".join(sorted(missing)))
+
+
+def validate_failure_links(changes, findings, checks):
+    open_findings = [finding for finding in findings if finding["status"] == "open"]
+    linked_cases = {
+        case_id for finding in open_findings for case_id in finding["case_ids"]
+    }
+    for change in changes:
+        for case in change["cases"]:
+            if case["result"] in {"FAIL", "FLAKY"} and case["id"] not in linked_cases:
+                die("changes: failed/flaky case %s requires a linked open finding" % case["id"])
+    linked_checks = {
+        name for finding in open_findings for name in finding["check_names"]
+    }
+    for check in checks:
+        if check["result"] in {"FAIL", "FLAKY"} and check["name"] not in linked_checks:
+            die("checks: failed/flaky check %s requires a linked open finding" % check["name"])
+
+
+def validate_verdict(data, changes, findings, checks):
+    verdict = data["verdict"]
+    open_severities = {
+        finding["severity"] for finding in findings if finding["status"] == "open"
+    }
+    failed_checks = any(check["result"] == "FAIL" for check in checks)
+    if verdict == "BLOCKED" and not open_severities and not failed_checks:
+        die("root.verdict: BLOCKED requires at least one open finding or failed check")
+    if verdict != "BLOCKED" and (
+        open_severities.intersection({"Blocker", "Critical"}) or failed_checks
+    ):
+        die("root.verdict: open Blocker/Critical findings or failed checks require BLOCKED")
+    if verdict == "READY":
+        if open_severities.intersection({"Blocker", "Critical", "Major"}):
+            die("root.verdict: READY is incompatible with open Major+ findings")
+        incomplete = [
+            case["id"]
+            for change in changes
+            for case in change["cases"]
+            if case["result"] != "PASS"
+        ]
+        if incomplete:
+            die("root.verdict: READY requires every changed case to pass; incomplete: %s" % (
+                ", ".join(incomplete)))
+
+
 class ImageStore:
     def __init__(self, screens_dir):
         self.screens_dir = screens_dir
@@ -189,10 +312,17 @@ class ImageStore:
         return rendered
 
 
-def validate_and_prepare(data, images):
+def validate_and_prepare(data, images, evidence, audit_out):
     if not isinstance(data, dict):
         die("root: expected JSON object")
-    app = require(data, "app", "root")
+    if not isinstance(evidence, dict) or not isinstance(evidence.get("cases"), dict):
+        die("evidence: expected object with a cases object")
+    evidence_cases = evidence["cases"]
+    app = human_text(require(data, "app", "root"), "app")
+    version = human_text(require(data, "version", "root"), "version")
+    commit = human_text(require(data, "commit", "root"), "commit")
+    base = human_text(require(data, "base", "root"), "base")
+    date = human_text(require(data, "date", "root"), "date")
     verdict = require(data, "verdict", "root")
     if verdict not in VERDICTS:
         die("root.verdict: expected one of %s" % sorted(VERDICTS))
@@ -204,6 +334,9 @@ def validate_and_prepare(data, images):
         die("root.changes: at least one changed area is required for the changes presentation")
 
     changes = []
+    seen_case_ids = set()
+    case_results = {}
+    case_changes = {}
     total_cases = 0
     for change_index, raw in enumerate(changes_raw):
         context = "changes[%d]" % change_index
@@ -251,8 +384,15 @@ def validate_and_prepare(data, images):
             ]
             case_screens = images.shots(case_raw.get("screenshots"), case_context + ".screenshots")
             shot_files.update(images.paths(case_raw.get("screenshots"), case_context + ".screenshots"))
+            case_id = human_text(require(case_raw, "id", case_context), case_context + ".id")
+            if case_id in seen_case_ids:
+                die("%s.id: duplicate case id %s" % (case_context, case_id))
+            seen_case_ids.add(case_id)
+            case_results[case_id] = result
+            case_changes[case_id] = title
+            validate_case_evidence(case_id, result, evidence_cases, audit_out)
             cases.append({
-                "id": case_raw.get("id") or "C%d" % (case_index + 1),
+                "id": case_id,
                 "title": case_title,
                 "result": result,
                 "device": device,
@@ -274,9 +414,18 @@ def validate_and_prepare(data, images):
             "shot_count": len(shot_files),
             "cases": cases,
         })
+    stale_evidence = set(evidence_cases) - seen_case_ids
+    if stale_evidence:
+        die("evidence.cases: entries do not match presentation cases: %s" % (
+            ", ".join(sorted(stale_evidence))))
+    validate_coverage(evidence.get("coverage"), changes, case_results, case_changes)
 
     findings = []
-    for index, raw in enumerate(data.get("findings") or []):
+    finding_ids = set()
+    findings_raw = require(data, "findings", "root")
+    if not isinstance(findings_raw, list):
+        die("root.findings: expected list")
+    for index, raw in enumerate(findings_raw):
         context = "findings[%d]" % index
         if not isinstance(raw, dict):
             die("%s: expected object" % context)
@@ -291,8 +440,24 @@ def validate_and_prepare(data, images):
         status = raw.get("status", "open")
         if status not in STATUS_LABELS:
             die("%s.status: expected one of %s" % (context, sorted(STATUS_LABELS)))
+        finding_id = str(raw.get("id") or "F%d" % (index + 1))
+        if finding_id in finding_ids:
+            die("%s.id: duplicate finding id %s" % (context, finding_id))
+        finding_ids.add(finding_id)
+        test = human_text(require(raw, "test", context), context + ".test")
+        raw_case_ids = require(raw, "case_ids", context)
+        if not isinstance(raw_case_ids, list):
+            die("%s.case_ids: expected list" % context)
+        case_ids = as_list(raw_case_ids, context + ".case_ids")
+        for case_id in case_ids:
+            if case_id not in case_results:
+                die("%s.case_ids: unknown case id %s" % (context, case_id))
+        raw_check_names = require(raw, "check_names", context)
+        if not isinstance(raw_check_names, list):
+            die("%s.check_names: expected list" % context)
+        check_names = as_list(raw_check_names, context + ".check_names")
         findings.append({
-            "id": raw.get("id") or "F%d" % (index + 1),
+            "id": finding_id,
             "severity": severity,
             "area": area,
             "title": human_text(require(raw, "title", context), context + ".title"),
@@ -300,55 +465,81 @@ def validate_and_prepare(data, images):
             "fix": human_text(require(raw, "fix", context), context + ".fix"),
             "where": where,
             "status": status,
+            "test": test,
+            "case_ids": case_ids,
+            "check_names": check_names,
         })
 
     checks = []
-    for index, raw in enumerate(data.get("checks") or []):
+    seen_check_names = set()
+    checks_raw = require(data, "checks", "root")
+    if not isinstance(checks_raw, list):
+        die("root.checks: expected list")
+    for index, raw in enumerate(checks_raw):
         context = "checks[%d]" % index
         if not isinstance(raw, dict):
             die("%s: expected object" % context)
         details_raw = raw.get("details", "")
+        result = require(raw, "result", context)
+        if result not in RESULTS:
+            die("%s.result: expected one of %s" % (context, sorted(RESULTS)))
+        name = human_text(require(raw, "name", context), context + ".name")
+        if name in seen_check_names:
+            die("%s.name: duplicate check name %s" % (context, name))
+        seen_check_names.add(name)
         checks.append({
-            "name": human_text(require(raw, "name", context), context + ".name"),
-            "result": human_text(require(raw, "result", context), context + ".result"),
+            "name": name,
+            "result": result,
             "details": human_text(details_raw, context + ".details") if details_raw else "",
         })
+    for finding in findings:
+        for check_name in finding["check_names"]:
+            if check_name not in seen_check_names:
+                die("findings[%s].check_names: unknown check %s" % (finding["id"], check_name))
+    validate_failure_links(changes, findings, checks)
 
-    store_notes = None
-    raw_notes = data.get("store_notes")
-    if raw_notes is not None:
-        if not isinstance(raw_notes, dict):
-            die("store_notes: expected object with ru/en strings")
-        max_chars = raw_notes.get("max_chars", 500)
-        if not isinstance(max_chars, int) or max_chars <= 0:
-            die("store_notes.max_chars: expected positive integer")
-        ru = require(raw_notes, "ru", "store_notes").strip()
-        en = require(raw_notes, "en", "store_notes").strip()
-        if len(ru) > max_chars or len(en) > max_chars:
-            die("store_notes: RU/EN text exceeds %d characters (RU %d, EN %d)" % (
-                max_chars, len(ru), len(en)))
-        store_notes = {"ru": ru, "en": en, "max_chars": max_chars}
+    raw_notes = require(data, "store_notes", "root")
+    if not isinstance(raw_notes, dict):
+        die("store_notes: expected object with ru/en strings")
+    max_chars = raw_notes.get("max_chars", 500)
+    if not isinstance(max_chars, int) or max_chars <= 0:
+        die("store_notes.max_chars: expected positive integer")
+    ru = require(raw_notes, "ru", "store_notes").strip()
+    en = require(raw_notes, "en", "store_notes").strip()
+    notes_result = validate_pair(ru, en, max_chars)
+    if notes_result["errors"]:
+        die("store_notes: %s" % "; ".join(notes_result["errors"]))
+    store_notes = {"ru": ru, "en": en, "max_chars": max_chars}
+    validate_verdict(data, changes, findings, checks)
+    unverified = [
+        human_text(item, "unverified[%d]" % index)
+        for index, item in enumerate(as_list(require(data, "unverified", "root"), "unverified"))
+    ]
+    manual_steps = [
+        human_text(item, "manual_steps[%d]" % index)
+        for index, item in enumerate(as_list(require(data, "manual_steps", "root"), "manual_steps"))
+    ]
+    unverified_count = len(unverified) + sum(
+        case["result"] == "UNVERIFIED" for change in changes for case in change["cases"]
+    )
+    fix_plan_path = os.path.join(audit_out, "fix-plan.md")
 
     return {
         "app": app,
-        "version": data.get("version", ""),
-        "commit": data.get("commit", ""),
-        "base": data.get("base", ""),
-        "date": data.get("date", ""),
+        "version": version,
+        "commit": commit,
+        "base": base,
+        "date": date,
         "verdict": verdict,
         "summary": summary,
         "changes": changes,
         "findings": findings,
         "checks": checks,
-        "unverified": [
-            human_text(item, "unverified[%d]" % index)
-            for index, item in enumerate(as_list(data.get("unverified"), "unverified"))
-        ],
-        "manual_steps": [
-            human_text(item, "manual_steps[%d]" % index)
-            for index, item in enumerate(as_list(data.get("manual_steps"), "manual_steps"))
-        ],
+        "unverified": unverified,
+        "manual_steps": manual_steps,
+        "unverified_count": unverified_count,
         "store_notes": store_notes,
+        "fix_plan_path": fix_plan_path,
         "total_cases": total_cases,
         "unique_shots": len(images.cache),
     }
@@ -378,7 +569,7 @@ def chunks(items, size):
 
 def top_line(phase):
     return (
-        '<div class="topline"><div class="brand"><span class="brand-dot"></span> release-audit</div>'
+        '<div class="topline"><div class="brand"><span class="brand-dot"></span> Проверка перед релизом</div>'
         '<div class="phase-pill">%s</div></div>' % esc(phase)
     )
 
@@ -408,7 +599,7 @@ def slide_cover(data):
       <div class="verdict-hero %s"><span>Итог проверки</span><b>%s</b></div>
       <div class="counts">%s</div>
     </div>
-    <p class="cover-note">Внутри только затронутые изменения: областей — %d, проверенных сценариев — %d, уникальных скриншотов — %d.</p>
+    <p class="cover-note">Внутри только затронутые изменения: областей — %d, сценариев — %d, уникальных скриншотов — %d.</p>
   </div>
 </section>""" % (
         esc(data["app"]),
@@ -416,7 +607,7 @@ def slide_cover(data):
         meta,
         verdict_class,
         esc(VERDICT_LABELS[data["verdict"]]),
-        counts_html(data["findings"], len(data["unverified"])),
+        counts_html(data["findings"], data["unverified_count"]),
         len(data["changes"]),
         data["total_cases"],
         data["unique_shots"],
@@ -432,11 +623,12 @@ def slides_scope(data):
             cases = change["cases"]
             passed = sum(1 for case in cases if case["result"] == "PASS")
             failed = sum(1 for case in cases if case["result"] in ("FAIL", "FLAKY"))
+            unverified = sum(1 for case in cases if case["result"] == "UNVERIFIED")
             cards.append(
                 '<article class="scope-card">'
                 '<div class="card-top"><span class="num">%02d</span><span class="tag accent">%s</span></div>'
                 '<h3>%s</h3><p>%s</p>'
-                '<div class="scope-meta"><span>сценариев: %d</span><span class="ok">работает: %d</span>%s<span>скриншотов: %d</span></div>'
+                '<div class="scope-meta"><span>сценариев: %d</span><span class="ok">работает: %d</span>%s%s<span>скриншотов: %d</span></div>'
                 "</article>"
                 % (
                     change["index"],
@@ -446,6 +638,7 @@ def slides_scope(data):
                     len(cases),
                     passed,
                     ('<span class="bad">с проблемой: %d</span>' % failed) if failed else "",
+                    ('<span>не проверено: %d</span>' % unverified) if unverified else "",
                     change["shot_count"],
                 )
             )
@@ -460,7 +653,7 @@ def slides_scope(data):
   </div>
 </section>""" % (
             esc(suffix),
-            top_line("Scope · только изменения"),
+            top_line("Объём · только изменения"),
             esc(suffix),
             "".join(cards),
         ))
@@ -597,9 +790,7 @@ def slides_cases(data, change):
 
 
 def slides_store_notes(data):
-    notes = data.get("store_notes")
-    if not notes:
-        return []
+    notes = data["store_notes"]
     max_chars = notes["max_chars"]
     return ["""
 <section class="slide" data-title="Текст для магазинов">
@@ -621,14 +812,14 @@ def slides_store_notes(data):
         <div class="store-head">
           <span class="store-lang">EN</span>
           <span class="store-count">%d / %d</span>
-          <button type="button" class="copy-btn" data-copy="store-note-en">Copy</button>
+          <button type="button" class="copy-btn" data-copy="store-note-en">Скопировать</button>
         </div>
         <pre class="store-note" id="store-note-en">%s</pre>
       </div>
     </div>
   </div>
 </section>""" % (
-        top_line("Store notes · RU / EN"),
+        top_line("Текст для магазинов · RU / EN"),
         max_chars,
         len(notes["ru"]), max_chars, esc(notes["ru"]),
         len(notes["en"]), max_chars, esc(notes["en"]),
@@ -731,7 +922,7 @@ def slide_checks(data):
   </div>
 </section>""" % (
         top_line("Проверки"),
-        counts_html(data["findings"], len(data["unverified"])),
+        counts_html(data["findings"], data["unverified_count"]),
         table,
     )
 
@@ -753,7 +944,7 @@ def slide_unverified(data):
     <p class="lead">Эти пункты не подтверждены автоматически — их нужно закрыть до или сразу после публикации.</p>
     <div class="check-list">%s</div>
   </div>
-</section>""" % (top_line("Unverified"), "".join(items))
+</section>""" % (top_line("Не проверено"), "".join(items))
 
 
 def slide_final(data):
@@ -776,8 +967,104 @@ def slide_final(data):
         verdict_class,
         esc(VERDICT_LABELS[data["verdict"]]),
         esc(data["summary"]),
-        counts_html(data["findings"], len(data["unverified"])),
+        counts_html(data["findings"], data["unverified_count"]),
     )
+
+
+def build_fix_plan(data):
+    lines = [
+        "# План исправления после аудита релиза",
+        "",
+        "Исполнять этот план разрешено только после явной команды пользователя в отдельной сессии.",
+        "Чтение файла, анализ или завершение аудита не являются разрешением на изменения.",
+        "",
+        "## Контекст",
+        "",
+        "Приложение: %s" % data["app"],
+        "Версия: %s" % data["version"],
+        "Коммит: %s" % data["commit"],
+        "База: %s" % data["base"],
+        "Вердикт аудита: %s" % data["verdict"],
+        "",
+        "## Правила исполнения",
+        "",
+        "- Сначала прочитай AGENTS.md, `git status --short` и `git diff`; чужие изменения не трогай.",
+        "- Исправляй задачи в указанном ниже порядке, по причинам дефектов и с минимальным diff.",
+        "- Для каждой задачи добавь указанный регрессионный тест и запусти его.",
+        "- После исправлений запусти `./gradlew check` и связанные runtime-сценарии.",
+        "- Не меняй старые артефакты аудита, не публикуй приложение и не делай git-операции без прямой просьбы.",
+        "- Не запускай полный `release-audit`: пользователь сделает это вручную после проверки исправлений.",
+        "",
+        "## Задачи",
+        "",
+    ]
+    open_findings = [
+        finding for finding in data["findings"] if finding["status"] == "open"
+    ]
+    case_lookup = {
+        case["id"]: case
+        for change in data["changes"]
+        for case in change["cases"]
+    }
+    if not open_findings:
+        lines.append("Открытых находок нет. Ничего не изменяй.")
+    for finding in open_findings:
+        lines.extend([
+            "### %s · %s · %s" % (finding["id"], finding["severity"], finding["title"]),
+            "",
+            "Почему важно: %s" % finding["impact"],
+            "Область: %s" % finding["area"],
+            "Что исправить: %s" % finding["fix"],
+            "Регрессионный тест: %s" % finding["test"],
+        ])
+        if finding["where"]:
+            lines.append("Где в коде: %s" % finding["where"])
+        if finding["case_ids"]:
+            lines.append("Сценарии для повторной проверки:")
+            for case_id in finding["case_ids"]:
+                case = case_lookup[case_id]
+                lines.append("- %s — %s" % (case_id, case["title"]))
+                lines.append("  Устройство: %s" % case["device"])
+                lines.append("  Шаги: %s" % " → ".join(case["steps"]))
+                lines.append("  Ожидание: %s" % case["expected"])
+                lines.append("  Результат до исправления: %s" % case["actual"])
+        if finding["check_names"]:
+            lines.append("Автопроверки для повторения: %s" % ", ".join(finding["check_names"]))
+        lines.append("")
+    lines.extend([
+        "## Завершение",
+        "",
+        "Сообщи пользователю, что исправлено, какие тесты и сценарии прошли и что осталось непроверенным.",
+        "После этого остановись. Повторный аудит релиза запускает пользователь вручную.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def slide_fix_plan(data):
+    open_count = sum(finding["status"] == "open" for finding in data["findings"])
+    if open_count:
+        command = "Исполни план исправления из %s" % data["fix_plan_path"]
+        open_label = "1 открытая" if open_count == 1 else "%d открытых" % open_count
+        action = (
+            '<div class="store-card"><div class="store-head">'
+            '<span class="store-lang">%s</span>'
+            '<button type="button" class="copy-btn" data-copy="fix-plan-command">Скопировать команду</button>'
+            '</div><pre class="store-note" id="fix-plan-command">%s</pre></div>'
+            % (open_label, esc(command))
+        )
+    else:
+        action = '<div class="empty-ok">Открытых находок нет, план исправления пуст.</div>'
+    return """
+<section class="slide" data-title="План исправления">
+  <div class="slide-inner">
+    %s
+    <p class="kicker">Отдельная сессия</p>
+    <h2>План для исправления находок</h2>
+    <p class="lead">В новой сессии отправь команду ниже. План не исполняется автоматически. После исправлений ты вручную запускаешь повторный аудит релиза.</p>
+    %s
+  </div>
+</section>""" % (top_line("План исправления"), action)
 
 
 CSS = """
@@ -912,28 +1199,29 @@ JS = """
 
 def build_html(data, images):
     slides = [slide_cover(data)]
+    slides.extend(slides_findings(data))
+    unverified = slide_unverified(data)
+    if unverified:
+        slides.append(unverified)
+    slides.append(slide_fix_plan(data))
     slides.extend(slides_scope(data))
     for change in data["changes"]:
         slides.append(slide_change_overview(data, change))
         slides.extend(slides_change_gallery(data, change))
         slides.extend(slides_cases(data, change))
-    slides.extend(slides_store_notes(data))
-    slides.extend(slides_findings(data))
     slides.append(slide_checks(data))
-    unverified = slide_unverified(data)
-    if unverified:
-        slides.append(unverified)
+    slides.extend(slides_store_notes(data))
     slides.append(slide_final(data))
     slides_html = "\n".join(slides)
     images_json = json.dumps(images.uris, ensure_ascii=False).replace("</", "<\\/")
-    title = "release-audit · %s · изменения перед релизом" % data["app"]
+    title = "Проверка перед релизом · %s · изменения перед релизом" % data["app"]
     return (
         "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         "<title>%s</title>\n<style>%s</style>\n</head>\n<body>\n"
         "<main class=\"deck\" id=\"deck\">\n%s\n</main>\n"
         "<footer class=\"slide-footer\">"
-        "<div>release-audit · %s</div>"
+        "<div>Проверка перед релизом · %s</div>"
         "<div class=\"nav-controls\">"
         "<button class=\"nav-btn\" id=\"prevBtn\" aria-label=\"Назад\">←</button>"
         "<span class=\"counter\"><span id=\"currentNum\">1</span> / <span id=\"totalNum\">1</span></span>"
@@ -957,26 +1245,37 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("data")
     parser.add_argument("--screens-dir", required=True)
+    parser.add_argument("--evidence", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if not os.path.isfile(args.data):
         die("data file not found: %s" % args.data)
+    if not os.path.isfile(args.evidence):
+        die("evidence file not found: %s" % args.evidence)
     if not os.path.isdir(args.screens_dir):
         die("screens dir not found: %s" % args.screens_dir)
     try:
         with open(args.data, "r", encoding="utf-8") as handle:
             raw = json.load(handle)
+        with open(args.evidence, "r", encoding="utf-8") as handle:
+            evidence = json.load(handle)
     except json.JSONDecodeError as error:
-        die("invalid JSON in %s: %s" % (args.data, error))
+        die("invalid JSON: %s" % error)
     images = ImageStore(os.path.abspath(args.screens_dir))
-    data = validate_and_prepare(raw, images)
+    audit_out = os.path.dirname(os.path.abspath(args.data))
+    data = validate_and_prepare(raw, images, evidence, audit_out)
     html_text = build_html(data, images)
+    fix_plan_text = build_fix_plan(data)
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as handle:
         handle.write(html_text)
+    fix_plan_file = os.path.join(audit_out, "fix-plan.md")
+    with open(fix_plan_file, "w", encoding="utf-8") as handle:
+        handle.write(fix_plan_text)
     slides_count = html_text.count('<section class="slide')
     print("presentation: %s" % os.path.abspath(args.out))
+    print("fix plan: %s" % os.path.abspath(fix_plan_file))
     print("slides: %d, changes: %d, cases: %d, screenshots embedded: %d, size: %.2f MB" % (
         slides_count, len(data["changes"]), data["total_cases"],
         len(images.cache), os.path.getsize(args.out) / (1024 * 1024),

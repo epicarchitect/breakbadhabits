@@ -101,7 +101,11 @@ Screenshot naming: `NN-screen-state-device-ext.png`, e.g.
 `03-habit-edit-keyboard-pixel-landscape-ru-font150.png`. Keep important states (empty, error,
 keyboard, font2.0, tablet, landscape, paywall).
 
-## Edge-case matrix (must be covered on changed flows)
+## Edge-case checklist (risk-based on changed flows)
+
+Select the applicable checks using `runtime-emulator.md` and record them in `evidence.json.coverage`.
+The project's required UI baselines remain mandatory for changed UI; unrelated dimensions do not
+need coverage rows, while a consciously excluded related dimension needs `N/A` with a reason.
 
 - **fontScale** 1.0, 1.3, 1.5, 2.0 on phone; check all changed screens/buttons/chips/dialogs/sheets.
 - **Orientation** portrait ↔ landscape; content not clipped, state/scroll/selection/focus/top bar

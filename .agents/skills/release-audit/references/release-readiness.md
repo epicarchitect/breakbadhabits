@@ -127,7 +127,7 @@ manual/store steps are marked UNVERIFIED, not assumed.
 
 ## Rollout and post-release readiness
 
-Prepare these before upload (record plan in report; store actions remain manual/UNVERIFIED):
+Prepare these before upload (record the plan in the presentation; store actions remain manual/UNVERIFIED):
 - **Mapping and symbols**: preserve `mapping.txt` and `native-debug-symbols.zip` for the exact
   uploaded build (upload mapping to Play, keep for RuStore/hotfix crash deobfuscation); never
   overwrite mapping from a different build.

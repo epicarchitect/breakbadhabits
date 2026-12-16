@@ -86,23 +86,13 @@ def validate(text, label, max_chars, errors, warnings):
     return chars, lines
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--ru", required=True)
-    parser.add_argument("--en", required=True)
-    parser.add_argument("--max-chars", type=int, default=500)
-    parser.add_argument("--json", action="store_true")
-    args = parser.parse_args()
-
-    if args.max_chars <= 0:
-        die("--max-chars must be positive")
-
-    ru_text = read_text(args.ru, "RU")
-    en_text = read_text(args.en, "EN")
+def validate_pair(ru_text, en_text, max_chars):
+    ru_text = normalize(ru_text)
+    en_text = normalize(en_text)
     errors = []
     warnings = []
-    ru_chars, ru_lines = validate(ru_text, "RU", args.max_chars, errors, warnings)
-    en_chars, en_lines = validate(en_text, "EN", args.max_chars, errors, warnings)
+    ru_chars, ru_lines = validate(ru_text, "RU", max_chars, errors, warnings)
+    en_chars, en_lines = validate(en_text, "EN", max_chars, errors, warnings)
 
     ru_bullets = bullets_of(ru_lines)
     en_bullets = bullets_of(en_lines)
@@ -120,9 +110,9 @@ def main():
         if len(ru_lines) != len(en_lines):
             errors.append("structure: line counts differ and no bullet markers found")
 
-    result = {
+    return {
         "ok": not errors,
-        "max_chars": args.max_chars,
+        "max_chars": max_chars,
         "ru": {"chars": ru_chars, "lines": len(ru_lines), "bullets": len(ru_bullets)},
         "en": {"chars": en_chars, "lines": len(en_lines), "bullets": len(en_bullets)},
         "errors": errors,
@@ -131,15 +121,40 @@ def main():
         "note": "single RU/EN pair for both stores; 500-char cap fits Google Play and RuStore",
     }
 
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ru", required=True)
+    parser.add_argument("--en", required=True)
+    parser.add_argument("--max-chars", type=int, default=500)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    if args.max_chars <= 0:
+        die("--max-chars must be positive")
+
+    ru_text = read_text(args.ru, "RU")
+    en_text = read_text(args.en, "EN")
+    result = validate_pair(ru_text, en_text, args.max_chars)
+    errors = result["errors"]
+    warnings = result["warnings"]
+    ru_chars = result["ru"]["chars"]
+    en_chars = result["en"]["chars"]
+    ru_lines = result["ru"]["lines"]
+    en_lines = result["en"]["lines"]
+    ru_bullets = result["ru"]["bullets"]
+    en_bullets = result["en"]["bullets"]
+
+
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if not errors else 1
 
     print("Store notes check: %s" % ("OK" if not errors else "FAILED"))
     print("RU: %d/%d chars, %d line(s), %d bullet(s)" % (
-        ru_chars, args.max_chars, len(ru_lines), len(ru_bullets)))
+        ru_chars, args.max_chars, ru_lines, ru_bullets))
     print("EN: %d/%d chars, %d line(s), %d bullet(s)" % (
-        en_chars, args.max_chars, len(en_lines), len(en_bullets)))
+        en_chars, args.max_chars, en_lines, en_bullets))
     print("Usage: one shared RU/EN pair for both Google Play and RuStore (Play 500-char limit).")
     for warning in warnings:
         print("[WARN] %s" % warning)

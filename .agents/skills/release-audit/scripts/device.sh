@@ -28,7 +28,7 @@ Commands:
   install [flavor|apk]       Install newest debug APK for flavor (default googleplay) or given APK
   reset                      Force-stop and clear app data
   launch                     Start MainActivity with am start -W (prints launch timing)
-  screenshot <name>          Save $AUDIT_OUT/screens/<name>.png
+  screenshot <name> [id]     Save $AUDIT_OUT/screens/<name>.png (optional physical display id)
   ui <name>                  Dump UI hierarchy + run touch-target/label audit
   font <scale>               Set system font_scale (e.g. 1.0/1.3/1.5/2.0)
   locale <lang|reset>        Set app locale (en/ru) or reset to system
@@ -130,26 +130,51 @@ cmd_doctor() {
     command -v python3 >/dev/null 2>&1 && echo "python3: $(python3 --version)" || echo "python3: MISSING"
 }
 
+device_ready() {
+    local serial="$1" boot pm user focus dump
+    READY_STAGE="sys.boot_completed"
+    boot="$("$ADB" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+    [ "$boot" = "1" ] || return 1
+    READY_STAGE="package manager"
+    pm="$("$ADB" -s "$serial" shell pm path android 2>/dev/null | tr -d '\r' || true)"
+    grep -q '^package:' <<<"$pm" || return 1
+    READY_STAGE="activity manager"
+    user="$("$ADB" -s "$serial" shell am get-current-user 2>/dev/null | tr -d '\r' || true)"
+    grep -Eq '^[0-9]+$' <<<"$user" || return 1
+    READY_STAGE="window focus"
+    focus="$("$ADB" -s "$serial" shell dumpsys window 2>/dev/null | tr -d '\r' || true)"
+    grep -Eq 'mCurrentFocus=Window\{' <<<"$focus" || return 1
+    READY_STAGE="uiautomator"
+    dump="$("$ADB" -s "$serial" shell uiautomator dump /sdcard/release_audit_ready.xml 2>&1 | tr -d '\r' || true)"
+    grep -Eqi 'dumped' <<<"$dump" || return 1
+    "$ADB" -s "$serial" shell rm -f /sdcard/release_audit_ready.xml >/dev/null 2>&1 || true
+    READY_STAGE="ready"
+}
+
 cmd_boot() {
     require_adb
     local avd="${1:-$DEFAULT_AVD}"
-    local serial="" boot="" waited=0
+    local serial="" connected_serial="" ready="" waited=0
+    local preexisting_serials="" candidate="" listed=""
+    READY_STAGE=""
     serial="$(device_serial 2>/dev/null || true)"
     if [ -n "$serial" ]; then
+        connected_serial="$serial"
         echo "waiting for connected device $serial..."
         while [ "$waited" -lt "$WAIT_BOOT_SECONDS" ]; do
             if ! "$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1}' | grep -Fxq "$serial"; then
+                READY_STAGE="adb device disconnected"
                 serial=""
                 break
             fi
-            boot="$("$ADB" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
-            if [ "$boot" = "1" ]; then
+            if device_ready "$serial"; then
+                ready=1
                 break
             fi
             sleep 2
             waited=$((waited + 2))
         done
-        if [ -n "$serial" ] && [ "$boot" = "1" ]; then
+        if [ "$ready" = "1" ]; then
             "$ADB" -s "$serial" shell settings put global window_animation_scale 0 >/dev/null
             "$ADB" -s "$serial" shell settings put global transition_animation_scale 0 >/dev/null
             "$ADB" -s "$serial" shell settings put global animator_duration_scale 0 >/dev/null
@@ -157,31 +182,47 @@ cmd_boot() {
             echo "using connected device: $serial"
             return 0
         fi
+        die "connected device $connected_serial did not become ready in ${WAIT_BOOT_SECONDS}s (last check: ${READY_STAGE:-unknown})"
     fi
     [ -x "$EMULATOR" ] || die "emulator not found at $EMULATOR"
     "$EMULATOR" -list-avds | grep -Fxq "$avd" || die "unknown AVD '$avd'; available: $("$EMULATOR" -list-avds | tr '\n' ' ')"
     ensure_dirs
     local log="$AUDIT_OUT/logs/emulator.log"
+    preexisting_serials="$("$ADB" devices | awk 'NR > 1 && $1 != "" {print $1}' || true)"
     echo "booting AVD $avd (headless), log: $log"
     nohup "$EMULATOR" -avd "$avd" -no-window -no-audio -no-boot-anim -no-snapshot \
         -gpu swiftshader_indirect >"$log" 2>&1 &
     waited=0
     serial=""
-    boot=""
+    ready=""
+    READY_STAGE="adb device"
     while [ "$waited" -lt "$WAIT_BOOT_SECONDS" ]; do
-        serial="$("$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')"
+        listed="$("$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1}' || true)"
+        serial=""
+        for candidate in $listed; do
+            case "$candidate" in
+                emulator-*)
+                    if ! grep -Fxq "$candidate" <<<"$preexisting_serials"; then
+                        serial="$candidate"
+                        break
+                    fi
+                    ;;
+            esac
+        done
         if [ -n "$serial" ]; then
-            boot="$("$ADB" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
-            if [ "$boot" = "1" ]; then
+            if device_ready "$serial"; then
+                ready=1
                 break
             fi
+        else
+            READY_STAGE="adb device"
         fi
         sleep 2
         waited=$((waited + 2))
     done
-    if [ "$boot" != "1" ]; then
+    if [ "$ready" != "1" ]; then
         tail -20 "$log" >&2 || true
-        die "emulator did not finish booting in ${WAIT_BOOT_SECONDS}s"
+        die "emulator did not become ready in ${WAIT_BOOT_SECONDS}s (last check: ${READY_STAGE:-adb device})"
     fi
     "$ADB" -s "$serial" shell settings put global window_animation_scale 0 >/dev/null
     "$ADB" -s "$serial" shell settings put global transition_animation_scale 0 >/dev/null
@@ -250,18 +291,73 @@ cmd_launch() {
     printf '%s\n' "$out" | tee "$AUDIT_OUT/logs/launch.txt"
 }
 
+screencap_supports_display() {
+    local help
+    help="$(d_adb shell screencap -h 2>&1 | tr -d '\r' || true)"
+    grep -Eq -- '(^|[[:space:]])-d([[:space:]:]|$)|\[-d[[:space:]]' <<<"$help"
+}
+
+active_display_id() {
+    local ids id
+    ids="$(d_adb shell dumpsys SurfaceFlinger --display-id 2>/dev/null | tr -d '\r' || true)"
+    id="$(awk '/Display [0-9]+.*HWC display/ {print $2; exit}' <<<"$ids")"
+    if [ -z "$id" ]; then
+        id="$(awk '/Display [0-9]+/ {print $2; exit}' <<<"$ids")"
+    fi
+    case "$id" in
+        ''|*[!0-9]*) id="" ;;
+    esac
+    printf '%s' "$id"
+}
+
 cmd_screenshot() {
     local raw="${1:-}"
-    [ -n "$raw" ] || die "usage: $0 screenshot <name>"
+    [ -n "$raw" ] || die "usage: $0 screenshot <name> [display-id]"
+    local display_id="${2:-}"
+    if [ -n "$display_id" ]; then
+        printf '%s' "$display_id" | grep -Eq '^[0-9]+$' || die "invalid display id: $display_id"
+        screencap_supports_display || die "screencap does not support -d on this device"
+    elif screencap_supports_display; then
+        display_id="$(active_display_id)"
+        [ -n "$display_id" ] || die "could not resolve physical display id; pass it explicitly: $0 screenshot $raw <display-id>"
+    fi
     local name
     name="$(sanitize_name "$raw")"
     ensure_dirs
     local path="$AUDIT_OUT/screens/$name.png"
-    d_adb exec-out screencap -p >"$path"
+    local tmp="$path.tmp.$$"
+    local where="default display"
+    if [ -n "$display_id" ]; then
+        where="display $display_id"
+    fi
+    local err=""
+    if [ -n "$display_id" ]; then
+        if ! err="$(d_adb exec-out screencap -p -d "$display_id" 2>&1 >"$tmp")"; then
+            rm -f "$tmp"
+            die "screencap failed on $where: ${err:-unknown error}"
+        fi
+    else
+        if ! err="$(d_adb exec-out screencap -p 2>&1 >"$tmp")"; then
+            rm -f "$tmp"
+            die "screencap failed on $where: ${err:-unknown error}"
+        fi
+    fi
+    local sig
+    sig="$(od -An -tx1 -N8 "$tmp" 2>/dev/null | tr -d ' \n' || true)"
+    if [ "$sig" != "89504e470d0a1a0a" ]; then
+        local head
+        head="$(head -c 200 "$tmp" 2>/dev/null | tr -cd '[:print:]\n' || true)"
+        rm -f "$tmp"
+        die "screenshot is not a valid PNG on $where: ${err:-${head:-empty output}}"
+    fi
     local bytes
-    bytes="$(wc -c <"$path" | tr -d ' ')"
-    [ "$bytes" -gt 1000 ] || die "screenshot is suspiciously small ($bytes bytes): $path"
-    echo "screenshot: $path (${bytes} bytes)"
+    bytes="$(wc -c <"$tmp" | tr -d ' ')"
+    if [ "$bytes" -le 1000 ]; then
+        rm -f "$tmp"
+        die "screenshot is suspiciously small ($bytes bytes) on $where"
+    fi
+    mv -f "$tmp" "$path"
+    echo "screenshot: $path (${bytes} bytes, $where)"
     if [ "$bytes" -lt 10000 ]; then
         echo "warning: small PNG, screen may be black/locked; inspect it with ReadMediaFile" >&2
     fi
@@ -463,6 +559,7 @@ cmd_status() {
     echo "foreground: $(d_adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')"
     echo "font_scale: $(d_adb shell settings get system font_scale | tr -d '\r')"
     echo "app locales: $(d_adb shell cmd locale get-app-locales "$PKG" | tr -d '\r')"
+    echo "network: airplane-mode=$(d_adb shell cmd connectivity airplane-mode | tr -d '\r')"
     echo "rotation: $(d_adb shell wm user-rotation | tr -d '\r' | head -1)"
     echo "ime: $(d_adb shell dumpsys input_method | grep -E 'mInputShown' | head -1 | tr -d '\r')"
     echo "display: $(d_adb shell wm size | tr -d '\r' | tail -1) / $(d_adb shell wm density | tr -d '\r' | head -1)"
