@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>release-audit — проверка перед релизом</title>
+<style>
+  :root {
+    --bg: #0c0a0d;
+    --bg-soft: #120f14;
+    --surface: #1b161c;
+    --surface-2: #241c24;
+    --surface-3: #2e242e;
+    --line: #3b3139;
+    --line-strong: #5a4f57;
+    --text: #f7f1f3;
+    --muted: #bcadb4;
+    --faint: #8f8189;
+    --accent: #c05a5f;
+    --accent-soft: #e2a9ac;
+    --accent-deep: #3a2024;
+    --blocker: #e48a8e;
+    --critical: #e2a9ac;
+    --major: #d6ac78;
+    --minor: #9aafbd;
+    --ok: #a8c3a5;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow: hidden;
+  }
+
+  .deck {
+    position: relative;
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 50% -10%, rgba(192, 90, 95, 0.18), transparent 65%),
+      radial-gradient(600px 400px at 100% 110%, rgba(192, 90, 95, 0.08), transparent 70%),
+      var(--bg);
+  }
+
+  .deck::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(247, 241, 243, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(247, 241, 243, 0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: clamp(22px, 3.6vw, 48px) clamp(24px, 5.2vw, 76px) clamp(54px, 5.5vh, 76px);
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .slide.active {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .slide-inner {
+    width: min(1180px, 100%);
+    margin: auto;
+    flex: 0 0 auto;
+  }
+
+  .slide-inner.wide { width: min(1320px, 100%); }
+
+  .topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: clamp(18px, 2.6vh, 30px);
+    user-select: none;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(192, 90, 95, 0.16);
+  }
+
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(27, 22, 28, 0.72);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .phase-pill b { color: var(--accent-soft); font-weight: 600; }
+
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent-soft);
+    font-size: clamp(11px, 1.1vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  h1, h2, h3, p { margin-top: 0; }
+
+  h1 {
+    margin-bottom: 18px;
+    font-size: clamp(36px, 5.6vw, 74px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+
+  h2 {
+    margin-bottom: clamp(14px, 2vh, 22px);
+    font-size: clamp(26px, 3.2vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: clamp(15px, 1.4vw, 18px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    font-weight: 650;
+  }
+
+  .lead {
+    max-width: 820px;
+    margin-bottom: clamp(18px, 2.8vh, 30px);
+    color: var(--muted);
+    font-size: clamp(15px, 1.45vw, 19px);
+    line-height: 1.5;
+  }
+
+  .small { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .faint { color: var(--faint); }
+  .accent { color: var(--accent-soft); }
+  strong { font-weight: 650; color: var(--text); }
+
+  .grid { display: grid; gap: clamp(10px, 1.2vw, 16px); }
+  .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .card {
+    min-width: 0;
+    padding: clamp(14px, 1.6vw, 20px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(36, 28, 36, 0.9), rgba(27, 22, 28, 0.9));
+  }
+
+  .card.flat {
+    background: rgba(27, 22, 28, 0.72);
+  }
+
+  .card p { margin: 0; color: var(--muted); font-size: clamp(12.5px, 1.05vw, 14.5px); line-height: 1.45; }
+  .card p + p { margin-top: 8px; }
+
+  .card .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: var(--accent-deep);
+    border: 1px solid rgba(226, 169, 172, 0.24);
+    color: var(--accent-soft);
+    font: 650 12px/1 var(--mono);
+  }
+
+  .card .tag-row { margin-bottom: 9px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(12, 10, 13, 0.45);
+    color: var(--muted);
+    font: 600 11px/1.2 var(--mono);
+    letter-spacing: 0.01em;
+  }
+
+  .tag.accent { color: var(--accent-soft); border-color: rgba(226, 169, 172, 0.3); background: rgba(58, 32, 36, 0.5); }
+  .tag.ok { color: var(--ok); border-color: rgba(168, 195, 165, 0.28); background: rgba(168, 195, 165, 0.07); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  ul.clean {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul.clean li {
+    position: relative;
+    padding-left: 17px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.45;
+  }
+
+  ul.clean li:last-child { margin-bottom: 0; }
+
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  ul.clean li strong { color: var(--text); }
+
+  .callout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(226, 169, 172, 0.26);
+    background: linear-gradient(90deg, rgba(58, 32, 36, 0.55), rgba(27, 22, 28, 0.55));
+    color: var(--muted);
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.45;
+  }
+
+  .callout b { color: var(--text); }
+  .callout .mark {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(192, 90, 95, 0.22);
+    color: var(--accent-soft);
+    font: 650 11px/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  code, .code {
+    font-family: var(--mono);
+  }
+
+  code {
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(247, 241, 243, 0.07);
+    color: #ecd9db;
+    font-size: 0.9em;
+  }
+
+  pre.code {
+    margin: 0;
+    padding: 13px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: #0b090c;
+    color: #e5d7da;
+    font-size: clamp(11px, 0.95vw, 13px);
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  pre.code .c { color: var(--faint); }
+  pre.code .k { color: var(--accent-soft); }
+  pre.code .g { color: var(--ok); }
+
+  .table-wrap {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(27, 22, 28, 0.72);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(12px, 1vw, 14px);
+  }
+
+  th, td {
+    padding: 9px 13px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  th { color: var(--accent-soft); font-weight: 650; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+  td { color: var(--muted); }
+  td strong { color: var(--text); }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    position: relative;
+    padding: 15px 14px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(36, 28, 36, 0.88), rgba(27, 22, 28, 0.88));
+  }
+
+  .flow-step .step-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 169, 172, 0.35);
+    background: rgba(58, 32, 36, 0.65);
+    color: var(--accent-soft);
+    font: 650 12px/1 var(--mono);
+  }
+
+  .flow-step h3 { margin-bottom: 6px; }
+  .flow-step p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.42; }
+
+  .flow-step .out {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(14px, 1.8vw, 24px);
+    align-items: start;
+  }
+
+  .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+  .cover {
+    justify-content: center;
+  }
+
+  .cover .slide-inner { margin-top: 0; }
+
+  .cover .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 22px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 169, 172, 0.3);
+    background: rgba(58, 32, 36, 0.45);
+    color: var(--accent-soft);
+    font: 600 12px/1.2 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cover h1 { max-width: 980px; }
+  .cover .lead { max-width: 760px; margin-bottom: 28px; }
+
+  .cover-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 900px;
+    margin-bottom: 26px;
+  }
+
+  .stat {
+    padding: 13px 15px;
+    border-left: 2px solid var(--accent);
+    background: rgba(27, 22, 28, 0.62);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .stat b { display: block; font-size: clamp(20px, 2.2vw, 30px); line-height: 1; letter-spacing: -0.03em; color: var(--text); }
+  .stat span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+  .severity-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .sev {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(12, 10, 13, 0.4);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .sev i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .sev.blocker i { background: var(--blocker); }
+  .sev.critical i { background: var(--critical); }
+  .sev.major i { background: var(--major); }
+  .sev.minor i { background: var(--minor); }
+  .sev.nit i { background: var(--line-strong); }
+
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .verdict {
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: rgba(12, 10, 13, 0.35);
+  }
+
+  .verdict b {
+    display: block;
+    margin-bottom: 5px;
+    font: 650 12.5px/1.2 var(--mono);
+    letter-spacing: 0.03em;
+  }
+
+  .verdict.blocked b { color: var(--blocker); }
+  .verdict.risks b { color: var(--major); }
+  .verdict.ready b { color: var(--ok); }
+  .verdict span { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; }
+
+  .matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .matrix-item {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(12, 10, 13, 0.3);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .matrix-item b { color: var(--text); font-weight: 620; }
+
+  .device-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .device {
+    padding: 12px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: rgba(27, 22, 28, 0.72);
+  }
+
+  .device b { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 3px; }
+  .device span { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+
+  .file-tree {
+    margin: 0;
+    padding: 13px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: #0b090c;
+    font: 11.5px/1.5 var(--mono);
+    color: var(--muted);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .file-tree .root { color: var(--accent-soft); }
+  .file-tree .dim { color: var(--faint); }
+
+  .slide-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px clamp(24px, 5.2vw, 76px);
+    background: linear-gradient(0deg, rgba(12, 10, 13, 0.96) 55%, rgba(12, 10, 13, 0));
+    color: var(--faint);
+    font-size: 11.5px;
+    user-select: none;
+  }
+
+  .progress-track {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(247, 241, 243, 0.06);
+    z-index: 12;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+    transition: width 180ms ease;
+  }
+
+  .nav-controls { display: inline-flex; align-items: center; gap: 8px; }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(27, 22, 28, 0.8);
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+  }
+
+  .nav-btn:hover { color: var(--text); border-color: var(--line-strong); background: var(--surface-2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .counter { min-width: 62px; text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .overview {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    padding: clamp(24px, 5vw, 64px);
+    background: rgba(8, 7, 9, 0.94);
+    backdrop-filter: blur(10px);
+    overflow-y: auto;
+  }
+
+  .overview.open { display: block; }
+
+  .overview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .overview-head h2 { margin: 0; font-size: 24px; }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    max-width: 1200px;
+  }
+
+  .overview-item {
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(27, 22, 28, 0.7);
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.35;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  }
+
+  .overview-item:hover, .overview-item.current {
+    border-color: rgba(226, 169, 172, 0.45);
+    background: rgba(58, 32, 36, 0.45);
+    color: var(--text);
+  }
+
+  .overview-item b {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--accent-soft);
+    font: 650 11px/1.2 var(--mono);
+  }
+
+  .overview-item span { display: block; color: inherit; }
+
+  @media (max-width: 980px) {
+    .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split, .split.even { grid-template-columns: 1fr; }
+    .cover-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .grid.cols-2, .grid.cols-3, .grid.cols-4, .device-row, .verdict-grid, .matrix { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .phase-pill { display: none; }
+    .slide { padding-bottom: 64px; }
+    .slide-footer { padding-left: 18px; padding-right: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .progress-fill { transition: none; }
+  }
+
+  @media print {
+    body { overflow: visible; background: #fff; }
+    .deck { height: auto; overflow: visible; background: #fff; }
+    .deck::before, .slide-footer, .progress-track, .overview { display: none !important; }
+    .slide {
+      position: static;
+      display: flex !important;
+      opacity: 1 !important;
+      transform: none !important;
+      min-height: 100vh;
+      page-break-after: always;
+      color: #111;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- 1. Cover -->
+  <section class="slide cover active" data-title="Обложка">
+    <div class="slide-inner">
+      <div class="hero-badge">Skill · .agents/skills/release-audit</div>
+      <h1>Супер-скил проверки перед релизом</h1>
+      <p class="lead">Что проверяет <strong>release-audit</strong>, как он устроен и почему его выводам можно верить: от diff и архитектуры до эмулятора, UI/UX без дизайнера, безопасности и утечек памяти.</p>
+      <div class="cover-stats">
+        <div class="stat"><b>5</b><span>этапов пайплайна</span></div>
+        <div class="stat"><b>4</b><span>статических трека</span></div>
+        <div class="stat"><b>3</b><span>AVD: phone / tablet / fold</span></div>
+        <div class="stat"><b>1</b><span>вердикт: GO / NO-GO</span></div>
+      </div>
+      <div class="pill-row">
+        <span class="tag accent">Android</span>
+        <span class="tag accent">Compose Multiplatform</span>
+        <span class="tag">Maestro + adb</span>
+        <span class="tag">OWASP MASVS</span>
+        <span class="tag">LeakCanary</span>
+        <span class="tag">Detekt / R8</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Why -->
+  <section class="slide" data-title="Зачем это нужно">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Контекст</b> зачем</div>
+      </div>
+      <p class="kicker">Проблема</p>
+      <h2>Хочу выявить все баги и проблемы до релиза</h2>
+      <p class="lead">Нет дизайнера, много экранов, edge-кейсов и store-требований. Один пропущенный кейс — это краш, кривой экран или потерянные данные уже у пользователя.</p>
+      <div class="grid cols-4">
+        <div class="card">
+          <div class="num">01</div>
+          <h3>Эмулятор</h3>
+          <p>Прогнать все изменённые кейсы руками агента: сценарии, скриншоты, логи, разные состояния устройства.</p>
+        </div>
+        <div class="card">
+          <div class="num">02</div>
+          <h3>Архитектура и правила</h3>
+          <p>Проверить diff на соответствие AGENTS.md, кастомным Detekt-правилам и устройству проекта.</p>
+        </div>
+        <div class="card">
+          <div class="num">03</div>
+          <h3>UI/UX без дизайнера</h3>
+          <p>Отступы, выравнивание, клиппинг, клавиатура, поворот, fontScale, состояния, тексты, paywall.</p>
+        </div>
+        <div class="card">
+          <div class="num">04</div>
+          <h3>Безопасность и память</h3>
+          <p>Утечки, exported-компоненты, backup, permissions, R8, логи, Play-политики, ANR и краши.</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <span class="mark">Правило</span>
+        <div><b>Внутри аудита:</b> находка без свежей проверки — не находка. <b>В презентации:</b> только человеческое объяснение — что случилось, почему важно и что сделать; логи, БД и пути к файлам разработчику не показываются.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. What is it -->
+  <section class="slide" data-title="Что такое скил">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Формат</b> skill package</div>
+      </div>
+      <p class="kicker">Что это</p>
+      <h2>Один скил, справочники, скрипты и шаблоны</h2>
+      <div class="split even">
+        <div>
+          <pre class="file-tree"><span class="root">.agents/skills/release-audit/</span>
+├── <span class="root">SKILL.md</span>              <span class="dim">оркестратор и вердикт</span>
+├── references/
+│   ├── project-rules.md    <span class="dim">архитектура и AGENTS.md</span>
+│   ├── security.md         <span class="dim">безопасность и приватность</span>
+│   ├── ui-ux.md            <span class="dim">UI/UX и edge-кейсы</span>
+│   ├── performance-memory.md
+│   ├── runtime-emulator.md <span class="dim">Maestro, adb, AVD</span>
+│   ├── release-readiness.md
+│   └── subagent-briefs.md  <span class="dim">брифы для субагентов</span>
+├── scripts/
+│   ├── device.sh           <span class="dim">управление эмулятором</span>
+│   ├── ui_tree_audit.py    <span class="dim">аудит UI-дерева</span>
+│   ├── artifact_audit.py   <span class="dim">аудит APK и манифеста</span>
+│   ├── build_presentation.py <span class="dim">сборка презентации</span>
+│   ├── release_scope.py    <span class="dim">граница релиза по versionCode</span>
+│   └── store_notes_check.py <span class="dim">проверка текста для сторов</span>
+├── assets/                presentation-data.example.json
+└── presentation.html      <span class="dim">эта презентация</span></pre>
+          <div class="card flat" style="margin-top:12px">
+            <h3>Как запускается</h3>
+            <p>Фразой вроде «сделай release-audit», «проверь всё перед релизом», «прогони эмулятор», «найди баги до релиза». Агент сам подхватывает скил по описанию.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="tag-row"><span class="tag accent">режим</span></div>
+            <h3>Аудит не меняет код приложения</h3>
+            <p>Собирает факты и превращает их в одну понятную презентацию. Если попросить исправить — чинит причину, добавляет регрессионный тест, гоняет <code>./gradlew check</code> и повторно проверяет затронутые сценарии.</p>
+          </div>
+          <div class="card">
+            <div class="tag-row"><span class="tag accent">один файл</span></div>
+            <h3>Один файл для тебя</h3>
+            <p><code>build/release-audit/&lt;run-id&gt;/presentation.html</code> — самодостаточная презентация со скринами. Служебные файлы (логи, скрины, JSON) остаются в <code>build/</code> только для сборки и проверки — смотреть их не нужно.</p>
+          </div>
+          <div class="card">
+            <div class="tag-row"><span class="tag accent">границы</span></div>
+            <h3>Уважает правила репозитория</h3>
+            <p>Читает <code>AGENTS.md</code>, не трогает чужие изменения, не читает секреты, не делает git-операции, не собирает iOS без просьбы, не добавляет зависимости и слои.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Pipeline -->
+  <section class="slide" data-title="Пайплайн аудита">
+    <div class="slide-inner wide">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Пайплайн</b> 0 → 4</div>
+      </div>
+      <p class="kicker">Как устроен</p>
+      <h2>Пять этапов: от diff до вердикта</h2>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-n">0</div>
+          <h3>Scope и тест-план</h3>
+          <p>Diff, база релиза, каждый изменённый сценарий → конкретные проверки. <code>./gradlew check</code> и сборка debug-вариантов.</p>
+          <div class="out">Выход: матрица сценариев + статус сборки</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-n">1</div>
+          <h3>Статика × 4</h3>
+          <p>Архитектура и правила, безопасность, UI/UX, память и производительность. Можно параллелить субагентами.</p>
+          <div class="out">Выход: находки с <code>file:line</code></div>
+        </div>
+        <div class="flow-step">
+          <div class="step-n">2</div>
+          <h3>Эмулятор</h3>
+          <p>Все сценарии и edge-матрица через Maestro/adb. Скриншоты, UI-дерево, логи, LeakCanary, ANR, meminfo.</p>
+          <div class="out">Выход: человеческие сценарии и свежие скриншоты</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-n">3</div>
+          <h3>Release и store</h3>
+          <p>Release-сборка и R8, lint, манифест, permissions, оба flavor, версии, store listing, privacy.</p>
+          <div class="out">Выход: готовность сборки и магазина</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-n">4</div>
+          <h3>Отчёт и вердикт</h3>
+          <p>Дедупликация находок, severity, матрица покрытия, непроверенное и итог: можно ли выпускать.</p>
+          <div class="out">Выход: <code>presentation.html</code> + «выпускать / не выпускать»</div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <span class="mark">Почему</span>
+        <div>Изменённые сценарии — это контракт: «все изменённые кейсы» превращаются в таблицу «что изменилось → как проверяем → на каком устройстве и состоянии → результат». Для неизменённых ключевых флоу всё равно идёт регрессия.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Scope -->
+  <section class="slide" data-title="Этап 0 — Scope и тест-план">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Этап 0</b> scope</div>
+      </div>
+      <p class="kicker">Scope и тест-план</p>
+      <h2>Сначала понять, что именно изменилось</h2>
+      <div class="split">
+        <div class="grid">
+          <div class="card">
+            <h3>1. Границы релиза — сам</h3>
+            <p>Запускает <code>release_scope.py</code>: находит последний коммит, где подняли <code>versionCode</code>, берёт коммиты после него + изменения рабочего дерева. Не-приложенческие пути (включая сам скил) игнорирует. Если изменений нет — так и говорит.</p>
+          </div>
+          <div class="card">
+            <h3>2. Базовая линия сборки</h3>
+            <p><code>./gradlew check</code> (Detekt + тесты + lint обоих flavor) и <code>assembleGoogleplayDebug</code> / <code>assembleRustoreDebug</code>. Красный check или упавшая сборка — сразу blocker, но аудит продолжается, чтобы получить полную картину.</p>
+          </div>
+          <div class="card">
+            <h3>3. Каждый change → сценарии</h3>
+            <p>Happy path, границы и пустой ввод, быстрые двойные тапы, навигация/back, сохранение после ухода, loading / empty / error / offline / disabled / premium-locked, поворот и process death, deep link, widget, импорт/экспорт, миграции БД, общий код для iOS.</p>
+          </div>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Изменение</th><th>Обязательные проверки</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Новый экран / форма</strong></td><td>ввод, валидация, клавиатура, поворот, fontScale 2.0, RU/EN, состояния, границы (имя 30, комментарий 1000)</td></tr>
+                <tr><td><strong>Навигация / deep link</strong></td><td>холодный/тёплый старт, валидный/битый <code>habit_id</code>, удалённая привычка, back stack</td></tr>
+                <tr><td><strong>Логика / БД</strong></td><td>unit-тесты, миграция со старой версии, перезапуск, граничные даты и диапазоны</td></tr>
+                <tr><td><strong>Платежи / paywall</strong></td><td>бесплатный лимит 3, оба flavor, restore, недоступный магазин, тексты условий</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout" style="margin-top:12px">
+            <span class="mark">Контракт</span>
+            <div>Без списка изменённых сценариев запуск эмулятора превращается в случайные клики. С ним — в проверяемый чек-лист с покрытием.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Static tracks -->
+  <section class="slide" data-title="Этап 1 — Четыре статических трека">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Этап 1</b> статика</div>
+      </div>
+      <p class="kicker">Статический аудит</p>
+      <h2>Четыре независимых взгляда на diff</h2>
+      <p class="lead">Если агент умеет запускать субагентов (в этом репозитории это разрешено <code>AGENTS.md</code>), треки идут параллельно. Каждый обязан вернуть находки с <code>file:line</code>, severity и обоснованием.</p>
+      <div class="grid cols-4">
+        <div class="card">
+          <div class="tag-row"><span class="tag accent">1</span></div>
+          <h3>Архитектура и правила</h3>
+          <p>AGENTS.md, кастомный Detekt, владение состоянием, навигация, Room-миграции, корутины, границы commonMain/iOS, тесты, превью, паритет локализации.</p>
+        </div>
+        <div class="card">
+          <div class="tag-row"><span class="tag accent">2</span></div>
+          <h3>Безопасность и приватность</h3>
+          <p>MASVS-чек-лист под это приложение: exported-компоненты, intents/deep links, PendingIntent, FileProvider, backup, логи, платежи, permissions, R8.</p>
+        </div>
+        <div class="card">
+          <div class="tag-row"><span class="tag accent">3</span></div>
+          <h3>UI/UX и edge-кейсы</h3>
+          <p>Токены темы, отступы и выравнивание, 48dp touch targets, клиппинг, состояния, клавиатура, поворот, скролл, adaptive, тексты, paywall.</p>
+        </div>
+        <div class="card">
+          <div class="tag-row"><span class="tag accent">4</span></div>
+          <h3>Память и производительность</h3>
+          <p>Утечки и жизненный цикл слушателей, корутины, Compose-эффекты, глобальные синглтоны, тяжёлая работа на main thread, ANR, startup, jank.</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <span class="mark">Связка</span>
+        <div>Скил не дублирует существующие: для Compose-перформанса ссылается на <code>jetpack-compose-performance</code>, для R8 — на <code>r8-analyzer</code>, за дизайн-базой — в <code>design/references/mobile-checklist.md</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Architecture -->
+  <section class="slide" data-title="Архитектура и правила">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Трек 1</b> архитектура</div>
+      </div>
+      <p class="kicker">Архитектура и правила проекта</p>
+      <h2>Не по привычке, а по AGENTS.md и коду</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Правила и сущности</h3>
+          <ul class="clean">
+            <li><strong>Запрещённые слои:</strong> repositories, use-cases, mappers, DI-фреймворк, единая ViewModel, data-модели-копии в UI.</li>
+            <li><strong>Нагрузка сущности:</strong> новая сущность с ≤ 1 решением — подозрение, если нет частой изменяемости.</li>
+            <li><strong>Кастомный Detekt:</strong> <code>NoCleanArchitecture</code>, <code>NoCallProxy</code>, <code>NoDefaultArguments</code>, <code>NoSingleUseAlias</code>, <code>NoDeviceChecks</code>, <code>NoContentDescription</code>, <code>PreviewRequired</code>, <code>NoResultAsErrorContract</code>.</li>
+            <li><strong>Минимальный diff:</strong> никаких попутных рефакторингов и чужих изменений.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Поведение и данные</h3>
+          <ul class="clean">
+            <li><strong>Состояние:</strong> один источник правды, корректные ключи <code>remember</code>, отмена <code>LaunchedEffect</code>, защита от двойного нажатия через <code>AsyncAction</code>.</li>
+            <li><strong>Навигация:</strong> Navigation3 back stack, predictive back, восстановление saved state, deep links на несуществующую привычку.</li>
+            <li><strong>Room:</strong> новая версия схемы → миграция + тест; обновление с прошлой версии с данными.</li>
+            <li><strong>Async:</strong> области корутин, баланс attach/detach слушателей, явные ошибки без <code>Result/runCatching</code>.</li>
+            <li><strong>iOS статически:</strong> <code>expect/actual</code> и <code>commonMain</code> не должны ломать iOS-компиляцию; отдельная iOS-сборка не запускается без просьбы.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid cols-3" style="margin-top:12px">
+        <div class="card flat"><h3>Тесты</h3><p>Новая чистая логика без unit-теста — Major. Изменение миграции без теста — Critical. Исправленный дефект требует регрессионного теста.</p></div>
+        <div class="card flat"><h3>Превью и локализация</h3><p>Превью с <code>PreviewTheme</code> и фейковыми данными, важные состояния. <code>LocalizationResourcesTest</code> проверяет ключи, плейсхолдеры и плюрализацию.</p></div>
+        <div class="card flat"><h3>Глобальное состояние</h3><p><code>AppInfrastructure</code>, <code>Ticks</code>, <code>AppTimeZone</code>, <code>HttpClient</code>: порядок инициализации, утечки контекста, поведение при смене часового пояса.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. UI/UX static + visual -->
+  <section class="slide" data-title="UI/UX без дизайнера">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Трек 3</b> UI/UX</div>
+      </div>
+      <p class="kicker">UI/UX без дизайнера</p>
+      <h2>Понятные критерии вместо «мне кажется, красиво»</h2>
+      <div class="split">
+        <div class="grid">
+          <div class="card">
+            <h3>Статический скан изменённого UI</h3>
+            <ul class="clean">
+              <li>Хардкод цветов/радиусов/типографики вне <code>MaterialTheme</code>; отступы и паттерны соседних компонентов.</li>
+              <li>Фиксированные размеры и <code>maxLines</code> без запаса — риск клиппинга при fontScale 2.0 и русском тексте.</li>
+              <li>Touch targets &lt; 48dp; icon-only кнопки без видимого текста: <code>NoContentDescription</code> запрещает <code>contentDescription</code>, значит нужна видимая подпись.</li>
+              <li>Insets: статус-бар, navigation bar, IME, cutout; состояния loading/empty/error/offline/disabled/saving.</li>
+              <li>Формы: тип клавиатуры, фокус, валидация, сохранение черновика; списки: ключи, отступ под nav bar, drag-reorder.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Проверка скриншота глазами агента</h3>
+            <ul class="clean">
+              <li>Иерархия, один главный акцент, общие левые/правые края, ритм отступов, отсутствие двойного padding.</li>
+              <li>Нет обрезанного текста, наложений, ухода под системные бары или клавиатуру, недоступного CTA.</li>
+              <li>Состояния различимы; ошибка рядом с полем; destructive-действия отделены и подтверждаются.</li>
+              <li>Paywall: цена, период, пробный период, продление, restore, закрытие; без тёмных паттернов.</li>
+              <li>Тексты: смысл, грамматика, единицы, одинаковые названия действий, паритет EN/RU.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Автоматический аудит UI-дерева</h3>
+            <p><code>scripts/ui_tree_audit.py</code> читает <code>uiautomator dump</code>, знает плотность экрана и печатает находки:</p>
+            <pre class="code" style="margin-top:10px"><span class="k">[SMALL_TARGET]</span> 40x40dp ... bounds=...
+<span class="k">[NO_LABEL]</span>     48x48dp class=Button label=''
+<span class="k">[OFFSCREEN]</span>    bounds=[...]</pre>
+            <p style="margin-top:10px">Проверка уже поймала на стартовом экране две icon-only кнопки 48×48dp без видимой текстовой метки.</p>
+          </div>
+          <div class="callout" style="margin-top:12px">
+            <span class="mark">AGENTS.md</span>
+            <div><b>TalkBack не поддерживается.</b> Скил не требует screen-reader-поведения и не предлагает <code>contentDescription</code>; проверяются видимые подписи, touch targets, состояния и контраст.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Edge matrix -->
+  <section class="slide" data-title="Матрица edge-кейсов">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Трек 3</b> edge-кейсы</div>
+      </div>
+      <p class="kicker">UI/UX edge-кейсы</p>
+      <h2>То, что ломается в реальной жизни</h2>
+      <div class="grid cols-3">
+        <div class="card"><h3>Шрифт и языки</h3><p><code>fontScale</code> 1.0 / 1.3 / 1.5 / 2.0 на каждом изменённом экране. EN ↔ RU, длинные строки, плюрализация, даты, единицы, смена языка при открытом приложении.</p></div>
+        <div class="card"><h3>Клавиатура</h3><p>Каждое поле ввода: правильный IME, поле и главная кнопка видны, скролл к фокусу, bottom sheet не ломается, Back сначала прячет клавиатуру, нет двойного submit.</p></div>
+        <div class="card"><h3>Поворот и окно</h3><p>Portrait ↔ landscape, tablet, fold inner display. Скролл, фокус, выделение, top bar и черновик сохраняются; диалоги и sheet переживают смену конфигурации.</p></div>
+        <div class="card"><h3>Жизненный цикл</h3><p>Background/foreground, экран off/on, process death через «Don't keep activities» и <code>am kill</code>, восстановление навигации, deep link холодный и тёплый.</p></div>
+        <div class="card"><h3>Системный UI</h3><p>Edge-to-edge, cutout, gesture и 3-button navigation, predictive back, отсутствие контента под барами и жестовой зоной.</p></div>
+        <div class="card"><h3>Данные и интеграции</h3><p>Виджет и его конфиг, импорт/экспорт и битый backup, удалённая привычка, оба flavor (<code>googleplay</code>/<code>rustore</code>), обновление с прошлой версии.</p></div>
+        <div class="card"><h3>Скролл и списки</h3><p>Много привычек/событий, отступ в конце списка, drag-reorder на краях, возврат со скроллом на месте, вложенный скролл в sheet.</p></div>
+        <div class="card"><h3>Границы ввода</h3><p>Пустое/пробелы, максимальная длина имени и комментария, неверные даты, диапазоны через полночь, лимиты длительности, двойной тап по сохранению.</p></div>
+        <div class="card"><h3>Состояния и paywall</h3><p>Пустой дашборд, лимит бесплатных привычек, офферы, paywall с доступным и недоступным магазином, loading-скелетоны, ошибки, offline.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Emulator runtime -->
+  <section class="slide" data-title="Этап 2 — Эмулятор и Maestro">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Этап 2</b> runtime</div>
+      </div>
+      <p class="kicker">Эмулятор</p>
+      <h2>Реальные сценарии, реальные скриншоты, реальные логи</h2>
+      <div class="split">
+        <div>
+          <pre class="code"><span class="c"># один хелпер на все действия</span>
+<span class="k">export</span> AUDIT_OUT="$PWD/build/release-audit/$(date +%Y%m%d-%H%M%S)"
+DEV=.agents/skills/release-audit/scripts/device.sh
+
+"$DEV" doctor
+"$DEV" boot Pixel_7_Concept
+"$DEV" install googleplay
+"$DEV" reset &amp;&amp; "$DEV" launch
+"$DEV" screenshot 01-dashboard-empty
+"$DEV" ui 01-dashboard-empty
+"$DEV" font 1.5
+"$DEV" locale ru
+"$DEV" rotate landscape
+"$DEV" network offline
+"$DEV" logs-clear
+"$DEV" logs after-home
+"$DEV" mem baseline
+"$DEV" gfx-reset; ...; "$DEV" gfx scroll
+"$DEV" stop</pre>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Maestro 2.x + adb</h3>
+            <p>YAML-флоу в <code>$AUDIT_OUT/flows/</code>: <code>maestro check-syntax</code>, затем <code>maestro test --test-output-dir</code>. Селекторы по тексту, координаты для adb — из UI-дерева. Перед группой — <code>logs-clear</code>; при падении — свежие логи и один перезапуск для классификации флейка.</p>
+          </div>
+          <div class="card">
+            <h3>Скриншоты читаются глазами</h3>
+            <p>PNG просматривается через <code>ReadMediaFile</code>; агент описывает, что именно увидел. <code>uiautomator</code> + <code>ui_tree_audit.py</code> дают вторую, детерминированную проверку размеров и меток.</p>
+          </div>
+          <div>
+            <div class="device-row">
+              <div class="device"><b>Pixel_7_Concept</b><span>1080×2400 @420<br>телефон, портрет/ландшафт</span></div>
+              <div class="device"><b>Pixel_Tablet</b><span>2560×1600 @320<br>адаптив и ширина</span></div>
+              <div class="device"><b>Foldable 4:3</b><span>2688×2016 @420<br>внутренний экран</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="mark">В презентации</span>
+        <div>На каждый сценарий — человеческим языком: что делали, что должно было быть, что произошло, результат и скриншоты. Служебные логи и дампы остаются внутри и в презентацию не попадают. В конце девайс возвращается в исходное состояние: <code>font 1.0</code>, <code>locale reset</code>, <code>rotate reset</code>, <code>network online</code>, <code>resize reset</code>, <code>stop</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Security -->
+  <section class="slide" data-title="Безопасность и приватность">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Трек 2</b> security</div>
+      </div>
+      <p class="kicker">Безопасность и приватность</p>
+      <h2>OWASP MASVS, адаптированный под это приложение</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Платформа и компоненты</h3>
+          <ul class="clean">
+            <li><code>artifact_audit.py</code>: permissions, exported app/SDK-компоненты, manifest flags, mapping.</li>
+            <li>Deep links: extra <code>habit_id</code>, битые/огромные значения, холодный и тёплый старт.</li>
+            <li><code>PendingIntent</code> с <code>FLAG_IMMUTABLE</code>; <code>FLAG_MUTABLE</code> — только с обоснованием.</li>
+            <li>FileProvider и cache exports; widget config/receiver не доверяют чужим extras; pay scheme RuStore.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Данные и сеть</h3>
+          <ul class="clean">
+            <li><code>allowBackup=false</code>, data extraction rules исключают всё; проверка после изменений.</li>
+            <li>Экспорт/импорт backup: лимиты, версии формата, дубликаты, битый JSON без порчи БД.</li>
+            <li>HTTPS-only, без custom trust manager, без утечки тел/заголовков в логи.</li>
+            <li>Логи без привычек, комментариев, покупок, токенов; release без debug-инструментов.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Permissions, платежи, R8</h3>
+          <ul class="clean">
+            <li>Каждое permission реально используется и совпадает с Data Safety. <code>POST_NOTIFICATIONS</code> без кода уведомлений — кандидат в находки.</li>
+            <li>Google Play Billing / RuStore Pay: доверие SDK, а не extras; pay scheme только в нужном flavor.</li>
+            <li>R8/proguard: <code>r8-analyzer</code>, mapping, release smoke без R8-крашей.</li>
+            <li>Privacy policy, Data Safety, отсутствие аккаунтов → account deletion не применимо.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="mark">Проверка</span>
+        <div>Не только чтение кода: агентом запускаются злые intent'ы на exported-компоненты, проверяются merged manifest через <code>aapt2</code>, логи и битые backup-файлы. Нет CVE-сканера в репозитории — это честно пишется как UNVERIFIED, а не «скан прошёл».</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Memory/perf -->
+  <section class="slide" data-title="Память и производительность">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Трек 4</b> memory</div>
+      </div>
+      <p class="kicker">Утечки, ANR, производительность</p>
+      <h2>Найти то, что накапливается и убивает приложение</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Статический поиск утечек</h3>
+          <ul class="clean">
+            <li>Слушатели Activity и баланс <code>attach/detach</code>: <code>ReviewPrompter</code>, <code>AppUpdateHandler</code>, <code>onPause/onResume</code>.</li>
+            <li>Глобальные синглтоны <code>AppInfrastructure</code>: только application context, никаких Activity/View в статике.</li>
+            <li>Compose: отмена <code>LaunchedEffect</code>, <code>DisposableEffect</code>, <code>rememberCoroutineScope</code>, коллекторы потоков и <code>Ticks</code>.</li>
+            <li>Корутины, файлы, потоки, Room, <code>HttpClient</code>, кеш экспорта; тяжёлая работа не на main thread.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Замеры на эмуляторе</h3>
+          <ul class="clean">
+            <li><strong>LeakCanary</strong> в debug: 10 циклов «открыть → закрыть» по экранам, диалогам, sheet, paywall, настройкам; повороты и background/foreground.</li>
+            <li><strong>Память:</strong> <code>device.sh mem before</code> → 10 циклов → <code>mem after</code>, сравнение TOTAL PSS/RSS после GC.</li>
+            <li><strong>Стабильность:</strong> crash buffer, <code>FATAL EXCEPTION</code>, <code>ANR in</code>, <code>lastanr</code>.</li>
+            <li><strong>Jank и старт:</strong> <code>gfxinfo</code> вокруг скролла, <code>am start -W</code> несколько раз.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="mark">Честность</span>
+        <div>Debug-сборка и софтверный GL эмулятора завышают jank и время старта. Скил использует их для относительного сравнения и явно помечает реальные release-замеры как UNVERIFIED, если они не запускались. Для Compose-правил подключается <code>jetpack-compose-performance</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Release readiness -->
+  <section class="slide" data-title="Этап 3 — Release и store">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Этап 3</b> release</div>
+      </div>
+      <p class="kicker">Release и магазин</p>
+      <h2>Проверить не только код, но и то, что уедет в прод</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Сборка и артефакт</h3>
+          <ul class="clean">
+            <li><code>versionCode</code> и <code>versionName</code> подняты относительно прошлого релиза.</li>
+            <li>Оба flavor: debug и release, APK и AAB при необходимости.</li>
+            <li><code>artifact_audit.py</code>: <code>debuggable=false</code>, backup, exported, mapping, SHA-256.</li>
+            <li>Release smoke на чистом эмуляторе: ключевые флоу без R8-крашей.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Конфигурация</h3>
+          <ul class="clean">
+            <li>Lint, Detekt, тесты: <code>./gradlew check</code> зелёный.</li>
+            <li>Merged manifest: permissions, exported, никаких debug-компонентов и LeakCanary в release.</li>
+            <li>Локализация: EN/RU паритет, <code>LocalizationResourcesTest</code>, строки виджета.</li>
+            <li>Store listing актуален; текст «Что нового» RU/EN до 500 символов — один для обоих магазинов.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Магазин и ручное</h3>
+          <ul class="clean">
+            <li>Data Safety и privacy policy соответствуют аналитике AppMetrica, локальным данным и покупкам.</li>
+            <li>Оба flavor платежей: Google Play / RuStore без внешних ссылок и обмана.</li>
+            <li>Target SDK 37, API 31/minSdk, актуальные требования Play и pre-launch report.</li>
+            <li>План staged rollout, halt/hotfix, mapping и символы; реальные покупки и консоли — UNVERIFIED с шагами.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="mark">Принцип</span>
+        <div>Всё, что нельзя подтвердить локально, не прячется и не додумывается: оно попадает в раздел «Непроверенное» с точными шагами для ручной проверки перед релизом.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Report & verdict -->
+  <section class="slide" data-title="Этап 4 — Итог и вердикт">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Этап 4</b> итог</div>
+      </div>
+      <p class="kicker">Итог и вердикт</p>
+      <h2>Вся картина релиза — в одной презентации</h2>
+      <div class="split even">
+        <div>
+          <div class="severity-row" style="margin-bottom:12px">
+            <span class="sev blocker"><i></i>Блокер</span>
+            <span class="sev critical"><i></i>Критично</span>
+            <span class="sev major"><i></i>Серьёзно</span>
+            <span class="sev minor"><i></i>Мелко</span>
+            <span class="sev nit"><i></i>Необязательно</span>
+          </div>
+          <div class="card">
+            <h3>Как формулируются проблемы</h3>
+            <ul class="clean">
+              <li><strong>Что случилось</strong> — короткий заголовок человеческим языком.</li>
+              <li><strong>Почему важно</strong> — что это ломает или портит у пользователя.</li>
+              <li><strong>Что сделать</strong> — конкретное действие для исправления.</li>
+              <li><strong>Где в коде</strong> — необязательная ссылка на файл и строку, без логов и дампов.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="verdict-grid" style="margin-bottom:12px">
+            <div class="verdict blocked"><b>Выпускать рано</b><span>Есть блокер или критичная проблема, красная сборка, краш или потеря данных.</span></div>
+            <div class="verdict risks"><b>Можно с оговорками</b><span>Остались только серьёзные/мелкие проблемы и известные ограничения.</span></div>
+            <div class="verdict ready"><b>Можно выпускать</b><span>Все изменённые сценарии проверены, открытых существенных проблем нет.</span></div>
+          </div>
+          <div class="card">
+            <h3>Что внутри презентации</h3>
+            <ul class="clean">
+              <li>Что изменилось и как приложение работает теперь.</li>
+              <li>Все проверенные сценарии: шаги, ожидаемо/факт, результат, скриншоты.</li>
+              <li>Проблемы: почему важно и что сделать — без «доказательств» из логов и путей к файлам.</li>
+              <li>Что проверено, что осталось руками, текст для магазинов и итоговый вердикт.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="mark">В чат</span>
+        <div>В финальном ответе — короткий итог и путь к <code>presentation.html</code>. Всё остальное уже внутри презентации; разработчика не отправляют в логи, отчёты и JSON.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Change story presentation -->
+  <section class="slide" data-title="Презентация изменений">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Deliverable</b> для тебя</div>
+      </div>
+      <p class="kicker">Понятный результат вместо diff</p>
+      <h2>Презентация: что изменилось и как работает теперь</h2>
+      <p class="lead">Только затронутые релизом места: агент проходит кейсы на эмуляторе, вкладывает свежие скриншоты и объясняет новое поведение.</p>
+      <div class="split even">
+        <div class="card">
+          <h3>Что внутри</h3>
+          <ul class="clean">
+            <li><strong>Объём:</strong> изменённые области и файлы.</li>
+            <li><strong>Каждое изменение:</strong> зачем, что изменилось, как работает теперь, технические места.</li>
+            <li><strong>Скриншоты, все кейсы и текст «Что нового»:</strong> RU/EN до 500 символов — один для обоих магазинов; находки, проверки, ручные шаги и вердикт.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Как собирается</h3>
+          <pre class="code"><span class="k">python3</span> .agents/skills/release-audit/scripts/build_presentation.py \
+  "$AUDIT_OUT/presentation-data.json" \
+  --screens-dir "$AUDIT_OUT/screens" \
+  --out "$AUDIT_OUT/presentation.html"</pre>
+          <p style="margin-top:8px">Один автономный HTML: скриншоты встроены, есть лайтбокс, навигация и список слайдов.</p>
+        </div>
+      </div>
+      <div class="grid cols-3" style="margin-top:10px">
+        <div class="card flat"><h3>Пример кейса</h3><p><strong>C1 · PASS</strong><br>3 привычки → «+» → диалог Premium, привычка не создана.</p></div>
+        <div class="card flat"><h3>Скриншоты</h3><p>Дашборд → диалог → paywall с подписями; клик открывает полный размер.</p></div>
+        <div class="card flat"><h3>Честность</h3><p>Только выполненные кейсы и свежие скрины этого запуска; непроверенное — <strong>UNVERIFIED</strong> с шагами.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Verified & how to run -->
+  <section class="slide" data-title="Проверено и как запустить">
+    <div class="slide-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-dot"></span> release-audit</div>
+        <div class="phase-pill"><b>Статус</b> готов к работе</div>
+      </div>
+      <p class="kicker">Проверено и как запустить</p>
+      <h2>Скил уже проверен на живом эмуляторе</h2>
+      <div class="split even">
+        <div class="grid">
+          <div class="card">
+            <h3>Что подтверждено</h3>
+            <ul class="clean">
+              <li><code>quick_validate.py</code> — «Skill is valid!».</li>
+              <li>Headless boot <code>Pixel_7_Concept</code> — ~14–16 сек.</li>
+              <li><code>install</code>, <code>reset</code>, <code>launch</code>, скриншоты, Maestro-флоу со скриншотами.</li>
+              <li><code>ui</code>-аудит нашёл 2 кнопки без текстовой метки на стартовом экране.</li>
+              <li><code>font 1.5</code>, <code>locale ru/reset</code>, <code>rotate landscape</code>, <code>nav gesture/threebutton</code>.</li>
+              <li><code>logs-clear</code>, <code>logs</code>, <code>mem</code>, <code>startup</code>, <code>gfx-reset/gfx</code>, <code>network</code>, <code>resize</code>, <code>stop</code>.</li>
+              <li><code>artifact_audit.py</code> проверен на release APK обоих flavor.</li>
+              <li><code>build_presentation.py</code> проверен в браузере: слайды, скрины, лайтбокс.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Запуск</h3>
+            <p>Скажи в чате: <strong>«проверь изменения перед релизом и покажи презентацию»</strong> или <strong>«сделай release-audit»</strong>.</p>
+            <p>Скил сам создаст <code>build/release-audit/&lt;run-id&gt;/presentation.html</code> — один самодостаточный файл со всеми скринами и выводами. Если нужно — попроси исправить находки: будут root-cause фиксы, регрессионные тесты, <code>./gradlew check</code> и повторный прогон.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Чем это не является</h3>
+            <ul class="clean">
+              <li>Не заменяет реальную покупку в сторе, загрузку в Play/RuStore Console и проверку на физическом устройстве — эти пункты попадают в UNVERIFIED.</li>
+              <li>Не молчит о непроверенном и не выдаёт догадку за факт.</li>
+              <li>Не трогает код и чужие изменения во время аудита.</li>
+              <li>Не поддерживает TalkBack по правилу проекта.</li>
+            </ul>
+          </div>
+          <div class="callout" style="margin-top:12px">
+            <span class="mark">Итог</span>
+            <div><b>Один запуск</b> — и у тебя есть доказательная картина готовности приложения к релизу: что сломано, где, почему и что осталось проверить руками.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="slide-footer">
+  <div>release-audit · Break Bad Habits</div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" aria-label="Назад">←</button>
+    <span class="counter"><span id="currentNum">1</span> / <span id="totalNum">1</span></span>
+    <button class="nav-btn" id="nextBtn" aria-label="Вперёд">→</button>
+  </div>
+  <div>← → · Esc — список слайдов</div>
+</footer>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="overview" id="overview" aria-hidden="true">
+  <div class="overview-head">
+    <h2>Слайды</h2>
+    <button class="nav-btn" id="closeOverview" aria-label="Закрыть">×</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script>
+  (function () {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    const currentNum = document.getElementById('currentNum');
+    const totalNum = document.getElementById('totalNum');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overview = document.getElementById('overview');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const closeOverview = document.getElementById('closeOverview');
+    let index = 0;
+
+    totalNum.textContent = String(total);
+
+    function clamp(value) {
+      return Math.max(0, Math.min(total - 1, value));
+    }
+
+    function show(nextIndex, updateHash) {
+      index = clamp(nextIndex);
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('active', active);
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      currentNum.textContent = String(index + 1);
+      progressFill.style.width = String(((index + 1) / total) * 100) + '%';
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === total - 1;
+      Array.from(overviewGrid.children).forEach((item, i) => {
+        item.classList.toggle('current', i === index);
+      });
+      if (updateHash !== false) {
+        history.replaceState(null, '', '#slide-' + (index + 1));
+      }
+    }
+
+    function next() { show(index + 1, true); }
+    function prev() { show(index - 1, true); }
+
+    function toggleOverview(open) {
+      const isOpen = typeof open === 'boolean' ? open : !overview.classList.contains('open');
+      overview.classList.toggle('open', isOpen);
+      overview.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+
+    slides.forEach((slide, i) => {
+      const button = document.createElement('button');
+      button.className = 'overview-item';
+      button.type = 'button';
+      button.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b><span>' +
+        (slide.dataset.title || 'Слайд') + '</span>';
+      button.addEventListener('click', () => {
+        show(i, true);
+        toggleOverview(false);
+      });
+      overviewGrid.appendChild(button);
+    });
+
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+    closeOverview.addEventListener('click', () => toggleOverview(false));
+    overview.addEventListener('click', (event) => {
+      if (event.target === overview) toggleOverview(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        toggleOverview();
+        return;
+      }
+      if (overview.classList.contains('open')) return;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        next();
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        prev();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        show(0, true);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        show(total - 1, true);
+      } else if (event.key === 'o' || event.key === 'O') {
+        event.preventDefault();
+        toggleOverview(true);
+      }
+    });
+
+    let touchStartX = null;
+    let touchStartY = null;
+    document.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', (event) => {
+      if (touchStartX === null) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) next(); else prev();
+      }
+    }, { passive: true });
+
+    function readHash() {
+      const match = /^#slide-(\d+)$/.exec(location.hash);
+      if (match) {
+        show(Number(match[1]) - 1, false);
+      } else {
+        show(0, false);
+      }
+    }
+
+    window.addEventListener('hashchange', readHash);
+    readHash();
+  })();
+</script>
+</body>
+</html>
