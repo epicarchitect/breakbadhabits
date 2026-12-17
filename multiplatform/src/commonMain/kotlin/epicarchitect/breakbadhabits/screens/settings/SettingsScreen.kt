@@ -74,7 +74,7 @@ private fun SettingsScreenContent() {
     }
     SettingsDataSection()
     SettingsPrivacySection()
-    SettingsAboutSection()
+    SettingsAboutSection(versionName = AppBuildConfig.versionName)
     if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsOtherAppsSection()
     }

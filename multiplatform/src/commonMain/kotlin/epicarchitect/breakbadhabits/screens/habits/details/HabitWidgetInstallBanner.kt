@@ -3,7 +3,6 @@ package epicarchitect.breakbadhabits.screens.habits.details
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -303,28 +302,5 @@ private fun HabitWidgetInstallBannerNonPremiumPreview() {
             onInstall = {},
             onDismiss = {},
         )
-    }
-}
-
-@Preview(locale = "en", fontScale = 2f)
-@Preview(locale = "ru", fontScale = 2f)
-@Composable
-private fun HabitWidgetInstallBannerEmptyDetailsPreview() {
-    PreviewTheme {
-        Column(modifier = Modifier.fillMaxSize()) {
-            HabitDetailsEmptyState(
-                modifier = Modifier.weight(1f),
-                onRecordSlip = {},
-            )
-            HabitWidgetInstallBanner(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                isPremium = true,
-                isInstalling = false,
-                onInstall = {},
-                onDismiss = {},
-            )
-        }
     }
 }

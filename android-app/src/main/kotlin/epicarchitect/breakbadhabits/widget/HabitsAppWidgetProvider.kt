@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import epicarchitect.breakbadhabits.MainActivity
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
@@ -41,6 +42,11 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                     isPremium = premium is PremiumState.Active,
                     widgetSystemIds = widgetSystemIds,
                 )
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (exception: Exception) {
+                Log.w("HabitsAppWidget", "Failed to update widgets", exception)
+                AnalyticsOperator.logError(exception)
             } finally {
                 pendingResult.finish()
             }

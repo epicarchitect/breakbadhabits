@@ -101,9 +101,6 @@ private fun HabitDetailsEmptyContent(
     onEdit: () -> Unit,
     onRecordSlip: () -> Unit,
 ) {
-    val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
-        habitId = state.habit.id,
-    )
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -119,22 +116,10 @@ private fun HabitDetailsEmptyContent(
         AdaptiveContent(
             modifier = Modifier.weight(1f),
         ) {
-            Column(
+            HabitDetailsEmptyState(
                 modifier = Modifier.fillMaxSize(),
-            ) {
-                HabitDetailsEmptyState(
-                    modifier = Modifier.weight(1f),
-                    onRecordSlip = onRecordSlip,
-                )
-                if (widgetInstallBannerVisible == true) {
-                    HabitWidgetInstallSection(
-                        habitId = state.habit.id,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
-                }
-            }
+                onRecordSlip = onRecordSlip,
+            )
         }
     }
 }

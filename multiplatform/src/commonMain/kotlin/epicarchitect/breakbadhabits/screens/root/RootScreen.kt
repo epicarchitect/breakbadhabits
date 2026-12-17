@@ -127,19 +127,29 @@ private suspend fun habitExistsForDeepLink(deepLink: NavKey): Boolean {
         .first() != null
 }
 
+internal fun applyDeepLinkTarget(
+    navBackStack: NavBackStack<NavKey>,
+    target: NavKey?,
+) {
+    if (target == null) {
+        while (navBackStack.size > 1) {
+            navBackStack.removeLastOrNull()
+        }
+    } else {
+        navBackStack.push(target)
+    }
+}
+
 private suspend fun applyDeepLinks(navBackStack: NavBackStack<NavKey>) {
     for (deepLink in DeepLinkChannel) {
         val target = deepLinkTarget(
             deepLink = deepLink,
             habitExists = habitExistsForDeepLink(deepLink),
         )
-        if (target == null) {
-            while (navBackStack.size > 1) {
-                navBackStack.removeLastOrNull()
-            }
-        } else {
-            navBackStack.push(target)
-        }
+        applyDeepLinkTarget(
+            navBackStack = navBackStack,
+            target = target,
+        )
     }
 }
 

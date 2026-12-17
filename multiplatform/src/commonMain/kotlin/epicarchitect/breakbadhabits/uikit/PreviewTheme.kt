@@ -17,7 +17,9 @@ expect fun PreviewTheme(content: @Composable () -> Unit)
 
 @Composable
 internal fun PreviewThemeContent(content: @Composable () -> Unit) {
-    AnalyticsOperator = PreviewAnalyticsOperator
+    remember {
+        AnalyticsOperator = PreviewAnalyticsOperator
+    }
     val navBackStack = remember { NavBackStack<NavKey>() }
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
