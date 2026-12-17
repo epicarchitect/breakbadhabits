@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit a uiautomator XML dump for touch-target size and missing labels.
+"""Audit a uiautomator XML dump for touch-target size and missing labels (android-emulator-qa).
 
 Usage:
     ui_tree_audit.py <ui.xml> [--density 420] [--package PKG] [--min-dp 48]

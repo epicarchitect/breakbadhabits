@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Auto-detect the release scope for release-audit.
+"""Auto-detect the release scope shared by release-notes and release-audit.
 
+Owned by the release-notes skill; release-audit calls the same script for its change scope.
 Signal: the last commit that raised versionCode in android-app/build.gradle.kts.
 Scope: relevant app changes in commits after that boundary plus working-tree changes.
 Non-app paths (.agents, skills, docs, design, build outputs, etc.) are excluded.

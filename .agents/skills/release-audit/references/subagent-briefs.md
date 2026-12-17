@@ -26,29 +26,41 @@ or base is unclear report that instead of inventing scope. Do not recommend repo
 restoring deleted rules, narrowing fallback catches or changing audit tooling as incidental fixes.
 ```
 
-## Brief 1 — Architecture and project rules
+## Brief 1 — Last Arch review
+
+```text
+You are the independent Last Arch reviewer for repository <repo>.
+Read <repo>/AGENTS.md and <repo>/.agents/skills/lastarch-review/SKILL.md first.
+Scope: <exact base ref, commits and changed files including working-tree changes>.
+Review the actual complete diff and affected dependents. Follow the skill's entity-payload,
+changed-connection, direct-alternative and simplification rules. Return the skill's exact report
+structure with stable LA finding ids and a final status line. The main agent will persist the report
+to $AUDIT_OUT/reports/last-arch.txt and map violations to findings. Do not edit files, do not review
+a remembered diff, and do not duplicate the broader architecture track.
+```
+
+## Brief 2 — Architecture and project rules
 
 ```text
 You are reviewing repository <repo> for the release-audit architecture/rules track.
 Read <repo>/AGENTS.md, <repo>/.agents/skills/release-audit/SKILL.md, and
 <repo>/.agents/skills/release-audit/references/project-rules.md first.
-Scope: files from scripts/release_scope.py — boundary (last versionCode raise)..HEAD + working
-tree app changes (list: <changed files summary>).
+Scope: files from .agents/skills/release-notes/scripts/release_scope.py — boundary (last versionCode
+raise)..HEAD + working tree app changes (list: <changed files summary>).
 Review every changed file plus affected call sites/dependents. Focus:
-- run the separate Last Arch release gate from project-rules.md: every new entity with numeric
-  payload and concrete decisions, changed connections, direct alternatives and simplifications;
-- entity payload/AGENTS.md prohibited layers/DI/ViewModel/mappers/copies/single-use aliases;
+- AGENTS.md prohibited layers/DI/ViewModel/mappers/copies/single-use aliases;
 - custom Detekt rules and suppressions (no new baseline/suppression hiding warnings, no contesting
   committed naming/rule policy and no catch-variable renames to bypass a rule);
 - state ownership, Compose effects, navigation3/back stack, DB schema/migrations/DAO,
   async/coroutine/error handling, watch out for attach/detach and app-scope lifetimes;
 - commonMain/expect-actual/iOS static impact;
 - unit tests for changed logic (name missing test cases), previews/fake data, EN/RU parity.
+Last Arch is a separate track; do not repeat its entity ledger here.
 Run read-only checks if useful (./gradlew check output may be provided by main thread; do not edit).
 <COMMON OUTPUT CONTRACT>
 ```
 
-## Brief 2 — Security and privacy
+## Brief 3 — Security and privacy
 
 ```text
 You are reviewing repository <repo> for the release-audit security/privacy track.
@@ -65,7 +77,7 @@ on the release APK if present.
 <COMMON OUTPUT CONTRACT>
 ```
 
-## Brief 3 — UI/UX static audit
+## Brief 4 — UI/UX static audit
 
 ```text
 You are reviewing repository <repo> for the release-audit UI/UX static track.
@@ -90,7 +102,7 @@ screenshot/UI-tree confirmation.
 <COMMON OUTPUT CONTRACT>
 ```
 
-## Brief 4 — Memory and performance static audit
+## Brief 5 — Memory and performance static audit
 
 ```text
 You are reviewing repository <repo> for the release-audit memory/performance track.
@@ -107,13 +119,14 @@ List concrete runtime checks (LeakCanary loops, meminfo, crash/ANR, gfxinfo, sta
 <COMMON OUTPUT CONTRACT>
 ```
 
-## Brief 5 — Evidence verifier (presentation check)
+## Brief 6 — Evidence verifier (presentation check)
 
 ```text
 You are the independent verifier for a release-audit presentation at <repo>/build/release-audit/<run>/
 (presentation-data.json + evidence.json + presentation.html + fix-plan.md + reports/last-arch.txt)
-against the internal evidence in that same folder. Read <repo>/AGENTS.md and
-<repo>/.agents/skills/release-audit/SKILL.md. Do not edit.
+against the internal evidence in that same folder. Read <repo>/AGENTS.md,
+<repo>/.agents/skills/release-audit/SKILL.md and
+<repo>/.agents/skills/lastarch-review/SKILL.md. Do not edit.
 Verify:
 - every executed case id has an evidence.json entry; referenced artifacts exist, belong to this run
   and support its exact result; FLAKY contains both attempts; stale evidence entries are rejected;
@@ -129,11 +142,11 @@ Verify:
   offers and expected absences; zero-event habit details is compared with populated details when
   relevant; PASS is rejected if product intent is merely assumed; layout fixes do not hide an
   unanswered question about whether an element belongs in the state;
-- severity follows SKILL.md and project-rules.md (including Major for missing tests and every
-  confirmed Last Arch violation); reports/last-arch.txt is non-empty and accounts for every new
-  entity with numeric payload and concrete decisions against the actual complete diff; its final
-  status matches the check row, the row has non-empty counts and READY is impossible unless it is
-  PASS; repeat that review independently;
+- severity follows SKILL.md, project-rules.md and lastarch-review/SKILL.md (including Major for
+  missing tests and every confirmed Last Arch violation); reports/last-arch.txt is non-empty and
+  accounts for every new entity with numeric payload and concrete decisions against the actual
+  complete diff; its final status matches the check row, the row has non-empty counts and READY is
+  impossible unless it is PASS; repeat that review independently using lastarch-review;
   every changed behavior has at least one scenario/result; every PASS has evidence;
   coverage dimensions are COVERED with case ids or N/A/UNVERIFIED with concrete reasons;
   UNVERIFIED and manual steps are honest; the verdict (BLOCKED/READY WITH RISKS/READY) is supported;

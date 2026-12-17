@@ -9,7 +9,7 @@
       ]
     },
     "C2": {
-      "commands": ["AUDIT_OUT=build/release-audit/<run-id> .agents/skills/release-audit/scripts/device.sh font 2.0"],
+      "commands": ["AUDIT_OUT=build/release-audit/<run-id> .agents/skills/android-emulator-qa/scripts/device.sh font 2.0"],
       "artifacts": [
         "screens/03-limit-dialog-font200.png",
         "ui/03-limit-dialog-font200.xml"

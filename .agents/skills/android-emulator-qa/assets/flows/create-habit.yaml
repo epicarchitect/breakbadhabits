@@ -1,5 +1,6 @@
 # Reusable create-habit template for the known English empty-dashboard UI.
-# Copy into $AUDIT_OUT/flows before running; see references/runtime-emulator.md.
+# Copy into $AUDIT_OUT/flows before running; see
+# .agents/skills/android-emulator-qa/references/runtime-emulator.md.
 # Preconditions: Pixel 7 1080x2400, googleplay debug, English locale, fresh app data.
 # The add button and name input are targeted by UI-tree-derived relative coordinates.
 appId: kolmachikhin.alexander.breakbadhabits

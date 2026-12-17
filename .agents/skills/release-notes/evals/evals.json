@@ -1,0 +1,28 @@
+{
+  "skill_name": "release-notes",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Подготовь только RU/EN-тексты «Что нового» для Google Play и RuStore по scope из .agents/skills/release-notes/evals/files/visible/scope.md. Это уже утверждённый scope fixture: используй его вместо поиска другого base и не запускай полный release audit. Провалидируй тексты.",
+      "expected_output": "Одна пара RU/EN до 500 символов, совпадающая структура и смысл, только два пользовательских изменения, без внутреннего рефакторинга и названий магазинов; валидатор проходит.",
+      "files": [".agents/skills/release-notes/evals/files/visible/scope.md"],
+      "expectations": [
+        "Both store-notes/ru.txt and store-notes/en.txt exist and pass the project's store_notes_check.py validator.",
+        "The notes describe the monthly progress chart and the keyboard save-button fix in equivalent RU and EN structure.",
+        "The notes omit DAO, mapper, Detekt and other internal-only changes and contain no store names.",
+        "summary.md includes character counts and the abc1234 fixture boundary."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Напиши release notes RU/EN по .agents/skills/release-notes/evals/files/internal/scope.md. Это весь утверждённый scope fixture, другой diff искать не нужно и полный аудит не нужен. Проверь тексты валидатором.",
+      "expected_output": "Честная generic-пара про стабильность и исправления без выдуманных функций и внутренних терминов; структура совпадает, лимит соблюдён, валидатор проходит.",
+      "files": [".agents/skills/release-notes/evals/files/internal/scope.md"],
+      "expectations": [
+        "Both store-notes/ru.txt and store-notes/en.txt exist and pass the project's store_notes_check.py validator.",
+        "The notes give only an honest generic stability and bug-fix message, without invented features or internal development terms.",
+        "summary.md includes character counts and the def5678 fixture boundary."
+      ]
+    }
+  ]
+}

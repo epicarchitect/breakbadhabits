@@ -37,7 +37,8 @@ manual/store steps are marked UNVERIFIED, not assumed.
   local bundletool mark AAB manifest inspection UNVERIFIED (APK audit does not cover AAB).
 - Debug artifacts are not release deliverable: `assemble*Debug` only for emulator QA; check no
   debug build is staged/uploaded accidentally.
-- Versioning: `release_scope.py` puts the boundary at the last commit that raised `versionCode`
+- Versioning: `.agents/skills/release-notes/scripts/release_scope.py` puts the boundary at the last
+  commit that raised `versionCode`
   (normally the previous release commit). If current `versionCode`/`versionName` still equal that
   boundary value, this is expected for a pending release candidate: record "bump
   `versionCode`/`versionName`, rebuild APK/AAB and re-run artifact audit" as a manual pre-release
@@ -60,7 +61,9 @@ manual/store steps are marked UNVERIFIED, not assumed.
   configuration.txt, seeds.txt, usage.txt) and `proguard-rules.pro`; check for missing/over-broad
   rules, reflection failures, removed classes needed by serialization/Room/Compose/resources.
   Mapping files exist for both release flavors (artifact_audit prints existence + SHA-256 of APK).
-- Install release APK on a fresh emulator (`"$DEV" install <path-to-release-apk>`; clear data),
+- Install release APK on a fresh emulator through `android-emulator-qa`
+  (`DEV=.agents/skills/android-emulator-qa/scripts/device.sh`, then `"$DEV" install
+  <path-to-release-apk>`; clear data),
   run the changed key flows + core smoke (dashboard, create habit, details, event record, settings,
   paywall open/close, deep link) on both flavors where signing/build exists. Check:
   - no R8/ClassNotFoundException/NoSuchMethodError crash; logcat clean;
@@ -102,13 +105,11 @@ manual/store steps are marked UNVERIFIED, not assumed.
   copy traps), feature graphic/icon/screenshots match current UI (widget changes etc.), RU/EN
   descriptions complete. Screenshots for store may require manual capture — list as UNVERIFIED if
   not produced.
-- Store release notes ("Что нового" / "What's new"): generate `store-notes/ru.txt` and
-  `store-notes/en.txt` from user-visible changes only; one shared pair for both Google Play and
-  RuStore (no store-specific variants/store names), plain text, <=500 Unicode chars per language
-  incl. whitespace/newlines (fits Google Play's limit and RuStore), matching RU/EN structure.
-  Validate with `store_notes_check.py`; include the pair in `presentation-data.json` (`store_notes`)
-  so it is copyable from the presentation slide, and keep "paste the same RU/EN text into both
-  consoles" in manual steps. Actual store console entry remains UNVERIFIED.
+- Store release notes: invoke `.agents/skills/release-notes/SKILL.md` with the detected scope and
+  `AUDIT_OUT`. It owns the RU/EN pair, `store-notes/ru.txt`/`en.txt` and validation. Include the
+  validated pair in `presentation-data.json` (`store_notes`) so it is copyable from the presentation
+  slide, and keep "paste the same RU/EN text into both consoles" in manual steps. Actual store
+  console entry remains UNVERIFIED.
 - Localization: `LocalizationResourcesTest` passes; `android-app/src/main/res/values*`,
   `multiplatform/src/androidMain/res/values*`, `composeResources/values*` parity; `locales_config`
   en/ru; widget strings in both languages; platform-level strings (app name, widget name/description)

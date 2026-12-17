@@ -1,14 +1,26 @@
 # Emulator runtime verification
 
-Use for the runtime track of `release-audit`. All commands are for the local Android SDK/AVDs
-verified on macOS (`ANDROID_HOME` default `$HOME/Library/Android/sdk`); `device.sh` resolves paths
-itself. Read `SKILL.md` step 0 first and derive scenarios from the diff.
+Runtime execution guide for the `android-emulator-qa` skill. Use it for standalone requests to run
+or reproduce Break Bad Habits scenarios on an Android emulator/device, and as the runtime track
+invoked by `release-audit`. All commands are for the local Android SDK/AVDs verified on macOS
+(`ANDROID_HOME` default `$HOME/Library/Android/sdk`); `device.sh` resolves paths itself. Read
+`SKILL.md` first and read `AGENTS.md` before acting.
+
+Scenario source:
+- Standalone: derive only the scenarios explicitly requested by the user. Do not expand into a
+  full release audit or unrelated flows.
+- Invoked by `release-audit`: consume the supplied scope/scenario plan (changed flows, requested
+  edge cases, `AUDIT_OUT` directory) and execute that plan without inventing extra scope.
 
 ## Device helper
 
-`.agents/skills/release-audit/scripts/device.sh` uses `AUDIT_OUT` (default
-`build/release-audit/current`) and the app constants (`PKG=kolmachikhin.alexander.breakbadhabits`,
-`ACTIVITY=epicarchitect.breakbadhabits.MainActivity`).
+`.agents/skills/android-emulator-qa/scripts/device.sh` uses `AUDIT_OUT` (default
+`build/android-emulator-qa/current`; release-audit overrides it with
+`AUDIT_OUT=build/release-audit/<run-id>`) and the app constants
+(`PKG=kolmachikhin.alexander.breakbadhabits`,
+`ACTIVITY=epicarchitect.breakbadhabits.MainActivity`). Artifacts stay under `$AUDIT_OUT` in the
+standard layout `screens/`, `ui/`, `logs/`, `reports/`, `flows/` (plus `db/` and `maestro/` when
+used).
 
 Bash tool calls run in fresh shells, so `export AUDIT_OUT=...` does not persist between calls.
 Prefix every command with the explicit environment (or run a whole scenario group in one shell
@@ -16,12 +28,12 @@ command after exporting):
 
 ```bash
 # Fresh-shell form: works from any new Bash call with no retained exports.
-AUDIT_OUT="$PWD/build/release-audit/<run-id>" \
-  .agents/skills/release-audit/scripts/device.sh doctor
+AUDIT_OUT="$PWD/build/android-emulator-qa/current" \
+  .agents/skills/android-emulator-qa/scripts/device.sh doctor
 
 # One-shell group: after these two lines, every command in the same shell inherits both.
-export AUDIT_OUT="$PWD/build/release-audit/<run-id>"
-DEV=.agents/skills/release-audit/scripts/device.sh
+export AUDIT_OUT="$PWD/build/android-emulator-qa/current"
+DEV=.agents/skills/android-emulator-qa/scripts/device.sh
 "$DEV" doctor                       # SDK/adb/emulator/maestro/AVDs with API levels/APK paths
 "$DEV" boot Pixel_7_Concept         # headless emulator; reuses a connected device
 "$DEV" install googleplay           # newest debug APK (or pass an apk path)
@@ -80,8 +92,9 @@ display size/density; the saved `status-after-reset.txt` is cleanup evidence tha
 rotation/font/size were restored before shutdown.
 
 `doctor` prints each AVD's API level. Project `minSdk=31`, local AVDs are API 36/37: for release
-coverage test once on an API 31 device/AVD if available, otherwise mark API 31 as UNVERIFIED and
-recommend it as a release check (do not silently treat API 37 testing as minSdk coverage).
+coverage (or any API 31 request) test once on an API 31 device/AVD if available, otherwise mark API
+31 as UNVERIFIED and recommend it as a release check (do not silently treat API 37 testing as
+minSdk coverage).
 
 ## Maestro flows
 
@@ -113,7 +126,7 @@ appId: kolmachikhin.alexander.breakbadhabits
 
 ## Reusable create-habit template
 
-`.agents/skills/release-audit/assets/flows/create-habit.yaml` is a self-contained template for the
+`.agents/skills/android-emulator-qa/assets/flows/create-habit.yaml` is a self-contained template for the
 known English empty-dashboard UI on Pixel 7 (1080x2400). The add control is icon-only, and the
 `Enter a name` placeholder is duplicated in the requirement footer, so the template uses relative
 points derived from that phone's UI tree: `7%,9%` for add and `60%,18%` for the name `EditText`.
@@ -121,7 +134,7 @@ Copy it into the run's `flows` directory; never run the asset in place or commit
 
 ```bash
 mkdir -p "$AUDIT_OUT/flows"
-cp .agents/skills/release-audit/assets/flows/create-habit.yaml \
+cp .agents/skills/android-emulator-qa/assets/flows/create-habit.yaml \
   "$AUDIT_OUT/flows/01-create-habit.yaml"
 maestro check-syntax "$AUDIT_OUT/flows"/*.yaml
 maestro --udid <serial> test --test-output-dir "$AUDIT_OUT/maestro" \
@@ -326,29 +339,59 @@ Recipes (create via Maestro flow or UI so DB stays consistent):
 - On failure capture screenshot + `ui` + `logs` immediately, mark FAIL, reset state, then rerun
   once from clean state to classify deterministic bug vs flake. If the rerun passes, record
   `FLAKY` with both evidence sets; never silently retry until green.
+- A broken selector, missing navigation precondition or unavailable tooling is a harness failure:
+  fix the flow/setup once and do not label it an app defect without app evidence.
 - Keep an exploratory pass time-boxed (e.g. 15–30 min) on the highest-risk changed flow with a
   written charter (target, heuristics, notes as you go, convert findings to scenarios/tests).
 - Any crash/ANR during a flow is a Blocker; do not continue on corrupted state — capture evidence,
   restart/reset, continue remaining scenarios.
 
-## Internal checks and human-readable presentation entry per scenario
-
-Keep the raw evidence below for your own verification only; the presentation shows a plain-Russian
-scenario card and screenshots, never these file paths:
-1. Scenario name mapped to changed behavior; device/state in human words (e.g. "Телефон Pixel 7 ·
-   Android 17 · русский · шрифт 200% · альбомная").
-2. Before/after screenshots in `$AUDIT_OUT/screens/` inspected with `ReadMediaFile`; give each a
-   human caption ("что видно на скриншоте"), never a filename; record what you saw in `actual`
-   ("Что произошло").
-3. UI tree dump + `ui_tree_audit.py` output in `$AUDIT_OUT/reports/` for touch targets/labels —
-   internal backing for UI findings; translate finding to `impact`/`fix` + optional `where`.
-4. Logs (`logs <name>`): crash/ANR clean, LeakCanary check, sensitive log scan — internal backing;
-   do not paste `logs/...`, `.db`, `logcat` or `LeakCanary` strings into presentation fields.
-5. Result PASS / FAIL / FLAKY / UNVERIFIED written to `presentation-data.json`; before an executed
-   result, write the same case id and its relative artifact paths to `evidence.json.cases`. FLAKY
-   uses `artifacts` for the failed attempt and `rerun_artifacts` for the clean rerun. The UI renders
-   "Работает / Есть проблема / Нестабильно / Не проверено".
+## Multi-device sequencing
 
 When a flow needs a specific device (tablet/fold), stop the current emulator or boot sequentially:
 `"$DEV" stop; "$DEV" boot Pixel_Tablet; "$DEV" install googleplay; ...`. Do not run two AVDs
 concurrently unless you explicitly pass `--udid`.
+
+## Per-case output contract
+
+Produce one record per requested scenario, whether executed or not. This is the standalone final
+summary format and the handoff back to `release-audit`. Do not create a new results schema or
+results file; keep these fields in the final message (standalone) or return them to the caller
+(release-audit).
+
+Each case record contains:
+- `id` — stable case id, unchanged across reruns (FLAKY keeps the same id).
+- `title` — short human-readable scenario name tied to the requested behavior.
+- `steps` — what was actually done, including device setup and synthetic data used.
+- `expected` — expected behavior.
+- `actual` — what happened, including what was visible on inspected screenshots.
+- `device_state` — human words, not paths (e.g. "Телефон Pixel 7 · Android 17 · русский · шрифт
+  200% · альбомная").
+- `result` — `PASS`, `FAIL`, `FLAKY` or `UNVERIFIED`. `FLAKY` requires a failed attempt followed by
+  a clean rerun that passed; `UNVERIFIED` requires the exact reason and manual step.
+- `artifacts` — this-run paths relative to `$AUDIT_OUT` (`screens/...`, `ui/...`, `logs/...`,
+  `reports/...`, `flows/...`, `db/...`, `maestro/...`) backing the record. For `FLAKY` include both
+  the failed-attempt artifacts and the clean rerun artifacts.
+- `commands` — exact `device.sh`/`adb`/`maestro` commands used for the case.
+
+Evidence rules:
+- Evidence must be fresh from this run only. Inspect screenshots with `ReadMediaFile` before marking
+  visual behavior PASS and record what you saw in `actual`. UI-tree/label findings come from `ui`
+  and `ui_tree_audit.py`; crash/ANR/LeakCanary checks come from `logs <name>`. Never claim a visual
+  or runtime check you did not perform.
+- Never fake or claim unavailable manual, account/store/billing, physical fold or API 31 checks:
+  record `UNVERIFIED` with the exact reason and manual step. Never mark an unexecuted check PASS.
+- Cleanup evidence: restore device state (`font 1.0`, `locale reset`, `rotate reset`, `network
+  online`, `resize reset`), save `"$DEV" status | tee "$AUDIT_OUT/reports/status-after-reset.txt"`,
+  then `"$DEV" stop`.
+- For standalone runs, present these case records as the final summary, including the artifact
+  paths and commands. Do not generate `presentation.html`, `presentation-data.json` or
+  `evidence.json`.
+
+**Release-audit integration:** when `release-audit` invokes this skill, the caller transfers each
+record into `presentation-data.json` and `evidence.json` following the release-audit contract:
+translate `title`/`steps`/`expected`/`actual`/`device_state` into plain-Russian presentation card
+fields without raw artifact paths, `.db`, `logcat` or `LeakCanary` strings; map `result` to the UI
+verdict; and write the same case `id` plus this-run relative `artifacts` to `evidence.json.cases`
+(FLAKY uses `artifacts` for the failed attempt and `rerun_artifacts` for the clean rerun). The
+caller owns those files; this skill does not fabricate a separate results schema or file.

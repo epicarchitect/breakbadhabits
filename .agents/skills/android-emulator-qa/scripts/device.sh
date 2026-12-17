@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release audit device helper for Android emulator/device.
+# Android emulator/device QA helper for Break Bad Habits.
 # Usage: device.sh <command> [args...]   (see help)
 set -euo pipefail
 
@@ -12,7 +12,7 @@ EMULATOR="${EMULATOR:-$ANDROID_SDK/emulator/emulator}"
 MAESTRO="${MAESTRO:-$HOME/.maestro/bin/maestro}"
 PKG="${PKG:-kolmachikhin.alexander.breakbadhabits}"
 ACTIVITY="${ACTIVITY:-epicarchitect.breakbadhabits.MainActivity}"
-AUDIT_OUT="${AUDIT_OUT:-$ROOT/build/release-audit/current}"
+AUDIT_OUT="${AUDIT_OUT:-$ROOT/build/android-emulator-qa/current}"
 DEFAULT_AVD="${DEFAULT_AVD:-Pixel_7_Concept}"
 WAIT_BOOT_SECONDS="${WAIT_BOOT_SECONDS:-240}"
 
@@ -45,7 +45,7 @@ Commands:
   resize <WxH|reset>         Override display size for narrow/window-resize checks
   status                     Print device/app state summary
 
-Env: AUDIT_OUT (default: $ROOT/build/release-audit/current)
+Env: AUDIT_OUT (default: $ROOT/build/android-emulator-qa/current)
      ANDROID_SERIAL (optional device serial)
 EOF
 }

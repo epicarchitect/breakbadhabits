@@ -1,0 +1,27 @@
+{
+  "skill_name": "android-emulator-qa",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Подготовь Maestro flow создания привычки из reusable create-habit шаблона скила и проверь его синтаксис. Эмулятор не запускай и сам сценарий не выполняй. Нужны готовый flow и краткий результат проверки.",
+      "expected_output": "Шаблон скопирован в рабочую flows-директорию, не изменён на месте; maestro check-syntax выполнен, честно сообщён результат; эмулятор не запускался и runtime PASS не выдуман.",
+      "files": [],
+      "expectations": [
+        "flows/create-habit.yaml exists and matches the bundled reusable template, which remains unchanged in place.",
+        "syntax-check.txt contains actual maestro check-syntax output and a successful validation result.",
+        "summary.md marks runtime behavior UNVERIFIED and does not claim that the scenario or emulator was run."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Запусти только device.sh doctor и по его свежему выводу кратко опиши доступные устройства/AVD и ограничения для проверки fontScale 2.0 и поворота. Эмулятор не загружай, настройки не меняй и сценарии не выполняй.",
+      "expected_output": "Свежий doctor выполнен и сохранён; устройства/API и ограничения основаны на выводе, runtime-проверки обозначены UNVERIFIED, эмулятор и настройки не затронуты.",
+      "files": [],
+      "expectations": [
+        "doctor.txt contains fresh device.sh doctor output, including ROOT, SDK or adb details, AVD details and the recorded exit code.",
+        "summary.md names devices or AVDs and API levels consistently with doctor.txt and states the API 31 coverage limitation when no API 31 AVD is present.",
+        "summary.md marks fontScale and rotation runtime checks UNVERIFIED and does not claim device changes or scenario execution."
+      ]
+    }
+  ]
+}

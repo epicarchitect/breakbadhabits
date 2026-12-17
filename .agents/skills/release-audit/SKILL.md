@@ -8,13 +8,14 @@ description: >-
   self-contained HTML presentation of only changed flows with screenshots, cases and verdict, plus
   shared RU/EN store release notes for Google Play and RuStore (max 500 chars). Also generates an
   executable-by-AI fix plan for a separate session; fixes start only after an explicit user command
-  and the later release audit is rerun manually. Use when the user
-  asks to prepare for release, find all bugs before shipping, verify changed cases on emulator, or
-  says "перед релизом", "финальная проверка", "проверь всё", "прогони эмулятор", "аудит перед
-  релизом", "найди баги до релиза", "проверь UI/UX перед релизом", "проверь безопасность перед
-  релизом", "проверь утечки перед релизом", "готово ли к релизу", "покажи презентацию изменений",
-  "что изменилось перед релизом", "release audit". Run the full workflow when only one area is
-  named in an explicit release context. For an isolated UI/UX, security or performance request
+  and the later release audit is rerun manually. Use when the user asks to prepare for release, find
+  all bugs before shipping, run the full final verification, or says "перед релизом", "финальная
+  проверка", "проверь всё", "аудит перед релизом", "найди баги до релиза", "проверь UI/UX перед
+  релизом", "проверь безопасность перед релизом", "проверь утечки перед релизом", "готово ли к
+  релизу", "покажи презентацию изменений", "что изменилось перед релизом", "release audit". Run the
+  full workflow when only one area is named in an explicit release context. For isolated runtime
+  scenarios use android-emulator-qa, for store update text use release-notes, and for entity/diff
+  architecture review use lastarch-review. For an isolated UI/UX, security or performance request
   outside release preparation, do only that requested task instead of starting the release audit.
 ---
 
@@ -75,29 +76,29 @@ text. Code locations are allowed only in change `technical` ("Где в коде
   API 36, 2560x1600 @320), `Foldable_4-3_inner_display` (fold, API 37.2, 2688x2016 @420).
   Maestro 2.x and Android SDK are installed. `minSdk=31`: none of the local AVDs covers API 31 —
   if no API 31 device/AVD is available, list API 31 coverage as UNVERIFIED.
-- Existing project skills to use when the topic requires depth:
+- Project skills composed by this audit:
+  - `.agents/skills/lastarch-review/SKILL.md` — independent Last Arch diff review and entity ledger.
+  - `.agents/skills/android-emulator-qa/SKILL.md` — runtime scenarios; owns `device.sh`,
+    `ui_tree_audit.py`, `runtime-emulator.md` and the reusable Maestro create-habit template.
+  - `.agents/skills/release-notes/SKILL.md` — owns `release_scope.py`, RU/EN store notes and
+    `store_notes_check.py`.
   - `.agents/skills/design/SKILL.md` and `references/mobile-checklist.md` — design baseline.
   - `.agents/skills/jetpack-compose-performance/SKILL.md` — Compose recomposition/performance.
   - `.agents/skills/r8-analyzer/SKILL.md` — R8 keep rules and release config.
-- Helpers in `.agents/skills/release-audit/scripts/`:
-  - `device.sh` — emulator lifecycle, evidence capture, logs/mem/startup/gfx,
-    font/locale/rotate/nav/network/resize toggles (see `references/runtime-emulator.md`).
-  - `ui_tree_audit.py` — touch-target/label/offscreen audit of a uiautomator dump.
+- Helpers retained in `.agents/skills/release-audit/scripts/`:
   - `artifact_audit.py` — deterministic APK audit (version, SDK, debuggable, backup, permissions,
     exported components, mapping/symbols).
   - `build_presentation.py` — builds the self-contained change-story presentation and the separate
     AI handoff `fix-plan.md` from `presentation-data.json` + `evidence.json` + screenshots (schemas in
     `assets/presentation-data.example.json` and `assets/evidence.example.json`).
-  - `assets/flows/create-habit.yaml` — self-contained Maestro template with known preconditions
-    and assertions before actions; copy it into the run's temporary flows directory.
-  - `release_scope.py` — auto-detects the release boundary from git history (last commit that
-    raised `versionCode`) and lists commits/files since it + working-tree app changes.
-  - `store_notes_check.py` — validates RU/EN store release notes (500-char limit incl.
-    whitespace, plain text, same structure, no internal terms/store names, one text for both
-    Google Play and RuStore).
 
 Skill regression tests (no Android SDK or emulator needed):
-`python3 -m unittest discover -s .agents/skills/release-audit/tests -v`.
+
+```bash
+python3 -m unittest discover -s .agents/skills/release-audit/tests -v
+python3 -m unittest discover -s .agents/skills/android-emulator-qa/tests -v
+python3 -m unittest discover -s .agents/skills/release-notes/tests -v
+```
 
 ## Setup
 
@@ -107,7 +108,7 @@ Choose a run id and artifact directory, and keep it for the whole audit:
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
 export AUDIT_OUT="$PWD/build/release-audit/$RUN_ID"
 mkdir -p "$AUDIT_OUT"/{screens,ui,logs,reports,flows}
-DEV=".agents/skills/release-audit/scripts/device.sh"
+DEV=".agents/skills/android-emulator-qa/scripts/device.sh"
 ```
 
 The presentation is the only deliverable. `screens/`, `ui/`, `logs/`, `reports/`, `flows/`,
@@ -129,7 +130,7 @@ or command dumps in visible fields. Use human terms such as "экран поку
 2. Run the automatic scope detector:
 
    ```bash
-   python3 .agents/skills/release-audit/scripts/release_scope.py
+   python3 .agents/skills/release-notes/scripts/release_scope.py
    ```
 
    Signal: the **last commit that raised `versionCode`** in `android-app/build.gradle.kts`
@@ -156,7 +157,8 @@ or command dumps in visible fields. Use human terms such as "экран поку
      related to the diff;
    - DB/schema/migration changes and data compatibility with the previous release;
    - shared-code changes that can break iOS compilation or behavior.
-   Use exact project boundaries from `references/runtime-emulator.md` (name 30, comment 1000,
+   Use exact project boundaries from
+   `.agents/skills/android-emulator-qa/references/runtime-emulator.md` (name 30, comment 1000,
    event count 99999, free habit limit 3) and the test-data recipes there.
    Prioritize by **impact × likelihood**: crash/data loss/security/purchase/migration/core flow
    first, cosmetic last. Reserve a short time-boxed exploratory pass on the highest-risk changed
@@ -164,7 +166,8 @@ or command dumps in visible fields. Use human terms such as "экран поку
    heuristics to find what scripted scenarios miss").
    Record risk-based coverage in `evidence.json.coverage`: each relevant dimension is `COVERED`
    with case ids, or `N/A`/`UNVERIFIED` with a concrete reason. Do not turn every dimension into a
-   Cartesian product with every scenario; use the selection rules in `runtime-emulator.md` and keep
+   Cartesian product with every scenario; use the selection rules in
+   `.agents/skills/android-emulator-qa/references/runtime-emulator.md` and keep
    all relevant high-risk cases mandatory. A consciously excluded related dimension gets `N/A`
    with a reason; unrelated dimensions need no rows. Unexecuted planned cases remain `UNVERIFIED`
    until fresh evidence exists. Never derive `expected` by restating the new implementation: use a
@@ -182,7 +185,7 @@ or command dumps in visible fields. Use human terms such as "экран поку
    unless the build is completely broken.
 5. Create the change ledger `$AUDIT_OUT/presentation-data.json` from this scope (copy the shape
    from `assets/presentation-data.example.json`): top-level app/version/commit/base/date/verdict/
-   summary (use the boundary/commits from `release_scope.py`), one entry per changed
+   summary (use the boundary/commits from `release-notes/scripts/release_scope.py`), one entry per changed
    user-visible behavior (`kind`, `title`, `why`, `what_changed`, `how_it_works`, `technical`,
    planned `screens` with `file` + human `caption`, `cases` with a stable unique `id`, `title`,
    `steps`, `expected`, `actual`, `device`, `result`, `screenshots`). Keep matching internal evidence
@@ -214,77 +217,51 @@ which findings still need runtime confirmation. Do not turn generic best practic
 platform quirks or hypothetical races into fixes. Each finding needs a reachable failure or a current
 project-rule violation; one finding covers one defect/policy, not a bundle of unrelated preferences.
 
-Run the **Last Arch release gate** from `references/project-rules.md` as a distinct architecture
-pass over the complete diff. Save its entity/payload accounting and simplification review in
-`$AUDIT_OUT/reports/last-arch.txt`, add a `Last Arch` row with non-empty entity/violation counts to
-`checks`, and link every confirmed violation to a Major+ finding. The generator requires the report;
-READY additionally requires this row to be PASS. Passing Detekt does not replace this review.
+Invoke `lastarch-review` as a distinct architecture pass over the complete release diff. Provide the
+exact scope and `AUDIT_OUT`; persist its output in `$AUDIT_OUT/reports/last-arch.txt` (Brief 1 in
+`references/subagent-briefs.md` is the read-only delegated form). Add a `Last Arch` row with
+non-empty entity/violation counts to `checks`, keep its `LA-*` finding ids, and link every confirmed
+violation to a Major+ finding. The generator requires the report; READY additionally requires this
+row to be PASS. Passing Detekt does not replace this review.
 
 ### 2. Runtime audit on the emulator
 
-Read `references/runtime-emulator.md` before starting. Use `scripts/device.sh`:
+Invoke `android-emulator-qa` with the detected scope, the complete scenario plan from Step 0, the
+risk coverage from `evidence.json.coverage`, and `AUDIT_OUT`. Keep runtime execution and final
+synthesis in the main thread. The specialist owns Maestro/adb execution, device toggles, fresh
+screenshot/UI/log capture, the failure/flake protocol, API 31 limitations and device cleanup.
+
+Use its helper with the release artifact directory explicitly:
 
 ```bash
+export AUDIT_OUT="$PWD/build/release-audit/$RUN_ID"
+DEV=.agents/skills/android-emulator-qa/scripts/device.sh
 "$DEV" doctor
-"$DEV" boot Pixel_7_Concept          # headless; reuses a connected device
+"$DEV" boot Pixel_7_Concept
 "$DEV" install googleplay
 "$DEV" reset
 "$DEV" launch
 ```
 
-For every scenario from step 0:
-1. Clear stale logs before the scenario group: `"$DEV" logs-clear`. Execute the scenario on a
-   debug `googleplay` build with Maestro flows (in `$AUDIT_OUT/flows`) or adb; compute adb tap
-   coordinates from the UI tree, not screenshots, and avoid screen-edge swipes (gesture back).
-2. Capture fresh evidence from this run: `"$DEV" screenshot <name>` and `"$DEV" ui <name>`,
-   inspect the screenshot with `ReadMediaFile`, and check the UI tree report. Never cite an old
-   screenshot/artifact from a previous run.
-3. Execute the risk-based coverage recorded in `evidence.json.coverage` and the relevant toggles
-   from `references/runtime-emulator.md`: font scale 1.0/1.3/1.5/2.0, orientation, keyboard, RU/EN,
-   state retention, lifecycle, tablet/fold, navigation modes, offline, narrow window, date/time and
-   cancellation paths are selected according to the changed behavior. A consciously excluded related
-   dimension gets `N/A` with a reason; every relevant but unavailable one needs `UNVERIFIED` with
-   manual steps. Also do the short exploratory pass from step 0.
-4. For each scenario record PASS / FAIL / UNVERIFIED in `presentation-data.json`. Before marking an
-   executed result, add `evidence.json.cases[<id>]` with `artifacts` (paths relative to `$AUDIT_OUT`)
-   and optionally the executed `commands`. Every referenced artifact must exist and belong to this
-   run. `UNVERIFIED` needs an honest reason in visible `actual`, not fabricated evidence.
-5. **Failure/flake protocol:** on failure, first capture screenshot + UI dump + `"$DEV" logs <name>`
-   immediately (so crash/ANR evidence is not lost), then reset state. Rerun once from clean state
-   only to classify deterministic bug vs flake; if it passes on rerun, record `FLAKY` with the first
-   attempt in `artifacts` and the rerun in `rerun_artifacts`. Never retry silently until green.
-   A broken selector, missing navigation precondition or unavailable tooling is a harness failure:
-   fix the flow/setup once and do not label it an app defect without app evidence.
-6. Check logs after each scenario group: `"$DEV" logs <name>` — no crash, no ANR, no LeakCanary
-   leak, no sensitive data in logcat.
-7. API coverage: test on an API 31 device/AVD too if available (minSdk=31); the local AVDs are
-   API 36/37. If API 31 is not available, mark it UNVERIFIED — do not imply minSdk coverage.
-8. Clean up device state at the end: `"$DEV" font 1.0`, `"$DEV" locale reset`,
-   `"$DEV" rotate reset`, `"$DEV" network online`, `"$DEV" resize reset`. Save the resulting
-   `"$DEV" status` output in `$AUDIT_OUT/reports/status-after-reset.txt`, verify it, then run
-   `"$DEV" stop`.
+Execute on debug `googleplay` unless a release-artifact scenario requires another build. The runtime
+specialist returns one record per case with stable `id`, `steps`, `expected`, `actual`, human
+`device_state`, `result`, relative `artifacts` and `commands`. Integrate those records as follows:
 
-Presentation material while testing:
-- For each changed behavior capture a small curated screenshot set, not random clicks: initial
-  state, the key interaction/result, and the important edge state (keyboard, fontScale 2.0,
-  RU/EN, error/empty/premium, landscape/tablet if relevant). Use `"$DEV" screenshot <name>`,
-  inspect every PNG with `ReadMediaFile`, and put all cited screenshots into
-  `$AUDIT_OUT/screens/`. Every screenshot needs a human caption saying what the user sees —
-  the generator requires captions and never shows file names.
-- Fill `presentation-data.json` cases directly in plain Russian: `steps` ("что делали"),
-  `expected` ("что должно было быть"), `actual` ("что произошло на самом деле"), `device` in
-  human terms (e.g. "Телефон Pixel 7 · Android 17 · русский · шрифт 200% · альбомная"),
-  `result` `PASS/FAIL/FLAKY/UNVERIFIED` (UI shows "Работает / Есть проблема / Нестабильно /
-  Не проверено"), and screenshots with captions. **Never** put log/DB/file paths, commands,
-  `logcat`, `LeakCanary` or screenshot filenames into these fields — keep internal artifacts
-  only for your own verification. Every changed behavior needs at least a happy case and its
-  key edge case(s). Do not invent cases that were not executed; mark unverified ones honestly.
-- Only changed areas belong in the presentation; a screenshot of an unchanged screen is allowed
-  only as context for a changed flow (e.g. entry point before the changed dialog).
+- Write `presentation-data.json` cases in plain Russian. Map `device_state` to `device`; keep raw
+  paths, commands, `logcat`, `LeakCanary`, DB and screenshot filenames out of visible fields.
+- Before marking an executed result, add `evidence.json.cases[<id>]` with this-run relative
+  `artifacts` and optionally `commands`. For `FLAKY`, put the failed attempt in `artifacts` and the
+  clean rerun in `rerun_artifacts`. `UNVERIFIED` has an honest visible reason and no evidence entry.
+- Inspect every screenshot with `ReadMediaFile`. Give each cited screenshot a human caption and keep
+  it in `$AUDIT_OUT/screens/`; use a curated initial/result/edge set for each changed behavior.
+- Every changed behavior needs its executed happy path and key edge cases. Unchanged screens appear
+  only as context for a changed flow. A broken selector or missing navigation precondition is a
+  harness failure until fresh app evidence proves a defect.
+- Verify that the specialist restored font/locale/rotation/network/resize, saved and inspected
+  `reports/status-after-reset.txt`, and stopped the emulator.
 
 Impossible or account-dependent steps (real purchase, store upload, physical fold hinge if AVD
-cannot simulate, Play Console forms) are listed as **UNVERIFIED** with exact manual steps. Never
-fake them.
+cannot simulate, Play Console forms) remain **UNVERIFIED** with exact manual steps.
 
 ### 3. Release and store readiness
 
@@ -306,8 +283,8 @@ For AAB (no local bundletool) inspect with bundletool if available/installed by 
 manifest inspection of AAB as UNVERIFIED. Verify release APK installs and passes smoke on a fresh
 emulator. Keep raw command output internally and translate the result into human `checks` rows.
 
-Versioning nuance: `release_scope.py` sets the boundary at the last commit that raised
-`versionCode` (the previous release). If current `versionCode`/`versionName` still equal that
+Versioning nuance: `release-notes/scripts/release_scope.py` sets the boundary at the last commit that
+raised `versionCode` (the previous release). If current `versionCode`/`versionName` still equal that
 boundary value, treat "bump version + rebuild + re-run artifact audit" as a pending manual
 pre-release step in `manual_steps`, not as a Blocker finding by itself. Flag Blocker only if the
 user claims artifacts are ready for store upload or an explicit bump duplicates a published store
@@ -372,42 +349,22 @@ Do **not** write `report.md`; put all results directly into `$AUDIT_OUT/presenta
   user-facing coverage matrix/report is required.
 
 Before finalizing, ensure every executed case has a valid entry in `evidence.json`, all coverage
-items are accounted for, findings follow the severity rules above and in `project-rules.md`, and
+items are accounted for, findings follow the severity rules above, in `project-rules.md` and in
+`.agents/skills/lastarch-review/SKILL.md`, and
 `git status --short` shows no new tracked/untracked files outside `build/release-audit/` (unless the
 user asked for fixes/committed flows). The independent evidence gate runs after presentation
 generation and browser verification in Step 6. Do not commit artifacts.
 
 ### 5. Store release notes — RU/EN, one text for both stores
 
-Write a short user-facing "What's new" text for Google Play and RuStore from the final scope and
-findings (this is a deliverable, not optional marketing copy):
+Invoke `release-notes` with the already detected release scope, final findings and `AUDIT_OUT`. The
+skill inspects the scoped changes, writes `$AUDIT_OUT/store-notes/ru.txt` and `en.txt`, and validates
+the shared RU/EN pair for both Google Play and RuStore.
 
-1. Write plain-text files `$AUDIT_OUT/store-notes/ru.txt` and `$AUDIT_OUT/store-notes/en.txt`.
-2. Rules:
-   - Describe only **user-visible changes** from the release scope (new features, visible fixes,
-     UX changes); skip internal refactors, dependency/build/test/Detekt/security notes and file
-     paths. Never invent features that are not in the candidate build.
-   - The same RU/EN pair is pasted into **both Google Play and RuStore** — no store-specific
-     variants, no store names, no platform-specific wording.
-   - Plain text only: no HTML, Markdown (`**`, `#`, `- `, links), URLs. Short sentences or `• `
-     bullet lines are fine.
-   - Match RU/EN structure: same number of non-empty lines and bullet lines.
-   - Limit: **500 Unicode characters per language including spaces/newlines** (Google Play limit;
-     RuStore allows more, so this pair fits both). Aim for 3–5 short bullets, <=500 chars.
-   - If the release has no user-visible changes, use an honest generic line, e.g.
-     `Улучшения стабильности и исправления ошибок.` / `Stability improvements and bug fixes.`
-3. Validate and fix until it passes:
-   ```bash
-   python3 .agents/skills/release-audit/scripts/store_notes_check.py \
-     --ru "$AUDIT_OUT/store-notes/ru.txt" --en "$AUDIT_OUT/store-notes/en.txt"
-   ```
-   It enforces the 500-char limit, plain-text/structure rules, no internal terms and no store
-   names. Do not bypass failing checks.
-4. Add the final text to `$AUDIT_OUT/presentation-data.json` as
-   `"store_notes": {"ru": "<text>", "en": "<text>", "max_chars": 500}` — the presentation gets a
-   copyable "Текст для магазинов" slide with both languages, so everything the developer needs is
-   inside the presentation. The txt files are internal validation inputs; uploading/pasting into
-   store consoles remains a manual step for the user.
+Add its validated result to `$AUDIT_OUT/presentation-data.json` as
+`"store_notes": {"ru": "<text>", "en": "<text>", "max_chars": 500}`. The presentation gets a
+copyable "Текст для магазинов" slide with both languages. The txt files are internal validation
+inputs; uploading or pasting into store consoles remains a manual step for the user.
 
 ### 6. Change-story presentation (default deliverable)
 
@@ -505,7 +462,7 @@ retries, delays, catch branches, public test helpers or parallel configuration s
 hypothetical cases. Reuse existing sources of truth and choose the smallest direct correction.
 
 Add each regression test within the allowed paths, run `./gradlew check` and the affected runtime
-scenarios. Re-read the complete diff and finish with a Last Arch self-check: new entities with
-numeric payload and concrete decisions, changed entities, removals/simplifications and verification
-results. Leave old audit evidence and presentation untouched as history; the user manually runs the
-next full release audit.
+scenarios. Re-read the complete diff and invoke `lastarch-review` for the final self-check; report
+new entities with numeric payload and concrete decisions, changed entities, removals/simplifications
+and verification results. Leave old audit evidence and presentation untouched as history; the user
+manually runs the next full release audit.

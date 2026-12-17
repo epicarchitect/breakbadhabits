@@ -53,6 +53,9 @@ release risk, leaks, startup, jank, and crash/ANR evidence.
 
 ## Dynamic checks on emulator
 
+Run these through `android-emulator-qa`, with
+`DEV=.agents/skills/android-emulator-qa/scripts/device.sh` and the release audit's `AUDIT_OUT`.
+
 Use debug build for LeakCanary/crash checks (`leakcanary-android` is debugImplementation). LeakCanary
 2.14 logs to logcat tag `LeakCanary`; after navigation cycles wait a few seconds for GC/dump, then:
 

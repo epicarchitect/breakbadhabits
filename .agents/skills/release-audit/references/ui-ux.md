@@ -136,7 +136,9 @@ keyboard, font2.0, tablet, landscape, paywall).
 
 ## Edge-case checklist (risk-based on changed flows)
 
-Select the applicable checks using `runtime-emulator.md` and record them in `evidence.json.coverage`.
+Select the applicable checks using
+`.agents/skills/android-emulator-qa/references/runtime-emulator.md` and record them in
+`evidence.json.coverage`.
 The project's required UI baselines remain mandatory for changed UI; unrelated dimensions do not
 need coverage rows, while a consciously excluded related dimension needs `N/A` with a reason.
 
@@ -149,7 +151,7 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
 - **Locales** EN ↔ RU (app locale): all changed strings present, no clipping, dates/plurals/units,
   RU expansion; system locale change while app open; `values` vs `values-ru` parity.
 - **Devices/windows**: Pixel_7_Concept, Pixel_Tablet, Foldable_4-3_inner_display; fold posture if
-  simulatable; split-screen/narrow window (`wm size`/`device.sh resize 720x1280`), cutout, gesture
+  simulatable; split-screen/narrow window (`wm size`/`$DEV resize 720x1280`), cutout, gesture
   + 3-button navigation; widget sizes.
 - **Scroll/state**: long lists (many habits/events), top/bottom padding, pull to end, scroll
   retained after opening details/paywall/settings and returning, after rotation and font change;
@@ -163,7 +165,7 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
   cancel/confirm, duplicate import, malformed backup file.
 - **States/cancellation**: empty dashboard, habit details with zero events (including the full offer
   visibility matrix), free habit limit dialog, premium offer cards, paywall available vs unavailable
-  store, loading skeletons, error states where reachable, offline remote config (`device.sh network
+  store, loading skeletons, error states where reachable, offline remote config (`$DEV network
   offline`), cancelled SAF file picker, denied/cancelled widget pin or store unavailable — no stuck
   loading/dead end.
 - **Date/time**: day/month boundary, month with 28/29/30/31 days, leap year, timezone/date change

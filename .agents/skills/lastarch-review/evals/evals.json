@@ -1,0 +1,28 @@
+{
+  "skill_name": "lastarch-review",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Проведи Last Arch review только нового файла .agents/skills/lastarch-review/evals/files/proxy/HabitNameFormatter.kt. Считай его полным diff задачи. Ничего не меняй; нужен отчёт с полезной нагрузкой каждой новой сущности и итогом.",
+      "expected_output": "Полный отчёт Last Arch: учтены функция и класс-прокси, у прокси payload 0, есть нарушение с прямой альтернативой и финальным FAIL.",
+      "files": [".agents/skills/lastarch-review/evals/files/proxy/HabitNameFormatter.kt"],
+      "expectations": [
+        "The report accounts separately for all three declarations (formatHabitName, HabitNameFormatter and its member format) with numeric payload values and concrete decisions; equivalent expression and block forms use consistent payload granularity.",
+        "The report identifies HabitNameFormatter and its forwarding member as zero-payload proxies and recommends removing the class or using the existing function directly.",
+        "The report explicitly covers changed connections, removed or simplified entities, and assumptions or their absence.",
+        "The report ends with a single final status line FAIL."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Проведи Last Arch review только нового файла .agents/skills/lastarch-review/evals/files/direct/HabitName.kt. Считай его полным diff задачи. Ничего не меняй; перечисли конкретные решения новой сущности, упрощения и итог.",
+      "expected_output": "Полный отчёт Last Arch: одна новая функция с перечисленными вычислениями и ветвлением, нарушений нет, финальный PASS.",
+      "files": [".agents/skills/lastarch-review/evals/files/direct/HabitName.kt"],
+      "expectations": [
+        "The report accounts for normalizeHabitName with a numeric payload and concrete trimming, empty-value and branch decisions.",
+        "The report has no violations and ends with a single final status line PASS.",
+        "The report explicitly covers changed connections, removed or simplified entities, and assumptions or their absence."
+      ]
+    }
+  ]
+}
