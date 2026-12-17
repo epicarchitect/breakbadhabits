@@ -18,6 +18,10 @@ class PresentationValidationTest(unittest.TestCase):
         self.audit_out = Path(self.temp_dir.name)
         (self.audit_out / "screens").mkdir()
         (self.audit_out / "logs").mkdir()
+        (self.audit_out / "reports").mkdir()
+        (self.audit_out / "reports" / "last-arch.txt").write_text(
+            "New entities: 0\nViolations: 0\nPASS\n", encoding="utf-8"
+        )
         (self.audit_out / "screens" / "case.png").write_bytes(b"\x89PNG\r\n\x1a\nfixture")
         (self.audit_out / "logs" / "case.txt").write_text("ok", encoding="utf-8")
         (self.audit_out / "logs" / "rerun.txt").write_text("ok", encoding="utf-8")
@@ -53,6 +57,10 @@ class PresentationValidationTest(unittest.TestCase):
                 "name": "Автопроверки кода",
                 "result": "PASS",
                 "details": "Все проверки прошли.",
+            }, {
+                "name": "Last Arch",
+                "result": "PASS",
+                "details": "Новых сущностей: 0; нарушений: 0.",
             }],
             "unverified": [],
             "manual_steps": [],
@@ -130,6 +138,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Проверить компоновку при шрифте 200%.",
             "case_ids": ["1.1"],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }]
         self.assert_rejected(message="require BLOCKED")
@@ -151,6 +161,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Повторить падающую проверку.",
             "case_ids": [],
             "check_names": ["Автопроверки кода"],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }]
         self.assert_rejected(message="failed checks require BLOCKED")
@@ -186,6 +198,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Добавить повторяемый тест состояния.",
             "case_ids": ["1.1"],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }]
         self.prepare()
@@ -225,6 +239,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Добавить тест восстановления состояния.",
             "case_ids": ["1.1"],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }
         self.data["findings"] = [finding]
@@ -300,6 +316,9 @@ class PresentationValidationTest(unittest.TestCase):
             "case_ids": ["1.1"],
             "check_names": [],
             "where": "Dialog.kt:20",
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
+            "non_goals": ["Сохранить текущий публичный контракт."],
             "status": "open",
         }, {
             "id": "F2",
@@ -309,6 +328,7 @@ class PresentationValidationTest(unittest.TestCase):
             "impact": "Старый текст.",
             "fix": "Исправлено.",
             "test": "Тест подписи проходит.",
+            "execution": "optional",
             "case_ids": [],
             "check_names": [],
             "status": "verified-fixed",
@@ -318,6 +338,10 @@ class PresentationValidationTest(unittest.TestCase):
         self.assertIn("только после явной команды пользователя", plan)
         self.assertIn("F1", plan)
         self.assertIn("Добавить тест компоновки", plan)
+        self.assertIn("Разрешённые пути: `Dialog.kt`", plan)
+        self.assertIn("Сохранить текущий публичный контракт.", plan)
+        self.assertIn("`.agents/**`", plan)
+        self.assertIn("Сохраняй широкие fallback-перехваты", plan)
         self.assertIn("1.1 — Диалог при крупном шрифте", plan)
         self.assertIn("Не запускай полный `release-audit`", plan)
         self.assertNotIn("F2 ·", plan)
@@ -325,7 +349,7 @@ class PresentationValidationTest(unittest.TestCase):
         self.assertIn('data-title="План исправления"', html)
         self.assertIn("Исполни план исправления из", html)
         self.assertIn("fix-plan.md", html)
-        self.assertIn("1 открытая", html)
+        self.assertIn("1 задача на исправление", html)
         self.assertLess(html.index('data-title="План исправления"'), html.index('data-title="Объём изменений"'))
 
     def test_finding_plan_fields_and_case_references_are_validated(self):
@@ -339,6 +363,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Проверить ресурсы.",
             "case_ids": [],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }
         self.data["findings"] = [finding]
@@ -350,14 +376,174 @@ class PresentationValidationTest(unittest.TestCase):
         finding["case_ids"] = []
         del finding["check_names"]
         self.assert_rejected(message="missing required field 'check_names'")
+        finding["check_names"] = []
+        del finding["execution"]
+        self.assert_rejected(message="missing required field 'execution'")
+        finding["execution"] = "fix"
+        finding["allowed_paths"] = []
+        self.assert_rejected(message="needs at least one allowed path")
+        for path in [
+            ".agents/skills/release-audit/scripts/artifact_audit.py",
+            ".AGENTS/skills/release-audit/scripts/artifact_audit.py",
+            ".git/hooks/pre-commit",
+            ".GIT/config",
+            ".env.release",
+            "AGENTS.md",
+            "build/release-audit/20261216-182646/presentation-data.json",
+            "config/detekt/detekt.yml",
+            "detekt-rules-custom/src/main/kotlin/Rule.kt",
+            "local.properties",
+            "secrets.properties",
+            "Secrets.properties",
+            "signing.jks",
+            "../outside.kt",
+        ]:
+            finding["allowed_paths"] = [path]
+            self.assert_rejected(message="unsafe or protected path")
+        finding["allowed_paths"] = ["/tmp/Dialog.kt"]
+        self.assert_rejected(message="workspace-relative")
+        finding["execution"] = "decision"
+        finding["allowed_paths"] = ["Dialog.kt"]
+        self.assert_rejected(message="allowed only for executable fix findings")
+        finding["allowed_paths"] = []
+        self.prepare()
+
+    def test_last_arch_check_is_required(self):
+        self.data["checks"] = [
+            check for check in self.data["checks"] if check["name"] != "Last Arch"
+        ]
+        self.assert_rejected(message="missing required Last Arch row")
+
+    def test_last_arch_requires_details_and_report(self):
+        for details in ["", "Проверка выполнена"]:
+            self.data["checks"][1]["details"] = details
+            self.assert_rejected(message="Last Arch requires entity/violation counts")
+        self.data["checks"][1]["details"] = "Новых сущностей: 0; нарушений: 0."
+        (self.audit_out / "reports" / "last-arch.txt").write_text("", encoding="utf-8")
+        self.assert_rejected(message="missing or empty Last Arch report")
+        (self.audit_out / "reports" / "last-arch.txt").unlink()
+        self.assert_rejected(message="missing or empty Last Arch report")
+        report = self.audit_out / "reports" / "last-arch.txt"
+        report.write_text("New entities: 0\nFAIL\n", encoding="utf-8")
+        self.assert_rejected(message="result does not match the Last Arch check")
+        report.write_text("New entities: 0\nUNKNOWN\n", encoding="utf-8")
+        self.assert_rejected(message="final line must be PASS/FAIL/UNVERIFIED/FLAKY")
+        report.write_text("PASS\n", encoding="utf-8")
+        self.assert_rejected(message="missing or incomplete Last Arch report")
+
+    def test_ready_requires_passed_last_arch(self):
+        self.data["findings"] = [{
+            "id": "F1",
+            "severity": "Minor",
+            "area": "Надёжность",
+            "title": "Проверка архитектуры нестабильна",
+            "impact": "Нужен повторный разбор diff.",
+            "execution": "fix",
+            "fix": "Устранить причину нестабильности проверки.",
+            "test": "Повторить Last Arch разбор.",
+            "allowed_paths": ["Dialog.kt"],
+            "case_ids": [],
+            "check_names": ["Last Arch"],
+            "status": "open",
+        }]
+        for result in ["UNVERIFIED", "FLAKY"]:
+            self.data["checks"][1]["result"] = result
+            (self.audit_out / "reports" / "last-arch.txt").write_text(
+                "New entities: 0\n%s\n" % result, encoding="utf-8"
+            )
+            self.assert_rejected(message="READY requires Last Arch to PASS")
+            self.data["verdict"] = "READY WITH RISKS"
+            self.prepare()
+            self.data["verdict"] = "READY"
+
+    def test_non_fix_findings_are_not_executable(self):
+        self.data["verdict"] = "BLOCKED"
+        self.data["changes"][0]["cases"][0]["result"] = "FAIL"
+        self.data["findings"] = [{
+            "id": "F1",
+            "severity": "Minor",
+            "area": "Интерфейс",
+            "title": "Нужно решение по баннеру",
+            "impact": "Намерение продукта не подтверждено.",
+            "execution": "decision",
+            "fix": "Выбрать состояния, в которых баннер уместен.",
+            "test": "Проверить выбранную матрицу видимости.",
+            "case_ids": ["1.1"],
+            "check_names": [],
+            "status": "open",
+        }, {
+            "id": "F2",
+            "severity": "Minor",
+            "area": "Релиз",
+            "title": "Обновить проверку артефакта",
+            "impact": "Ожидания инструмента устарели.",
+            "execution": "tooling",
+            "fix": "Обновить ожидания отдельной задачей.",
+            "test": "Запустить тесты инструмента.",
+            "case_ids": [],
+            "check_names": [],
+            "status": "open",
+        }, {
+            "id": "F3",
+            "severity": "Nit",
+            "area": "Надёжность",
+            "title": "Теоретическое переполнение счётчика",
+            "impact": "Доступный путь к ошибке не найден.",
+            "execution": "optional",
+            "fix": "Ничего не менять без воспроизведения.",
+            "test": "Нужен сценарий воспроизведения.",
+            "case_ids": [],
+            "check_names": [],
+            "status": "open",
+        }]
+        self.data["findings"][0]["execution"] = "optional"
+        self.assert_rejected(message="failed/flaky case 1.1 requires a linked fix/decision finding")
+        self.data["findings"][0]["execution"] = "decision"
+        data, images = self.prepare()
+        plan = presentation.build_fix_plan(data)
+        self.assertIn("Автоматически исполняемых исправлений нет", plan)
+        self.assertIn("Решения пользователя — не исполнять", plan)
+        self.assertIn("Инструменты аудита и правила — не изменять", plan)
+        self.assertIn("Необязательные находки — не исполнять", plan)
+        self.assertIn("Связанные сценарии: 1.1 — Диалог при крупном шрифте", plan)
+        self.assertNotIn("Разрешённые пути:", plan)
+        html = presentation.build_html(data, images)
+        self.assertIn("Исполняемых исправлений нет", html)
+        self.assertIn("Решение пользователя", html)
+        self.assertIn("Инструменты аудита", html)
+        self.assertIn("Необязательно", html)
+        self.assertIn("Что решить", html)
+        self.assertNotIn("Исполни план исправления из", html)
 
     def test_failures_require_linked_open_findings(self):
         self.data["verdict"] = "READY WITH RISKS"
         self.data["changes"][0]["cases"][0]["result"] = "FAIL"
-        self.assert_rejected(message="failed/flaky case 1.1 requires a linked open finding")
+        self.assert_rejected(message="failed/flaky case 1.1 requires a linked fix/decision finding")
         self.data["changes"][0]["cases"][0]["result"] = "PASS"
         self.data["checks"][0]["result"] = "FAIL"
-        self.assert_rejected(message="failed/flaky check Автопроверки кода requires a linked open finding")
+        self.assert_rejected(message="failed/flaky check Автопроверки кода requires a linked fix/decision/tooling finding")
+
+    def test_tooling_can_own_failed_check_without_becoming_executable(self):
+        self.data["verdict"] = "BLOCKED"
+        self.data["checks"][0]["result"] = "FAIL"
+        self.data["findings"] = [{
+            "id": "F1",
+            "severity": "Major",
+            "area": "Релиз",
+            "title": "Проверка артефакта устарела",
+            "impact": "Проверка не соответствует текущему манифесту.",
+            "execution": "tooling",
+            "fix": "Обновить проверку отдельной задачей.",
+            "test": "Запустить тесты инструмента.",
+            "case_ids": [],
+            "check_names": ["Автопроверки кода"],
+            "status": "open",
+        }]
+        data, images = self.prepare()
+        plan = presentation.build_fix_plan(data)
+        self.assertIn("Автоматически исполняемых исправлений нет", plan)
+        self.assertIn("Инструменты аудита и правила — не изменять", plan)
+        self.assertIn("Связанные проверки: Автопроверки кода", plan)
 
     def test_fix_plan_preserves_execution_order_and_reproduction_details(self):
         self.data["verdict"] = "BLOCKED"
@@ -371,6 +557,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Добавить первый тест.",
             "case_ids": ["1.1"],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }, {
             "id": "F2",
@@ -382,6 +570,8 @@ class PresentationValidationTest(unittest.TestCase):
             "test": "Добавить второй тест.",
             "case_ids": ["1.1"],
             "check_names": [],
+            "execution": "fix",
+            "allowed_paths": ["Dialog.kt"],
             "status": "open",
         }]
         data, _ = self.prepare()
@@ -391,6 +581,17 @@ class PresentationValidationTest(unittest.TestCase):
         self.assertIn("Шаги: Открыть диалог", plan)
         self.assertIn("Результат до исправления: Кнопка видна и нажимается.", plan)
         self.assertTrue(Path(data["fix_plan_path"]).is_absolute())
+
+    def test_fix_plan_task_count_uses_russian_plural(self):
+        for count, expected in {
+            1: "1 задача на исправление",
+            2: "2 задачи на исправление",
+            5: "5 задач на исправление",
+            11: "11 задач на исправление",
+            21: "21 задача на исправление",
+            22: "22 задачи на исправление",
+        }.items():
+            self.assertEqual(presentation.task_count_label(count), expected)
 
     def test_example_case_ids_and_coverage_stay_aligned(self):
         assets = Path(__file__).parents[1] / "assets"

@@ -63,6 +63,37 @@ Scan changed UI files for:
 - Adaptive: `AdaptiveContent` max width, phone/tablet/fold layout, landscape does not waste/break
   layout, no orientation/device branch; widget sizes/resize behavior.
 
+## State and offer eligibility (mandatory for changed UI)
+
+Before calling a state PASS, build an internal **state × element visibility matrix** for the whole
+screen, including unchanged components that share the state with changed UI:
+
+- Rows: zero/empty, populated, loading/error where reachable, free/premium and dismissed/installed or
+  completed states relevant to the component.
+- Columns: primary content and actions plus every conditional banner, offer, upsell and secondary
+  CTA. Record each element's visibility predicate and the product reason it belongs in that state.
+- Read the predicates of all sibling offers, even when their files are unchanged or rename-only.
+  A component-level review cannot establish that its host screen makes sense.
+
+Derive `expected` from a user goal, an existing product rule or a deliberate consistency decision.
+Never derive it by copying what the implementation currently renders. If the only reason for an
+element's presence is "the new code puts it there", product intent is unverified and the case cannot
+be PASS. Do not manufacture a layout finding while leaving the applicability question unanswered:
+first decide whether the element belongs in the state, then assess its geometry if it stays.
+
+For habit details, explicitly compare **zero events** with a populated habit. Include the empty-state
+primary action, widget install banner, histogram/risk-map/premium offers and every other conditional
+block in the same matrix. A lone widget or promotional offer in the zero-event state while sibling
+offers are suppressed is a defect by default: it breaks the screen's shared offer policy and competes
+with the empty-state action. Only explicit product evidence can justify the exception. Test this at
+the host-screen level even when the other offer files were not changed.
+
+For every changed conditional surface, execute at least one **state-contrast case** (for example,
+empty versus populated). Capture both states, enumerate expected present **and absent** elements,
+and use UI-tree negative assertions where possible. A screenshot that proves the new element is
+visible does not prove that it should be visible. The evidence verifier must challenge this matrix
+and reject PASS claims based solely on implementation-derived expectations.
+
 ## Visual review of screenshots (mandatory for runtime)
 
 For every changed screen/state, open the PNG with `ReadMediaFile` and judge:
@@ -77,8 +108,10 @@ For every changed screen/state, open the PNG with `ReadMediaFile` and judge:
    with icons/cards/system bars/IME/cutout, no off-screen primary action; long RU/EN strings and
    fontScale 2.0 still readable and reachable.
 4. **State and feedback** — selected/disabled/loading states visibly distinct; errors visible next
-   to the field; empty state gives next action; save/delete feedback; buttons disabled while
-   saving; destructive actions separated/confirmed.
+   to the field; empty state gives one clear next action; save/delete feedback; buttons disabled
+   while saving; destructive actions separated/confirmed. Compare all visible offers and secondary
+   actions with the state × element matrix; flag orphaned promotional content and unjustified
+   differences between sibling branches.
 5. **Keyboard** — active field visible above keyboard, not covered by IME; primary action reachable
    (scrollable or pinned above IME); bottom sheet content scrolls with keyboard; back hides
    keyboard before navigating; no layout jump hiding context.
@@ -128,10 +161,11 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
   habit limit 3→4, invalid calendar dates, time ranges crossing midnight/future time, duration
   counts max/min, double tap save/add, rapid back during animation/save, delete confirmation
   cancel/confirm, duplicate import, malformed backup file.
-- **States/cancellation**: empty dashboard, free habit limit dialog, premium offer cards, paywall
-  available vs unavailable store, loading skeletons, error states where reachable, offline remote
-  config (`device.sh network offline`), cancelled SAF file picker, denied/cancelled widget pin or
-  store unavailable — no stuck loading/dead end.
+- **States/cancellation**: empty dashboard, habit details with zero events (including the full offer
+  visibility matrix), free habit limit dialog, premium offer cards, paywall available vs unavailable
+  store, loading skeletons, error states where reachable, offline remote config (`device.sh network
+  offline`), cancelled SAF file picker, denied/cancelled widget pin or store unavailable — no stuck
+  loading/dead end.
 - **Date/time**: day/month boundary, month with 28/29/30/31 days, leap year, timezone/date change
   while app open (`AppTimeZone` captured at startup — verify and report behavior), clock ticks/
   stage progress, calendar selection.

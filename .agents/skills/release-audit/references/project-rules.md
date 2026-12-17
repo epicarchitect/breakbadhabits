@@ -11,8 +11,15 @@ authoritative; this file turns it into review questions and evidence rules.
 - Do not propose adding DI frameworks, layers/repositories/use-cases/mappers/data sources, a single
   ViewModel, model copies in UI, one-to-one mappers, or abstractions "for the future". These are
   prohibited by `AGENTS.md` and enforced partially by custom Detekt rules.
-- Do not suggest refactors for style only. A finding must name a concrete failure, risk, or rule
-  violation.
+- Do not suggest refactors for style only. A finding must name a concrete, reachable failure or a
+  current `AGENTS.md` rule violation. A theoretically possible race, provider failure, overflow or
+  platform quirk without a reachable path is an assumption, not a defect to fix.
+- Treat committed naming, Detekt configuration and deliberate deletions as project decisions. Do not
+  re-enable disabled rules, restore historical rules/code, or rename global APIs just because another
+  convention is possible. If the current choice is genuinely questionable, mark it `decision`; never
+  turn it into an automatic repository-wide fix.
+- Keep one finding about one defect or one policy. Do not bundle exception handling, naming and an
+  unrelated Detekt rule into one task. Split them so each can be accepted, rejected or fixed alone.
 
 ## Automated gates and custom rules
 
@@ -37,6 +44,8 @@ Run `./gradlew check` and verify:
 - Unit tests for changed logic exist and pass (`multiplatform/src/commonTest`, `androidHostTest`,
   `detekt-rules-custom/src/test`). Regression test required for every fixed bug per `AGENTS.md`.
   Map each changed logic file/behavior to its existing/new test; missing test is a Major finding.
+  Test behavior through an existing suitable boundary: never make a symbol public or add a production
+  helper solely to make an artificial test possible.
 - Previews use `PreviewTheme`, fake data, no real DB/network/payments; normal and important states
   (empty/error/loading/locked/saving) are covered when UI changed.
 - Localization parity: `composeResources/values` vs `values-ru`, `androidMain/res/values*`,
@@ -44,6 +53,65 @@ Run `./gradlew check` and verify:
   placeholders, plural categories. Platform-level text and iOS `ru.lproj` are checked manually.
 - No foreign/unrelated changes; no secrets (`secrets.properties`, `local.properties`, `.env*`) read
   or committed; no debug logs/dead code left.
+
+## Last Arch release gate
+
+Run this as a separate, strict review after reading the complete diff. A green build and passing
+runtime cases do not compensate for unnecessary architecture. Record a `Last Arch` row in `checks`;
+its details include the numbers of new entities and confirmed violations. Every confirmed violation
+is at least Major and belongs in `findings`, so a compliant diff cannot be hidden behind a READY
+verdict or a Nit.
+
+1. **Re-read the delivered diff.** Include new files, renames, tests, build/manifest changes and
+   custom rules. Check that every change belongs to the release scope. Do not review a remembered or
+   partial diff.
+2. **Count every new entity's useful payload.** An entity is a class, interface, function, object,
+   module or file. List concrete decisions inside it: conditions, branches, calculations,
+   transformations, checks and effects. A call to another entity adds zero. Internally retain the
+   entity name, code location, number and the decisions behind it for the evidence verifier.
+3. **Inspect changed entities and connections.** Look for added global state, callbacks, interface
+   methods, configuration sources, indirection, dependencies and behavior changes outside the defect.
+   A mechanical rename across many files is a large behavioral-review surface even when tests pass.
+4. **Choose the most direct solution.** For each new abstraction or extra branch, compare it with
+   using the existing call, field, value or error boundary directly. Small duplication is cheaper
+   than a proxy or framework. Ask what can be deleted or simplified; a replacement makes the old
+   entity obsolete.
+5. **Check the result as a reviewer, not as its author.** A number without the list of decisions is
+   not evidence. The independent verifier repeats this review against the actual diff and rejects
+   missing entity accounting.
+
+Write `reports/last-arch.txt` with: reviewed diff scope; every new entity as
+`name | file:line | payload N | concrete decisions`; changed entities and added connections;
+removed/simplified entities; violation finding ids; final line `PASS`, `FAIL`, `UNVERIFIED` or
+`FLAKY` matching the `Last Arch` check row. If there are no new entities, write that explicitly
+instead of leaving the section empty.
+
+Stop signals that require a finding or simplification before release:
+
+- A new interface with one implementation and no second consumer; a proxy/forwarder with payload
+  <= 1 unless frequent change or many dependents justify it; a one-to-one mapper/model copy; a new
+  layer/package by habit; a wrapper without its own decisions; a repeated invariant check already
+  guaranteed by a type or branch.
+- A public helper introduced only for a test, an arbitrary limit, delay or timeout without a product
+  or measured reason, and optimization without a measured problem.
+- New synchronization, atomics, locks, retries, timers or wrap-around handling for a hypothetical
+  event. Require a reachable reproduced failure and a regression test; otherwise do not prescribe
+  the mechanism.
+- A parallel source of truth or runtime metadata channel when an existing build/config value can be
+  passed directly. New manifest metadata, global API/interface changes and repository-wide renames
+  require a separately justified decision, not an incidental app fix.
+- A change to Detekt that contests the committed policy, re-enables an intentionally disabled rule,
+  restores deleted rules from history, or makes the current code pass through renamed catch
+  variables, suppressions or baselines. Report a policy question as `decision` instead.
+- Extra or duplicate `catch` branches and narrowed exception types that change existing failure
+  behavior. Preserve broad `Exception` fallbacks at untrusted-input, backup/file-picker, date/time,
+  platform, UI-action and receiver boundaries unless a proven contract and behavior test justify the
+  change. Keep cancellation propagation where applicable. Never narrow a catch merely to satisfy
+  `TooGenericExceptionCaught`, and never rename its parameter to `expectedException` to bypass it.
+
+A Last Arch finding describes the unnecessary cost and the direct alternative; it does not authorize
+an equally large cleanup. For pre-existing architecture outside the release scope, record context or
+a `decision` rather than expanding the app-fix plan.
 
 ## Review lenses
 

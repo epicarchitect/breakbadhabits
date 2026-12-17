@@ -2,7 +2,11 @@
 
 Use for the static + dynamic security track of `release-audit`. Scope: OWASP MASVS/MASTG relevant
 to a local-first habit tracker with no accounts/backend auth, plus Google Play / RuStore privacy
-requirements. Every finding must cite `file:line` or an executed adb/aapt command output.
+requirements. Every finding must cite `file:line` or an executed adb/aapt command output and show a
+reachable security/privacy failure. Check platform/modal/lifecycle constraints before claiming a
+collision or abuse path; hypothetical hardening is `optional`, not an executable defect. Preserve
+broad fallback error handling per `project-rules.md`; a generic security preference is not a reason
+to narrow catches or add synchronization.
 
 Project surface:
 - `AndroidManifest.xml` (main, `rustore` overlay), merged manifest per flavor.
@@ -32,10 +36,10 @@ Project surface:
   - `HabitsAppWidgetConfigActivity`: exported `APPWIDGET_CONFIGURE`; verify it validates
     `EXTRA_APPWIDGET_ID`, handles unknown/foreign ids and malicious extras without crash or data
     change.
-  - `HabitsAppWidgetProvider`: exported `APPWIDGET_UPDATE`; verify actions are limited to widget
-    update handling, no unsafe extras, no arbitrary PendingIntent targets, no sensitive data
-    exported to widget/launcher (habit names are visible on home screen — confirm this is an
-    accepted product/privacy decision).
+  - Widget provider/config components: verify their current exported status matches the Android
+    widget contract; actions are limited to widget handling, with no unsafe extras, arbitrary
+    PendingIntent targets or unintended data exposure. Habit names visible on the home screen need
+    an accepted product/privacy decision.
   - Check SDK-added components (AppMetrica, Play Core, RuStore) in merged manifest for unexpected
     exported providers/receivers/activities and permissions.
 - `PendingIntent`: every one uses `FLAG_IMMUTABLE` unless mutability is strictly required;

@@ -27,12 +27,13 @@ manual/store steps are marked UNVERIFIED, not assumed.
   It prints size, SHA-256, package/versionCode/versionName, min/target SDK, manifest flags
   (`debuggable`, `allowBackup`, backup/data rules, cleartext, localeConfig), all permissions,
   exported components (app vs SDK), app-owned exported mismatch warnings, mapping/native symbols,
-  and `WARNINGS`. Expected project state: release not debuggable, `allowBackup=false`, app-owned
-  exported set = `MainActivity`, `HabitsAppWidgetConfigActivity`, `HabitsAppWidgetProvider`;
-  SDK exported components listed for manual review (e.g. AppMetrica provider without permission,
-  profileinstaller receiver with DUMP permission). Rustore flavor includes its pay scheme `VIEW`
-  filter and `RECEIVE_BOOT_COMPLETED` — verify those are expected for the flavor.
-  For AAB: use `bundletool dump manifest --bundle <app.aab>` if bundletool is available; with no
+  and `WARNINGS`. Required invariants include release not debuggable and `allowBackup=false`.
+  Compare app-owned exported components and per-flavor permissions/intent filters with the current
+  source manifests and intended platform contracts; review SDK components separately. The helper's
+  built-in expected exported set is a snapshot, not an immutable product policy. If an intentional
+  app change makes the helper or this reference stale, record a `tooling` finding for a separate
+  task; never edit the skill during an app-fix session and never reshape the app just to match the
+  stale snapshot. For AAB: use `bundletool dump manifest --bundle <app.aab>` if available; with no
   local bundletool mark AAB manifest inspection UNVERIFIED (APK audit does not cover AAB).
 - Debug artifacts are not release deliverable: `assemble*Debug` only for emulator QA; check no
   debug build is staged/uploaded accidentally.
@@ -82,10 +83,10 @@ manual/store steps are marked UNVERIFIED, not assumed.
 ## Store/privacy/content readiness
 
 - Permissions: every manifest permission is justified and used by code/sdk, and matches Play Data
-  Safety/RuStore declaration. Current main manifest declares `INTERNET`, `ACCESS_NETWORK_STATE`,
-  `POST_NOTIFICATIONS`; verify each (especially `POST_NOTIFICATIONS` — no notification code was
-  found during skill creation; confirm with grep and either wire real notifications/justification or
-  remove the permission before release). SDK-merged permissions reviewed per flavor.
+  Safety/RuStore declaration. Verify the actual current manifest and code rather than relying on the
+  skill's snapshot (which included `INTERNET`, `ACCESS_NETWORK_STATE` and `POST_NOTIFICATIONS`). An
+  unused permission needs evidence and a minimal removal decision; never add a notification feature
+  merely to justify an existing permission. Review SDK-merged permissions per flavor.
 - Privacy/data safety: analytics (AppMetrica) disclosed; local habit/event data, export/import,
   widgets, purchase processing, no accounts; privacy policy link in Settings opens a valid page;
   Data Safety answers match actual collection/sharing. Check no ads/IDFA-like collection added

@@ -15,12 +15,15 @@ Return ONLY this structure in your final message (no code edits, no generic advi
    - Severity: Blocker/Critical/Major/Minor/Nit (definitions from SKILL.md)
    - Area + file:line (or command output path)
    - Evidence: exact snippet/output proving it (not assumptions)
-   - Why it fails: concrete failure/rule violation
-   - Fix direction + regression test to add
+   - Why it fails: concrete reachable failure or current project-rule violation (not a hypothetical
+     best practice); one finding covers one defect/policy
+   - Execution: fix / decision / tooling / optional; for fix, the smallest allowed_paths and non-goals
+   - Fix direction + regression test through an existing suitable boundary
 3. Needs runtime confirmation: observable behaviors/edge cases the main agent must test on emulator.
 4. Not checked / assumptions.
 Rules: no edits, no git commands that change state, never print secret values, if the diff is empty
-or base is unclear report that instead of inventing scope.
+or base is unclear report that instead of inventing scope. Do not recommend repository-wide renames,
+restoring deleted rules, narrowing fallback catches or changing audit tooling as incidental fixes.
 ```
 
 ## Brief 1 — Architecture and project rules
@@ -32,8 +35,11 @@ Read <repo>/AGENTS.md, <repo>/.agents/skills/release-audit/SKILL.md, and
 Scope: files from scripts/release_scope.py — boundary (last versionCode raise)..HEAD + working
 tree app changes (list: <changed files summary>).
 Review every changed file plus affected call sites/dependents. Focus:
+- run the separate Last Arch release gate from project-rules.md: every new entity with numeric
+  payload and concrete decisions, changed connections, direct alternatives and simplifications;
 - entity payload/AGENTS.md prohibited layers/DI/ViewModel/mappers/copies/single-use aliases;
-- custom Detekt rules and suppressions (no new baseline/suppression hiding warnings);
+- custom Detekt rules and suppressions (no new baseline/suppression hiding warnings, no contesting
+  committed naming/rule policy and no catch-variable renames to bypass a rule);
 - state ownership, Compose effects, navigation3/back stack, DB schema/migrations/DAO,
   async/coroutine/error handling, watch out for attach/detach and app-scope lifetimes;
 - commonMain/expect-actual/iOS static impact;
@@ -67,13 +73,20 @@ Read <repo>/AGENTS.md, <repo>/.agents/skills/release-audit/SKILL.md,
 <repo>/.agents/skills/release-audit/references/ui-ux.md, and
 <repo>/.agents/skills/design/references/mobile-checklist.md first.
 Scope: changed UI files/resources (<changed files summary>) plus their previews/strings.
-Do not do runtime screenshots (main thread handles emulator). Find static risks:
+Do not do runtime screenshots (main thread handles emulator). Build the mandatory whole-screen
+state × element matrix from ui-ux.md, including unchanged sibling offers and their visibility
+predicates. Challenge whether each conditional banner/offer/CTA belongs in each state; never treat
+the new implementation as proof of expected behavior. Explicitly compare zero-event and populated
+habit details when that screen is affected: a lone widget/promotional offer while sibling offers are
+suppressed is a defect by default without explicit product evidence. Do not reduce this question to
+scroll/clipping geometry. Then find static risks:
 hardcoded colors/typography/shapes/spacing, fixed sizes/clipping at fontScale 2.0 and RU text,
 touch targets <48dp, icon-only controls without visible text (NoContentDescription is a project
 rule; TalkBack is not supported), missing loading/empty/error/disabled/premium states, keyboard/
 inset/scroll/adaptive/layout issues, copy/grammar/units/EN-RU parity, paywall transparency,
 missing previews for changed UI. Check exact boundary values from code when relevant (name max 30,
-comment max 1000, free habit limit 3). List which items need a screenshot confirmation.
+comment max 1000, free habit limit 3). List state-contrast cases and expected absences that need
+screenshot/UI-tree confirmation.
 <COMMON OUTPUT CONTRACT>
 ```
 
@@ -98,8 +111,8 @@ List concrete runtime checks (LeakCanary loops, meminfo, crash/ANR, gfxinfo, sta
 
 ```text
 You are the independent verifier for a release-audit presentation at <repo>/build/release-audit/<run>/
-(presentation-data.json + evidence.json + presentation.html + fix-plan.md) against the internal
-evidence in that same folder. Read <repo>/AGENTS.md and
+(presentation-data.json + evidence.json + presentation.html + fix-plan.md + reports/last-arch.txt)
+against the internal evidence in that same folder. Read <repo>/AGENTS.md and
 <repo>/.agents/skills/release-audit/SKILL.md. Do not edit.
 Verify:
 - every executed case id has an evidence.json entry; referenced artifacts exist, belong to this run
@@ -111,18 +124,30 @@ Verify:
   .png, logcat, LeakCanary, raw commands or "evidence" dumps in visible fields; screenshots all
   have human captions; findings have plain-language impact + fix (and optional code where);
   checks/details are human, not log dumps;
-- severity follows SKILL.md and project-rules.md (including Major for missing tests of changed
-  logic); every changed behavior has at least one scenario/result; every PASS has evidence;
+- expected behavior comes from user goals/product rules, not from restating the implementation;
+  changed conditional UI has a whole-screen state × element matrix, including unchanged sibling
+  offers and expected absences; zero-event habit details is compared with populated details when
+  relevant; PASS is rejected if product intent is merely assumed; layout fixes do not hide an
+  unanswered question about whether an element belongs in the state;
+- severity follows SKILL.md and project-rules.md (including Major for missing tests and every
+  confirmed Last Arch violation); reports/last-arch.txt is non-empty and accounts for every new
+  entity with numeric payload and concrete decisions against the actual complete diff; its final
+  status matches the check row, the row has non-empty counts and READY is impossible unless it is
+  PASS; repeat that review independently;
+  every changed behavior has at least one scenario/result; every PASS has evidence;
   coverage dimensions are COVERED with case ids or N/A/UNVERIFIED with concrete reasons;
   UNVERIFIED and manual steps are honest; the verdict (BLOCKED/READY WITH RISKS/READY) is supported;
-- fix-plan.md contains every open finding exactly once in the supplied execution/dependency order,
-  excludes fixed findings, includes concrete regression tests and valid linked cases/checks with
-  reproduction details, covers every failed/flaky result, and prohibits automatic fixes and an
-  automatic follow-up audit; the presentation command points to this exact plan;
+- fix-plan.md contains every open fix finding exactly once in the supplied execution/dependency
+  order, excludes fixed findings, and routes decision/tooling/optional findings to non-executable
+  sections; executable tasks have minimal allowed_paths, useful non-goals, concrete regression tests
+  and valid linked cases/checks; failed/flaky cases link to open fix/decision findings and checks to
+  open fix/decision/tooling findings without making those findings executable; the plan
+  prohibits out-of-scope edits, tooling/policy changes, automatic fixes and an automatic follow-up
+  audit; the presentation command points to this exact plan;
 - device settings restored and proven by the saved post-reset status, no outside-build artifacts or
   unintended git changes.
 Return: confirmed claims, rejected/downgraded claims with reasons, human-readability violations,
-missing coverage, and whether the verdict is supported. Include SHA-256 of presentation-data.json,
-evidence.json, presentation.html and fix-plan.md so the main agent can prove that no files changed
-after review.
+missing coverage, Last Arch result, and whether the verdict is supported. Include SHA-256 of
+presentation-data.json, evidence.json, presentation.html, fix-plan.md and reports/last-arch.txt so
+the main agent can prove that no files changed after review.
 ```

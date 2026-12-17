@@ -23,6 +23,32 @@ RESULTS = {"PASS", "FAIL", "UNVERIFIED", "FLAKY"}
 COVERAGE_STATUSES = {"COVERED", "N/A", "UNVERIFIED"}
 VERDICTS = {"BLOCKED", "READY WITH RISKS", "READY"}
 SEVERITIES = {"Blocker", "Critical", "Major", "Minor", "Nit"}
+EXECUTIONS = {"fix", "decision", "tooling", "optional"}
+PROTECTED_FIX_DIRECTORIES = (
+    ".agents/",
+    ".git/",
+    "build/release-audit/",
+    "config/detekt/",
+    "detekt-rules-custom/",
+)
+PROTECTED_FIX_FILE_NAMES = {
+    "agents.md",
+    "google-services.json",
+    "local.properties",
+    "secrets.properties",
+}
+EXECUTION_LABELS = {
+    "fix": "Исправление",
+    "decision": "Решение пользователя",
+    "tooling": "Инструменты аудита",
+    "optional": "Необязательно",
+}
+EXECUTION_ACTION_LABELS = {
+    "fix": "Что сделать",
+    "decision": "Что решить",
+    "tooling": "Что обновить отдельно",
+    "optional": "Возможное направление",
+}
 KIND_LABELS = {
     "feature": "Новая возможность",
     "fix": "Исправление",
@@ -204,19 +230,28 @@ def validate_coverage(coverage, changes, case_results, case_changes):
 
 def validate_failure_links(changes, findings, checks):
     open_findings = [finding for finding in findings if finding["status"] == "open"]
+    case_owners = [
+        finding for finding in open_findings if finding["execution"] in {"fix", "decision"}
+    ]
     linked_cases = {
-        case_id for finding in open_findings for case_id in finding["case_ids"]
+        case_id for finding in case_owners for case_id in finding["case_ids"]
     }
     for change in changes:
         for case in change["cases"]:
             if case["result"] in {"FAIL", "FLAKY"} and case["id"] not in linked_cases:
-                die("changes: failed/flaky case %s requires a linked open finding" % case["id"])
+                die("changes: failed/flaky case %s requires a linked fix/decision finding" % case["id"])
+    check_owners = [
+        finding for finding in open_findings
+        if finding["execution"] in {"fix", "decision", "tooling"}
+    ]
     linked_checks = {
-        name for finding in open_findings for name in finding["check_names"]
+        name for finding in check_owners for name in finding["check_names"]
     }
     for check in checks:
         if check["result"] in {"FAIL", "FLAKY"} and check["name"] not in linked_checks:
-            die("checks: failed/flaky check %s requires a linked open finding" % check["name"])
+            die("checks: failed/flaky check %s requires a linked fix/decision/tooling finding" % (
+                check["name"]
+            ))
 
 
 def validate_verdict(data, changes, findings, checks):
@@ -234,6 +269,9 @@ def validate_verdict(data, changes, findings, checks):
     if verdict == "READY":
         if open_severities.intersection({"Blocker", "Critical", "Major"}):
             die("root.verdict: READY is incompatible with open Major+ findings")
+        last_arch = next(check for check in checks if check["name"] == "Last Arch")
+        if last_arch["result"] != "PASS":
+            die("root.verdict: READY requires Last Arch to PASS")
         incomplete = [
             case["id"]
             for change in changes
@@ -444,6 +482,38 @@ def validate_and_prepare(data, images, evidence, audit_out):
         if finding_id in finding_ids:
             die("%s.id: duplicate finding id %s" % (context, finding_id))
         finding_ids.add(finding_id)
+        execution = require(raw, "execution", context)
+        if execution not in EXECUTIONS:
+            die("%s.execution: expected one of %s" % (context, sorted(EXECUTIONS)))
+        raw_allowed_paths = raw.get("allowed_paths", [])
+        if execution == "fix":
+            raw_allowed_paths = require(raw, "allowed_paths", context)
+        if not isinstance(raw_allowed_paths, list):
+            die("%s.allowed_paths: expected list" % context)
+        if execution != "fix" and raw_allowed_paths:
+            die("%s.allowed_paths: allowed only for executable fix findings" % context)
+        allowed_paths = []
+        for path in as_list(raw_allowed_paths, context + ".allowed_paths"):
+            normalized = os.path.normpath(path)
+            folded = normalized.casefold()
+            basename = os.path.basename(folded)
+            protected = (
+                basename in PROTECTED_FIX_FILE_NAMES
+                or basename.startswith(".env")
+                or folded.endswith((".jks", ".keystore"))
+                or any(
+                    folded == directory.rstrip("/") or folded.startswith(directory)
+                    for directory in PROTECTED_FIX_DIRECTORIES
+                )
+            )
+            if os.path.isabs(normalized):
+                die("%s.allowed_paths: paths must be workspace-relative" % context)
+            if protected or normalized == "." or normalized == ".." or normalized.startswith("../"):
+                die("%s.allowed_paths: unsafe or protected path %s" % (context, path))
+            allowed_paths.append(normalized)
+        if execution == "fix" and not allowed_paths:
+            die("%s.allowed_paths: executable finding needs at least one allowed path" % context)
+        non_goals = as_list(raw.get("non_goals"), context + ".non_goals")
         test = human_text(require(raw, "test", context), context + ".test")
         raw_case_ids = require(raw, "case_ids", context)
         if not isinstance(raw_case_ids, list):
@@ -462,7 +532,10 @@ def validate_and_prepare(data, images, evidence, audit_out):
             "area": area,
             "title": human_text(require(raw, "title", context), context + ".title"),
             "impact": human_text(require(raw, "impact", context), context + ".impact"),
+            "execution": execution,
             "fix": human_text(require(raw, "fix", context), context + ".fix"),
+            "allowed_paths": allowed_paths,
+            "non_goals": non_goals,
             "where": where,
             "status": status,
             "test": test,
@@ -487,11 +560,36 @@ def validate_and_prepare(data, images, evidence, audit_out):
         if name in seen_check_names:
             die("%s.name: duplicate check name %s" % (context, name))
         seen_check_names.add(name)
+        details = human_text(details_raw, context + ".details") if details_raw else ""
+        if name == "Last Arch" and (
+            not details
+            or "сущност" not in details.casefold()
+            or "наруш" not in details.casefold()
+            or re.search(r"\d", details) is None
+        ):
+            die("checks: Last Arch requires entity/violation counts in details")
         checks.append({
             "name": name,
             "result": result,
-            "details": human_text(details_raw, context + ".details") if details_raw else "",
+            "details": details,
         })
+    if "Last Arch" not in seen_check_names:
+        die("checks: missing required Last Arch row")
+    last_arch_report = os.path.join(audit_out, "reports", "last-arch.txt")
+    if not os.path.isfile(last_arch_report):
+        die("reports/last-arch.txt: missing or empty Last Arch report")
+    with open(last_arch_report, encoding="utf-8") as handle:
+        report_lines = [line.strip() for line in handle if line.strip()]
+    if not report_lines:
+        die("reports/last-arch.txt: missing or empty Last Arch report")
+    if len(report_lines) < 2:
+        die("reports/last-arch.txt: missing or incomplete Last Arch report")
+    report_result = report_lines[-1]
+    if report_result not in RESULTS:
+        die("reports/last-arch.txt: final line must be PASS/FAIL/UNVERIFIED/FLAKY")
+    check_result = next(check for check in checks if check["name"] == "Last Arch")["result"]
+    if report_result != check_result:
+        die("reports/last-arch.txt: result does not match the Last Arch check")
     for finding in findings:
         for check_name in finding["check_names"]:
             if check_name not in seen_check_names:
@@ -850,13 +948,15 @@ def slides_findings(data):
             if finding["where"]:
                 where = '<p class="finding-where"><b>Где в коде:</b> <code>%s</code></p>' % esc(
                     finding["where"])
+            execution = finding["execution"]
+            category = '<span class="tag">%s</span>' % esc(EXECUTION_LABELS[execution])
             cards.append(
                 '<article class="finding-card sev-%s">'
                 '<div class="finding-head"><span class="severity %s">%s</span>'
-                '<span class="finding-id">%s</span>%s</div>'
+                '<span class="finding-id">%s</span>%s%s</div>'
                 '<h3>%s</h3>'
                 '<p class="finding-line"><b>Почему важно:</b> %s</p>'
-                '<p class="finding-line"><b>Что сделать:</b> %s</p>%s'
+                '<p class="finding-line"><b>%s:</b> %s</p>%s'
                 '<p class="finding-status">Статус: %s</p>'
                 "</article>"
                 % (
@@ -864,9 +964,11 @@ def slides_findings(data):
                     esc(finding["severity"].lower()),
                     esc(SEVERITY_LABELS[finding["severity"]]),
                     esc(finding["id"]),
+                    category,
                     area,
                     esc(finding["title"]),
                     esc(finding["impact"]),
+                    esc(EXECUTION_ACTION_LABELS[execution]),
                     esc(finding["fix"]),
                     where,
                     esc(STATUS_LABELS[finding["status"]]),
@@ -989,17 +1091,24 @@ def build_fix_plan(data):
         "## Правила исполнения",
         "",
         "- Сначала прочитай AGENTS.md, `git status --short` и `git diff`; чужие изменения не трогай.",
-        "- Исправляй задачи в указанном ниже порядке, по причинам дефектов и с минимальным diff.",
-        "- Для каждой задачи добавь указанный регрессионный тест и запусти его.",
-        "- После исправлений запусти `./gradlew check` и связанные runtime-сценарии.",
+        "- Исполняй только раздел «Задачи для исполнения». Решения, инструменты и необязательные находки требуют отдельной явной команды.",
+        "- Перед каждым исправлением заново подтверди дефект на текущем коде. Если посылка не воспроизводится, задачу не выполняй; сообщи об этом.",
+        "- Изменяй только перечисленные в задаче разрешённые пути. Если нужен другой файл или решение пользователя, останови задачу и объясни конфликт.",
+        "- `.agents/**`, `build/release-audit/**`, `AGENTS.md`, `config/detekt/**` и `detekt-rules-custom/**` не изменяй. Устаревший инструмент аудита — отдельная tooling-задача.",
+        "- Не делай репозиторных переименований, изменений публичных контрактов, Gradle/manifest или восстановления удалённых правил вне явно разрешённого пути и дефекта.",
+        "- Не обходи Detekt baseline, подавлениями или переименованием catch-параметра. Сохраняй широкие fallback-перехваты и прежнее поведение ошибок; не сужай и не дублируй catch ради зелёной проверки.",
+        "- Не добавляй atomics, синхронизацию, таймеры, retry, новые catch, произвольные лимиты или публичные функции ради теста и почти недостижимых случаев.",
+        "- Используй существующие источники истины и самое прямое исправление. Не создавай параллельный manifest/build/config канал или новую сущность без самостоятельных решений.",
+        "- Добавь указанный регрессионный тест внутри разрешённых путей и запусти его. После исправлений запусти `./gradlew check` и связанные runtime-сценарии.",
         "- Не меняй старые артефакты аудита, не публикуй приложение и не делай git-операции без прямой просьбы.",
         "- Не запускай полный `release-audit`: пользователь сделает это вручную после проверки исправлений.",
         "",
-        "## Задачи",
+        "## Задачи для исполнения",
         "",
     ]
     open_findings = [
-        finding for finding in data["findings"] if finding["status"] == "open"
+        finding for finding in data["findings"]
+        if finding["status"] == "open" and finding["execution"] == "fix"
     ]
     case_lookup = {
         case["id"]: case
@@ -1007,7 +1116,7 @@ def build_fix_plan(data):
         for case in change["cases"]
     }
     if not open_findings:
-        lines.append("Открытых находок нет. Ничего не изменяй.")
+        lines.append("Автоматически исполняемых исправлений нет. Ничего не изменяй.")
     for finding in open_findings:
         lines.extend([
             "### %s · %s · %s" % (finding["id"], finding["severity"], finding["title"]),
@@ -1015,8 +1124,15 @@ def build_fix_plan(data):
             "Почему важно: %s" % finding["impact"],
             "Область: %s" % finding["area"],
             "Что исправить: %s" % finding["fix"],
+            "Разрешённые пути: %s" % ", ".join(
+                "`%s`" % path for path in finding["allowed_paths"]
+            ),
             "Регрессионный тест: %s" % finding["test"],
         ])
+        if finding["non_goals"]:
+            lines.append("Не менять / не делать:")
+            for non_goal in finding["non_goals"]:
+                lines.append("- %s" % non_goal)
         if finding["where"]:
             lines.append("Где в коде: %s" % finding["where"])
         if finding["case_ids"]:
@@ -1031,21 +1147,61 @@ def build_fix_plan(data):
         if finding["check_names"]:
             lines.append("Автопроверки для повторения: %s" % ", ".join(finding["check_names"]))
         lines.append("")
+    for title, execution in [
+        ("Решения пользователя — не исполнять", "decision"),
+        ("Инструменты аудита и правила — не изменять", "tooling"),
+        ("Необязательные находки — не исполнять", "optional"),
+    ]:
+        findings = [
+            finding for finding in data["findings"]
+            if finding["status"] == "open" and finding["execution"] == execution
+        ]
+        if not findings:
+            continue
+        lines.extend(["## %s" % title, ""])
+        for finding in findings:
+            lines.append("- %s · %s · %s" % (
+                finding["id"], finding["severity"], finding["title"]
+            ))
+            lines.append("  Почему важно: %s" % finding["impact"])
+            lines.append("  Предлагаемое направление: %s" % finding["fix"])
+            if finding["case_ids"]:
+                lines.append("  Связанные сценарии: %s" % ", ".join(
+                    "%s — %s" % (case_id, case_lookup[case_id]["title"])
+                    for case_id in finding["case_ids"]
+                ))
+            if finding["check_names"]:
+                lines.append("  Связанные проверки: %s" % ", ".join(finding["check_names"]))
+        lines.append("")
     lines.extend([
         "## Завершение",
         "",
-        "Сообщи пользователю, что исправлено, какие тесты и сценарии прошли и что осталось непроверенным.",
-        "После этого остановись. Повторный аудит релиза запускает пользователь вручную.",
+        "Перечитай полный diff и индекс. В итоге перечисли новые сущности с числовой полезной нагрузкой и конкретными решениями, изменённые сущности, удаления/упрощения и результат Last Arch проверки.",
+        "Сообщи, что исправлено, какие задачи отклонены и почему, какие тесты и сценарии прошли и что осталось непроверенным.",
+        "После этого остановись. Старые артефакты не редактируй; повторный аудит релиза запускает пользователь вручную.",
         "",
     ])
     return "\n".join(lines)
 
 
+def task_count_label(count):
+    if count % 10 == 1 and count % 100 != 11:
+        word = "задача"
+    elif count % 10 in {2, 3, 4} and count % 100 not in {12, 13, 14}:
+        word = "задачи"
+    else:
+        word = "задач"
+    return "%d %s на исправление" % (count, word)
+
+
 def slide_fix_plan(data):
-    open_count = sum(finding["status"] == "open" for finding in data["findings"])
+    open_count = sum(
+        finding["status"] == "open" and finding["execution"] == "fix"
+        for finding in data["findings"]
+    )
     if open_count:
         command = "Исполни план исправления из %s" % data["fix_plan_path"]
-        open_label = "1 открытая" if open_count == 1 else "%d открытых" % open_count
+        open_label = task_count_label(open_count)
         action = (
             '<div class="store-card"><div class="store-head">'
             '<span class="store-lang">%s</span>'
@@ -1054,14 +1210,14 @@ def slide_fix_plan(data):
             % (open_label, esc(command))
         )
     else:
-        action = '<div class="empty-ok">Открытых находок нет, план исправления пуст.</div>'
+        action = '<div class="empty-ok">Исполняемых исправлений нет. Решения, инструменты и необязательные находки не выполняются автоматически.</div>'
     return """
 <section class="slide" data-title="План исправления">
   <div class="slide-inner">
     %s
     <p class="kicker">Отдельная сессия</p>
     <h2>План для исправления находок</h2>
-    <p class="lead">В новой сессии отправь команду ниже. План не исполняется автоматически. После исправлений ты вручную запускаешь повторный аудит релиза.</p>
+    <p class="lead">Исправления запускаются только по явной команде в новой сессии. Решения, инструменты и необязательные находки не исполняются. После исправлений ты вручную запускаешь повторный аудит.</p>
     %s
   </div>
 </section>""" % (top_line("План исправления"), action)

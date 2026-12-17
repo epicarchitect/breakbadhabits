@@ -89,8 +89,16 @@
       "area": "Интерфейс",
       "title": "Кнопка закрытия диалога слишком маленькая для пальца",
       "impact": "На небольших телефонах в кнопку сложно попасть с первого раза, особенно при крупном шрифте.",
+      "execution": "fix",
       "fix": "Увеличить область нажатия кнопки закрытия до 48 dp.",
       "test": "Добавить проверку минимальной области нажатия кнопки закрытия при шрифте 200%.",
+      "allowed_paths": [
+        "multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/dashboard/HabitLimitPremiumDialog.kt",
+        "multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/screens/dashboard/"
+      ],
+      "non_goals": [
+        "Не менять публичный контракт диалога и правила показа Premium."
+      ],
       "case_ids": ["C2"],
       "check_names": [],
       "where": "HabitLimitPremiumDialog.kt:26",
@@ -107,6 +115,11 @@
       "name": "Сборки для обоих магазинов",
       "result": "PASS",
       "details": "Обе сборки собрались и запускаются на чистом эмуляторе; версия и подпись в порядке."
+    },
+    {
+      "name": "Last Arch",
+      "result": "PASS",
+      "details": "Проверена 1 новая сущность с полезной нагрузкой 2; нарушений: 0."
     }
   ],
   "unverified": [

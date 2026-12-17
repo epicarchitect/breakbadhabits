@@ -44,7 +44,11 @@ text. Code locations are allowed only in change `technical` ("Где в коде
 - Do not run git-mutating commands unless the user asks. Do not read or print `secrets.properties`,
   `local.properties`, `.env*`, keystores.
 - Audit does not edit app code. If the user asks to fix findings, fix root causes per `AGENTS.md`,
-  add a regression test, re-run `./gradlew check`, and re-audit the affected cases.
+  add a regression test and rerun `./gradlew check` plus affected scenarios for verification; old
+  audit artifacts stay untouched and the user runs the next full audit manually.
+- Audit helpers, skill files, `AGENTS.md`, Detekt config/custom rules and old audit artifacts are
+  read-only during a fix session. If an app change makes them stale, report the need for a separate
+  tooling task to the user; never expand an app fix into a tooling or policy update.
 - Do not run an iOS build unless the user asks. iOS impact is checked statically (commonMain and
   iosMain/expect-actual consistency).
 - Never claim a visual/UX check you did not perform. Inspect screenshots with `ReadMediaFile`.
@@ -146,6 +150,8 @@ or command dumps in visible fields. Use human terms such as "экран поку
    - happy path plus relevant boundary/max/min/empty/invalid input and rapid/double tap;
    - navigation in, back/close/dismiss, persistence after leaving and returning;
    - loading / empty / error / offline / disabled / premium-locked states that the change can affect;
+     for changed conditional UI, build the whole-screen state × element matrix from `references/ui-ux.md`
+     and include empty/populated contrast plus expected absences;
    - configuration changes, process death, deep link, widget, import/export and store flavors when
      related to the diff;
    - DB/schema/migration changes and data compatibility with the previous release;
@@ -161,7 +167,10 @@ or command dumps in visible fields. Use human terms such as "экран поку
    Cartesian product with every scenario; use the selection rules in `runtime-emulator.md` and keep
    all relevant high-risk cases mandatory. A consciously excluded related dimension gets `N/A`
    with a reason; unrelated dimensions need no rows. Unexecuted planned cases remain `UNVERIFIED`
-   until fresh evidence exists.
+   until fresh evidence exists. Never derive `expected` by restating the new implementation: use a
+   user goal, existing product rule or explicit consistency decision. If presence of a new element
+   is the only evidence that it belongs in a state, product intent is unverified and the case cannot
+   be PASS.
    Also cover unchanged key flows for release regression with a focused smoke: dashboard, habit
    create/edit/delete, event record add/edit/delete, habit details/charts, paywall/free limit,
    settings, import/export, widget, deep link. Put these outcomes in `checks`; the change-story
@@ -201,7 +210,15 @@ translate confirmed findings into human-readable presentation fields.
 | Memory & performance | `references/performance-memory.md` | Leak risks, listener/coroutine/global state lifetimes, Compose performance via sibling skill, ANR/main-thread work, resource leaks, startup/jank |
 
 Static findings do not replace runtime proof when the behavior is observable on a device. Mark
-which findings still need runtime confirmation.
+which findings still need runtime confirmation. Do not turn generic best practices, unreachable
+platform quirks or hypothetical races into fixes. Each finding needs a reachable failure or a current
+project-rule violation; one finding covers one defect/policy, not a bundle of unrelated preferences.
+
+Run the **Last Arch release gate** from `references/project-rules.md` as a distinct architecture
+pass over the complete diff. Save its entity/payload accounting and simplification review in
+`$AUDIT_OUT/reports/last-arch.txt`, add a `Last Arch` row with non-empty entity/violation counts to
+`checks`, and link every confirmed violation to a Major+ finding. The generator requires the report;
+READY additionally requires this row to be PASS. Passing Detekt does not replace this review.
 
 ### 2. Runtime audit on the emulator
 
@@ -305,7 +322,8 @@ Deduplicate findings across tracks and classify severity internally:
 - **Critical** — broken changed flow, unusable screen at common state, severe UI/UX defect
   (overlapping/clipped content, keyboard hides the only action, lost state), leak on repeated flow.
 - **Major** — noticeable UX/edge-case bug, accessibility/touch-target problem, substantial
-  inconsistency, non-critical performance issue, missing test for changed logic.
+  inconsistency, non-critical performance issue, missing test for changed logic, confirmed Last Arch
+  violation. Last Arch violations are never downgraded to Nit merely because runtime behavior passes.
 - **Minor** — small visual/copy/spacing inconsistency, low-risk cleanup.
 - **Nit** — optional polish.
 
@@ -313,16 +331,34 @@ Do **not** write `report.md`; put all results directly into `$AUDIT_OUT/presenta
 (the presentation is the sole deliverable):
 - `summary`: 2–4 plain-Russian sentences for the developer: what changed, can it ship, what
   blocks or worries.
-- `findings`: each `{id, severity, area, title, impact, fix, test, case_ids, check_names, where?, status}`.
-  `area` in human Russian ("Интерфейс", "Надёжность", "Безопасность", "Релиз"); `title` human;
-  `impact` = "Почему важно" in plain language; `fix` = "Что сделать"; `test` = the concrete
-  regression test to add; `case_ids` = existing runtime cases to rerun after the fix (empty if none
-  exist); `check_names` = automated checks to rerun (empty if none); `where` = optional code location
-  (`HabitDetailsScreen.kt:104`, not logs/DB); `status` = `open|fixed|verified-fixed`. Every
-  `FAIL`/`FLAKY` case or check must link to an open finding. Order findings by execution priority
-  and dependencies so the resulting plan is actionable. Translate evidence into plain language —
-  the generator rejects raw log/report/db/png/logcat/LeakCanary references in visible text.
-- `checks`: human-readable rows `{name, result, details}`, e.g.
+- `findings`: each `{id, severity, area, title, impact, execution, fix, test, allowed_paths?,
+  non_goals?, case_ids, check_names, where?, status}`. `area` is human Russian ("Интерфейс",
+  "Надёжность", "Безопасность", "Релиз"); `impact` explains the reachable user/release cost.
+  `execution` deliberately routes the finding:
+  - `fix`: a confirmed app defect with a minimal direct correction. Use only when the evidence and
+    desired behavior are clear enough to execute without a policy/product decision.
+  - `decision`: naming, Detekt policy, product intent, public contract or architecture trade-off.
+    State the question and options; do not execute it as an app fix.
+  - `tooling`: a needed change to `.agents`, audit helpers/references, CI, Detekt config or custom
+    rules. It is reported separately and is never part of the app-fix command.
+  - `optional`: Minor/Nit cleanup, polish or non-reproduced hardening. The generated plan lists it
+    for awareness but does not ask the executor to implement it. Use `fix` for Minor/Nit only when
+    the user explicitly requested that class of cleanup.
+  `fix` is the desired behavioral correction, not a license to prescribe a new layer or mechanism.
+  `test` is a concrete regression check through an existing suitable boundary, without making a
+  symbol public solely for testing. For `fix`, `allowed_paths` is a non-empty minimal list of
+  workspace-relative app files/directories that may change; the generator rejects protected tooling
+  and policy paths. `non_goals` optionally names behavior/contracts that must stay unchanged, such
+  as broad fallback catches, existing build config, public API names or lack of new global state.
+  `case_ids` and `check_names` link existing evidence to rerun (empty if none); `where` is optional
+  code location; `status` is `open|fixed|verified-fixed`. Every `FAIL`/`FLAKY` case must link to an
+  open `fix` or `decision`; every failed/flaky check must link to an open `fix`, `decision` or
+  `tooling`. Optional findings cannot own failures. Order executable findings by priority and
+  dependencies; the plan groups decisions, tooling and optional items separately. Translate evidence
+  into plain language — the generator rejects raw log/report/db/png/logcat/LeakCanary references in
+  visible text.
+- `checks`: human-readable rows `{name, result, details}`, including a mandatory `Last Arch` row
+  whose details report new-entity and violation counts from `reports/last-arch.txt`. Another example:
   `"Автопроверки кода" / "PASS" / "Все тесты, анализаторы и проверки кода прошли без ошибок."`
   Do not paste log filenames, commands or raw dumps.
 - `unverified` and `manual_steps`: honest plain-Russian list of what needs human/store action
@@ -402,22 +438,22 @@ artifact references in visible text):
   `expected` ("Должно было"), `actual` ("Что произошло", human description), `steps`, `device`
   (human state description), `screenshots` with required human captions. No `evidence` field —
   evidence is internal.
-- Findings: `severity`, `area` (human Russian), `title`, `impact` ("Почему важно"), `fix`
-  ("Что сделать"), required `test` (concrete regression test), required `case_ids` and `check_names`
-  (existing evidence-backed checks to rerun, empty if none), optional `where` (code location),
-  `status`. Checks: human unique `name`, `result`, `details`. All visible text plain Russian for the
-  sole developer; no logs/reports/DB/png/logcat/LeakCanary references (generator rejects them).
+- Findings: `severity`, `area`, `title`, `impact`, required `execution`
+  (`fix|decision|tooling|optional`), `fix`, `test`, `case_ids`, `check_names`, optional `where` and
+  `status`. Executable findings also require minimal `allowed_paths` and may include `non_goals`.
+  Checks have human unique `name`, `result`, `details` and include `Last Arch`. All visible text is
+  plain Russian; no logs/reports/DB/png/logcat/LeakCanary references.
 - Internal evidence: `evidence.json` follows `assets/evidence.example.json`. Every non-UNVERIFIED
   case has existing run artifacts under `$AUDIT_OUT`; FLAKY also has `rerun_artifacts`. Stale case
   ids and evidence attached to UNVERIFIED cases are rejected. Coverage rows use
   `COVERED` + existing executed case ids or `N/A`/`UNVERIFIED` + reason; every change needs at least
   one row. Raw evidence stays out of visible presentation fields.
-- Fix handoff: the generator writes `$AUDIT_OUT/fix-plan.md` with open findings in the supplied
-  execution/dependency order, their fix/test/code locations and linked runtime cases/checks with
-  reproduction details. Fixed findings are excluded; every failed/flaky case/check must have a linked
-  open finding, so a blocked audit cannot produce an empty plan. The presentation's "План
-  исправления" slide contains a copyable command with the absolute path to this file. The plan
-  explicitly prohibits automatic fixes, store publishing and an automatic follow-up audit.
+- Fix handoff: the generator writes `$AUDIT_OUT/fix-plan.md` with open `fix` findings in the supplied
+  order, their allowed paths, non-goals, tests and linked reproduction details. Decisions, tooling
+  and optional findings are listed in separate non-executable sections. Failed/flaky cases link to
+  `fix`/`decision`; failed/flaky checks link to `fix`/`decision`/`tooling`, so a decision-only blocked
+  audit honestly produces no executable tasks. The plan forbids out-of-scope edits, automatic fixes,
+  store publishing and a follow-up audit.
 - Screenshots are embedded into the HTML as base64, so `presentation.html` stays one portable file
   and works offline. No external requests/fonts/scripts.
 
@@ -428,13 +464,14 @@ nav; otherwise at least confirm the file exists, is non-trivial size, contains `
 payloads, and say it was not visually opened. Never present it as verified if you did not open it.
 
 Then run the independent evidence verifier brief from `references/subagent-briefs.md` on
-`presentation-data.json` + `evidence.json` + generated `presentation.html` + `fix-plan.md`. It must
-check every visible claim against fresh internal evidence, severity rules, coverage, cleanup, verdict
-and the fix handoff. Record SHA-256 of these four inputs with the verifier result. If any data,
-evidence or generated file changes after verification, regenerate/reopen the affected slides and
-rerun the verifier; the final accepted hashes must match the delivered files. Never manually patch
-generated HTML or the plan: fix the data or generator and rebuild. Finish only after this final gate
-and a clean `git status --short`.
+`presentation-data.json` + `evidence.json` + generated `presentation.html` + `fix-plan.md` +
+`reports/last-arch.txt`. It must check every visible claim against fresh internal evidence, challenge
+implementation-derived UI expectations, repeat the Last Arch diff review, and verify severity,
+coverage, cleanup, verdict and the fix handoff. Record SHA-256 of these five inputs with the verifier
+result. If any data, evidence or generated file changes after verification, regenerate/reopen the
+affected slides and rerun the verifier; the final accepted hashes must match the delivered files.
+Never manually patch generated HTML or the plan: fix the data or generator and rebuild. Finish only
+after this final gate and a clean `git status --short`.
 
 The slide order is decision-first: cover, findings, unverified/manual actions, fix-plan handoff,
 then change details, checks and store notes. The cover counts all cases as scenarios without calling
@@ -454,11 +491,21 @@ Creating `fix-plan.md` is not a fix request. Start this section only after an ex
 to execute the plan or fix named findings. Otherwise leave the plan untouched for a separate session.
 After the fixes, stop and let the user manually run the next full release audit.
 
-Fix root causes, keep the diff minimal, add a regression test (unit test for logic; state/scenario
-test for UI logic; Maestro flow is optional evidence, unit tests are the committed regression per
-`AGENTS.md`), run `./gradlew check`, re-run the affected runtime scenarios, and update their internal
-entries in `evidence.json` plus `presentation-data.json` / regenerate `presentation.html` (mark
-finding status fixed, describe the new human result/captions/screenshots; no report.md). Repeat the
-browser and independent final evidence gate after these edits. If a fix changes user-visible behavior,
-update `store-notes/ru.txt` / `en.txt`, re-run `store_notes_check.py`, and refresh `store_notes` in
-`presentation-data.json`. Do not hide Detekt findings via baseline or suppressions.
+Execute only open `fix` tasks within their `allowed_paths`; `decision`, `tooling` and `optional`
+items require separate explicit commands. Reconfirm each defect against current code before editing.
+If it is not reproducible, needs an unlisted path, or forces a policy/product decision, stop that
+task and report the conflict instead of expanding scope.
+
+Keep `.agents/**`, `build/release-audit/**`, `AGENTS.md`, `config/detekt/**` and
+`detekt-rules-custom/**` read-only. Do not rename global APIs/files, restore deleted rules, change
+manifest/build configuration, or alter public contracts unless the exact path and change are already
+authorized by an executable task. Never bypass Detekt through baselines, suppressions or catch-variable
+renames. Preserve broad fallback catches and existing failure behavior; do not add synchronization,
+retries, delays, catch branches, public test helpers or parallel configuration sources for
+hypothetical cases. Reuse existing sources of truth and choose the smallest direct correction.
+
+Add each regression test within the allowed paths, run `./gradlew check` and the affected runtime
+scenarios. Re-read the complete diff and finish with a Last Arch self-check: new entities with
+numeric payload and concrete decisions, changed entities, removals/simplifications and verification
+results. Leave old audit evidence and presentation untouched as history; the user manually runs the
+next full release audit.
