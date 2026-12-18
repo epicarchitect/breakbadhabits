@@ -276,8 +276,9 @@ high-risk checks, and record coverage explicitly:
   automation, mark UNVERIFIED with exact manual steps.
 - Store-specific: googleplay debug has Play review/update SDKs; rustore debug has RuStore
   pay/review/update and pay scheme. Test flavor-specific screens compile/launch (install both
-  flavors when switching). Real billing requires store accounts — never fake success; list as
-  UNVERIFIED manual test.
+  flavors when switching). For active Premium and app-side purchase/restore behavior, use the
+  external mock in `scripts/premium_mock.py` as specified below. Only actual store SDK/server
+  transactions require store accounts and remain UNVERIFIED when unavailable.
 
 ## Test data recipes and exact boundaries
 
@@ -330,8 +331,62 @@ Recipes (create via Maestro flow or UI so DB stays consistent):
    calendar/histogram/risk map and date/time formatting.
 6. **Import/export**: export fresh data, corrupt/truncate JSON in a copy, import malformed/old/
    newer-format/duplicate-id files; verify rejection without partial DB damage.
-7. **Premium/store**: use debug flavor states available (unavailable store, fake previews in
-   previews only); never grant premium by editing purchase state — mark real billing UNVERIFIED.
+7. **Premium/store**: activate the external debug-only Premium mock, execute premium features and
+   purchase/restore outcomes through the real UI, then stop it and reset app data before ordinary
+   scenarios. Do not mark these app-side cases UNVERIFIED only because a store account is absent.
+
+## PremiumStore and purchase mock
+
+`scripts/premium_mock.py` generates an external `androidTest` source set and Gradle init script under
+`$AUDIT_OUT/premium-mock/`. It adds no production source, test hook or dependency. The separate test
+APK starts instrumentation after the real `Application` initialization, seeds the existing Room
+`PremiumStatus`, replaces `infrastructure.PremiumStore`, and launches the real `MainActivity`. The
+fake store mirrors the RuStore boundary: local month/year/lifetime products, DB-backed
+`PremiumState`, async purchase, entitlement save on success, and restore from the same DB.
+
+Use it whenever a requested scenario needs active Premium or app-side purchase behavior:
+
+```bash
+export AUDIT_OUT="$PWD/build/android-emulator-qa/current" # release-audit supplies its own directory
+DEV=.agents/skills/android-emulator-qa/scripts/device.sh
+PREMIUM=.agents/skills/android-emulator-qa/scripts/premium_mock.py
+"$DEV" network online                       # RuStore providers can block during offline process start
+python3 "$PREMIUM" install                  # builds/installs RuStore debug + separate test APK
+"$DEV" reset                               # fresh synthetic app data
+python3 "$PREMIUM" start --state active   # existing active entitlement
+# Run settings/widget/free-limit/navigation cases with Maestro/adb.
+
+python3 "$PREMIUM" start --state free --outcome success
+# Open the real paywall, select a plan, press Continue and verify premium becomes active.
+python3 "$PREMIUM" outcome cancelled
+# Other supported next outcomes: pending, failed, success.
+python3 "$PREMIUM" stop
+"$DEV" reset                               # remove mock state before non-mock scenarios
+```
+
+- `start --state active|free|preserve` seeds or preserves the entitlement; `--outcome` sets the first
+  purchase result and rewrites any outcome left by a previous run. `outcome
+  success|cancelled|pending|failed` changes the next result in the current continuous session without
+  editing app data directly. For independent cases, prefer a fresh `start --state free --outcome ...`. The command waits until the
+  app's `MainActivity` is actually foreground and fails explicitly if another activity blocks it.
+- Dismiss any one-time emulator/account setup screen and rerun `start` if it becomes foreground.
+  After the app is visible, apply offline/online or other device toggles required by the scenario.
+- Do not use Maestro `launchApp` with `clearState: true`, ordinary `device.sh launch`, `startup`, or
+  `reset` while the mock is needed: a process outside instrumentation loses the replacement. Assert
+  the current screen before each action instead. Restart with `premium_mock.py start` for a new case.
+- Execute both active entitlement and free → purchase → active. Where relevant, verify cancelled,
+  pending and failed outcomes, loading/double-tap behavior, restore, and that unsuccessful outcomes
+  do not unlock premium. Pending intentionally keeps the purchase CTA disabled; after verifying its
+  dialog, restart with `start --state free --outcome ...` for another purchase outcome instead of
+  tapping the disabled CTA. Capture the visible result and `QaPremium` log lines.
+- Keep generated source/init files and screenshots under `$AUDIT_OUT`; include them in internal case
+  artifacts. Visible case steps/device text must say "тестовый магазин" so a mocked PASS cannot be
+  mistaken for a real store transaction.
+- A mock PASS verifies app-side products/state transitions/UI/premium features. Actual SDK purchase
+  windows, accounts, payment authorization and server entitlement remain UNVERIFIED when no test
+  store account is available. Never claim those external checks from mock evidence.
+
+Helper tests: `python3 -m unittest discover -s .agents/skills/android-emulator-qa/tests -v`.
 
 ## Failure, flake, freshness and time-box protocol
 

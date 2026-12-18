@@ -127,6 +127,35 @@ class PresentationValidationTest(unittest.TestCase):
         self.assertLess(html.index('data-title="Проверить руками"'), html.index('data-title="Объём изменений"'))
         self.assertIn("data:image/png;base64,", html)
 
+    def test_report_scrolls_vertically_and_collapses_ai_code_locations(self):
+        self.data["findings"] = [{
+            "id": "F1",
+            "severity": "Minor",
+            "area": "Интерфейс",
+            "title": "Небольшая проблема",
+            "impact": "Есть заметное несоответствие.",
+            "execution": "optional",
+            "fix": "Уточнить отступ.",
+            "test": "Повторить сценарий с крупным шрифтом.",
+            "case_ids": [],
+            "check_names": [],
+            "where": "Dialog.kt:20",
+            "status": "open",
+        }]
+        data, images = self.prepare()
+        html = presentation.build_html(data, images)
+        self.assertIn(".slide{position:relative;display:flex", html)
+        self.assertNotIn("body{overflow:hidden}", html)
+        self.assertNotIn("s.classList.toggle('active'", html)
+        self.assertNotIn("ArrowRight", html)
+        self.assertIn("addEventListener('scroll'", html)
+        self.assertIn('aria-label="Следующий раздел">↓</button>', html)
+        self.assertIn("Обычная прокрутка", html)
+        self.assertIn(".slide-footer>div:first-child,.slide-footer>div:last-child{display:none}", html)
+        self.assertEqual(html.count('<details class="ai-details">'), 2)
+        self.assertEqual(html.count('<summary>Для нейросети</summary>'), 2)
+        self.assertNotIn("Технические места", html)
+
     def test_ready_rejects_open_critical(self):
         self.data["findings"] = [{
             "id": "F1",

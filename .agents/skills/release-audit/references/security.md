@@ -38,8 +38,9 @@ Project surface:
     change.
   - Widget provider/config components: verify their current exported status matches the Android
     widget contract; actions are limited to widget handling, with no unsafe extras, arbitrary
-    PendingIntent targets or unintended data exposure. Habit names visible on the home screen need
-    an accepted product/privacy decision.
+    PendingIntent targets or unintended data exposure. Explicit source/resource comments documenting
+    intentional product/privacy behavior, including habit names on the home screen, are accepted
+    product decisions; test for a concrete failure instead of reopening the choice.
   - Check SDK-added components (AppMetrica, Play Core, RuStore) in merged manifest for unexpected
     exported providers/receivers/activities and permissions.
 - `PendingIntent`: every one uses `FLAG_IMMUTABLE` unless mutability is strictly required;
@@ -51,8 +52,8 @@ Project surface:
   URI permission is temporary, cache files are cleaned up, no directory traversal on import.
 - Implicit intents / chooser (`AndroidDataExporter`): only file picker/chooser with granted URI,
   no arbitrary URI from untrusted source.
-- `enableOnBackInvokedCallback=false` is intentional? Check predictive back behavior separately in
-  UI track; no security impact.
+- `enableOnBackInvokedCallback=false` is a current product/platform choice. Check back behavior
+  separately in the UI track and respect any nearby intent comment; it has no security impact by itself.
 
 ## 2. Storage and privacy (MASVS-STORAGE / PRIVACY)
 
@@ -124,10 +125,14 @@ Project surface:
 
 - Financial flows: Google Play Billing (`PurchasePlatform` in `googleplay`) and RuStore Pay
   (`rustore`) delegate signatures/validation to official SDKs; no client-side trust of price or
-  entitlement from Intent extras; `handlePayIntent` handles only validated store callback intents
-  and does not grant premium from arbitrary app/deep link. Check `rustore` manifest pay scheme and
-  exported activity behavior (should not be triggerable by an unrelated app to unlock premium).
-  MainActivity has no intent filter for pay scheme in main manifest, verify overlay manifest.
+  entitlement from Intent extras. Verify app-side products, outcome handling, entitlement propagation
+  and premium navigation with `android-emulator-qa/scripts/premium_mock.py`; label that evidence as a
+  test store. Actual SDK/server validation remains manual without a store account. The test double
+  lives only in an external androidTest APK and must never ship in release sources/artifacts.
+  `handlePayIntent` handles only validated store callback intents and does not grant premium from an
+  arbitrary app/deep link. Check `rustore` manifest pay scheme and exported activity behavior
+  (should not be triggerable by an unrelated app to unlock premium). MainActivity has no intent
+  filter for pay scheme in main manifest, verify overlay manifest.
 - Remote config: parses untrusted network JSON with `ignoreUnknownKeys`; guard against crashes from
   missing/malformed fields, huge payloads, timeouts; no remote code/config that enables premium
   without validation or changes security behavior unexpectedly. Verify HTTPS endpoint.

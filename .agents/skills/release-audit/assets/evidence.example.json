@@ -14,6 +14,14 @@
         "screens/03-limit-dialog-font200.png",
         "ui/03-limit-dialog-font200.xml"
       ]
+    },
+    "C3": {
+      "commands": ["python3 .agents/skills/android-emulator-qa/scripts/premium_mock.py start --state free --outcome success"],
+      "artifacts": [
+        "screens/04-premium-after-purchase.png",
+        "logs/premium-mock.txt",
+        "premium-mock/premium-mock.init.gradle"
+      ]
     }
   },
   "coverage": [
@@ -31,9 +39,15 @@
     },
     {
       "change": "Лимит бесплатных привычек и диалог Premium",
-      "dimension": "Реальная покупка",
+      "dimension": "Покупка и активация Premium через тестовый магазин",
+      "status": "COVERED",
+      "cases": ["C3"]
+    },
+    {
+      "change": "Лимит бесплатных привычек и диалог Premium",
+      "dimension": "Настоящая SDK/server-транзакция магазина",
       "status": "UNVERIFIED",
-      "reason": "Нужен тестовый аккаунт магазина"
+      "reason": "Нужен тестовый аккаунт магазина; app-side переход уже проверен с тестовым магазином"
     }
   ]
 }

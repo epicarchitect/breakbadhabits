@@ -5,7 +5,8 @@ description: >-
   scenarios on emulator, architecture/AGENTS.md review, UI/UX audit without a designer, edge cases
   (font scale, keyboard, rotation, fold/tablet, locales, process death, migrations),
   security/privacy, memory leaks, performance/ANR/crash, release/store readiness. Produces a
-  self-contained HTML presentation of only changed flows with screenshots, cases and verdict, plus
+  self-contained vertically scrolling HTML report of only changed flows with screenshots, cases and
+  verdict, plus
   shared RU/EN store release notes for Google Play and RuStore (max 500 chars). Also generates an
   executable-by-AI fix plan for a separate session; fixes start only after an explicit user command
   and the later release audit is rerun manually. Use when the user asks to prepare for release, find
@@ -38,7 +39,9 @@ means and what to do — never raw log/report/database filename dumps. Every exe
 have an entry in `$AUDIT_OUT/evidence.json` linking its stable case id to existing artifacts from
 this run. The generator rejects executed cases without that internal link. The generator rejects raw
 artifact references (`logs/...`, `reports/...`, `.db`, `.png`, `logcat`, `LeakCanary`) in visible
-text. Code locations are allowed only in change `technical` ("Где в коде") and finding `where`.
+text. Code locations are allowed only in change `technical` and finding `where`; the generator puts
+both inside collapsed "Для нейросети" blocks so the developer does not have to read implementation
+locations.
 
 **Project guardrails (read `AGENTS.md` before acting):**
 - Read `git status --short` and `git diff` first. Do not touch foreign changes.
@@ -48,13 +51,42 @@ text. Code locations are allowed only in change `technical` ("Где в коде
   add a regression test and rerun `./gradlew check` plus affected scenarios for verification; old
   audit artifacts stay untouched and the user runs the next full audit manually.
 - Audit helpers, skill files, `AGENTS.md`, Detekt config/custom rules and old audit artifacts are
-  read-only during a fix session. If an app change makes them stale, report the need for a separate
-  tooling task to the user; never expand an app fix into a tooling or policy update.
+  read-only during a fix session. If an app change objectively breaks an audit helper, report a
+  separate tooling task; Detekt policy itself is never such a finding.
 - Do not run an iOS build unless the user asks. iOS impact is checked statically (commonMain and
   iosMain/expect-actual consistency).
 - Never claim a visual/UX check you did not perform. Inspect screenshots with `ReadMediaFile`.
 - Keep artifacts in `build/release-audit/<run-id>/` (ignored by git). Never commit screenshots,
   flows, logs, or reports unless asked.
+
+## Release relevance filter
+
+Keep the report focused on shipping the production app. Do not create `fix`, `decision`, `tooling` or
+`optional` findings for these categories:
+
+- **Detekt policy.** Current Detekt configuration and custom rules are the project's fixed policy.
+  Accept additions, removals, disabling and renaming of rules in the audited diff as deliberate
+  project decisions. Never propose enabling, disabling, restoring, replacing or rewording a rule,
+  and never ask the user to justify that policy. `./gradlew check` is still a gate: if it is red,
+  fix the app failure during an explicitly requested fix session, within the current rules.
+- **Test coverage.** Missing unit/UI/screenshot/instrumented tests, uncovered branches and absent
+  test infrastructure are outside release-audit findings. Run the existing checks and execute the
+  relevant release scenarios; do not ask for new tests or test-only production seams. The `test`
+  field of a real defect is its recheck instruction for the fix handoff, and the separate fix flow
+  still follows `AGENTS.md` when adding a regression test for that defect.
+- **IDE previews.** Ignore missing, incomplete, untranslated or architecturally imperfect Compose
+  `@Preview` functions, `PreviewTheme`, preview fixtures and preview-only wrappers. Exclude them
+  from findings and from the release Last Arch ledger. Android widget-picker `previewLayout` /
+  `previewImage` and recents screenshot privacy are production surfaces, so keep those checks.
+- **Already decided product behavior.** Before judging a conditional state, layout, store choice,
+  clipping or other trade-off, read nearby source/resource comments and the commit rationale. An
+  explicit comment documenting intentional product behavior is valid product evidence. If the
+  implementation matches it, use that behavior as `expected` and do not reopen a decision. Report
+  only a concrete contradiction of the stated intent or a production crash/data-loss/security
+  failure; another theoretically preferable policy is not a defect.
+
+Apply this filter again when deduplicating static, Last Arch, runtime and verifier output. A finding
+in these categories is discarded rather than downgraded.
 
 ## Project facts
 
@@ -147,7 +179,10 @@ or command dumps in visible fields. Use human terms such as "экран поку
      assumption in the presentation summary/commit+base fields instead of pretending it was the
      versionCode signal.
 3. List every changed file from the detected scope and map each **user-visible behavior or
-   cross-cutting change** to concrete scenarios. This list is the contract for "all changed cases":
+   cross-cutting change** to concrete scenarios. Exclude IDE-preview-only files and hunks from the
+   change ledger, findings and Last Arch scope; if nothing production-relevant remains, tell the
+   user that the release has no production changes to audit and stop. This list is the contract for
+   "all changed cases":
    - happy path plus relevant boundary/max/min/empty/invalid input and rapid/double tap;
    - navigation in, back/close/dismiss, persistence after leaving and returning;
    - loading / empty / error / offline / disabled / premium-locked states that the change can affect;
@@ -171,13 +206,14 @@ or command dumps in visible fields. Use human terms such as "экран поку
    all relevant high-risk cases mandatory. A consciously excluded related dimension gets `N/A`
    with a reason; unrelated dimensions need no rows. Unexecuted planned cases remain `UNVERIFIED`
    until fresh evidence exists. Never derive `expected` by restating the new implementation: use a
-   user goal, existing product rule or explicit consistency decision. If presence of a new element
-   is the only evidence that it belongs in a state, product intent is unverified and the case cannot
-   be PASS.
+   user goal, existing product rule or explicit consistency decision. A nearby source/resource
+   comment that states the intentional behavior is explicit product evidence; cite it internally
+   and accept it instead of opening a decision. If presence of a new element is the only evidence
+   that it belongs in a state, product intent is unverified and the case cannot be PASS.
    Also cover unchanged key flows for release regression with a focused smoke: dashboard, habit
    create/edit/delete, event record add/edit/delete, habit details/charts, paywall/free limit,
    settings, import/export, widget, deep link. Put these outcomes in `checks`; the change-story
-   slides remain limited to changed areas. If a previous release APK/screenshots are available,
+   sections remain limited to changed areas. If a previous release APK/screenshots are available,
    include upgrade-with-data and visual comparison against them.
 4. Run `./gradlew check` and record the result and failing output. Build both debug flavors:
    `./gradlew :android-app:assembleGoogleplayDebug :android-app:assembleRustoreDebug`.
@@ -207,7 +243,7 @@ translate confirmed findings into human-readable presentation fields.
 
 | Track | Read | Focus |
 |---|---|---|
-| Architecture & rules | `references/project-rules.md` | AGENTS.md compliance, layers/entities, state ownership, navigation, DB/migrations, async, platform boundaries, tests, previews, locale parity |
+| Architecture & rules | `references/project-rules.md` | AGENTS.md compliance, layers/entities, state ownership, navigation, DB/migrations, async, platform boundaries, locale parity |
 | Security & privacy | `references/security.md` | OWASP MASVS adapted to this app: manifest/components, intents/deep links, storage/backup/export, network, logging, payments, widget, permissions, R8, Play/privacy |
 | UI/UX & edge cases | `references/ui-ux.md` | Spacing/alignment/typography, states, touch targets, keyboard, rotation/config change, scroll/state retention, locale/font scale, adaptive layouts, accessibility, copy, paywall UX |
 | Memory & performance | `references/performance-memory.md` | Leak risks, listener/coroutine/global state lifetimes, Compose performance via sibling skill, ANR/main-thread work, resource leaks, startup/jank |
@@ -260,8 +296,46 @@ specialist returns one record per case with stable `id`, `steps`, `expected`, `a
 - Verify that the specialist restored font/locale/rotation/network/resize, saved and inspected
   `reports/status-after-reset.txt`, and stopped the emulator.
 
-Impossible or account-dependent steps (real purchase, store upload, physical fold hinge if AVD
-cannot simulate, Play Console forms) remain **UNVERIFIED** with exact manual steps.
+### Premium and purchase mocks (mandatory for premium-affected cases)
+
+Do not leave a premium-locked app flow `UNVERIFIED` merely because a real store account is absent.
+Use the external debug-only test double from `android-emulator-qa`; it replaces the existing
+`PremiumStore` in an instrumentation APK, keeps the production sources/APK unchanged, supplies the
+same product/outcome models as the RuStore implementation, and drives the real Compose UI. Keep the
+network online during instrumentation startup, then use the scenario's required network state:
+
+```bash
+PREMIUM=.agents/skills/android-emulator-qa/scripts/premium_mock.py
+export AUDIT_OUT="$PWD/build/release-audit/$RUN_ID"
+"$DEV" network online
+python3 "$PREMIUM" install                 # RuStore debug app + separate androidTest APK
+"$DEV" reset                              # clean synthetic profile
+python3 "$PREMIUM" start --state active  # existing Premium entitlement
+# Execute active-Premium widget/limit/settings/navigation cases through Maestro/adb.
+
+python3 "$PREMIUM" start --state free --outcome success
+# Open the real paywall, choose a plan and press Continue; verify entitlement and premium navigation.
+python3 "$PREMIUM" outcome cancelled       # also execute pending and failed when relevant
+# Repeat purchase/restore through the UI and verify no entitlement on unsuccessful outcomes.
+python3 "$PREMIUM" stop
+"$DEV" reset                              # remove the mock before ordinary scenarios
+```
+
+Cover both an already-active entitlement and the purchase transition to active. Exercise success,
+cancellation, pending and failure according to the changed purchase logic; after a pending result,
+restart with `start --state free --outcome ...` before another purchase because the CTA remains
+disabled. Verify free features stay unchanged after unsuccessful outcomes and restore behavior
+through the same mock. Identify these cases honestly in visible steps/device text as "тестовый
+магазин" and keep the mock source/init script plus screenshots and `QaPremium` logs in this run's
+internal evidence. Never run Maestro `launchApp(clearState=true)` while the mock is needed:
+restarting the process outside instrumentation removes the replacement.
+
+Only the actual store SDK transaction, store account UI and server-side entitlement validation stay
+`UNVERIFIED` without a store account. App-side paywall behavior, entitlement propagation and premium
+features verified with the mock are executed cases, not manual-only purchase checks.
+
+Impossible or account-dependent steps (store upload, physical fold hinge if AVD cannot simulate,
+Play Console forms) remain **UNVERIFIED** with exact manual steps.
 
 ### 3. Release and store readiness
 
@@ -299,8 +373,8 @@ Deduplicate findings across tracks and classify severity internally:
 - **Critical** — broken changed flow, unusable screen at common state, severe UI/UX defect
   (overlapping/clipped content, keyboard hides the only action, lost state), leak on repeated flow.
 - **Major** — noticeable UX/edge-case bug, accessibility/touch-target problem, substantial
-  inconsistency, non-critical performance issue, missing test for changed logic, confirmed Last Arch
-  violation. Last Arch violations are never downgraded to Nit merely because runtime behavior passes.
+  inconsistency, non-critical performance issue, confirmed production Last Arch violation. Last Arch
+  violations are never downgraded to Nit merely because runtime behavior passes.
 - **Minor** — small visual/copy/spacing inconsistency, low-risk cleanup.
 - **Nit** — optional polish.
 
@@ -314,16 +388,20 @@ Do **not** write `report.md`; put all results directly into `$AUDIT_OUT/presenta
   `execution` deliberately routes the finding:
   - `fix`: a confirmed app defect with a minimal direct correction. Use only when the evidence and
     desired behavior are clear enough to execute without a policy/product decision.
-  - `decision`: naming, Detekt policy, product intent, public contract or architecture trade-off.
-    State the question and options; do not execute it as an app fix.
-  - `tooling`: a needed change to `.agents`, audit helpers/references, CI, Detekt config or custom
-    rules. It is reported separately and is never part of the app-fix command.
+  - `decision`: an unresolved product behavior, public contract or architecture trade-off. Do not
+    use it for current Detekt policy, missing tests, IDE previews or behavior already documented by
+    a product-intent comment. State the actual unanswered question and options; do not execute it
+    as an app fix.
+  - `tooling`: an objectively broken audit helper/reference or CI check. It is reported separately
+    and is never part of the app-fix command. Detekt configuration/custom-rule preferences and
+    test-infrastructure gaps are excluded from findings entirely.
   - `optional`: Minor/Nit cleanup, polish or non-reproduced hardening. The generated plan lists it
     for awareness but does not ask the executor to implement it. Use `fix` for Minor/Nit only when
     the user explicitly requested that class of cleanup.
   `fix` is the desired behavioral correction, not a license to prescribe a new layer or mechanism.
-  `test` is a concrete regression check through an existing suitable boundary, without making a
-  symbol public solely for testing. For `fix`, `allowed_paths` is a non-empty minimal list of
+  `test` is the concrete recheck for this confirmed defect during the separate fix flow, through an
+  existing suitable boundary or runtime scenario; it is not a request to improve general coverage or
+  make a symbol public solely for testing. For `fix`, `allowed_paths` is a non-empty minimal list of
   workspace-relative app files/directories that may change; the generator rejects protected tooling
   and policy paths. `non_goals` optionally names behavior/contracts that must stay unchanged, such
   as broad fallback catches, existing build config, public API names or lack of new global state.
@@ -339,7 +417,8 @@ Do **not** write `report.md`; put all results directly into `$AUDIT_OUT/presenta
   `"Автопроверки кода" / "PASS" / "Все тесты, анализаторы и проверки кода прошли без ошибок."`
   Do not paste log filenames, commands or raw dumps.
 - `unverified` and `manual_steps`: honest plain-Russian list of what needs human/store action
-  (real purchases, API 31, store console, etc.). Explain what to do, not which artifact to open.
+  (actual store transactions after mocked app-side purchase checks, API 31, store console, etc.).
+  Explain what to do, not which artifact to open.
 - `verdict`: `BLOCKED` (any open Blocker/Critical, failing build/check, crash/data loss/security),
   `READY WITH RISKS` (only Major/Minor open and limitations listed), or `READY` (all changed
   scenarios verified, no open Major+). The presentation renders human labels ("Выпускать рано",
@@ -388,18 +467,19 @@ artifact references in visible text):
   `Blocker/Critical/Major/Minor/Nit`. The generator rejects an unsafe verdict, invalid check result,
   duplicate case/finding ids and invalid store notes.
 - Each change: unique `title`, `why` (why the developer/user notices it), `what_changed` (old → new),
-  `how_it_works` (bullets describing current behavior), `technical` (code locations, shown as
-  "Где в коде"), curated `screens` (objects with `file` + required human `caption`), and `cases`.
-  `kind` is `feature|fix|improvement|behavior|refactor`.
+  `how_it_works` (bullets describing current behavior), `technical` (code locations, rendered only
+  inside a collapsed "Для нейросети" block), curated `screens` (objects with `file` + required human
+  `caption`), and `cases`. `kind` is `feature|fix|improvement|behavior|refactor`.
 - Each case: required stable unique `id`, `title`, `result` (`PASS|FAIL|UNVERIFIED|FLAKY`),
   `expected` ("Должно было"), `actual` ("Что произошло", human description), `steps`, `device`
   (human state description), `screenshots` with required human captions. No `evidence` field —
   evidence is internal.
 - Findings: `severity`, `area`, `title`, `impact`, required `execution`
   (`fix|decision|tooling|optional`), `fix`, `test`, `case_ids`, `check_names`, optional `where` and
-  `status`. Executable findings also require minimal `allowed_paths` and may include `non_goals`.
-  Checks have human unique `name`, `result`, `details` and include `Last Arch`. All visible text is
-  plain Russian; no logs/reports/DB/png/logcat/LeakCanary references.
+  `status`. Finding `where` is also collapsed under "Для нейросети". Executable findings require
+  minimal `allowed_paths` and may include `non_goals`. Checks have human unique `name`, `result`,
+  `details` and include `Last Arch`. All visible text is plain Russian; no logs/reports/DB/png/logcat/
+  LeakCanary references.
 - Internal evidence: `evidence.json` follows `assets/evidence.example.json`. Every non-UNVERIFIED
   case has existing run artifacts under `$AUDIT_OUT`; FLAKY also has `rerun_artifacts`. Stale case
   ids and evidence attached to UNVERIFIED cases are rejected. Coverage rows use
@@ -414,11 +494,14 @@ artifact references in visible text):
 - Screenshots are embedded into the HTML as base64, so `presentation.html` stays one portable file
   and works offline. No external requests/fonts/scripts.
 
-Verify the generated file before finishing: the command prints slides/changes/cases/embedded
+Verify the generated file before finishing: the command prints sections/changes/cases/embedded
 screenshot count and file size; if a browser is available open/serve the HTML and check the cover,
-findings/action slides, one change overview, one cases slide, image lightbox, store-notes slide and
-nav; otherwise at least confirm the file exists, is non-trivial size, contains `data:image/`
-payloads, and say it was not visually opened. Never present it as verified if you did not open it.
+findings/action sections, one change overview, one cases section, image lightbox, store-notes section,
+collapsed AI details and contents navigation. Scroll from top to bottom with the normal vertical
+wheel/touch scroll, confirm all sections remain visible in document flow, check the current-section
+counter and both up/down buttons, and ensure arrow keys are not hijacked. Otherwise at least confirm
+the file exists, is non-trivial size, contains `data:image/` payloads, and say it was not visually
+opened. Never present it as verified if you did not open it.
 
 Then run the independent evidence verifier brief from `references/subagent-briefs.md` on
 `presentation-data.json` + `evidence.json` + generated `presentation.html` + `fix-plan.md` +
@@ -426,13 +509,14 @@ Then run the independent evidence verifier brief from `references/subagent-brief
 implementation-derived UI expectations, repeat the Last Arch diff review, and verify severity,
 coverage, cleanup, verdict and the fix handoff. Record SHA-256 of these five inputs with the verifier
 result. If any data, evidence or generated file changes after verification, regenerate/reopen the
-affected slides and rerun the verifier; the final accepted hashes must match the delivered files.
+affected sections and rerun the verifier; the final accepted hashes must match the delivered files.
 Never manually patch generated HTML or the plan: fix the data or generator and rebuild. Finish only
 after this final gate and a clean `git status --short`.
 
-The slide order is decision-first: cover, findings, unverified/manual actions, fix-plan handoff,
-then change details, checks and store notes. The cover counts all cases as scenarios without calling
-UNVERIFIED cases verified; each change also exposes its unverified count.
+The report is one continuous vertical document; ordinary wheel/touch scrolling is the primary
+navigation. The section order is decision-first: cover, findings, unverified/manual actions, fix-plan
+handoff, then change details, checks and store notes. The cover counts all cases as scenarios without
+calling UNVERIFIED cases verified; each change also exposes its unverified count.
 
 In the final chat reply: a short human summary — verdict in plain Russian, 2–4 key points (what
 blocks or worries, what to do before publishing), and the clickable path to `presentation.html`.

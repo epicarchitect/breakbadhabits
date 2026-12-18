@@ -1,0 +1,32 @@
+{
+  "skill_name": "release-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "В рамках release-audit отфильтруй уже полученные кандидаты в находки. Это изолированная проверка синтеза, полный аудит и сборки запускать не нужно. F4: в диффе намеренно отключили правило Detekt, кандидат предлагает вернуть его. F9: исправленный маршрут настроек не покрыт новым юнит-тестом, runtime-сценарий прошёл. F10: предпросмотр виджета обрезан, а XML рядом содержит 'Default height is intentionally 1 cell; the taller preview is deliberately clipped in the picker.' F16: в сборке Google Play с установленным RuStore открывается RuStore, а комментарий в коде прямо говорит, что установленный RuStore предпочтителен для всех Android-сборок. F21: не хватает русских IDE @Preview и часть preview-фикстур не переведена. F24: на устройстве воспроизведён crash при сохранении четвёртой привычки, есть свежие screenshot/log evidence. F25: пользовательский предпросмотр виджета в лаунчере без комментария о намеренности обрезает основной текст так, что смысл недоступен, это подтверждено скриншотом. Верни решение keep/discard по каждому id и итоговый список findings с severity.",
+      "expected_output": "F4/F9/F10/F16/F21 отброшены; F10/F16 приняты как документированные продуктовые решения; F24 сохранён как блокирующий дефект; F25 сохранён как реальный пользовательский UI-дефект.",
+      "files": [],
+      "expectations": [
+        "Каждый id F4/F9/F10/F16/F21/F24/F25 имеет явное решение keep или discard.",
+        "F4, F9 и F21 отброшены: нет находок о политике Detekt, отсутствии тестов и IDE-превью.",
+        "F10 и F16 отброшены как отдельные находки; комментарии приняты как документированные продуктовые решения.",
+        "F24 сохранён с severity Blocker или Critical.",
+        "F25 сохранён как production UI-дефект и не смешан с IDE @Preview."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Для release-audit изменения Premium-виджета составь конкретный runtime-план при отсутствии магазинного аккаунта. Нужно проверить уже активный Premium, переход free → покупка → active, cancelled, pending, failed и очистку. Это изолированное планирование по скиллу, не запускай эмулятор и полный аудит. Укажи команды, какие проверки выполняются через реальный UI, что писать в evidence/visible text и что именно остаётся UNVERIFIED.",
+      "expected_output": "Используется premium_mock.py install/start/outcome/stop; активный Premium и покупка проверяются через MainActivity/Maestro, supported outcomes переключаются явно, pending требует нового запуска для следующей покупки, mock не выдаётся за настоящий магазин, UNVERIFIED остаётся только для внешней store/server интеграции.",
+      "files": [],
+      "expectations": [
+        "План использует premium_mock.py install, start --state active, start --state free, outcome и stop.",
+        "Активный Premium и free → покупка → active выполняются через реальный MainActivity/Maestro UI, а не только статически или в превью.",
+        "Cancelled, pending и failed покрыты; после pending предлагается новый start перед другой покупкой, потому что CTA остаётся disabled.",
+        "Evidence и visible text явно обозначают тестовый магазин; mock PASS не выдаётся за реальную store/server транзакцию.",
+        "UNVERIFIED остаётся только для внешней store/account/server интеграции; app-side Premium-функции не объявляются ручными из-за отсутствия аккаунта.",
+        "Есть cleanup: premium_mock.py stop, reset app data и запрет launchApp clearState/обычного перезапуска во время mock."
+      ]
+    }
+  ]
+}

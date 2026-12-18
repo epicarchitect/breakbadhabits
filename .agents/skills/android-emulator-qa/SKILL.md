@@ -30,9 +30,11 @@ and per-case output fields.
   fix them in this skill.
 - No git-mutating commands. Never read or print `secrets.properties`, `local.properties`, `.env*` or
   keystores. Use synthetic data only; never confirm real purchases or store uploads.
-- Never fake a visual, runtime, manual, account/store or API 31 check. Inspect screenshots with
-  `ReadMediaFile` before claiming visual results; otherwise record `UNVERIFIED` with the reason and
-  manual step.
+- Never fake a visual, runtime, manual, account/store or API 31 check. The provided Premium mock is
+  a real app-side runtime check with an explicit test double: execute it for premium behavior, label
+  it as a test store, and never present it as an actual store/account transaction. Inspect screenshots
+  with `ReadMediaFile` before claiming visual results; otherwise record `UNVERIFIED` with the reason
+  and manual step.
 
 ## Artifacts and device setup
 
@@ -45,7 +47,8 @@ and per-case output fields.
   `DEV=.agents/skills/android-emulator-qa/scripts/device.sh` in one shell group.
 - Setup: `"$DEV" doctor`, `"$DEV" boot [AVD]`, `"$DEV" install [googleplay|rustore|apk]`,
   `"$DEV" reset`, then run the scenario. Follow `references/runtime-emulator.md` for Maestro flows,
-  toggles (`font`, `locale`, `rotate`, `nav`, `network`, `resize`, `ime`), and project boundaries.
+  toggles (`font`, `locale`, `rotate`, `nav`, `network`, `resize`, `ime`), project boundaries and the
+  mandatory `scripts/premium_mock.py` workflow for active Premium/purchase scenarios.
 
 ## Execution and evidence
 

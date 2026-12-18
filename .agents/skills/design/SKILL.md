@@ -165,7 +165,9 @@ Shared Compose Multiplatform code does not mean identical platform behavior.
 - Use `WindowInsets` for safe areas and the keyboard. Check gesture and 3-button navigation,
   cutouts, and fold postures.
 - Add `@Preview` for the normal state and the important edge states, using `PreviewTheme` and fake
-  data. Never use the real database, network, or payments in a preview.
+  data. Never use the real database, network, or payments in a preview. When this skill is invoked by
+  `release-audit`, apply its release filter instead: IDE preview coverage and preview-only code are
+  excluded from findings, and user-facing widget-picker preview resources remain in scope.
 - Check `fontScale` 1.0, 1.3, 1.5, and 2.0. Check phone, tablet, and fold widths.
 - Preserve scroll position, focus, selection, and the top bar when state changes.
 - Keep Russian and English in parity: `composeResources/values` and `values-ru`, plus iOS `ru.lproj`

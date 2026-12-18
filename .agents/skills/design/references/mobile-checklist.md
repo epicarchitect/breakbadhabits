@@ -158,7 +158,8 @@ not apply and say why.
 - [ ] The dark-only `AppTheme` is respected; a light theme is a separate product decision.
 - [ ] Standard Material components are used; wrappers exist only for their own logic.
 - [ ] Previews cover normal, loading, empty, error, locked/premium, selected, and saving states
-  where relevant.
+  where relevant. This is a development-design gate; `release-audit` excludes IDE preview coverage
+  and preview-only code from release findings.
 - [ ] Previews use `PreviewTheme` and fake data; no real database, network, or payments.
 - [ ] `fontScale` 1.0, 1.3, 1.5, and 2.0 are checked.
 - [ ] The screen has no unnecessary new layers, model copies, mappers, or single-use abstractions.
@@ -181,6 +182,7 @@ not apply and say why.
 - [ ] Detekt warnings are not hidden with baselines or suppressions.
 - [ ] `values` and `values-ru` keys are in parity.
 - [ ] `ios-app/app/ru.lproj` is updated when platform text changes.
-- [ ] Preview coverage was updated when the UI changed.
+- [ ] Preview coverage was updated when the UI changed. This applies to design/development work;
+  `release-audit` does not report IDE preview coverage or preview-only architecture.
 - [ ] Font scale, fold, keyboard, gesture/3-button navigation, cutout, scroll, focus, selection, and
   top bar were checked.

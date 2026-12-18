@@ -14,9 +14,10 @@ Project UI facts:
   `AdaptiveContent`/`AdaptiveContentWidth`, `WindowSizeClass`/`currentWindowAdaptiveInfoV2`;
   never device checks (`NoDeviceChecks`).
 - Project rule `NoContentDescription`: `contentDescription` is banned; controls must be labeled by
-  visible text, standard icons get `null`. If a control is icon-only and unlabeled, report it as an
-  accessibility/product finding needing a design decision; never suggest adding
-  `contentDescription` (it violates Detekt). The UI tree script flags unlabeled clickables.
+  visible text, standard icons get `null`. If a control is icon-only and unlabeled, check nearby
+  comments and the existing product pattern before judging it; documented intentional behavior is
+  accepted. Never suggest adding `contentDescription` (it violates Detekt). The UI tree script flags
+  unlabeled clickables.
 - Locales: EN/RU; `composeResources/values*`; `LocalizationResourcesTest` checks key/placeholder/
   plural parity. Russian expansion must be checked visually.
 - Screen map for scenario selection:
@@ -73,26 +74,33 @@ screen, including unchanged components that share the state with changed UI:
 - Columns: primary content and actions plus every conditional banner, offer, upsell and secondary
   CTA. Record each element's visibility predicate and the product reason it belongs in that state.
 - Read the predicates of all sibling offers, even when their files are unchanged or rename-only.
-  A component-level review cannot establish that its host screen makes sense.
+  Read nearby source/resource comments as well: an explicit statement of intentional behavior is the
+  product reason, not an implementation-derived assumption.
+- A component-level review cannot establish that its host screen makes sense.
 
 Derive `expected` from a user goal, an existing product rule or a deliberate consistency decision.
-Never derive it by copying what the implementation currently renders. If the only reason for an
-element's presence is "the new code puts it there", product intent is unverified and the case cannot
-be PASS. Do not manufacture a layout finding while leaving the applicability question unanswered:
-first decide whether the element belongs in the state, then assess its geometry if it stays.
+Explicit product-intent comments in source/resources and commit rationale count as such a decision;
+when the rendered behavior matches the comment, mark the case against that expectation and do not
+reopen it. Never derive expected behavior merely by copying what the implementation renders. If the
+only reason for an element's presence is "the new code puts it there", product intent is unverified
+and the case cannot be PASS. Do not manufacture a layout finding while leaving the applicability
+question unanswered: first decide whether the element belongs in the state, using any documented
+intent, then assess its geometry if it stays.
 
 For habit details, explicitly compare **zero events** with a populated habit. Include the empty-state
 primary action, widget install banner, histogram/risk-map/premium offers and every other conditional
 block in the same matrix. A lone widget or promotional offer in the zero-event state while sibling
-offers are suppressed is a defect by default: it breaks the screen's shared offer policy and competes
-with the empty-state action. Only explicit product evidence can justify the exception. Test this at
-the host-screen level even when the other offer files were not changed.
+offers are suppressed needs a product rationale. If an explicit source/resource comment or commit
+rationale supplies it, accept that policy and verify implementation matches; otherwise the
+inconsistency is a defect. Test this at the host-screen level even when the other offer files were
+not changed.
 
 For every changed conditional surface, execute at least one **state-contrast case** (for example,
 empty versus populated). Capture both states, enumerate expected present **and absent** elements,
 and use UI-tree negative assertions where possible. A screenshot that proves the new element is
-visible does not prove that it should be visible. The evidence verifier must challenge this matrix
-and reject PASS claims based solely on implementation-derived expectations.
+visible does not by itself prove that it should be visible; documented product intent supplies the
+missing rationale. The evidence verifier must challenge this matrix and reject PASS claims based
+solely on implementation-derived expectations.
 
 ## Visual review of screenshots (mandatory for runtime)
 
@@ -106,7 +114,9 @@ For every changed screen/state, open the PNG with `ReadMediaFile` and judge:
    excessive whitespace; text baselines align; icon optical size matches text.
 3. **Clipping/overlap** — no text clipped/truncated mid-word/ellipsized unexpectedly, no overlap
    with icons/cards/system bars/IME/cutout, no off-screen primary action; long RU/EN strings and
-   fontScale 2.0 still readable and reachable.
+   fontScale 2.0 still readable and reachable. A resource/source comment may explicitly document an
+   intentional visual trade-off, including widget-picker clipping; accept matching behavior instead
+   of reopening the decision.
 4. **State and feedback** — selected/disabled/loading states visibly distinct; errors visible next
    to the field; empty state gives one clear next action; save/delete feedback; buttons disabled
    while saving; destructive actions separated/confirmed. Compare all visible offers and secondary

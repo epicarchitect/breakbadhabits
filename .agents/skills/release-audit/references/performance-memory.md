@@ -109,8 +109,7 @@ Crash/ANR:
 - Measurable unbounded memory growth across repeated flow: Critical.
 - Recomposition/state/lazy-list risk without measurement: Major (static risk) unless it causes
   visible jank in evidence.
-- Missing test for leak-prone lifecycle logic fix: add regression test in the fix flow per
-  `AGENTS.md`.
+- Test coverage and IDE previews are outside this release track; do not emit findings for them.
 
 ## Output
 

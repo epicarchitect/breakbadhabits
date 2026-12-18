@@ -18,12 +18,15 @@ Return ONLY this structure in your final message (no code edits, no generic advi
    - Why it fails: concrete reachable failure or current project-rule violation (not a hypothetical
      best practice); one finding covers one defect/policy
    - Execution: fix / decision / tooling / optional; for fix, the smallest allowed_paths and non-goals
-   - Fix direction + regression test through an existing suitable boundary
+   - Fix direction + concrete recheck for this confirmed defect through an existing boundary or
+     runtime scenario
 3. Needs runtime confirmation: observable behaviors/edge cases the main agent must test on emulator.
 4. Not checked / assumptions.
 Rules: no edits, no git commands that change state, never print secret values, if the diff is empty
-or base is unclear report that instead of inventing scope. Do not recommend repository-wide renames,
-restoring deleted rules, narrowing fallback catches or changing audit tooling as incidental fixes.
+or base is unclear report that instead of inventing scope. Do not report Detekt/rule-policy changes,
+missing tests or test infrastructure, IDE @Preview/preview-only code, or product trade-offs already
+documented in source/resource comments. Do not recommend repository-wide renames, narrowing fallback
+catches or changing audit tooling as incidental fixes.
 ```
 
 ## Brief 1 — Last Arch review
@@ -49,13 +52,13 @@ Scope: files from .agents/skills/release-notes/scripts/release_scope.py — boun
 raise)..HEAD + working tree app changes (list: <changed files summary>).
 Review every changed file plus affected call sites/dependents. Focus:
 - AGENTS.md prohibited layers/DI/ViewModel/mappers/copies/single-use aliases;
-- custom Detekt rules and suppressions (no new baseline/suppression hiding warnings, no contesting
-  committed naming/rule policy and no catch-variable renames to bypass a rule);
 - state ownership, Compose effects, navigation3/back stack, DB schema/migrations/DAO,
   async/coroutine/error handling, watch out for attach/detach and app-scope lifetimes;
 - commonMain/expect-actual/iOS static impact;
-- unit tests for changed logic (name missing test cases), previews/fake data, EN/RU parity.
-Last Arch is a separate track; do not repeat its entity ledger here.
+- EN/RU production-resource parity.
+Current Detekt/custom-rule policy is accepted as-is; missing tests and IDE preview code are excluded.
+Read nearby product-intent comments before judging behavior. Last Arch is a separate track; do not
+repeat its entity ledger here.
 Run read-only checks if useful (./gradlew check output may be provided by main thread; do not edit).
 <COMMON OUTPUT CONTRACT>
 ```
@@ -84,21 +87,21 @@ You are reviewing repository <repo> for the release-audit UI/UX static track.
 Read <repo>/AGENTS.md, <repo>/.agents/skills/release-audit/SKILL.md,
 <repo>/.agents/skills/release-audit/references/ui-ux.md, and
 <repo>/.agents/skills/design/references/mobile-checklist.md first.
-Scope: changed UI files/resources (<changed files summary>) plus their previews/strings.
-Do not do runtime screenshots (main thread handles emulator). Build the mandatory whole-screen
-state × element matrix from ui-ux.md, including unchanged sibling offers and their visibility
-predicates. Challenge whether each conditional banner/offer/CTA belongs in each state; never treat
-the new implementation as proof of expected behavior. Explicitly compare zero-event and populated
-habit details when that screen is affected: a lone widget/promotional offer while sibling offers are
-suppressed is a defect by default without explicit product evidence. Do not reduce this question to
-scroll/clipping geometry. Then find static risks:
+Scope: changed production UI files/resources (<changed files summary>) plus their strings. Exclude
+IDE @Preview functions/fixtures and preview-only wrappers. Do not do runtime screenshots (main thread
+handles emulator). Build the mandatory whole-screen state × element matrix from ui-ux.md, including
+unchanged sibling offers and their visibility predicates. Read nearby source/resource comments and
+commit rationale: explicit intentional product behavior is valid product evidence and must not be
+reopened as a decision. Challenge only undocumented or contradicted conditional banner/offer/CTA
+placement; never treat the new implementation alone as proof of expected behavior. Explicitly compare
+zero-event and populated habit details when that screen is affected. Then find static risks:
 hardcoded colors/typography/shapes/spacing, fixed sizes/clipping at fontScale 2.0 and RU text,
 touch targets <48dp, icon-only controls without visible text (NoContentDescription is a project
 rule; TalkBack is not supported), missing loading/empty/error/disabled/premium states, keyboard/
-inset/scroll/adaptive/layout issues, copy/grammar/units/EN-RU parity, paywall transparency,
-missing previews for changed UI. Check exact boundary values from code when relevant (name max 30,
-comment max 1000, free habit limit 3). List state-contrast cases and expected absences that need
-screenshot/UI-tree confirmation.
+inset/scroll/adaptive/layout issues, copy/grammar/units/EN-RU parity, paywall transparency. Check
+exact boundary values from code when relevant (name max 30, comment max 1000, free habit limit 3).
+List state-contrast cases and expected absences that need screenshot/UI-tree confirmation. Do not
+report missing previews, missing tests or current Detekt policy.
 <COMMON OUTPUT CONTRACT>
 ```
 
@@ -135,21 +138,31 @@ Verify:
   show the claimed defect/result);
 - presentation text is human-readable Russian for the sole developer: no logs/, reports/, .db,
   .png, logcat, LeakCanary, raw commands or "evidence" dumps in visible fields; screenshots all
-  have human captions; findings have plain-language impact + fix (and optional code where);
-  checks/details are human, not log dumps;
+  have human captions; findings have plain-language impact + fix; code locations in change technical
+  and finding where are inside collapsed "Для нейросети" details; checks/details are human, not dumps;
+- reject every finding about Detekt/rule policy, missing tests/test infrastructure, IDE previews or
+  preview-only architecture, and every decision that reopens explicit product-intent comments;
 - expected behavior comes from user goals/product rules, not from restating the implementation;
+  explicit source/resource comments documenting intentional behavior count as product evidence;
   changed conditional UI has a whole-screen state × element matrix, including unchanged sibling
   offers and expected absences; zero-event habit details is compared with populated details when
   relevant; PASS is rejected if product intent is merely assumed; layout fixes do not hide an
   unanswered question about whether an element belongs in the state;
-- severity follows SKILL.md, project-rules.md and lastarch-review/SKILL.md (including Major for
-  missing tests and every confirmed Last Arch violation); reports/last-arch.txt is non-empty and
-  accounts for every new entity with numeric payload and concrete decisions against the actual
-  complete diff; its final status matches the check row, the row has non-empty counts and READY is
-  impossible unless it is PASS; repeat that review independently using lastarch-review;
+- severity follows SKILL.md, project-rules.md and lastarch-review/SKILL.md (with no severity for
+  missing tests, Detekt policy or IDE previews); reports/last-arch.txt is non-empty and accounts for
+  every new production entity with numeric payload and concrete decisions against the actual complete
+  diff, excluding IDE preview-only entities; its final status matches the check row, the row has
+  non-empty counts and READY is impossible unless it is PASS; repeat that review independently using
+  lastarch-review;
   every changed behavior has at least one scenario/result; every PASS has evidence;
+  premium-affected flows include executed active-entitlement and mocked purchase cases using the
+  external androidTest PremiumStore replacement; visible text identifies the test store, mock cases
+  do not claim real store/server verification, and only actual store integration remains manual;
   coverage dimensions are COVERED with case ids or N/A/UNVERIFIED with concrete reasons;
   UNVERIFIED and manual steps are honest; the verdict (BLOCKED/READY WITH RISKS/READY) is supported;
+- presentation.html is a continuous vertical document with every section in normal document flow;
+  native wheel/touch scrolling works without slide replacement or arrow-key hijacking, contents and
+  up/down controls scroll to sections, and the lightbox/store copy controls still work;
 - fix-plan.md contains every open fix finding exactly once in the supplied execution/dependency
   order, excludes fixed findings, and routes decision/tooling/optional findings to non-executable
   sections; executable tasks have minimal allowed_paths, useful non-goals, concrete regression tests

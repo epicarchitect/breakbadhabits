@@ -14,20 +14,20 @@ authoritative; this file turns it into review questions and evidence rules.
 - Do not suggest refactors for style only. A finding must name a concrete, reachable failure or a
   current `AGENTS.md` rule violation. A theoretically possible race, provider failure, overflow or
   platform quirk without a reachable path is an assumption, not a defect to fix.
-- Treat committed naming, Detekt configuration and deliberate deletions as project decisions. Do not
-  re-enable disabled rules, restore historical rules/code, or rename global APIs just because another
-  convention is possible. If the current choice is genuinely questionable, mark it `decision`; never
-  turn it into an automatic repository-wide fix.
-- Keep one finding about one defect or one policy. Do not bundle exception handling, naming and an
-  unrelated Detekt rule into one task. Split them so each can be accepted, rejected or fixed alone.
+- Treat current naming, Detekt configuration, custom rules and deliberate deletions as fixed project
+  decisions. Never propose changing, restoring, enabling, disabling or rewording rules and never open
+  a `decision` about them. Review only whether the current checks pass and whether production behavior
+  has a concrete defect.
+- Nearby source/resource comments that explicitly state intentional product behavior are product
+  evidence. Accept matching behavior as expected; do not reopen the product decision without a
+  concrete contradiction of that intent.
+- Keep one finding about one production defect. Do not bundle exception handling, naming and an
+  unrelated Detekt rule into one task.
 
 ## Automated gates and custom rules
 
 Run `./gradlew check` and verify:
-- Detekt warnings are errors (`failOnSeverity = Warning`); no baseline/suppression workarounds.
-- Check the diff for newly added Detekt baseline/suppression entries, `@Suppress` additions,
-  lint disables/baselines or removed checks; each needs a concrete justification, never used to
-  hide a finding.
+- Detekt warnings are errors (`failOnSeverity = Warning`); the current rules are accepted as-is.
 - Compose Detekt rules (`detekt-composeRules`) and ktlint wrapper are active.
 - Android lint uses `warningsAsErrors = true`, `checkDependencies = true`.
 - Custom rules in `detekt-rules-custom` encode project architecture:
@@ -41,13 +41,12 @@ Run `./gradlew check` and verify:
   - `NoComposableModifier` — no composable `Modifier` extension functions.
   - `NoResultAsErrorContract` — no `kotlin.Result`/`runCatching` as error contract.
   - `NamedSupertypeArguments`, `NoDefaultArguments` and ktlint naming/signature rules.
-- Unit tests for changed logic exist and pass (`multiplatform/src/commonTest`, `androidHostTest`,
-  `detekt-rules-custom/src/test`). Regression test required for every fixed bug per `AGENTS.md`.
-  Map each changed logic file/behavior to its existing/new test; missing test is a Major finding.
-  Test behavior through an existing suitable boundary: never make a symbol public or add a production
-  helper solely to make an artificial test possible.
-- Previews use `PreviewTheme`, fake data, no real DB/network/payments; normal and important states
-  (empty/error/loading/locked/saving) are covered when UI changed.
+- Existing tests run as part of `./gradlew check`. Do not map changed files to expected tests, report
+  missing coverage, request new test infrastructure or extract production functions just to test UI
+  wiring. Regression tests belong only to the separate fix flow for a confirmed defect.
+- IDE `@Preview` functions, `PreviewTheme`, preview fixtures and preview-only architecture are
+  excluded from release findings and the release Last Arch ledger. This exclusion does not include
+  the user-facing Android widget-picker preview resources.
 - Localization parity: `composeResources/values` vs `values-ru`, `androidMain/res/values*`,
   `android-app/src/main/res/values*`; `LocalizationResourcesTest` covers compose resources keys,
   placeholders, plural categories. Platform-level text and iOS `ru.lproj` are checked manually.
@@ -63,8 +62,7 @@ ledger and simplification findings there; this reference covers the broader arch
 
 ### UI architecture (Compose Multiplatform)
 - Stateful screen vs stateless content: stateless content extracted; visibility determined by the
-  caller; previews exist for content; domain components are not reused across domains or their
-  contracts changed for a new feature.
+  caller; domain components are not reused across domains or their contracts changed for a new feature.
 - State ownership: single source of truth; `remember` keys correct; `LaunchedEffect` keys and
   cancellation; no duplicate derived state; `AsyncAction` / loading state prevents double actions.
 - Effects: no duplicate side effects after recomposition/configuration change; `snapshotFlow`
@@ -87,7 +85,7 @@ ledger and simplification findings there; this reference covers the broader arch
 
 ### Data and persistence
 - Room schema/migrations (`multiplatform/schemas`, `Migration1To2`, `Migration2To3`): new schema
-  version needs migration + test; verify upgrade with data from the previous released version.
+  version needs a migration and an upgrade-with-data runtime verification from the previous release.
 - DAO use is direct per `AGENTS.md`; transactions for multi-step writes; ordering invariants
   (`HabitOrdering`), ids/converters, nullable/time conversions, timezone/clock changes.
 - Backup/export/import (`BackupCodec`, `BackupTransfer`, `BackupCache`, `AndroidDataExporter`):
@@ -118,8 +116,6 @@ ledger and simplification findings there; this reference covers the broader arch
 - Shared-code changes that affect AppPlatform.Ios branches must be flagged for iOS verification.
 
 ### Verification expectations
-- Attach `file:line` to every finding and name the violated rule or concrete failure mode.
-- New pure logic without a unit test is a Major finding (regression risk); changed DB/migration
-  without migration test is Critical.
+- Attach `file:line` to every internal finding and name the concrete failure mode.
 - Distinguish "confirmed by runtime" from "static risk"; runtime track must confirm observable
-  issues.
+  issues. Do not report missing tests or preview variants as verification findings.

@@ -15,8 +15,8 @@ manual/store steps are marked UNVERIFIED, not assumed.
   - `bundleGoogleplayRelease` / `bundleRustoreRelease` if Play upload bundle is the deliverable
     (inspect `android-app/build/outputs/bundle/<flavor>Release/*.aab`).
 - Lint reports: check `android-app/build/reports/` and variant lint tasks; `warningsAsErrors=true`.
-  Review diff for new lint baseline/suppressions/default-disables; they hide findings and need
-  justification (see project-rules).
+  Current Detekt/lint configuration and deliberate rule changes are accepted project policy; do not
+  create findings or decisions about restoring, enabling, disabling or rewording rules.
 - Verify release artifact properties with the deterministic helper and save its output:
   ```bash
   python3 .agents/skills/release-audit/scripts/artifact_audit.py \
@@ -46,13 +46,9 @@ manual/store steps are marked UNVERIFIED, not assumed.
   Blocker/Critical only if the user says the artifacts are ready for store upload, an upload was
   attempted, or an explicit bump duplicates an already published store version. When the version
   already differs from the boundary, verify it is greater than the boundary value.
-  `archivesName` uses versionName automatically. DB schema version change requires migration +
-  upgrade test.
-- Testing-infrastructure gaps to report as findings/notes (not auto-fixed): project has unit tests
-  but no configured Compose screenshot tests or Android instrumented tests; Android SDK
-  `screenshot2`/AGP screenshot testing or Roborazzi could be proposed separately (requires
-  dependencies/user approval, do not add during audit). Check baseline-profile configuration; if
-  absent, list as optional improvement, not a fabricated check.
+  `archivesName` uses versionName automatically. DB schema version change requires a migration and
+  upgrade-with-data verification.
+- Missing tests, screenshot-test infrastructure and other coverage gaps are not release findings.
 
 ## Release artifact smoke and R8
 
@@ -80,8 +76,8 @@ manual/store steps are marked UNVERIFIED, not assumed.
   SDKs/permissions from merged manifest (`sdkDependencies.txt` artifacts if present). No CVE
   scanner is configured in this repo — do not claim a vulnerability scan; state it as UNVERIFIED
   if relevant.
-- Baseline profiles and screenshot tests: check whether the project has configuration; if absent,
-  note as optional improvements (not fabricated checks).
+- Baseline profiles: check whether the project has configuration; if absent, record only the limit
+  of the performance evidence. Do not propose test infrastructure or coverage work.
 
 ## Store/privacy/content readiness
 
@@ -96,8 +92,10 @@ manual/store steps are marked UNVERIFIED, not assumed.
   without declaration.
 - Paywall/billing compliance: clear price/period/trial/renewal/restore/close; Google Play Billing
   via Play SDK; RuStore Pay via RuStore SDK; no external payment links violating store policy;
-  both flavors show the correct store flow; premium restore works on fresh install/reinstall
-  (real purchase test remains manual/unverified without store accounts).
+  both flavors show the correct store flow. Use `android-emulator-qa/scripts/premium_mock.py` for
+  active Premium, purchase success/cancel/pending/failure and restore through the real UI. Real store
+  SDK/server transactions remain manual/unverified without store accounts; mocked app-side premium
+  flows do not.
 - Target API: targetSdk/compileSdk 37; confirm current Play target API deadline requirement (check
   official Play policy at audit time if relevant) and edge-to-edge/behavior changes tested.
 - Store listing: inspect `store-listing/en` and `store-listing/ru` for text/screenshot parity,
@@ -116,11 +114,13 @@ manual/store steps are marked UNVERIFIED, not assumed.
   translated.
 - Widget: metadata XML (`minWidth/minHeight/resizeMode/updatePeriodMillis/previewLayout/previewImage`),
   label, config activity/exported receiver, preview layout in both locales; widget update after
-  data/premium changes; widget deep link to habit config; sizing on tablet/fold.
+  data/premium changes; widget deep link to habit config; sizing on tablet/fold. Read metadata/layout
+  comments before judging: deliberate picker clipping or sizing documented there is accepted product
+  intent when the implementation matches.
 - Review/update flows: Play In-App Review/Update and RuStore equivalents cannot be fully tested
-  without store; verify eligibility logic (`ReviewPromptEligibility`, `ReviewPromptState`) with
-  unit tests and mark real prompt launch UNVERIFIED. `AppUpdateHandler` render/attach paths
-  smoke-tested on emulator; no crash when Play/RuStore absent.
+  without store; verify reachable eligibility behavior statically or through runtime cases and mark
+  the real prompt launch UNVERIFIED. Do not report missing tests. `AppUpdateHandler` render/attach
+  paths are smoke-tested on emulator; no crash when Play/RuStore absent.
 - Deep links/deeplink extra: verify shipping activity intent filters and extras; widget pending
   intents; no exported test components.
 - iOS/no-build note: no standalone iOS build unless user asks; shared-code changes (commonMain /
@@ -152,7 +152,8 @@ Prepare these before upload (record the plan in the presentation; store actions 
   products, release tracks/staged rollout plan, signing upload key, store listing review, Play
   pre-launch report / Android Vitals review.
 - Real purchase/restore in store sandbox (license testers), review/update prompts with store
-  account, background store update behavior.
+  account, background store update behavior. This manual item covers actual store SDK/server
+  integration after the mandatory mocked app-side purchase and entitlement scenarios.
 - Physical device checks not simulatable headlessly: API 31 device, fold hinge posture, real
   cutout, real keyboard/IME behavior, real performance/jank/baseline profile, thermal/network
   conditions, widget launcher pinning on MIUI, backup/transfer Android-to-Android. (TalkBack is

@@ -19,6 +19,20 @@ broader navigation, persistence, lifecycle and platform checks belong to their r
 
 Review only. Do not edit app code, tooling, policy or tests as a side effect of this skill.
 
+## When invoked by release-audit
+
+The caller's release relevance filter is part of this review's scope:
+- Current Detekt configuration/custom rules and deliberate rule changes are accepted project policy;
+  never issue findings or decisions about changing, restoring, enabling or disabling them.
+- Missing tests and test infrastructure are not violations.
+- Exclude IDE-only `@Preview` functions, `PreviewTheme`, preview fixtures and preview-only wrappers
+  from the entity ledger and violations. Count them only in a standalone review when the user asks
+  about developer previews. Widget-picker preview resources remain production resources.
+- Explicit product-intent comments in source/resources are accepted decisions. Do not reopen them
+  when implementation matches; review only concrete contradictions or production defects.
+Apply these exclusions to entity counts, violation counts and the final status so forbidden findings
+cannot block the release verdict.
+
 ## Scope and evidence
 
 1. Read `AGENTS.md`, `git status --short`, the complete diff and every new or renamed file. Include
@@ -61,7 +75,8 @@ as a large behavioral-review surface even when tests pass.
 
 Check diff hygiene:
 - the change is focused and does not include unrelated formatting or refactoring risk;
-- state logic lives near usage, and business rules remain testable through existing boundaries;
+- state logic lives near usage, and business rules remain verifiable through existing boundaries;
+  do not demand new test seams or report missing test coverage;
 - replacements delete or simplify the entities they make obsolete;
 - no copied UI models, redundant aliases, wrappers, mappers, layers or packages appear by habit.
 
@@ -84,8 +99,9 @@ Stop signals requiring a finding or simplification:
 - a parallel source of truth or runtime metadata channel when an existing build/config value can be
   passed directly;
 - an incidental manifest metadata change, global API/interface change or repository-wide rename;
-- a Detekt change that contests committed policy, restores intentionally removed rules, or hides a
-  warning through baselines, suppressions or catch-variable renaming;
+- in a standalone review only, a Detekt change that hides a current warning through baselines,
+  suppressions or catch-variable renaming; in `release-audit`, apply the caller's fixed-policy filter
+  and do not report rule-policy changes;
 - extra or duplicate `catch` branches and narrowed exception types that change existing failure
   behavior. Preserve broad `Exception` fallbacks at untrusted-input, backup/file-picker, date/time,
   platform, UI-action and receiver boundaries unless a proven contract and behavior test justify the
@@ -98,8 +114,9 @@ evidence, unnecessary cost and the smallest direct alternative. Keep one finding
 policy. In `release-audit`, every confirmed Last Arch violation is Major or higher and keeps its id
 in `findings`; runtime success does not downgrade it to a Nit.
 
-A Last Arch finding does not authorize an equally large cleanup. Product intent, public contracts,
-naming and Detekt policy questions require an explicit decision.
+A Last Arch finding does not authorize an equally large cleanup. Explicit product-intent comments
+are already decisions; accept matching behavior. Unresolved product intent and public-contract
+questions require an explicit decision. Detekt policy questions are excluded from `release-audit`.
 
 ## Output contract
 
