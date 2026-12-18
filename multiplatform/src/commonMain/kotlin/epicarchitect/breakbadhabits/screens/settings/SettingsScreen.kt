@@ -21,6 +21,8 @@ import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
@@ -53,6 +55,7 @@ private fun SettingsScreenContent() {
     val navBackStack = LocalNavBackStack.current
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
     val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
+    val premiumState by PremiumStore.premiumState.collectAsState()
     var showManualWidgetAddDialog by rememberSaveable { mutableStateOf(false) }
 
     if (AppBuildConfig.platform != AppPlatform.Ios) {
@@ -64,10 +67,10 @@ private fun SettingsScreenContent() {
     if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsWidgetsSection(
             onClick = {
-                if (widgetAvailable) {
-                    navBackStack.push(RootRoute.HabitWidgetPin)
-                } else {
-                    showManualWidgetAddDialog = true
+                when {
+                    widgetAvailable -> navBackStack.push(RootRoute.HabitWidgetPin)
+                    premiumState is PremiumState.Active -> showManualWidgetAddDialog = true
+                    else -> navBackStack.push(RootRoute.HabitWidgetPremium)
                 }
             },
         )
