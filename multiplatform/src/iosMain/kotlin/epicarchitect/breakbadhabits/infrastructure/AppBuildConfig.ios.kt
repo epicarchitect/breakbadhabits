@@ -5,21 +5,18 @@ import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
 actual object AppBuildConfig {
-    actual val versionName: String
-        get() = NSBundle.mainBundle
-            .objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
-
-    actual val versionCode: Int
-        get() = build.toIntOrNull() ?: 0
+    actual val platform: AppPlatform
+        get() = AppPlatform.Ios
 
     actual val isDebug: Boolean
         get() = Platform.isDebugBinary
 
-    actual val platform: AppPlatform
-        get() = AppPlatform.Ios
+    actual val versionName: String
+        get() = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
 
-    private val build by lazy {
-        NSBundle.mainBundle
-            .objectForInfoDictionaryKey("CFBundleVersion") as? String ?: ""
-    }
+    actual val versionCode: Int
+        get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleVersion") as? String ?: "").toIntOrNull() ?: 0
+
+    actual val targetStore: TargetStore
+        get() = TargetStore.AppleStore
 }

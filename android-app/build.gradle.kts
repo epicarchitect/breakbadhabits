@@ -50,12 +50,12 @@ android {
     productFlavors {
         create("googleplay") {
             dimension = "store"
-            buildConfigField("String", "TARGET_STORE", "\"googleplay\"")
+            manifestPlaceholders["targetStore"] = "googleplay"
         }
 
         create("rustore") {
             dimension = "store"
-            buildConfigField("String", "TARGET_STORE", "\"rustore\"")
+            manifestPlaceholders["targetStore"] = "rustore"
             manifestPlaceholders["consoleAppId"] = rustoreConsoleAppId
             manifestPlaceholders["payScheme"] = "kolmachikhin.alexander.breakbadhabits.pay"
         }

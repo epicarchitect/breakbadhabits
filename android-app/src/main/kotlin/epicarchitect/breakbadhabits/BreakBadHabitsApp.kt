@@ -8,6 +8,7 @@ import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.export.AndroidDataExporter
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
@@ -16,6 +17,7 @@ import epicarchitect.breakbadhabits.infrastructure.Application
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
@@ -30,7 +32,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import android.appwidget.AppWidgetManager as SystemAppWidgetManager
 
-private const val TargetStore = "target_store"
+private const val TargetStoreProperty = "target_store"
 
 class BreakBadHabitsApp : Application() {
 
@@ -48,7 +50,14 @@ class BreakBadHabitsApp : Application() {
         ReviewPrompter = ReviewPlatform.create()
         AppUpdateHandler = AppUpdateHandlerImpl()
         AppWidgetManager = AndroidAppWidgetManager(context = this)
-        AnalyticsOperator.setUserProperty(name = TargetStore, value = BuildConfig.TARGET_STORE)
+        AnalyticsOperator.setUserProperty(
+            name = TargetStoreProperty,
+            value = when (AppBuildConfig.targetStore) {
+                TargetStore.GooglePlay -> "googleplay"
+                TargetStore.RuStore -> "rustore"
+                TargetStore.AppleStore -> error("AppMetrica is unavailable in App Store build")
+            },
+        )
         applicationScope.launch {
             RemoteConfigStore.refresh()
         }

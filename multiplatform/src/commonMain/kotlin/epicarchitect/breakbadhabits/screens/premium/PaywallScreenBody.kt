@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AppPlatform
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.app_name
 import epicarchitect.breakbadhabits.resources.paywall_app_icon
@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PaywallScreenBody(
     state: PaywallScreenState,
-    platform: AppPlatform,
+    targetStore: TargetStore,
     contentAlphaProvider: () -> Float,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -84,7 +84,7 @@ internal fun PaywallScreenBody(
                 )
                 PaywallPlans(
                     state = state,
-                    platform = platform,
+                    targetStore = targetStore,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

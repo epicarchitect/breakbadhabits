@@ -72,6 +72,7 @@ internal fun SettingsAboutSection(versionName: String) {
     }
 }
 
+// RuStore is the priority store: prefer it when installed, even in the Google Play build.
 private fun appRatingUrl(): String = when (AppBuildConfig.platform) {
     AppPlatform.Ios -> AppStoreAppUrl
 

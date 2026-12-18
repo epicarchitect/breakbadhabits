@@ -33,6 +33,7 @@ internal fun SettingsOtherAppsSection() {
     SettingsSection(title = stringResource(Res.string.settings_other_apps_title)) {
         ListItem(
             modifier = Modifier.clickable {
+                // RuStore is the priority store: prefer it when installed, even in the Google Play build.
                 openUrl(
                     if (isRuStoreInstalled()) {
                         EpicTodoListRuStoreUrl

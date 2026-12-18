@@ -32,15 +32,11 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AppPlatform
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.premium.premiumYearSavings
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.paywall_googleplay_unavailable_message
-import epicarchitect.breakbadhabits.resources.paywall_googleplay_unavailable_title
-import epicarchitect.breakbadhabits.resources.paywall_ios_message
-import epicarchitect.breakbadhabits.resources.paywall_ios_title
 import epicarchitect.breakbadhabits.resources.paywall_products_error
 import epicarchitect.breakbadhabits.resources.paywall_products_error_reason
 import epicarchitect.breakbadhabits.resources.paywall_retry
@@ -55,25 +51,15 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PaywallPlans(
     state: PaywallScreenState,
-    platform: AppPlatform,
+    targetStore: TargetStore,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.padding(top = 8.dp),
     ) {
         if (state.purchasesAvailable.not()) {
-            if (platform == AppPlatform.Ios) {
-                PaywallUnavailableNotice(
-                    title = Res.string.paywall_ios_title,
-                    message = Res.string.paywall_ios_message,
-                )
-            } else {
-                Spacer(Modifier.height(12.dp))
-                PaywallUnavailableNotice(
-                    title = Res.string.paywall_googleplay_unavailable_title,
-                    message = Res.string.paywall_googleplay_unavailable_message,
-                )
-            }
+            Spacer(Modifier.height(12.dp))
+            PaywallUnavailableNotice(targetStore = targetStore)
         } else if (LocalInspectionMode.current) {
             PaywallPlansContent(
                 state = state,

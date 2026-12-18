@@ -25,18 +25,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_support_email
+import epicarchitect.breakbadhabits.resources.paywall_unavailable_message
+import epicarchitect.breakbadhabits.resources.paywall_unavailable_title
 import epicarchitect.breakbadhabits.url.SupportEmail
 import epicarchitect.breakbadhabits.url.openUrl
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallUnavailableNotice(
-    title: StringResource,
-    message: StringResource,
-) {
+internal fun PaywallUnavailableNotice(targetStore: TargetStore) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
 
@@ -67,14 +66,17 @@ internal fun PaywallUnavailableNotice(
             PaywallNoticeIcon()
             Spacer(Modifier.height(12.dp))
             Text(
-                text = stringResource(title),
+                text = stringResource(Res.string.paywall_unavailable_title),
                 color = scheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(message),
+                text = stringResource(
+                    Res.string.paywall_unavailable_message,
+                    targetStore.displayName(),
+                ),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -83,6 +85,12 @@ internal fun PaywallUnavailableNotice(
             PaywallSupportLink()
         }
     }
+}
+
+private fun TargetStore.displayName(): String = when (this) {
+    TargetStore.GooglePlay -> "Google Play"
+    TargetStore.RuStore -> "RuStore"
+    TargetStore.AppleStore -> "Apple App Store"
 }
 
 @Composable

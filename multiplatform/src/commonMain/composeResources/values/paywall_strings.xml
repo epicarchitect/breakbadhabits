@@ -50,8 +50,8 @@
     <string name="paywall_purchase_error_code">Error code</string>
     <string name="paywall_purchase_error_technical">Technical error</string>
     <string name="paywall_purchase_error_version">App version</string>
-    <string name="paywall_googleplay_unavailable_title">Purchases unavailable</string>
-    <string name="paywall_googleplay_unavailable_message">Premium purchases are not available in the Google Play version of the app.</string>
+    <string name="paywall_unavailable_title">Purchases unavailable</string>
+    <string name="paywall_unavailable_message">Premium purchases are not available in the app version from %1$s.</string>
     <string name="paywall_support_email">Support: %1$s</string>
     <string name="paywall_restore">Restore</string>
     <string name="paywall_terms">Terms</string>
@@ -61,8 +61,6 @@
     <string name="paywall_restore_failed_title">Couldn't restore purchases</string>
     <string name="paywall_restore_no_purchases">No active purchases found.</string>
     <string name="paywall_restore_store_error">Couldn't get store data. Please try again later.</string>
-    <string name="paywall_ios_title">Purchases unavailable</string>
-    <string name="paywall_ios_message">Purchases are not available in this version of the app.</string>
     <string name="paywall_analytics_per_year">annual plan</string>
     <string name="paywall_lifetime_note">One purchase, lifetime access.</string>
     <string name="paywall_autorenew_hint">Your&#160;subscription&#160;renews&#160;automatically. Turn&#160;it&#160;off&#160;in&#160;RuStore: Me&#160;→&#160;Subscriptions&#160;and&#160;payments&#160;→&#160;Subscriptions.</string>

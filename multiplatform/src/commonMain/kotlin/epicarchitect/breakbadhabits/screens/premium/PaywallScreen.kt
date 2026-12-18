@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
@@ -62,7 +62,7 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
         PaywallScreenContent(
             state = state,
             isPremium = isPremium,
-            platform = AppBuildConfig.platform,
+            targetStore = AppBuildConfig.targetStore,
             onClose = { navBackStack.removeLastOrNull() },
             modifier = modifier,
         )
@@ -73,7 +73,7 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
 internal fun PaywallScreenContent(
     state: PaywallScreenState,
     isPremium: Boolean,
-    platform: AppPlatform,
+    targetStore: TargetStore,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,7 +93,7 @@ internal fun PaywallScreenContent(
     } else {
         PaywallScreenBody(
             state = state,
-            platform = platform,
+            targetStore = targetStore,
             contentAlphaProvider = contentAlpha,
             onClose = onClose,
             modifier = modifier,
@@ -167,7 +167,7 @@ private fun PreviewPaywall(
     selectedProduct: ProductId?,
     products: ImmutableList<StoreProduct>,
     purchasesAvailable: Boolean,
-    platform: AppPlatform,
+    targetStore: TargetStore,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val state = remember(initialState, products, selectedProduct, purchasesAvailable) {
@@ -189,7 +189,7 @@ private fun PreviewPaywall(
         PaywallScreenContent(
             state = state,
             isPremium = false,
-            platform = platform,
+            targetStore = targetStore,
             onClose = {},
         )
     }
@@ -204,7 +204,7 @@ private fun PaywallTrialPreview() {
         selectedProduct = ProductId.Month,
         products = previewTrialProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -217,7 +217,7 @@ private fun PaywallPromoPreview() {
         selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -230,7 +230,7 @@ private fun PaywallIntroPreview() {
         selectedProduct = ProductId.Month,
         products = previewIntroProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -243,7 +243,7 @@ private fun PaywallLoadingPreview() {
         selectedProduct = null,
         products = persistentListOf(),
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -256,7 +256,7 @@ private fun PaywallErrorPreview() {
         selectedProduct = null,
         products = persistentListOf(),
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -269,7 +269,7 @@ private fun PaywallGooglePlayPreview() {
         selectedProduct = ProductId.Year,
         products = previewTrialProducts,
         purchasesAvailable = false,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -282,7 +282,7 @@ private fun PaywallIosPreview() {
         selectedProduct = null,
         products = previewTrialProducts,
         purchasesAvailable = false,
-        platform = AppPlatform.Ios,
+        targetStore = TargetStore.AppleStore,
     )
 }
 
@@ -295,7 +295,7 @@ private fun PaywallLandscapePreview() {
         selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -308,7 +308,7 @@ private fun PaywallLargeFontPreview() {
         selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -321,7 +321,7 @@ private fun PaywallYearPromoPreview() {
         selectedProduct = ProductId.Year,
         products = previewYearPromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -334,7 +334,7 @@ private fun PaywallLifetimePromoPreview() {
         selectedProduct = ProductId.Lifetime,
         products = previewLifetimePromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }
 
@@ -347,6 +347,6 @@ private fun PaywallTabletPreview() {
         selectedProduct = ProductId.Month,
         products = previewPromoProducts,
         purchasesAvailable = true,
-        platform = AppPlatform.Android,
+        targetStore = TargetStore.GooglePlay,
     )
 }

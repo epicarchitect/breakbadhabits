@@ -81,6 +81,7 @@ internal fun PremiumStatusDialog(
 private fun PremiumStatusDialogContent(premiumStatus: PremiumStatus) {
     val isLifetime = premiumStatus.expiresAt.isLifetimePurchase()
     val inspectionMode = LocalInspectionMode.current
+    // Links open only when RuStore is installed, so check the device rather than the build's target store.
     val ruStoreInstalled = remember(inspectionMode) {
         inspectionMode || isRuStoreInstalled()
     }
