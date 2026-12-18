@@ -43,8 +43,7 @@
     <string name="settings_support_contact">Написать в поддержку</string>
     <string name="settings_widgets_title">Виджет на главном экране</string>
     <string name="settings_widget_add">Добавить виджет</string>
-    <string name="settings_widget_description">Список выбранных привычек</string>
-    <string name="settings_widget_premium_description">Список выбранных привычек · Доступно в Premium</string>
+    <string name="settings_widget_description">Список привычек</string>
     <string name="settings_other_apps_title">Другие приложения от автора</string>
     <string name="settings_other_apps_epictodolist_title">Epic to-do list</string>
     <string name="settings_other_apps_epictodolist_description">Для борьбы с прокрастинацией</string>

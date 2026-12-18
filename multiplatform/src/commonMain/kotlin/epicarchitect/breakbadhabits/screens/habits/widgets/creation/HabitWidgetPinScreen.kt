@@ -16,7 +16,6 @@ import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlin.uuid.Uuid
 
@@ -86,24 +85,22 @@ private fun rememberHabitWidgetPinAction(
     selectedHabitIds: Set<Uuid>,
     onPinStart: (Set<Int>, List<Uuid>) -> Unit,
     onPinError: () -> Unit,
-): AsyncAction = rememberAsyncAction {
-    try {
-        val widgetIdsBeforePin = AppDatabase.habitWidgetDao.habitWidgets()
-            .first()
-            .mapTo(mutableSetOf()) { it.systemId }
-        val habitIds = habits
-            ?.map { it.habit.id }
-            ?.filter { it in selectedHabitIds }
-            .orEmpty()
-
-        AppWidgetManager.requestPin(habitIds)
-        onPinStart(widgetIdsBeforePin, habitIds)
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (exception: Exception) {
+): AsyncAction = rememberAsyncAction(
+    onError = { exception ->
         AnalyticsOperator.logError(exception)
         onPinError()
-    }
+    },
+) {
+    val widgetIdsBeforePin = AppDatabase.habitWidgetDao.habitWidgets()
+        .first()
+        .mapTo(mutableSetOf()) { it.systemId }
+    val habitIds = habits
+        ?.map { it.habit.id }
+        ?.filter { it in selectedHabitIds }
+        .orEmpty()
+
+    AppWidgetManager.requestPin(habitIds)
+    onPinStart(widgetIdsBeforePin, habitIds)
 }
 
 @Composable

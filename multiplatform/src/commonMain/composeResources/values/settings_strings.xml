@@ -43,8 +43,7 @@
     <string name="settings_support_contact">Contact support</string>
     <string name="settings_widgets_title">Home screen widgets</string>
     <string name="settings_widget_add">Add widget</string>
-    <string name="settings_widget_description">List of selected habits</string>
-    <string name="settings_widget_premium_description">List of selected habits · Available in Premium</string>
+    <string name="settings_widget_description">List of habits</string>
     <string name="settings_other_apps_title">Other apps by the author</string>
     <string name="settings_other_apps_epictodolist_title">Epic to-do list</string>
     <string name="settings_other_apps_epictodolist_description">To beat procrastination</string>

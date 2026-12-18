@@ -13,10 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 @Composable
-expect fun PreviewTheme(content: @Composable () -> Unit)
-
-@Composable
-internal fun PreviewThemeContent(content: @Composable () -> Unit) {
+fun PreviewTheme(content: @Composable () -> Unit) {
     remember {
         AnalyticsOperator = PreviewAnalyticsOperator
     }

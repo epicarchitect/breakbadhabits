@@ -68,6 +68,7 @@ private fun SettingsScreenContent() {
         SettingsWidgetsSection(
             onClick = {
                 when {
+                    premiumState == PremiumState.Loading -> Unit
                     widgetAvailable -> navBackStack.push(RootRoute.HabitWidgetPin)
                     premiumState is PremiumState.Active -> showManualWidgetAddDialog = true
                     else -> navBackStack.push(RootRoute.HabitWidgetPremium)
