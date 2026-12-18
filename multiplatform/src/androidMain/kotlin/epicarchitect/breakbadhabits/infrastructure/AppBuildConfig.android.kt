@@ -1,6 +1,7 @@
 package epicarchitect.breakbadhabits.infrastructure
 
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 
 actual object AppBuildConfig {
     private val packageInfo by lazy {
@@ -8,7 +9,10 @@ actual object AppBuildConfig {
     }
 
     private val applicationInfo by lazy {
-        Application.applicationInfo
+        Application.packageManager.getApplicationInfo(
+            Application.packageName,
+            PackageManager.GET_META_DATA,
+        )
     }
 
     actual val platform
