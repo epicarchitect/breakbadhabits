@@ -6,10 +6,12 @@ import epicarchitect.breakbadhabits.appupdate.UnavailableAppUpdateHandler
 import epicarchitect.breakbadhabits.database.IosAppDatabaseFactory
 import epicarchitect.breakbadhabits.export.IosDataExporter
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
+import epicarchitect.breakbadhabits.infrastructure.IosAppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.premium.UnavailablePremiumStore
@@ -28,6 +30,7 @@ class IosAppInitializer {
         AppUpdateHandler = UnavailableAppUpdateHandler
         DataExporter = IosDataExporter()
         AppWidgetManager = UnavailableAppWidgetManager
+        AppBuildConfig = IosAppBuildConfig()
     }
 }
 

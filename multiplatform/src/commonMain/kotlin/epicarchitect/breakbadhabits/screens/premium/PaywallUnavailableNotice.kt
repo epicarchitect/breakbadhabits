@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_support_email
@@ -35,7 +36,7 @@ import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallUnavailableNotice(targetStore: TargetStore) {
+internal fun PaywallUnavailableNotice() {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
 
@@ -75,7 +76,7 @@ internal fun PaywallUnavailableNotice(targetStore: TargetStore) {
             Text(
                 text = stringResource(
                     Res.string.paywall_unavailable_message,
-                    targetStore.displayName(),
+                    AppBuildConfig.targetStore.displayName(),
                 ),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

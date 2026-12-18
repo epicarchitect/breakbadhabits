@@ -8,6 +8,7 @@ import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.export.AndroidDataExporter
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
+import epicarchitect.breakbadhabits.infrastructure.AndroidAppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
@@ -50,13 +51,17 @@ class BreakBadHabitsApp : Application() {
         ReviewPrompter = ReviewPlatform.create()
         AppUpdateHandler = AppUpdateHandlerImpl()
         AppWidgetManager = AndroidAppWidgetManager(context = this)
+        AppBuildConfig = AndroidAppBuildConfig(
+            application = this,
+            targetStore = when (BuildConfig.TARGET_STORE) {
+                "googleplay" -> TargetStore.GooglePlay
+                "rustore" -> TargetStore.RuStore
+                else -> error("Unknown target store: ${BuildConfig.TARGET_STORE}")
+            },
+        )
         AnalyticsOperator.setUserProperty(
             name = TargetStoreProperty,
-            value = when (AppBuildConfig.targetStore) {
-                TargetStore.GooglePlay -> "googleplay"
-                TargetStore.RuStore -> "rustore"
-                TargetStore.AppleStore -> error("AppMetrica is unavailable in App Store build")
-            },
+            value = BuildConfig.TARGET_STORE,
         )
         applicationScope.launch {
             RemoteConfigStore.refresh()

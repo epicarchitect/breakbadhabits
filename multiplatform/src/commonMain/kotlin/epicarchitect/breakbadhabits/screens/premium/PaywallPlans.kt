@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.premium.premiumYearSavings
@@ -51,7 +50,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PaywallPlans(
     state: PaywallScreenState,
-    targetStore: TargetStore,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -59,7 +57,7 @@ internal fun PaywallPlans(
     ) {
         if (state.purchasesAvailable.not()) {
             Spacer(Modifier.height(12.dp))
-            PaywallUnavailableNotice(targetStore = targetStore)
+            PaywallUnavailableNotice()
         } else if (LocalInspectionMode.current) {
             PaywallPlansContent(
                 state = state,

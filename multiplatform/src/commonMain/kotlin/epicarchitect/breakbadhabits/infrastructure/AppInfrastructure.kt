@@ -3,6 +3,7 @@ package epicarchitect.breakbadhabits.infrastructure
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.analytics.AnalyticsOperator
 import epicarchitect.breakbadhabits.appupdate.AppUpdateHandler
+import epicarchitect.breakbadhabits.config.AppBuildConfig
 import epicarchitect.breakbadhabits.database.AppDatabaseFactory
 import epicarchitect.breakbadhabits.export.DataExporter
 import epicarchitect.breakbadhabits.premium.PremiumStore
@@ -19,6 +20,7 @@ lateinit var AnalyticsOperator: AnalyticsOperator
 lateinit var PremiumStore: PremiumStore
 lateinit var DataExporter: DataExporter
 lateinit var ReviewPrompter: ReviewPrompt
+lateinit var AppBuildConfig: AppBuildConfig
 lateinit var AppUpdateHandler: AppUpdateHandler
 lateinit var AppWidgetManager: AppWidgetManager
 

@@ -30,7 +30,7 @@ import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SettingsAboutSection(versionName: String) {
+internal fun SettingsAboutSection() {
     SettingsSection(title = stringResource(Res.string.settings_about_title)) {
         SettingsLinkItem(
             imageVector = Icons.Filled.Star,
@@ -63,7 +63,7 @@ internal fun SettingsAboutSection(versionName: String) {
             },
             trailingContent = {
                 Text(
-                    text = versionName,
+                    text = AppBuildConfig.versionName,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -88,6 +88,6 @@ private fun appRatingUrl(): String = when (AppBuildConfig.platform) {
 @Composable
 private fun SettingsAboutSectionPreview() {
     PreviewTheme {
-        SettingsAboutSection(versionName = "1.0.0")
+        SettingsAboutSection()
     }
 }

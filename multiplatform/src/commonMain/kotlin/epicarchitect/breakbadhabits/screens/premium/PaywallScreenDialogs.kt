@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
 import epicarchitect.breakbadhabits.premium.RestoreFailureReason
@@ -133,7 +134,6 @@ private fun PaywallRestoreFailedPreview() {
 @Composable
 internal fun PaywallPurchaseErrorDialog(
     failure: PurchaseFailure,
-    versionName: String,
     onDismiss: () -> Unit,
 ) {
     val productLabel = stringResource(Res.string.paywall_purchase_error_product)
@@ -150,7 +150,7 @@ internal fun PaywallPurchaseErrorDialog(
         failure.invoiceId?.takeIf { it.isNotBlank() }?.let { add(invoiceLabel to it) }
         failure.errorCode?.takeIf { it.isNotBlank() }?.let { add(codeLabel to it) }
         failure.technicalMessage?.takeIf { it.isNotBlank() }?.let { add(technicalLabel to it) }
-        versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
+        AppBuildConfig.versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
     }
     PaywallAlertDialog(
         title = stringResource(Res.string.paywall_purchase_error_title),
@@ -179,7 +179,6 @@ private fun PaywallPurchaseErrorPreview() {
                 errorCode = "PAYMENT_DECLINED",
                 technicalMessage = "The payment was declined by the issuer.",
             ),
-            versionName = "5.0.4",
             onDismiss = {},
         )
     }

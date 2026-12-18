@@ -23,10 +23,6 @@
         android:theme="@style/App.Theme"
         tools:targetApi="33">
 
-        <meta-data
-            android:name="target_store"
-            android:value="${targetStore}" />
-
         <activity
             android:name="epicarchitect.breakbadhabits.MainActivity"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode|colorMode|density"
