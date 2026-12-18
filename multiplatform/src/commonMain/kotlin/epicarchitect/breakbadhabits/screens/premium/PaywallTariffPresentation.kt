@@ -2,7 +2,6 @@ package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.runtime.Composable
 import epicarchitect.breakbadhabits.format.formatted
-import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.Promotion
 import epicarchitect.breakbadhabits.premium.StoreProduct
@@ -18,18 +17,25 @@ import epicarchitect.breakbadhabits.resources.paywall_plan_unit_year
 import epicarchitect.breakbadhabits.resources.paywall_tariff_lifetime_note
 import epicarchitect.breakbadhabits.resources.paywall_tariff_month_note
 import epicarchitect.breakbadhabits.resources.paywall_trial_badge
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
+// RuStore promotions start at 00:00 and end at 23:59:59 Moscow time:
+// https://www.rustore.ru/help/developers/monetization/promotions-payment-sheet
+private val PromotionTimeZone = TimeZone.of("Europe/Moscow")
+
 internal fun StoreProduct?.activePromotion(now: Instant): Promotion? =
     this?.promotion?.takeIf { it.endDate == null || it.endDate > now }
 
-internal fun Promotion.endDateLabel(): String? = endDate
-    ?.toLocalDateTime(AppTimeZone)
+internal fun Promotion.promotionEndDate(): LocalDate? = endDate
+    ?.toLocalDateTime(PromotionTimeZone)
     ?.date
-    ?.formatted()
+
+internal fun Promotion.endDateLabel(): String? = promotionEndDate()?.formatted()
 
 @Composable
 internal fun StoreProduct.unitLabel(): String? = when (id) {
