@@ -48,9 +48,7 @@ internal suspend fun exportBackup() {
                         comment = record.comment,
                     )
                 },
-                settings = settings?.let { currentSettings ->
-                    BackupSettings(habitOrder = currentSettings.habitOrder)
-                },
+                settings = BackupSettings(habitOrder = settings.habitOrder),
             ),
         )
     }
@@ -85,7 +83,6 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
     AppDatabase.habitEventRecordsDao.deleteAll()
     AppDatabase.habitsDao.deleteAll()
     AppDatabase.habitWidgetDao.deleteAll()
-    AppDatabase.appSettingsDao.deleteAll()
 
     backup.data.habits.forEach { habit ->
         insertHabit(habit)
@@ -93,9 +90,7 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
     backup.data.events.forEach { event ->
         insertEvent(event)
     }
-    backup.data.settings?.let { settings ->
-        saveSettings(settings = settings, knownHabitIds = habitIds)
-    }
+    saveSettings(settings = backup.data.settings, knownHabitIds = habitIds)
 
     return BackupResult.Restored
 }
@@ -120,13 +115,13 @@ private suspend fun insertEvent(event: BackupEvent) {
 }
 
 private suspend fun saveSettings(
-    settings: BackupSettings,
+    settings: BackupSettings?,
     knownHabitIds: Set<String>,
 ) {
     AppDatabase.appSettingsDao.save(
         AppSettings(
             id = 0,
-            habitOrder = settings.habitOrder
+            habitOrder = settings?.habitOrder.orEmpty()
                 .filter { it in knownHabitIds }
                 .distinct(),
         ),

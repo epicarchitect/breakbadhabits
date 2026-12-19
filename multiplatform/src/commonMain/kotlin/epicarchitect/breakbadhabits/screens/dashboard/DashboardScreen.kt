@@ -41,7 +41,6 @@ import epicarchitect.breakbadhabits.screens.offers.isHabitLimitReached
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
-import epicarchitect.breakbadhabits.settings.rememberAppSettings
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -53,16 +52,10 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 @Composable
 fun DashboardScreen(modifier: Modifier = Modifier) {
     val navBackStack = LocalNavBackStack.current
-    val state = rememberDashboardScreenState()
-    val settings = rememberAppSettings()
+    val state = rememberDashboardScreenState() ?: return
     val lazyGridState = rememberLazyGridState()
-    val showEmptyState = state != null && state.habits.isEmpty()
-    val habitOrderState = rememberDashboardHabitOrderState(
-        habits = state?.habits.orEmpty(),
-        settings = settings,
-    )
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
-        habitOrderState.move(fromKey = from.key, toKey = to.key)
+        state.move(fromKey = from.key, toKey = to.key)
     }
     var showHabitLimitDialog by remember { mutableStateOf(false) }
 
@@ -82,10 +75,10 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.background),
     ) {
         DashboardTopBar(
-            showEmptyState = showEmptyState,
+            showEmptyState = state.habits.isEmpty(),
             onAddHabit = {
                 val limitReached = isHabitLimitReached(
-                    habitsCount = habitOrderState.habits.size.toLong(),
+                    habitsCount = state.habits.size.toLong(),
                     premiumState = PremiumStore.premiumState.value,
                     purchasesAvailable = PremiumStore.purchasesAvailable,
                 )
@@ -99,21 +92,17 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
         )
         DashboardContent(
             state = state,
-            habitOrderState = habitOrderState,
             lazyGridState = lazyGridState,
             reorderableState = reorderableState,
-            showEmptyState = showEmptyState,
         )
     }
 }
 
 @Composable
 private fun ColumnScope.DashboardContent(
-    state: DashboardScreenState?,
-    habitOrderState: DashboardHabitOrderState,
+    state: DashboardScreenState,
     lazyGridState: LazyGridState,
     reorderableState: ReorderableLazyGridState,
-    showEmptyState: Boolean,
 ) {
     val navBackStack = LocalNavBackStack.current
     val layoutDirection = LocalLayoutDirection.current
@@ -126,10 +115,8 @@ private fun ColumnScope.DashboardContent(
         modifier = Modifier.weight(1f),
         width = AdaptiveContentWidth.Wide,
     ) {
-        when {
-            state == null -> Box(Modifier.fillMaxSize())
-
-            showEmptyState -> DashboardEmptyState(
+        if (state.habits.isEmpty()) {
+            DashboardEmptyState(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
@@ -138,9 +125,9 @@ private fun ColumnScope.DashboardContent(
                         bottom = 24.dp + navigationBarBottom,
                     ),
             )
-
-            else -> DashboardHabitGrid(
-                state = habitOrderState,
+        } else {
+            DashboardHabitGrid(
+                state = state,
                 lazyGridState = lazyGridState,
                 reorderableState = reorderableState,
                 onHabitClick = { habit ->

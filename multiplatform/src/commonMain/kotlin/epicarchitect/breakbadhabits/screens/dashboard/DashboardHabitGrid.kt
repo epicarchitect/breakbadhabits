@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
-import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -45,7 +44,7 @@ import sh.calvin.reorderable.ReorderableLazyGridState
 
 @Composable
 internal fun DashboardHabitGrid(
-    state: DashboardHabitOrderState,
+    state: DashboardScreenState,
     lazyGridState: LazyGridState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
@@ -75,12 +74,39 @@ internal fun DashboardHabitGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         overscrollEffect = null,
     ) {
-        dashboardOfferItem(
-            habitLimitOfferCanBeShown = habitLimitOfferCanBeShown,
-            analyticsOfferCanBeShown = analyticsOfferCanBeShown,
-            appUpdateCanBeShown = appUpdateCanBeShown,
-            onOpenPaywall = onOpenPaywall,
-        )
+        if (habitLimitOfferCanBeShown) {
+            item(
+                key = "habit_limit_offer",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
+                HabitLimitOfferCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenPaywall,
+                )
+            }
+        } else if (analyticsOfferCanBeShown) {
+            item(
+                key = "analytics_offer",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
+                AnalyticsOfferCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                )
+            }
+        } else if (appUpdateCanBeShown) {
+            item(
+                key = "app_update_offer",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
+                AppUpdateOfferCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                )
+            }
+        }
         items(
             items = state.habits,
             key = { habit -> habit.habit.id.toString() },
@@ -99,7 +125,7 @@ internal fun DashboardHabitGrid(
 @Composable
 private fun LazyGridItemScope.DashboardHabitGridItem(
     habit: HabitWithLastEvent,
-    state: DashboardHabitOrderState,
+    state: DashboardScreenState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
 ) {
@@ -144,46 +170,5 @@ private fun LazyGridItemScope.DashboardHabitGridItem(
                 }
             },
         )
-    }
-}
-
-private fun LazyGridScope.dashboardOfferItem(
-    habitLimitOfferCanBeShown: Boolean,
-    analyticsOfferCanBeShown: Boolean,
-    appUpdateCanBeShown: Boolean,
-    onOpenPaywall: () -> Unit,
-) {
-    if (habitLimitOfferCanBeShown) {
-        item(
-            key = "habit_limit_offer",
-            span = { GridItemSpan(maxLineSpan) },
-        ) {
-            HabitLimitOfferCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onOpenPaywall,
-            )
-        }
-    } else if (analyticsOfferCanBeShown) {
-        item(
-            key = "analytics_offer",
-            span = { GridItemSpan(maxLineSpan) },
-        ) {
-            AnalyticsOfferCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            )
-        }
-    } else if (appUpdateCanBeShown) {
-        item(
-            key = "app_update_offer",
-            span = { GridItemSpan(maxLineSpan) },
-        ) {
-            AppUpdateOfferCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            )
-        }
     }
 }

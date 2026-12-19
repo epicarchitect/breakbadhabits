@@ -5,8 +5,6 @@ import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import kotlinx.coroutines.flow.first
-import kotlin.time.Instant
 
 @ConstructedBy(AppDatabaseConstructor::class)
 @Database(
@@ -43,12 +41,4 @@ abstract class AppDatabase : RoomDatabase() {
 
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
-}
-
-suspend fun AppDatabase.clearAllUserDataPreservingPremium(now: Instant) {
-    val premiumStatus = premiumStatusDao.get()
-        .first()
-        ?.takeIf { it.expiresAt > now }
-    clearAllTables()
-    premiumStatus?.let { premiumStatusDao.save(it) }
 }

@@ -2,7 +2,6 @@ package epicarchitect.breakbadhabits.habits
 
 import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.datetime.MonthOfYear
-import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.datetime.monthOfYear
 import epicarchitect.breakbadhabits.datetime.mountsBetween
 import epicarchitect.breakbadhabits.math.ranges.mergedByOverlappingRanges
@@ -40,5 +39,3 @@ fun List<HabitEventRecord>.groupByMonth(timeZone: TimeZone): Map<MonthOfYear, Se
     }
     return map
 }
-
-fun HabitEventRecord.abstinence(currentTime: Instant) = (endTime..currentTime).duration()

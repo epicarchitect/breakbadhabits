@@ -23,17 +23,12 @@ internal fun decodeBackup(
     return if (normalized.isEmpty() || normalized.length > MaxBackupBytes) {
         BackupResult.Failed(BackupFailure.InvalidFile)
     } else {
-        decodeBackupSafely(normalized = normalized, fileName = fileName)
+        try {
+            decodeBackupRoot(normalized = normalized, fileName = fileName)
+        } catch (_: Exception) {
+            BackupResult.Failed(BackupFailure.InvalidFile)
+        }
     }
-}
-
-private fun decodeBackupSafely(
-    normalized: String,
-    fileName: String,
-): BackupResult = try {
-    decodeBackupRoot(normalized = normalized, fileName = fileName)
-} catch (_: Exception) {
-    BackupResult.Failed(BackupFailure.InvalidFile)
 }
 
 private fun decodeBackupRoot(

@@ -4,7 +4,7 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import kotlin.uuid.Uuid
 
-val MIGRATION_1_2 = object : Migration(startVersion = 1, endVersion = 2) {
+class Migration1To2 : Migration(startVersion = 1, endVersion = 2) {
     override suspend fun migrate(connection: SQLiteConnection) {
         val habits = connection.readLegacyHabits()
         val eventRecords = connection.readLegacyEventRecords()

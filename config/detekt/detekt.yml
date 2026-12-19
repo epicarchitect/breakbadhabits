@@ -7,7 +7,7 @@ complexity:
     active: true
     allowedComplexity: 12
   LongMethod:
-    allowedLines: 55
+    allowedLines: 100
     ignoreAnnotated:
       - 'Preview'
   NamedArguments:

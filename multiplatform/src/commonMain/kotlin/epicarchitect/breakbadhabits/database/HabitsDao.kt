@@ -8,9 +8,6 @@ import kotlin.uuid.Uuid
 @Dao
 interface HabitsDao {
     @Query("SELECT * FROM habits")
-    fun habits(): Flow<List<Habit>>
-
-    @Query("SELECT * FROM habits")
     suspend fun all(): List<Habit>
 
     @Query(

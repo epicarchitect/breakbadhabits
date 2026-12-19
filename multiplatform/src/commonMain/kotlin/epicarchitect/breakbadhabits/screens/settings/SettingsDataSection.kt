@@ -16,7 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import epicarchitect.breakbadhabits.database.clearAllUserDataPreservingPremium
+import androidx.room3.withWriteTransaction
+import epicarchitect.breakbadhabits.database.AppSettings
 import epicarchitect.breakbadhabits.export.BackupCache
 import epicarchitect.breakbadhabits.export.BackupFailure
 import epicarchitect.breakbadhabits.export.BackupResult
@@ -36,9 +37,12 @@ import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Instant
+import epicarchitect.breakbadhabits.database.AppDatabase as AppDatabaseType
 
 @Composable
 internal fun SettingsDataSection() {
@@ -131,6 +135,17 @@ private fun SettingsDataItems(
         )
         SettingsDivider()
         SettingsDeleteAllDataItem()
+    }
+}
+
+private suspend fun AppDatabaseType.clearAllUserDataPreservingPremium(now: Instant) {
+    val premiumStatus = premiumStatusDao.get()
+        .first()
+        ?.takeIf { it.expiresAt > now }
+    withWriteTransaction {
+        clearAllTables()
+        premiumStatus?.let { premiumStatusDao.save(it) }
+        appSettingsDao.save(AppSettings(id = 0, habitOrder = emptyList()))
     }
 }
 

@@ -1,18 +1,14 @@
 package epicarchitect.breakbadhabits.database
 
 import androidx.room3.Room
-import androidx.room3.RoomDatabase
-import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import epicarchitect.breakbadhabits.database.migrations.MIGRATION_1_2
-import epicarchitect.breakbadhabits.database.migrations.MIGRATION_2_3
+import epicarchitect.breakbadhabits.database.migrations.Migration1To2
+import epicarchitect.breakbadhabits.database.migrations.Migration2To3
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSFileProtectionComplete
-import platform.Foundation.NSFileProtectionKey
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
@@ -48,32 +44,11 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .addMigrations(
-                MIGRATION_1_2,
-                MIGRATION_2_3,
+                Migration1To2(),
+                Migration2To3(),
             )
-            .addCallback(
-                object : RoomDatabase.Callback() {
-                    override suspend fun onOpen(connection: SQLiteConnection) {
-                        protectDatabaseFiles(databaseFilePath)
-                    }
-                },
-            )
+            .addCallback(DefaultAppSettingsCallback())
+            .addCallback(ProtectDatabaseFilesCallback(databaseFilePath))
             .build()
-    }
-}
-
-@OptIn(ExperimentalForeignApi::class)
-private fun protectDatabaseFiles(databaseFilePath: String) {
-    val fileManager = NSFileManager.defaultManager
-    listOf(databaseFilePath, "$databaseFilePath-wal", "$databaseFilePath-shm").forEach { path ->
-        if (fileManager.fileExistsAtPath(path)) {
-            fileManager.setAttributes(
-                attributes = mapOf(
-                    NSFileProtectionKey to NSFileProtectionComplete,
-                ),
-                ofItemAtPath = path,
-                error = null,
-            )
-        }
     }
 }
