@@ -81,7 +81,7 @@ internal fun SettingsDataSection() {
 
     SettingsDataItems(
         onCreateBackup = exportAction::invoke,
-        onRestoreBackup = backupImportLauncher::launch,
+        onRestoreBackup = backupImportLauncher,
     )
 
     SettingsDataDialogs(
@@ -204,11 +204,8 @@ private fun SettingsDataDialogs(
             fileName = pendingBackup.fileName,
             exportedAt = pendingBackup.backup.exportedAt,
             timeZone = pendingBackup.backup.timeZone,
-            isRestoring = restoreAction.isRunning,
-            onRestore = restoreAction::invoke,
-            onDismiss = {
-                if (!restoreAction.isRunning) onDismissRestore()
-            },
+            restoreAction = restoreAction,
+            onDismiss = onDismissRestore,
         )
     } else if (restoreResult != null) {
         RestoreResultDialog(

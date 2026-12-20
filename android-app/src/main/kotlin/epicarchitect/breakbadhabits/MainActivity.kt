@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
-import epicarchitect.breakbadhabits.deeplink.MainIntentDeepLinkParser
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
@@ -17,6 +16,7 @@ import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.review.AndroidReviewPrompt
+import epicarchitect.breakbadhabits.screens.habits.details.parseHabitDetailsDeepLink
 import epicarchitect.breakbadhabits.screens.root.RootScreen
 import kotlinx.coroutines.launch
 
@@ -80,9 +80,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLink(intent: Intent) {
-        val deepLinks = MainIntentDeepLinkParser.parse(intent)
+        parseHabitDetailsDeepLink(intent.getStringExtra(ExtraHabitId))
+            ?.let(DeepLinkChannel::trySend)
         intent.removeExtra(ExtraHabitId)
-        deepLinks.forEach(DeepLinkChannel::trySend)
     }
 
     companion object {

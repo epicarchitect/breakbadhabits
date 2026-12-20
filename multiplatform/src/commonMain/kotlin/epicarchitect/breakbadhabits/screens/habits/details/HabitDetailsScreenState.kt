@@ -38,16 +38,12 @@ fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
         AppDatabase.habitEventRecordsDao.recordsByHabitId(habitId)
     }.collectAsState(null)
 
-    val lastRecordState = remember(habitId) {
-        AppDatabase.habitEventRecordsDao.recordByHabitIdAndMaxEndTime(habitId)
-    }.collectAsState(null)
-
     val habit = habitState.value
     val eventRecords = eventRecordsState.value
     if (habit == null || eventRecords == null) return null
 
     val failedRanges = remember(eventRecords) { eventRecords.failedRanges() }
-    val lastEventEndTime = lastRecordState.value?.endTime
+    val lastEventEndTime = remember(eventRecords) { eventRecords.maxOfOrNull { it.endTime } }
     val calendarRanges = remember(eventRecords) {
         eventRecords.map {
             it.timeRange().toLocalDateTimeRange(AppTimeZone).toLocalDateRange().ascended()

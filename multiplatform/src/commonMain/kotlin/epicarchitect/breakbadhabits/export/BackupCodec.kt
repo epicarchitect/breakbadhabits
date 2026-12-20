@@ -44,11 +44,9 @@ private fun decodeBackupRoot(
 
         version == null -> BackupResult.Failed(BackupFailure.InvalidFile)
 
-        version < 1 -> BackupResult.Failed(BackupFailure.InvalidFile)
-
         version > BackupFormatVersion -> BackupResult.Failed(BackupFailure.NewerVersion)
 
-        version < BackupFormatVersion -> BackupResult.Failed(BackupFailure.InvalidFile)
+        version != BackupFormatVersion -> BackupResult.Failed(BackupFailure.InvalidFile)
 
         else -> {
             val backup = BackupJson.decodeFromJsonElement<BackupFile>(root)

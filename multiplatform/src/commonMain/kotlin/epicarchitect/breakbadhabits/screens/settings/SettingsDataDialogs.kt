@@ -41,6 +41,7 @@ import epicarchitect.breakbadhabits.resources.settings_backup_restoring
 import epicarchitect.breakbadhabits.resources.settings_backup_too_large_error
 import epicarchitect.breakbadhabits.resources.settings_delete_data_dialog_message
 import epicarchitect.breakbadhabits.resources.settings_delete_data_dialog_title
+import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
@@ -81,11 +82,10 @@ internal fun RestoreBackupDialog(
     fileName: String,
     exportedAt: Long,
     timeZone: String,
-    isRestoring: Boolean,
-    onRestore: () -> Unit,
+    restoreAction: AsyncAction,
     onDismiss: () -> Unit,
 ) {
-    Dialog(onDismiss = { if (!isRestoring) onDismiss() }) {
+    Dialog(onDismiss = { if (!restoreAction.isRunning) onDismiss() }) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -100,8 +100,7 @@ internal fun RestoreBackupDialog(
             Spacer(Modifier.height(20.dp))
 
             RestoreBackupActions(
-                isRestoring = isRestoring,
-                onRestore = onRestore,
+                restoreAction = restoreAction,
                 onDismiss = onDismiss,
             )
         }
@@ -154,11 +153,10 @@ private fun RestoreBackupSummary(
 
 @Composable
 private fun RestoreBackupActions(
-    isRestoring: Boolean,
-    onRestore: () -> Unit,
+    restoreAction: AsyncAction,
     onDismiss: () -> Unit,
 ) {
-    if (isRestoring) {
+    if (restoreAction.isRunning) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -176,7 +174,7 @@ private fun RestoreBackupActions(
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.settings_backup_replace),
-                onClick = onRestore,
+                onClick = restoreAction::invoke,
             )
 
             Spacer(Modifier.height(8.dp))
@@ -288,8 +286,10 @@ private fun RestoreBackupDialogPreview() {
             fileName = "breakbadhabits-backup-2026-11-26.json",
             exportedAt = 1764150000,
             timeZone = "Europe/Moscow",
-            isRestoring = false,
-            onRestore = {},
+            restoreAction = object : AsyncAction {
+                override val isRunning = false
+                override fun invoke() = Unit
+            },
             onDismiss = {},
         )
     }

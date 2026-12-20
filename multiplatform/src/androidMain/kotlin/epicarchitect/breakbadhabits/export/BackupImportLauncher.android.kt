@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
 @Composable
-internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Unit): BackupImportLauncher {
+internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Unit): () -> Unit {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val resultCallback = rememberUpdatedState(onResult)
@@ -50,9 +50,7 @@ internal actual fun rememberBackupImportLauncher(onResult: (BackupResult) -> Uni
     }
 
     return remember(launcher) {
-        BackupImportLauncher {
-            launcher.launch(arrayOf("*/*"))
-        }
+        { launcher.launch(arrayOf("*/*")) }
     }
 }
 

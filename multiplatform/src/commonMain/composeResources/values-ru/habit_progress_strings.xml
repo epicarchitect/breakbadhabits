@@ -1,6 +1,4 @@
 <resources>
-    <string name="habit_progress_stage">Этап %1$d из %2$d · %3$s</string>
-    <string name="habit_progress_days">%1$d / %2$d дней</string>
     <string name="habit_stage_days_current">День %1$d из %2$d</string>
 
     <string name="habit_stage_resistance">Сопротивление</string>

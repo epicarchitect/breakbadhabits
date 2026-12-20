@@ -84,9 +84,17 @@ private suspend fun createWidget(
     habitsWithLastEvent: List<HabitWithLastEvent>,
     currentTime: Instant,
 ): RemoteViews = when {
-    isPremium.not() -> createPremiumLockedWidget(context = context, widgetSystemId = widgetSystemId)
+    isPremium.not() -> createPlaceholderWidget(
+        context = context,
+        widgetSystemId = widgetSystemId,
+        textRes = R.string.widget_premium_required,
+    )
 
-    widget == null -> createNotConfiguredWidget(context = context, widgetSystemId = widgetSystemId)
+    widget == null -> createPlaceholderWidget(
+        context = context,
+        widgetSystemId = widgetSystemId,
+        textRes = R.string.widget_not_configured,
+    )
 
     else -> createHabitsWidget(
         context = context,
@@ -126,18 +134,18 @@ internal suspend fun createHabitsWidget(
     context: Context,
     widgetSystemId: Int,
     items: List<HabitsAppWidgetItem>,
-): RemoteViews = RemoteViews(
-    context.packageName,
-    R.layout.habits_app_widget,
-).apply {
+): RemoteViews {
     if (items.isEmpty()) {
-        setViewVisibility(R.id.habits_listView, View.GONE)
-        setViewVisibility(R.id.empty_textView, View.VISIBLE)
-        setTextViewText(
-            R.id.empty_textView,
-            context.getString(R.string.widget_no_habits),
+        return createPlaceholderWidget(
+            context = context,
+            widgetSystemId = widgetSystemId,
+            textRes = R.string.widget_no_habits,
         )
-    } else {
+    }
+    return RemoteViews(
+        context.packageName,
+        R.layout.habits_app_widget,
+    ).apply {
         setViewVisibility(R.id.habits_listView, View.VISIBLE)
         setViewVisibility(R.id.empty_textView, View.GONE)
         setRemoteAdapter(
@@ -152,42 +160,23 @@ internal suspend fun createHabitsWidget(
                 mutable = true,
             ),
         )
+        setOnClickPendingIntent(
+            R.id.widget_root,
+            mainActivityPendingIntent(context = context, requestCode = 0, mutable = false),
+        )
     }
-    setOnClickPendingIntent(
-        R.id.widget_root,
-        if (items.isEmpty()) {
-            widgetConfigPendingIntent(context = context, widgetSystemId = widgetSystemId)
-        } else {
-            mainActivityPendingIntent(context = context, requestCode = 0, mutable = false)
-        },
-    )
 }
 
-internal fun createNotConfiguredWidget(
+private fun createPlaceholderWidget(
     context: Context,
     widgetSystemId: Int,
+    textRes: Int,
 ): RemoteViews = RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
     setViewVisibility(R.id.habits_listView, View.GONE)
     setViewVisibility(R.id.empty_textView, View.VISIBLE)
     setTextViewText(
         R.id.empty_textView,
-        context.getString(R.string.widget_not_configured),
-    )
-    setOnClickPendingIntent(
-        R.id.widget_root,
-        widgetConfigPendingIntent(context = context, widgetSystemId = widgetSystemId),
-    )
-}
-
-internal fun createPremiumLockedWidget(
-    context: Context,
-    widgetSystemId: Int,
-): RemoteViews = RemoteViews(context.packageName, R.layout.habits_app_widget).apply {
-    setViewVisibility(R.id.habits_listView, View.GONE)
-    setViewVisibility(R.id.empty_textView, View.VISIBLE)
-    setTextViewText(
-        R.id.empty_textView,
-        context.getString(R.string.widget_premium_required),
+        context.getString(textRes),
     )
     setOnClickPendingIntent(
         R.id.widget_root,

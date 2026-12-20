@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
@@ -62,7 +63,11 @@ private fun SettingsScreenContent() {
         SettingsPremiumItem()
     }
     if (appUpdateCanBeShown) {
-        SettingsUpdateItem()
+        AppUpdateOfferCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp),
+        )
     }
     if (AppBuildConfig.platform != AppPlatform.Ios) {
         SettingsWidgetsSection(

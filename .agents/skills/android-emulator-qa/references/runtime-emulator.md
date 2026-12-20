@@ -289,7 +289,7 @@ project limits from code:
 - Free habit limit = 3 (`HabitLimitOfferCard.kt: FreeHabitLimit = 3L`): adding the 4th habit on a
   non-premium state triggers `HabitLimitPremiumDialog`.
 - Duplicate habit name validation exists (`AlreadyUsed`); empty/whitespace name → `Empty`.
-- Event time range cannot be in the future (`HabitEventRecordTimeRangeError`);
+- Event time range cannot be in the future (`checkHabitEventRecordTimeRange`);
   backup format version is validated (older/newer/malformed).
 
 ### Debug DB snapshot (main DB + WAL/SHM)

@@ -11,8 +11,3 @@ fun checkHabitEventComment(
 sealed interface HabitEventCommentError {
     data class TooLong(val maxLength: Int) : HabitEventCommentError
 }
-
-fun limitHabitEventComment(
-    comment: String,
-    maxLength: Int,
-): String = comment.take(maxLength)

@@ -129,9 +129,6 @@ private fun HabitCardContent(
         HabitProgressBar(
             progress = progress,
             modifier = Modifier.fillMaxWidth(),
-            showStageTitle = false,
-            showStageNumber = false,
-            showDays = false,
         )
     }
 }

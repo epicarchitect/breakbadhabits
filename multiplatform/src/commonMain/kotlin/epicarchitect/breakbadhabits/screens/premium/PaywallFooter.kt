@@ -42,7 +42,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PaywallCta(
     state: PaywallScreenState,
     selectedProduct: StoreProduct?,
-    showCta: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -56,7 +55,6 @@ internal fun PaywallCta(
             PaywallCtaButton(
                 state = state,
                 selectedProduct = selectedProduct,
-                showCta = showCta,
             )
         }
     }
@@ -102,7 +100,6 @@ private fun PaywallPlanNote(product: StoreProduct) {
 private fun PaywallCtaButton(
     state: PaywallScreenState,
     selectedProduct: StoreProduct?,
-    showCta: Boolean,
 ) {
     val actionState = state.actionState
 
@@ -120,11 +117,12 @@ private fun PaywallCtaButton(
         ) { productsState ->
             if (productsState is PaywallProductsState.Loading) {
                 PaywallCtaSkeleton()
-            } else if (showCta && selectedProduct != null) {
-                PaywallContinueButton(
-                    label = stringResource(Res.string.paywall_continue),
+            } else if (selectedProduct != null) {
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.paywall_continue),
                     enabled = actionState.isInProgress().not(),
-                    purchasing = actionState is PaywallActionState.Purchasing,
+                    loading = actionState is PaywallActionState.Purchasing,
                     onClick = state::purchase,
                 )
             }
@@ -235,22 +233,6 @@ private fun PaywallFooterSeparator() {
         text = "·",
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
         style = MaterialTheme.typography.labelSmall,
-    )
-}
-
-@Composable
-private fun PaywallContinueButton(
-    label: String,
-    enabled: Boolean,
-    purchasing: Boolean,
-    onClick: () -> Unit,
-) {
-    PrimaryButton(
-        modifier = Modifier.fillMaxWidth(),
-        text = label,
-        enabled = enabled,
-        loading = purchasing,
-        onClick = onClick,
     )
 }
 

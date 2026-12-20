@@ -1,7 +1,6 @@
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.runtime.Composable
-import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.Promotion
 import epicarchitect.breakbadhabits.premium.StoreProduct
@@ -34,8 +33,6 @@ internal fun StoreProduct?.activePromotion(now: Instant): Promotion? =
 internal fun Promotion.promotionEndDate(): LocalDate? = endDate
     ?.toLocalDateTime(PromotionTimeZone)
     ?.date
-
-internal fun Promotion.endDateLabel(): String? = promotionEndDate()?.formatted()
 
 @Composable
 internal fun StoreProduct.unitLabel(): String? = when (id) {

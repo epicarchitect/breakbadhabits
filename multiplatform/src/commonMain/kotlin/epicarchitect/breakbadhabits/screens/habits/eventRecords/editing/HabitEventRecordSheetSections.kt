@@ -47,8 +47,6 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.format.formattedFull
 import epicarchitect.breakbadhabits.habits.HabitEventCommentError
-import epicarchitect.breakbadhabits.habits.checkHabitEventComment
-import epicarchitect.breakbadhabits.habits.limitHabitEventComment
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.comment_error_too_long
 import epicarchitect.breakbadhabits.resources.event_count_unit
@@ -155,7 +153,7 @@ internal fun HabitEventRecordDateTimeSection(
                         time = startLocal.time,
                     ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
-                    state.timeRangeError = null
+                    state.timeRangeError = false
                 },
                 onClearClick = null,
                 modifier = Modifier,
@@ -170,13 +168,13 @@ internal fun HabitEventRecordDateTimeSection(
                         time = newTime,
                     ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
-                    state.timeRangeError = null
+                    state.timeRangeError = false
                 },
                 onClearClick = null,
                 modifier = Modifier,
             )
         }
-        state.timeRangeError?.let {
+        if (state.timeRangeError) {
             FormError(stringResource(Res.string.time_range_error_future))
         }
     }
@@ -198,7 +196,7 @@ internal fun HabitEventDurationSection(
             onMenuClick = { showMenu = true },
             onClear = {
                 state.timeRange = state.timeRange.start..state.timeRange.start
-                state.timeRangeError = null
+                state.timeRangeError = false
                 showMenu = false
             },
         )
@@ -209,7 +207,7 @@ internal fun HabitEventDurationSection(
             onPresetClick = { preset ->
                 state.timeRange =
                     state.timeRange.start..(state.timeRange.start + preset.minutes)
-                state.timeRangeError = null
+                state.timeRangeError = false
                 showMenu = false
             },
             onCustomClick = {
@@ -273,16 +271,16 @@ private fun HabitEventDurationMenu(
     onPresetClick: (Int) -> Unit,
     onCustomClick: () -> Unit,
 ) {
-    val presets = listOf(10, 15, 30, 60, 120)
-        .filter { it <= maxDurationMinutes }
+    val presets = DurationPresets
+        .filter { (minutes, _) -> minutes <= maxDurationMinutes }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
     ) {
-        presets.forEach { preset ->
+        presets.forEach { (minutes, label) ->
             DropdownMenuItem(
-                text = { Text(stringResource(durationPresetResource(preset))) },
-                onClick = { onPresetClick(preset) },
+                text = { Text(stringResource(label)) },
+                onClick = { onPresetClick(minutes) },
             )
         }
         if (presets.isNotEmpty()) {
@@ -295,20 +293,13 @@ private fun HabitEventDurationMenu(
     }
 }
 
-private const val PresetTenMinutes = 10
-private const val PresetFifteenMinutes = 15
-private const val PresetThirtyMinutes = 30
-private const val PresetSixtyMinutes = 60
-private const val PresetOneHundredTwentyMinutes = 120
-
-private fun durationPresetResource(minutes: Int) = when (minutes) {
-    PresetTenMinutes -> Res.string.event_duration_10_minutes
-    PresetFifteenMinutes -> Res.string.event_duration_15_minutes
-    PresetThirtyMinutes -> Res.string.event_duration_30_minutes
-    PresetSixtyMinutes -> Res.string.event_duration_1_hour
-    PresetOneHundredTwentyMinutes -> Res.string.event_duration_2_hours
-    else -> Res.string.event_duration_custom
-}
+private val DurationPresets = listOf(
+    10 to Res.string.event_duration_10_minutes,
+    15 to Res.string.event_duration_15_minutes,
+    30 to Res.string.event_duration_30_minutes,
+    60 to Res.string.event_duration_1_hour,
+    120 to Res.string.event_duration_2_hours,
+)
 
 @Composable
 internal fun HabitEventNoteSection(
@@ -372,15 +363,8 @@ private fun HabitEventNoteField(
             .focusRequester(focusRequester),
         value = state.comment,
         onValueChange = {
-            val limited = limitHabitEventComment(
-                comment = it,
-                maxLength = maxCommentLength,
-            )
-            state.comment = limited
-            state.commentError = checkHabitEventComment(
-                comment = limited,
-                maxLength = maxCommentLength,
-            )
+            state.comment = it.take(maxCommentLength)
+            state.commentError = null
         },
         placeholder = { Text(stringResource(Res.string.event_note_placeholder)) },
         trailingIcon = {
@@ -434,8 +418,8 @@ internal fun HabitEventRecordDeleteSection(
 ) {
     var showDeletion by rememberSaveable { mutableStateOf(false) }
 
-    Column {
-        if (recordId != null) {
+    if (recordId != null) {
+        Column {
             Spacer(Modifier.height(8.dp))
             TextButton(
                 modifier = Modifier.fillMaxWidth(),
@@ -446,13 +430,13 @@ internal fun HabitEventRecordDeleteSection(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-        }
-        if (showDeletion && recordId != null) {
-            HabitEventRecordDeletionDialog(
-                recordId = recordId,
-                onDismiss = { showDeletion = false },
-                onDelete = onDelete,
-            )
+            if (showDeletion) {
+                HabitEventRecordDeletionDialog(
+                    recordId = recordId,
+                    onDismiss = { showDeletion = false },
+                    onDelete = onDelete,
+                )
+            }
         }
     }
 }

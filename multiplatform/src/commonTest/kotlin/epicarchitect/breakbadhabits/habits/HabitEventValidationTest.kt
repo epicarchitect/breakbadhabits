@@ -1,8 +1,8 @@
 package epicarchitect.breakbadhabits.habits
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class HabitEventValidationTest {
@@ -11,9 +11,8 @@ class HabitEventValidationTest {
 
     @Test
     fun timeRangeCannotEndInFuture() {
-        assertEquals(
-            expected = HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
-            actual = checkHabitEventRecordTimeRange(
+        assertTrue(
+            checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(900)..Instant.fromEpochSeconds(1_001),
                 currentTime = currentTime,
             ),
@@ -22,7 +21,7 @@ class HabitEventValidationTest {
 
     @Test
     fun timeRangeCanEndNow() {
-        assertNull(
+        assertFalse(
             checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(900)..currentTime,
                 currentTime = currentTime,
@@ -32,9 +31,8 @@ class HabitEventValidationTest {
 
     @Test
     fun timeRangeCannotStartInFuture() {
-        assertEquals(
-            expected = HabitEventRecordTimeRangeError.BiggestThenCurrentTime,
-            actual = checkHabitEventRecordTimeRange(
+        assertTrue(
+            checkHabitEventRecordTimeRange(
                 timeRange = Instant.fromEpochSeconds(1_001)..Instant.fromEpochSeconds(1_001),
                 currentTime = currentTime,
             ),

@@ -13,7 +13,7 @@ Project surface:
 - `MainActivity` (`exported=true`, `singleTop`, `adjustResize`, recents preview protection).
 - Widget config activity + receiver (`exported=true`), `HabitWidgetPinReceiver` (`exported=false`),
   `FileProvider`, `res/xml/file_paths.xml`, `data_extraction_rules.xml`, `locales_config.xml`.
-- Shared code: `MainIntentDeepLinkParser`, `RootScreen` deep-link handling, `BackupCodec`,
+- Shared code: `MainActivity.handleDeepLink`, `RootScreen` deep-link handling, `BackupCodec`,
   `BackupTransfer`, `AndroidDataExporter`, `RemoteConfigStore`, `HttpClient`, `PurchasePlatform`,
   `ReviewPlatform`, analytics.
 - Both flavors: `android-app/src/googleplay`, `android-app/src/rustore`, manifest placeholders.
@@ -29,7 +29,7 @@ Project surface:
   `apkanalyzer manifest print <apk>`, or `aapt2 dump xmltree <apk> AndroidManifest.xml`.
   Verify every exported component is intended and cannot be abused:
   - `MainActivity`: exported launcher + receives intents via `singleTop`/`onNewIntent`.
-    `MainIntentDeepLinkParser` reads `habit_id`; check validation, missing/random/deleted habit,
+    `MainActivity.handleDeepLink` reads `habit_id`; check validation, missing/random/deleted habit,
     oversized/degenerate extras, repeated intents, cold vs warm start. Test with
     `adb shell am start -W -n <pkg>/<activity> --es habit_id <value>` and flags
     (`-f 0x...`, `--ez`, unexpected extras). No navigation to arbitrary content.

@@ -137,7 +137,6 @@ internal fun HabitEditingScreenContent(
 ) {
     var showIconPicker by remember { mutableStateOf(false) }
     var showTemplates by remember { mutableStateOf(false) }
-    var nameTemplateApplyRequest by remember { mutableIntStateOf(0) }
     val focusManager = LocalFocusManager.current
     val templates = habitTemplates().toImmutableList()
 
@@ -160,7 +159,6 @@ internal fun HabitEditingScreenContent(
                 state.habitNameError = null
                 state.selectedIconId = template.iconId
                 showTemplates = false
-                nameTemplateApplyRequest += 1
                 focusManager.clearFocus()
             },
         )
@@ -176,7 +174,6 @@ internal fun HabitEditingScreenContent(
         HabitEditingBody(
             state = state,
             isNew = isNew,
-            nameTemplateApplyRequest = nameTemplateApplyRequest,
             onIconClick = { showIconPicker = true },
             onTemplatesClick = { showTemplates = true },
         )
@@ -219,7 +216,6 @@ private fun HabitEditingTopBar(
 private fun ColumnScope.HabitEditingBody(
     state: HabitEditingScreenState,
     isNew: Boolean,
-    nameTemplateApplyRequest: Int,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -239,7 +235,6 @@ private fun ColumnScope.HabitEditingBody(
                 HabitFields(
                     state = state,
                     isNew = isNew,
-                    nameTemplateApplyRequest = nameTemplateApplyRequest,
                     onIconClick = onIconClick,
                     onTemplatesClick = onTemplatesClick,
                 )
@@ -322,8 +317,8 @@ private fun rememberHabitEditingSaveAction(
         val eventTime = state.resolveLastEventTime(now)
         state.lastEventError = eventTime?.let {
             checkHabitEventRecordTimeRange(timeRange = it..it, currentTime = now)
-        }
-        if (state.lastEventError != null) {
+        } ?: false
+        if (state.lastEventError) {
             return@rememberAsyncAction
         }
         val habitId = state.initialHabit?.id ?: Uuid.generateV7()

@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.habits.HabitEventCommentError
-import epicarchitect.breakbadhabits.habits.HabitEventRecordTimeRangeError
 import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlin.time.Clock
@@ -27,7 +26,7 @@ class HabitEventRecordEditingScreenState(
     defaultTimeRange: ClosedRange<Instant>,
 ) {
     var timeRange by mutableStateOf(initialRecord?.timeRange() ?: defaultTimeRange)
-    var timeRangeError by mutableStateOf<HabitEventRecordTimeRangeError?>(null)
+    var timeRangeError by mutableStateOf(false)
     var eventCount by mutableIntStateOf(initialRecord?.eventCount ?: 1)
     var comment by mutableStateOf(initialRecord?.comment ?: "")
     var commentError by mutableStateOf<HabitEventCommentError?>(null)

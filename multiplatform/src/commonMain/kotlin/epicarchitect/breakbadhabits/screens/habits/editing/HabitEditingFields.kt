@@ -27,20 +27,13 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,7 +64,6 @@ import kotlin.time.Clock
 internal fun HabitFields(
     state: HabitEditingScreenState,
     isNew: Boolean,
-    nameTemplateApplyRequest: Int,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -101,7 +93,6 @@ internal fun HabitFields(
             HabitNameField(
                 state = state,
                 fieldHeight = fieldHeight,
-                nameTemplateApplyRequest = nameTemplateApplyRequest,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -192,27 +183,17 @@ private fun HabitIconField(
 private fun HabitNameField(
     state: HabitEditingScreenState,
     fieldHeight: Dp,
-    nameTemplateApplyRequest: Int,
     modifier: Modifier = Modifier,
 ) {
-    var nameFieldValue by remember {
-        mutableStateOf(TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length)))
-    }
     val focusManager = LocalFocusManager.current
-    SideEffect(nameTemplateApplyRequest) {
-        if (nameTemplateApplyRequest > 0) {
-            nameFieldValue = TextFieldValue(text = state.habitName, selection = TextRange(state.habitName.length))
-        }
-    }
     Column(modifier = modifier) {
         OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(fieldHeight),
-            value = nameFieldValue,
+            value = state.habitNameValue,
             onValueChange = {
-                nameFieldValue = it
-                state.habitName = it.text
+                state.habitNameValue = it
                 state.habitNameError = null
             },
             keyboardOptions = KeyboardOptions(
@@ -284,7 +265,7 @@ internal fun LastEventSection(
             dateTimeZone = dateTimeZone,
         )
 
-        state.lastEventError?.let {
+        if (state.lastEventError) {
             Text(
                 modifier = Modifier.padding(top = 6.dp),
                 text = stringResource(Res.string.time_range_error_future),
@@ -318,12 +299,12 @@ private fun LastEventInputs(
             timeZone = dateTimeZone,
             onValueChange = {
                 state.lastEventDate = it
-                state.lastEventError = null
+                state.lastEventError = false
             },
             onClearClick = {
                 state.lastEventDate = null
                 state.lastEventTime = null
-                state.lastEventError = null
+                state.lastEventError = false
             },
             modifier = Modifier,
         )
@@ -334,11 +315,11 @@ private fun LastEventInputs(
                 icon = Icons.Filled.Schedule,
                 onValueChange = {
                     state.lastEventTime = it
-                    state.lastEventError = null
+                    state.lastEventError = false
                 },
                 onClearClick = {
                     state.lastEventTime = null
-                    state.lastEventError = null
+                    state.lastEventError = false
                 },
                 modifier = Modifier,
             )

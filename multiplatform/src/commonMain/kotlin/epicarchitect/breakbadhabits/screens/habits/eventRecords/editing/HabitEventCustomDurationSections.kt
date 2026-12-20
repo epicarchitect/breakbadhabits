@@ -43,14 +43,6 @@ private const val DefaultDurationMinutes = 30
 private const val MinutesPerDay = 1440
 private const val MinutesPerHour = 60
 
-internal data class CustomDurationDialogState(
-    val fields: CustomDurationFields,
-    val start: Instant,
-    val timeZone: TimeZone,
-    val durationMinutes: Int,
-    val errorText: String?,
-)
-
 internal data class CustomDurationFields(
     val daysText: String,
     val hoursText: String,
@@ -61,7 +53,11 @@ internal data class CustomDurationFields(
 
 @Composable
 internal fun CustomDurationDialogBody(
-    state: CustomDurationDialogState,
+    fields: CustomDurationFields,
+    start: Instant,
+    timeZone: TimeZone,
+    durationMinutes: Int,
+    errorText: String?,
     onFieldsChange: (CustomDurationFields) -> Unit,
     onDismiss: () -> Unit,
     onDone: () -> Unit,
@@ -80,19 +76,19 @@ internal fun CustomDurationDialogBody(
         Spacer(Modifier.height(12.dp))
 
         CustomDurationFieldsSection(
-            fields = state.fields,
+            fields = fields,
             onFieldsChange = onFieldsChange,
         )
 
         Spacer(Modifier.height(12.dp))
 
         CustomDurationPreview(
-            start = state.start,
-            timeZone = state.timeZone,
-            durationMinutes = state.durationMinutes,
+            start = start,
+            timeZone = timeZone,
+            durationMinutes = durationMinutes,
         )
 
-        state.errorText?.let {
+        errorText?.let {
             FormError(it)
         }
 

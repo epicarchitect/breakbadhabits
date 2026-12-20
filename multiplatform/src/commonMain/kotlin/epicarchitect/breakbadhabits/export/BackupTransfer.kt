@@ -85,7 +85,11 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
     AppDatabase.habitWidgetDao.deleteAll()
 
     backup.data.habits.forEach { habit ->
-        insertHabit(habit)
+        AppDatabase.habitsDao.insert(
+            id = Uuid.parse(habit.id),
+            name = habit.name,
+            iconId = habit.iconId,
+        )
     }
     backup.data.events.forEach { event ->
         insertEvent(event)
@@ -93,14 +97,6 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
     saveSettings(settings = backup.data.settings, knownHabitIds = habitIds)
 
     return BackupResult.Restored
-}
-
-private suspend fun insertHabit(habit: BackupHabit) {
-    AppDatabase.habitsDao.insert(
-        id = Uuid.parse(habit.id),
-        name = habit.name,
-        iconId = habit.iconId,
-    )
 }
 
 private suspend fun insertEvent(event: BackupEvent) {

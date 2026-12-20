@@ -21,12 +21,6 @@ interface HabitEventRecordsDao {
     fun recordById(id: Uuid): Flow<HabitEventRecord?>
 
     @Query(
-        "SELECT * FROM habit_event_records WHERE habitId = :habitId " +
-            "AND endTime = (SELECT max(endTime) FROM habit_event_records WHERE habitId = :habitId) LIMIT 1",
-    )
-    fun recordByHabitIdAndMaxEndTime(habitId: Uuid): Flow<HabitEventRecord?>
-
-    @Query(
         "INSERT INTO habit_event_records (id, habitId, startTime, endTime, eventCount, comment) " +
             "VALUES (:id, :habitId, :startTime, :endTime, :eventCount, :comment)",
     )

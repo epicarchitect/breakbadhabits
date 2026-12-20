@@ -88,7 +88,6 @@ internal fun PaywallScreenBody(
             PaywallCta(
                 state = state,
                 selectedProduct = selectedProduct,
-                showCta = state.purchasesAvailable && selectedProduct != null,
             )
             if (state.purchasesAvailable) {
                 PaywallFooterSection(state = state)

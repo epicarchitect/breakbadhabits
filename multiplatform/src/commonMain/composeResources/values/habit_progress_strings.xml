@@ -1,6 +1,4 @@
 <resources>
-    <string name="habit_progress_stage">Stage %1$d of %2$d · %3$s</string>
-    <string name="habit_progress_days">%1$d / %2$d days</string>
     <string name="habit_stage_days_current">Day %1$d of %2$d</string>
 
     <string name="habit_stage_resistance">Resistance</string>

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.premium.PremiumYearSavings
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.Promotion
@@ -232,7 +233,7 @@ private fun PaywallTariffPriceColumn(
                 ),
             )
         }
-        promotion?.endDateLabel()?.let { promotionUntil ->
+        promotion?.promotionEndDate()?.formatted()?.let { promotionUntil ->
             Text(
                 text = stringResource(Res.string.paywall_promotion_until, promotionUntil),
                 color = scheme.onSurface.copy(alpha = 0.45f),

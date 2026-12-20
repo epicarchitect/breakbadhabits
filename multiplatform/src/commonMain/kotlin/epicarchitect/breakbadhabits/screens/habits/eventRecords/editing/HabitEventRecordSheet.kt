@@ -167,7 +167,7 @@ private fun HabitEventDurationArea(
                 onDismiss = { showCustomDurationDialog = false },
                 onConfirm = { range ->
                     state.timeRange = range
-                    state.timeRangeError = null
+                    state.timeRangeError = false
                     showCustomDurationDialog = false
                 },
             )
@@ -203,19 +203,17 @@ internal fun HabitEventCustomDurationDialog(
 
     Dialog(onDismiss = onDismiss) {
         CustomDurationDialogBody(
-            state = CustomDurationDialogState(
-                fields = CustomDurationFields(
-                    daysText = daysText,
-                    hoursText = hoursText,
-                    minutesText = minutesText,
-                    showDays = maxDuration >= 1.days,
-                    showHours = maxDuration >= 1.hours,
-                ),
-                start = start,
-                timeZone = timeZone,
-                durationMinutes = durationMinutes,
-                errorText = errorText,
+            fields = CustomDurationFields(
+                daysText = daysText,
+                hoursText = hoursText,
+                minutesText = minutesText,
+                showDays = maxDuration >= 1.days,
+                showHours = maxDuration >= 1.hours,
             ),
+            start = start,
+            timeZone = timeZone,
+            durationMinutes = durationMinutes,
+            errorText = errorText,
             onFieldsChange = { fields ->
                 daysText = fields.daysText
                 hoursText = fields.hoursText

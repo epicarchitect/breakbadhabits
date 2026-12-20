@@ -25,16 +25,6 @@ class HabitEventCommentValidationTest {
     }
 
     @Test
-    fun hugeCommentIsNotKeptInStateAndLimitedValueIsValid() {
-        val hugeComment = "x".repeat(10_000_000)
-        val maxLength = 1_000
-        val limitedComment = limitHabitEventComment(comment = hugeComment, maxLength = maxLength)
-
-        assertEquals(expected = maxLength, actual = limitedComment.length)
-        assertNull(checkHabitEventComment(comment = limitedComment, maxLength = maxLength))
-    }
-
-    @Test
     fun sourceValueOverLimitStillReportsTooLong() {
         assertEquals(
             expected = HabitEventCommentError.TooLong(1_000),

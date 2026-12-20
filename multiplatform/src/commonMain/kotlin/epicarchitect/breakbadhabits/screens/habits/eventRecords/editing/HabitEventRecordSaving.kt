@@ -43,5 +43,5 @@ private fun validateHabitEventRecord(state: HabitEventRecordEditingScreenState):
         timeRange = state.timeRange,
         currentTime = Clock.System.now(),
     )
-    return state.timeRangeError == null
+    return state.timeRangeError.not()
 }
