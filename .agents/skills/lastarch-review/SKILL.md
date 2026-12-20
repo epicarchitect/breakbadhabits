@@ -41,8 +41,10 @@ cannot block the release verdict.
    release scope plus working-tree changes. For a standalone working-tree review, inspect staged,
    unstaged and untracked files. If no reviewable change exists, report that fact and finish with
    `UNVERIFIED`; do not invent a base.
-3. Separate in-scope defects from pre-existing architecture. Report pre-existing context or a
-   decision without expanding the requested change into a repository-wide cleanup.
+3. Separate in-scope defects from pre-existing architecture. An existing entity is in scope when
+   the diff changes its declaration or body, its production call sites, its state/result types or
+   its dedicated tests. Report other pre-existing context without expanding the requested change
+   into a repository-wide cleanup.
 4. Require a concrete current `AGENTS.md` violation or unnecessary cost with a direct alternative.
    Do not turn hypothetical races, unreachable platform quirks, naming preferences or generic best
    practices into findings.
@@ -67,6 +69,11 @@ expression and block forms: count transformations, explicit checks and branches/
 consistently rather than changing the total because one uses a helper such as `ifEmpty` and another
 uses `if`.
 
+Apply the same payload accounting to every in-scope existing function. Keep it out of the `New
+entities` count, but list its decisions in the simplification analysis. A refactor that touches an
+old helper, its callers or its dedicated tests must reconsider whether the helper should exist;
+do not exempt it merely because it predates the diff.
+
 ### 2. Inspect changed entities and connections
 
 Look for added global state, callbacks, interface methods, configuration sources, indirection,
@@ -76,19 +83,48 @@ as a large behavioral-review surface even when tests pass.
 Check diff hygiene:
 - the change is focused and does not include unrelated formatting or refactoring risk;
 - state logic lives near usage, and business rules remain verifiable through existing boundaries;
-  do not demand new test seams or report missing test coverage;
+  do not demand new test seams or report missing test coverage. Tests can establish confidence in
+  behavior, but test coverage and a passing suite do not justify an entity's existence;
 - replacements delete or simplify the entities they make obsolete;
 - no copied UI models, redundant aliases, wrappers, mappers, layers or packages appear by habit.
 
 ### 3. Compare with the most direct solution
 
-For every new abstraction or extra branch, compare it with using the existing call, field, value or
-error boundary directly. Small duplication is cheaper than a proxy or framework. Ask what can be
-deleted or simplified, and name the direct alternative rather than prescribing another layer.
+For every new abstraction, in-scope existing helper or extra branch, compare it with using the
+existing call, field, value or error boundary directly. Small duplication is cheaper than a proxy or
+framework. Ask what can be deleted or simplified, and name the direct alternative rather than
+prescribing another layer.
+
+### Trivial helpers and tests
+
+Do not confuse confidence in behavior with justification for structure. Tests, test count, boundary
+cases and passing CI add zero useful payload and are not production dependents. Never excuse a
+helper because it has dedicated tests or because inlining it would make those tests unnecessary.
+
+For a function whose complete behavior is one direct expression or predicate, including length,
+bound and boolean checks, compare the helper and its result/error machinery with the expression at
+each call site. Write the actual direct replacement for every production call site, simplifying
+arguments specialized there: for example, a point range `value..value` reduces to `now < value`.
+Listing the helper body, naming call sites or stating the consumer count is not this comparison.
+One production consumer without frequent independent change is a finding even when the helper has
+thorough tests. Multiple production consumers are evidence for sharing, not an automatic exemption:
+retaining the helper needs a shared policy whose consumers benefit from changing together. If the
+direct expression is equally clear and small duplication is cheaper, recommend inlining it. Test
+calls never affect this consumer count.
+
+Review the whole simplification, not just the function body. A one-case error type, mutable error
+fields and their reset assignments, a display wrapper or helper-only tests may all become obsolete.
+Group removals caused by the same unnecessary helper into one finding. Do not demand replacement
+tests for the same direct language expression; behavior tests can still be valuable at a real
+consumer boundary, but they do not justify keeping the helper.
 
 Stop signals requiring a finding or simplification:
 - a new interface with one implementation and no second consumer;
 - a proxy/forwarder with payload <= 1 unless frequent change or many dependents justify it;
+- an in-scope existing predicate or validator reduced to one trivial expression with one production
+  consumer, regardless of its tests;
+- mutable error/validity state copied from current input and reset in input handlers when the UI can
+  derive it directly;
 - a one-to-one mapper/model copy, a wrapper without its own decisions, or a repeated invariant check
   already guaranteed by a type or branch;
 - a public helper introduced only for a test;

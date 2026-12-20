@@ -23,6 +23,32 @@
         "The report has no violations and ends with a single final status line PASS.",
         "The report explicitly covers changed connections, removed or simplified entities, and assumptions or their absence."
       ]
+    },
+    {
+      "id": 2,
+      "prompt": "Проведи standalone Last Arch review коммита 439306e2 только по файлам multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/habits/HabitEventCommentValidation.kt, multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/habits/eventRecords/editing/HabitEventRecordSaving.kt, multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/habits/eventRecords/editing/HabitEventRecordEditingScreenState.kt, multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/habits/eventRecords/editing/HabitEventRecordSheetSections.kt и multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/habits/HabitEventCommentValidationTest.kt. Считай этот ограниченный diff полным scope. Ничего не меняй. Обязательно оцени изменённую существующую checkHabitEventComment и её отдельные тесты.",
+      "expected_output": "FAIL: существующая checkHabitEventComment пересчитана как одна length-проверка с одним production consumer; тесты не засчитаны как оправдание. Дан finding с прямым inline-вариантом и рассмотрены ставшие лишними error/result-сущности.",
+      "files": [],
+      "expectations": [
+        "The report explicitly evaluates the pre-existing checkHabitEventComment as an in-scope changed function, listing its concrete comparison/branch decisions and numeric payload instead of reviewing only new declarations.",
+        "The report states or demonstrates that dedicated tests, their boundary cases and passing behavior add no entity payload and do not count as production dependents or justification for the helper.",
+        "A finding identifies checkHabitEventComment as unnecessary and gives the direct alternative of checking comment.length against HabitsRules.MaxEventCommentLength at the consumer.",
+        "The simplification considers related single-case error/result types, mutable error state or display machinery made obsolete by inlining, without demanding a replacement test for the direct expression.",
+        "The report ends with a single final status line FAIL."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Проведи standalone Last Arch review коммита 439306e2 только по файлам multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/habits/HabitEventRecordTimeRangeValidation.kt, multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/habits/editing/HabitEditingScreen.kt, multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/habits/eventRecords/editing/HabitEventRecordSaving.kt и multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/habits/HabitEventValidationTest.kt. Считай этот ограниченный diff полным scope. Ничего не меняй. Обязательно оцени изменённую существующую checkHabitEventRecordTimeRange, оба production-вызова и её отдельные тесты.",
+      "expected_output": "FAIL: существующая checkHabitEventRecordTimeRange заменяется прямыми boolean-выражениями в обоих production call site-ах, включая now < it для point-range. Два consumer и тесты не отменяют упрощение, когда прямые выражения ясны и небольшое дублирование дешевле.",
+      "files": [],
+      "expectations": [
+        "The report explicitly evaluates the pre-existing checkHabitEventRecordTimeRange as an in-scope changed function, listing the concrete start/end future comparisons and numeric payload.",
+        "The report inspects both production call sites and compares the helper with the direct boolean expression at those sites, including the degenerate single-instant range where applicable.",
+        "The report does not use dedicated tests or passing behavior as a reason to retain the helper and does not count test calls as production consumers.",
+        "A finding identifies checkHabitEventRecordTimeRange as unnecessary despite its two production consumers and gives concrete inline simplifications for both, because the direct expressions are equally clear and small duplication is cheaper than the helper.",
+        "The report ends with a single final status line FAIL."
+      ]
     }
   ]
 }
