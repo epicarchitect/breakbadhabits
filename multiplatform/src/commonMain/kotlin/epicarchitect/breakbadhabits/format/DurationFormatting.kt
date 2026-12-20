@@ -29,16 +29,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
-private const val DaysAccuracyOrder = 1
-private const val HoursAccuracyOrder = 2
-private const val MinutesAccuracyOrder = 3
-private const val SecondsAccuracyOrder = 4
-
-enum class Accuracy(val order: Int) {
-    DAYS(DaysAccuracyOrder),
-    HOURS(HoursAccuracyOrder),
-    MINUTES(MinutesAccuracyOrder),
-    SECONDS(SecondsAccuracyOrder),
+enum class Accuracy {
+    DAYS,
+    HOURS,
+    MINUTES,
+    SECONDS,
 }
 
 internal enum class DurationPartUnit {
@@ -123,47 +118,19 @@ fun Duration.formatted(
     val seconds = secondsPart()
 
     val showDays = days != 0L
-    val showHours = shouldShowHours(daysVisible = showDays, hours = hours, accuracy = accuracy)
-    val showMinutes = shouldShowMinutes(
-        daysVisible = showDays,
-        hoursVisible = showHours,
-        minutes = minutes,
-        accuracy = accuracy,
-    )
-    val showSeconds = shouldShowSeconds(
-        daysVisible = showDays,
-        hoursVisible = showHours,
-        minutesVisible = showMinutes,
-        accuracy = accuracy,
-    )
+    val showHours = hours != 0L && (!showDays || accuracy >= Accuracy.HOURS)
+    val showMinutes = minutes != 0L &&
+        ((!showDays && !showHours) || accuracy >= Accuracy.MINUTES)
+    val showSeconds = (!showDays && !showHours && !showMinutes) ||
+        accuracy >= Accuracy.SECONDS
 
-    return buildList {
-        if (showDays) add(days.toString() + daysText)
-        if (showHours) add(hours.toString() + hoursText)
-        if (showMinutes) add(minutes.toString() + minutesText)
-        if (showSeconds) add(seconds.toString() + secondsText)
-    }.joinToString(" ")
+    val parts = mutableListOf<String>()
+    if (showDays) parts += days.toString() + daysText
+    if (showHours) parts += hours.toString() + hoursText
+    if (showMinutes) parts += minutes.toString() + minutesText
+    if (showSeconds) parts += seconds.toString() + secondsText
+    return parts.joinToString(" ")
 }
-
-private fun shouldShowHours(
-    daysVisible: Boolean,
-    hours: Long,
-    accuracy: Accuracy,
-) = hours != 0L && (!daysVisible || accuracy.order > 1)
-
-private fun shouldShowMinutes(
-    daysVisible: Boolean,
-    hoursVisible: Boolean,
-    minutes: Long,
-    accuracy: Accuracy,
-) = minutes != 0L && ((!daysVisible && !hoursVisible) || accuracy.order > 2)
-
-private fun shouldShowSeconds(
-    daysVisible: Boolean,
-    hoursVisible: Boolean,
-    minutesVisible: Boolean,
-    accuracy: Accuracy,
-) = (!daysVisible && !hoursVisible && !minutesVisible) || accuracy.order >= SecondsAccuracyOrder
 
 @Preview(locale = "en")
 @Preview(locale = "ru")

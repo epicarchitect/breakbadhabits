@@ -9,10 +9,10 @@ import kotlin.time.Instant
 class MonthOfYearTest {
 
     @Test
-    fun nextAndPreviousCrossYearBoundary() {
+    fun addMonthsCrossesYearBoundary() {
         assertEquals(
             expected = MonthOfYear(year = 2026, month = Month.JANUARY),
-            actual = MonthOfYear(year = 2025, month = Month.DECEMBER).next(),
+            actual = MonthOfYear(year = 2025, month = Month.DECEMBER).addMonths(1),
         )
         assertEquals(
             expected = MonthOfYear(year = 2024, month = Month.DECEMBER),

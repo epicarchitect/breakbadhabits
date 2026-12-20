@@ -76,8 +76,6 @@ private fun BackupFile.truncatedToRules() = copy(
 )
 
 private fun BackupFile.isValid(): Boolean {
-    if (format != BackupFormat || formatVersion != BackupFormatVersion) return false
-
     val habitIds = mutableSetOf<Uuid>()
     val invalidHabit = data.habits.any { habit ->
         val habitId = parseUuid(habit.id)

@@ -257,7 +257,17 @@ private fun HistogramBar(
                 .height(barHeight)
                 .clip(HistogramBarShape)
                 .background(barBrush)
-                .then(histogramBarBorder(isRecord = isRecord, colors = colorScheme)),
+                .then(
+                    if (isRecord) {
+                        Modifier.border(
+                            width = 1.dp,
+                            color = colorScheme.primary.copy(alpha = 0.25f),
+                            shape = HistogramBarShape,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
         )
 
         if (showLabel) {
@@ -294,19 +304,6 @@ private fun histogramBarBrush(
             colors.onSurface.copy(alpha = 0.12f),
         ),
     )
-}
-
-private fun histogramBarBorder(
-    isRecord: Boolean,
-    colors: ColorScheme,
-) = if (isRecord) {
-    Modifier.border(
-        width = 1.dp,
-        color = colors.primary.copy(alpha = 0.25f),
-        shape = HistogramBarShape,
-    )
-} else {
-    Modifier
 }
 
 @Composable

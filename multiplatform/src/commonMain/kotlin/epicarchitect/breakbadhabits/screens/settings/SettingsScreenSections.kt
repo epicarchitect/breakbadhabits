@@ -123,7 +123,13 @@ internal fun SettingsPremiumItem() {
                 null
             },
             trailingContent = if (premiumLoaded) {
-                { SettingsPremiumTrailingIcon() }
+                {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 null
             },
@@ -149,15 +155,6 @@ private fun SettingsPremiumSupportingContent(premiumState: PremiumState) {
                 Res.string.settings_premium_unlock_description
             },
         ),
-    )
-}
-
-@Composable
-private fun SettingsPremiumTrailingIcon() {
-    Icon(
-        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

@@ -112,44 +112,17 @@ fun RootScreen(modifier: Modifier = Modifier) {
     }
 }
 
-internal fun deepLinkTarget(
-    deepLink: NavKey,
-    habitExists: Boolean,
-): NavKey? = when {
-    deepLink is RootRoute.HabitDetails && habitExists.not() -> null
-    else -> deepLink
-}
-
-private suspend fun habitExistsForDeepLink(deepLink: NavKey): Boolean {
-    if (deepLink !is RootRoute.HabitDetails) return true
-    return AppDatabase.habitsDao
-        .habitById(deepLink.habitId)
-        .first() != null
-}
-
-internal fun applyDeepLinkTarget(
-    navBackStack: NavBackStack<NavKey>,
-    target: NavKey?,
-) {
-    if (target == null) {
-        while (navBackStack.size > 1) {
-            navBackStack.removeLastOrNull()
-        }
-    } else {
-        navBackStack.push(target)
-    }
-}
-
 private suspend fun applyDeepLinks(navBackStack: NavBackStack<NavKey>) {
     for (deepLink in DeepLinkChannel) {
-        val target = deepLinkTarget(
-            deepLink = deepLink,
-            habitExists = habitExistsForDeepLink(deepLink),
-        )
-        applyDeepLinkTarget(
-            navBackStack = navBackStack,
-            target = target,
-        )
+        if (deepLink is RootRoute.HabitDetails &&
+            AppDatabase.habitsDao.habitById(deepLink.habitId).first() == null
+        ) {
+            while (navBackStack.size > 1) {
+                navBackStack.removeLastOrNull()
+            }
+        } else {
+            navBackStack.push(deepLink)
+        }
     }
 }
 

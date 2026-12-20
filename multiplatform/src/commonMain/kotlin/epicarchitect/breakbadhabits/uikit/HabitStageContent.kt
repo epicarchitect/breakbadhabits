@@ -40,7 +40,7 @@ private fun HabitStageTextPreview() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(HabitStage.REWIRING.title())
+            Text(stringResource(HabitStage.REWIRING.titleResource()))
             Text(HabitStage.REWIRING.description())
         }
     }

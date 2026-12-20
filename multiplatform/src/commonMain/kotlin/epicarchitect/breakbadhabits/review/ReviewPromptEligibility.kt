@@ -17,7 +17,6 @@ fun canRequestReview(
     eventRecordsCount: Long,
 ): Boolean = now - installTime >= ReviewPromptMinimumInstallAge &&
     (lastRequestTime == null || now - lastRequestTime >= ReviewPromptCooldown) &&
-    habits.isNotEmpty() &&
     eventRecordsCount >= ReviewPromptMinimumEventRecords &&
     habits.any { habitWithLastEvent ->
         habitWithLastEvent.lastEventEndTime?.let { lastEventEndTime ->

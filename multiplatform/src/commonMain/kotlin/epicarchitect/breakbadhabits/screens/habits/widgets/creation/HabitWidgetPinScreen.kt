@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
@@ -117,20 +116,11 @@ private fun HabitWidgetPinSuccessWatcher(
         if (expectedHabitIds.isEmpty()) return@LaunchedEffect
         AppDatabase.habitWidgetDao.habitWidgets()
             .first { widgets ->
-                hasNewWidgetForHabits(
-                    widgets = widgets,
-                    widgetIdsBeforePin = baseline,
-                    habitIds = expectedHabitIds,
-                )
+                widgets.any { widget ->
+                    widget.systemId !in baseline &&
+                        widget.habitIds.toSet() == expectedHabitIds.toSet()
+                }
             }
         currentOnPinSuccess()
     }
-}
-
-internal fun hasNewWidgetForHabits(
-    widgets: List<HabitWidget>,
-    widgetIdsBeforePin: Set<Int>,
-    habitIds: List<Uuid>,
-): Boolean = widgets.any { widget ->
-    widget.systemId !in widgetIdsBeforePin && widget.habitIds.toSet() == habitIds.toSet()
 }

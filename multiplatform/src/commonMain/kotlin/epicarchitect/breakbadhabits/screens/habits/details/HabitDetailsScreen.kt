@@ -66,17 +66,16 @@ fun HabitDetailsScreen(
                     onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
                 )
-            } else if (habitDetailsContentReady(
-                    premiumState = premiumState,
-                    riskMapCanBeShown = riskMapCanBeShown,
-                    histogramCanBeShown = histogramCanBeShown,
-                )
+            } else if (
+                premiumState != PremiumState.Loading &&
+                riskMapCanBeShown != null &&
+                histogramCanBeShown != null
             ) {
                 HabitDetailsRecordsContent(
                     state = state,
                     isPremium = premiumState is PremiumState.Active,
-                    riskMapCanBeShown = riskMapCanBeShown == true,
-                    histogramCanBeShown = histogramCanBeShown == true,
+                    riskMapCanBeShown = riskMapCanBeShown,
+                    histogramCanBeShown = histogramCanBeShown,
                     onBack = { navBackStack.removeLastOrNull() },
                     onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
@@ -160,12 +159,6 @@ private fun HabitDetailsRecordsContent(
         )
     }
 }
-
-internal fun habitDetailsContentReady(
-    premiumState: PremiumState,
-    riskMapCanBeShown: Boolean?,
-    histogramCanBeShown: Boolean?,
-) = premiumState != PremiumState.Loading && riskMapCanBeShown != null && histogramCanBeShown != null
 
 @Composable
 private fun HabitDetailsRecordsBody(

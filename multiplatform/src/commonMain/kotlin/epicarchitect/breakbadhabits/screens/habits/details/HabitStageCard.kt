@@ -39,7 +39,6 @@ import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
-import epicarchitect.breakbadhabits.habits.currentStageDay
 import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
@@ -52,7 +51,7 @@ import epicarchitect.breakbadhabits.resources.habit_stage_days_total
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.SecondaryButton
 import epicarchitect.breakbadhabits.uikit.description
-import epicarchitect.breakbadhabits.uikit.title
+import epicarchitect.breakbadhabits.uikit.titleResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -208,7 +207,7 @@ private fun StageRowHeader(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = stage.title(),
+            text = stringResource(stage.titleResource()),
             modifier = Modifier.weight(weight = 1f, fill = false),
             style = MaterialTheme.typography.bodyMedium,
             color = when {
@@ -280,7 +279,7 @@ private fun stageDaysText(
 
     isCurrent -> stringResource(
         Res.string.habit_stage_days_current,
-        progress.currentStageDay,
+        progress.days - progress.stage.days.first + 1,
         total,
     )
 

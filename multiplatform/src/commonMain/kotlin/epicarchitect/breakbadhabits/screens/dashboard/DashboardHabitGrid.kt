@@ -58,7 +58,9 @@ internal fun DashboardHabitGrid(
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
     val navigationBarBottom = navigationBarsBottomPadding()
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
-    val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown()
+    val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown(
+        habitsCount = state.habits.size.toLong(),
+    )
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
 
     LazyVerticalGrid(

@@ -24,15 +24,6 @@ data class HabitProgress(
     val isComplete: Boolean,
 )
 
-val HabitProgress.currentDay: Int
-    get() = (days + 1).coerceAtMost(HabitGoalDays)
-
-val HabitProgress.currentStageDay: Int
-    get() = (days - stage.days.first + 1).coerceIn(
-        minimumValue = 1,
-        maximumValue = stage.days.count(),
-    )
-
 fun habitProgress(duration: Duration): HabitProgress {
     val days = duration.inWholeDays.coerceIn(
         minimumValue = 0,

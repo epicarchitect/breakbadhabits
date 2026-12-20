@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -42,7 +43,7 @@ internal fun DashboardTopBar(
                 Modifier
                     .size(48.dp)
                     .addHabitPulse(
-                        progressProvider = progress,
+                        progress = progress,
                         color = MaterialTheme.colorScheme.primary,
                     )
             } else {
@@ -80,7 +81,7 @@ internal fun DashboardTopBar(
 }
 
 @Composable
-private fun rememberHabitPulseProgress(): () -> Float {
+private fun rememberHabitPulseProgress(): State<Float> {
     val transition = rememberInfiniteTransition(label = "addHabitPulse")
     val progress = transition.animateFloat(
         initialValue = 0f,
@@ -94,17 +95,17 @@ private fun rememberHabitPulseProgress(): () -> Float {
         ),
         label = "addHabitPulseProgress",
     )
-    return { progress.value }
+    return progress
 }
 
 private fun Modifier.addHabitPulse(
-    progressProvider: () -> Float,
+    progress: State<Float>,
     color: Color,
 ): Modifier = drawBehind {
     val startRadius = 16.dp.toPx()
     val endRadius = 26.dp.toPx()
     repeat(2) { index ->
-        val wave = (progressProvider() + index * 0.5f) % 1f
+        val wave = (progress.value + index * 0.5f) % 1f
         drawCircle(
             color = color.copy(alpha = (1f - wave) * 0.55f),
             radius = startRadius + (endRadius - startRadius) * wave,

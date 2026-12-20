@@ -15,7 +15,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.settings.orderedBy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,28 +29,23 @@ class DashboardScreenState(
 ) {
     var habits by mutableStateOf(initialHabits)
         private set
-    private var keys = initialHabits.map { it.habit.id.toString() }
-    private var orderBeforeDrag by mutableStateOf(initialHabits)
+    private var orderBeforeDrag = initialHabits.map { it.habit.id.toString() }
     var suppressClick by mutableStateOf(false)
         private set
 
     fun update(habits: List<HabitWithLastEvent>) {
         this.habits = habits
-        keys = habits.map { it.habit.id.toString() }
-        orderBeforeDrag = habits
+        orderBeforeDrag = habits.map { it.habit.id.toString() }
     }
 
     fun move(
         fromKey: Any?,
         toKey: Any?,
     ) {
-        val fromIndex = keys.indexOfFirst { it == fromKey }
-        val toIndex = keys.indexOfFirst { it == toKey }
+        val fromIndex = habits.indexOfFirst { it.habit.id.toString() == fromKey }
+        val toIndex = habits.indexOfFirst { it.habit.id.toString() == toKey }
         if (fromIndex >= 0 && toIndex >= 0) {
             habits = habits.toMutableList().apply {
-                add(index = toIndex, element = removeAt(fromIndex))
-            }
-            keys = keys.toMutableList().apply {
                 add(index = toIndex, element = removeAt(fromIndex))
             }
         }
@@ -59,13 +53,13 @@ class DashboardScreenState(
 
     fun onDragStarted() {
         suppressClick = true
-        orderBeforeDrag = habits
+        orderBeforeDrag = habits.map { it.habit.id.toString() }
         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
     fun onDragStopped() {
         val newOrder = habits.map { it.habit.id.toString() }
-        if (newOrder != orderBeforeDrag.map { it.habit.id.toString() }) {
+        if (newOrder != orderBeforeDrag) {
             saveOrder(newOrder)
         }
         coroutineScope.launch {
@@ -87,7 +81,10 @@ fun rememberDashboardScreenState(): DashboardScreenState? {
 
     val hapticFeedback = LocalHapticFeedback.current
     val orderedHabits = remember(habits, settings.habitOrder) {
-        habits.orderedBy(settings.habitOrder) { it.habit.id.toString() }
+        val positions = settings.habitOrder
+            .mapIndexed { index, habitId -> habitId to index }
+            .toMap()
+        habits.sortedBy { positions[it.habit.id.toString()] ?: Int.MAX_VALUE }
     }
     val coroutineScope = rememberCoroutineScope()
     val latestSettings = rememberUpdatedState(settings)

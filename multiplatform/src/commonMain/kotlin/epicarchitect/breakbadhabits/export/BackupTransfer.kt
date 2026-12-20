@@ -92,22 +92,18 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
         )
     }
     backup.data.events.forEach { event ->
-        insertEvent(event)
+        AppDatabase.habitEventRecordsDao.insert(
+            id = Uuid.parse(event.id),
+            habitId = Uuid.parse(event.habitId),
+            startTime = Instant.fromEpochSeconds(event.startTime),
+            endTime = Instant.fromEpochSeconds(event.endTime),
+            eventCount = event.eventCount,
+            comment = event.comment,
+        )
     }
     saveSettings(settings = backup.data.settings, knownHabitIds = habitIds)
 
     return BackupResult.Restored
-}
-
-private suspend fun insertEvent(event: BackupEvent) {
-    AppDatabase.habitEventRecordsDao.insert(
-        id = Uuid.parse(event.id),
-        habitId = Uuid.parse(event.habitId),
-        startTime = Instant.fromEpochSeconds(event.startTime),
-        endTime = Instant.fromEpochSeconds(event.endTime),
-        eventCount = event.eventCount,
-        comment = event.comment,
-    )
 }
 
 private suspend fun saveSettings(

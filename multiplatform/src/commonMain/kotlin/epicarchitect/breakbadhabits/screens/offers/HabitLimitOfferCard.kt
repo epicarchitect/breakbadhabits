@@ -33,9 +33,8 @@ fun isHabitLimitReached(
     habitsCount: Long,
     premiumState: PremiumState,
     purchasesAvailable: Boolean,
-): Boolean = premiumState != PremiumState.Loading &&
+): Boolean = premiumState == PremiumState.NotActive &&
     purchasesAvailable &&
-    premiumState !is PremiumState.Active &&
     habitsCount >= FreeHabitLimit
 
 const val PremiumOfferHabitLimitKey = "habit_limit"
@@ -43,21 +42,16 @@ const val PremiumOfferHabitLimitKey = "habit_limit"
 private val PremiumOfferCooldown = 7.days
 
 @Composable
-fun rememberHabitLimitOfferCanBeShown(): Boolean {
+fun rememberHabitLimitOfferCanBeShown(habitsCount: Long): Boolean {
     val info by remember {
         AppDatabase.offerInfoDao.get(PremiumOfferHabitLimitKey)
             .map { it ?: OfferInfo(id = PremiumOfferHabitLimitKey, dismissTime = null) }
     }.collectAsState(initial = null)
-    val habitsCount by remember {
-        AppDatabase.habitsDao.countFlow()
-    }.collectAsState(initial = null)
     val premiumState by PremiumStore.premiumState.collectAsState()
     val dismissTime = info?.dismissTime
-    val count = habitsCount
     return info != null &&
-        count != null &&
         isHabitLimitReached(
-            habitsCount = count,
+            habitsCount = habitsCount,
             premiumState = premiumState,
             purchasesAvailable = PremiumStore.purchasesAvailable,
         ) &&

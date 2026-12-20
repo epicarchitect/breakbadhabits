@@ -39,7 +39,10 @@ fun DatePickerDialog(
 ) {
     val currentDate = remember { Clock.System.now().toLocalDateTime(timeZone).date }
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = (selectedDate ?: currentDate).toUtcEpochMillis(),
+        initialSelectedDateMillis = LocalDateTime(
+            date = selectedDate ?: currentDate,
+            time = LocalTime(hour = 0, minute = 0),
+        ).toInstant(UtcOffset.ZERO).toEpochMilliseconds(),
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean =
                 isSelectableDate(utcDateFromEpochMillis(utcTimeMillis))
@@ -75,11 +78,6 @@ fun DatePickerDialog(
         DatePicker(state = datePickerState)
     }
 }
-
-private fun LocalDate.toUtcEpochMillis() = LocalDateTime(
-    date = this,
-    time = LocalTime(hour = 0, minute = 0),
-).toInstant(UtcOffset.ZERO).toEpochMilliseconds()
 
 private fun utcDateFromEpochMillis(epochMilliseconds: Long) =
     Instant.fromEpochMilliseconds(epochMilliseconds).toLocalDateTime(TimeZone.UTC).date

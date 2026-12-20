@@ -32,7 +32,6 @@ import epicarchitect.breakbadhabits.resources.dashboard_analytics_enable
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_not_now
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -60,7 +59,6 @@ fun rememberAnalyticsOfferCanBeShown(): Boolean {
 
 @Composable
 fun AnalyticsOfferCard(modifier: Modifier = Modifier) {
-    val scope = rememberCoroutineScope()
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -82,13 +80,14 @@ fun AnalyticsOfferCard(modifier: Modifier = Modifier) {
 
             Spacer(Modifier.height(2.dp))
 
-            AnalyticsOfferActions(scope = scope)
+            AnalyticsOfferActions()
         }
     }
 }
 
 @Composable
-private fun AnalyticsOfferActions(scope: CoroutineScope) {
+private fun AnalyticsOfferActions() {
+    val scope = rememberCoroutineScope()
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(

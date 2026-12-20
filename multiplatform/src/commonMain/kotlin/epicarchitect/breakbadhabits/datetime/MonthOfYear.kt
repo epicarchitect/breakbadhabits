@@ -3,20 +3,14 @@ package epicarchitect.breakbadhabits.datetime
 import epicarchitect.breakbadhabits.math.ranges.ascended
 import epicarchitect.breakbadhabits.math.ranges.isAscended
 import epicarchitect.calendar.compose.basis.EpicMonth
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.time.Instant
 
 fun EpicMonth.toMonthOfYear() = MonthOfYear(year = year, month = month)
-
-fun MonthOfYear.previous() = addMonths(-1)
-
-fun MonthOfYear.next() = addMonths(1)
 
 fun MonthOfYear.addMonths(monthsToAdd: Int): MonthOfYear {
     if (monthsToAdd == 0) return this
@@ -43,7 +37,7 @@ fun ClosedRange<MonthOfYear>.countMountsBetween(): Int {
             end.month.number - start.month.number - 1 + yearsBetween * 12
         }
     }
-    return abs(result)
+    return result
 }
 
 fun ClosedRange<MonthOfYear>.mountsBetween(): List<MonthOfYear> {
@@ -53,15 +47,16 @@ fun ClosedRange<MonthOfYear>.mountsBetween(): List<MonthOfYear> {
     return buildList {
         var last = start
         repeat(mountsBetweenCount) {
-            last = if (isAscended) last.next() else last.previous()
+            last = last.addMonths(if (isAscended) 1 else -1)
             add(last)
         }
     }
 }
 
-val LocalDate.monthOfYear get() = MonthOfYear(year = year, month = month)
-
-fun Instant.monthOfYear(timeZone: TimeZone) = toLocalDateTime(timeZone).date.monthOfYear
+fun Instant.monthOfYear(timeZone: TimeZone): MonthOfYear {
+    val date = toLocalDateTime(timeZone).date
+    return MonthOfYear(year = date.year, month = date.month)
+}
 
 data class MonthOfYear(
     val year: Int,
