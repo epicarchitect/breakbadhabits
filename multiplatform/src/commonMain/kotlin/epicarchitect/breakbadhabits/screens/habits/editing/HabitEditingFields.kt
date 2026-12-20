@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.habits.HabitNewNameError
+import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
@@ -48,8 +48,6 @@ import epicarchitect.breakbadhabits.resources.habit_editing_last_event_title
 import epicarchitect.breakbadhabits.resources.habit_editing_name_required
 import epicarchitect.breakbadhabits.resources.habit_editing_templates
 import epicarchitect.breakbadhabits.resources.habit_icon_title
-import epicarchitect.breakbadhabits.resources.habit_name_error_already_used
-import epicarchitect.breakbadhabits.resources.habit_name_error_empty
 import epicarchitect.breakbadhabits.resources.habit_name_error_too_long
 import epicarchitect.breakbadhabits.resources.habit_name_title
 import epicarchitect.breakbadhabits.resources.time_range_error_future
@@ -63,7 +61,6 @@ import kotlin.time.Clock
 @Composable
 internal fun HabitFields(
     state: HabitEditingScreenState,
-    isNew: Boolean,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -74,7 +71,7 @@ internal fun HabitFields(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         HabitFieldsHeader(
-            isNew = isNew,
+            showTemplates = state.initialHabit == null,
             iconFieldWidth = iconFieldWidth,
             onTemplatesClick = onTemplatesClick,
         )
@@ -101,7 +98,7 @@ internal fun HabitFields(
 
 @Composable
 private fun HabitFieldsHeader(
-    isNew: Boolean,
+    showTemplates: Boolean,
     iconFieldWidth: Dp,
     onTemplatesClick: () -> Unit,
 ) {
@@ -124,7 +121,7 @@ private fun HabitFieldsHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (isNew) {
+        if (showTemplates) {
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -186,6 +183,7 @@ private fun HabitNameField(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val habitNameTooLong = state.habitName.length > HabitsRules.MaxHabitNameLength
     Column(modifier = modifier) {
         OutlinedTextField(
             modifier = Modifier
@@ -194,7 +192,6 @@ private fun HabitNameField(
             value = state.habitNameValue,
             onValueChange = {
                 state.habitNameValue = it
-                state.habitNameError = null
             },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -207,7 +204,7 @@ private fun HabitNameField(
                 Text(text = stringResource(Res.string.habit_editing_name_required))
             },
             singleLine = true,
-            isError = state.habitNameError != null,
+            isError = habitNameTooLong,
             shape = MaterialTheme.shapes.extraSmall,
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = OutlinedTextFieldDefaults.colors(
@@ -218,33 +215,18 @@ private fun HabitNameField(
                 cursorColor = MaterialTheme.colorScheme.primary,
             ),
         )
-        state.habitNameError?.let { error ->
-            HabitNameErrorText(error = error)
+        if (habitNameTooLong) {
+            Text(
+                modifier = Modifier.padding(top = 4.dp),
+                text = stringResource(
+                    Res.string.habit_name_error_too_long,
+                    HabitsRules.MaxHabitNameLength,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
     }
-}
-
-@Composable
-private fun HabitNameErrorText(error: HabitNewNameError) {
-    Text(
-        modifier = Modifier.padding(top = 4.dp),
-        text = when (error) {
-            HabitNewNameError.AlreadyUsed -> stringResource(
-                Res.string.habit_name_error_already_used,
-            )
-
-            HabitNewNameError.Empty -> stringResource(
-                Res.string.habit_name_error_empty,
-            )
-
-            is HabitNewNameError.TooLong -> stringResource(
-                Res.string.habit_name_error_too_long,
-                error.maxLength,
-            )
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
-    )
 }
 
 @Composable
@@ -252,6 +234,9 @@ internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
 ) {
+    val now = Clock.System.now()
+    val lastEventError = state.resolveLastEventTime(now)?.let { now < it } == true
+
     Column(modifier = Modifier.padding(top = 18.dp)) {
         Text(
             text = stringResource(Res.string.habit_editing_last_event_title),
@@ -265,7 +250,7 @@ internal fun LastEventSection(
             dateTimeZone = dateTimeZone,
         )
 
-        if (state.lastEventError) {
+        if (lastEventError) {
             Text(
                 modifier = Modifier.padding(top = 6.dp),
                 text = stringResource(Res.string.time_range_error_future),
@@ -299,12 +284,10 @@ private fun LastEventInputs(
             timeZone = dateTimeZone,
             onValueChange = {
                 state.lastEventDate = it
-                state.lastEventError = false
             },
             onClearClick = {
                 state.lastEventDate = null
                 state.lastEventTime = null
-                state.lastEventError = false
             },
             modifier = Modifier,
         )
@@ -315,11 +298,9 @@ private fun LastEventInputs(
                 icon = Icons.Filled.Schedule,
                 onValueChange = {
                     state.lastEventTime = it
-                    state.lastEventError = false
                 },
                 onClearClick = {
                     state.lastEventTime = null
-                    state.lastEventError = false
                 },
                 modifier = Modifier,
             )

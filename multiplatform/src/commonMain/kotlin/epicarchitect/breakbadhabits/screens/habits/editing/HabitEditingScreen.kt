@@ -48,7 +48,6 @@ import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.habits.checkHabitNewName
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.resources.Res
@@ -88,14 +87,9 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TransitionHandler
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -121,7 +115,6 @@ fun HabitEditingScreen(habitId: Uuid?) {
 
         HabitEditingScreenContent(
             state = state,
-            isNew = habitId == null,
             saveAction = saveAction,
             onBack = { navBackStack.removeLastOrNull() },
             onDelete = { showDeletion = true },
@@ -132,7 +125,6 @@ fun HabitEditingScreen(habitId: Uuid?) {
 @Composable
 internal fun HabitEditingScreenContent(
     state: HabitEditingScreenState,
-    isNew: Boolean,
     saveAction: AsyncAction,
     onBack: () -> Unit,
     onDelete: () -> Unit,
@@ -158,7 +150,6 @@ internal fun HabitEditingScreenContent(
             onDismiss = { showTemplates = false },
             onApply = { template ->
                 state.habitName = template.title
-                state.habitNameError = null
                 state.selectedIconId = template.iconId
                 showTemplates = false
                 focusManager.clearFocus()
@@ -172,14 +163,20 @@ internal fun HabitEditingScreenContent(
             .background(MaterialTheme.colorScheme.background)
             .imePadding(),
     ) {
-        HabitEditingTopBar(isNew = isNew, onBack = onBack, onDelete = onDelete)
+        HabitEditingTopBar(
+            isNew = state.initialHabit == null,
+            onBack = onBack,
+            onDelete = onDelete,
+        )
         HabitEditingBody(
             state = state,
-            isNew = isNew,
             onIconClick = { showIconPicker = true },
             onTemplatesClick = { showTemplates = true },
         )
-        HabitEditingBottomBar(state = state, isNew = isNew, saveAction = saveAction)
+        HabitEditingBottomBar(
+            state = state,
+            saveAction = saveAction,
+        )
     }
 }
 
@@ -217,7 +214,6 @@ private fun HabitEditingTopBar(
 @Composable
 private fun ColumnScope.HabitEditingBody(
     state: HabitEditingScreenState,
-    isNew: Boolean,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -236,11 +232,10 @@ private fun ColumnScope.HabitEditingBody(
             ) {
                 HabitFields(
                     state = state,
-                    isNew = isNew,
                     onIconClick = onIconClick,
                     onTemplatesClick = onTemplatesClick,
                 )
-                if (isNew) {
+                if (state.initialHabit == null) {
                     LastEventSection(
                         state = state,
                         dateTimeZone = AppTimeZone,
@@ -254,7 +249,6 @@ private fun ColumnScope.HabitEditingBody(
 @Composable
 private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
-    isNew: Boolean,
     saveAction: AsyncAction,
 ) {
     AdaptiveContent(modifier = Modifier.fillMaxWidth()) {
@@ -271,7 +265,7 @@ private fun HabitEditingBottomBar(
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            if (isNew && state.habitName.isBlank()) {
+            if (state.habitName.isBlank()) {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.habit_editing_name_required),
@@ -285,7 +279,7 @@ private fun HabitEditingBottomBar(
                 modifier = Modifier.fillMaxWidth(),
                 action = saveAction,
                 text = stringResource(Res.string.habit_editing_save),
-                enabled = isNew.not() || state.habitName.isNotBlank(),
+                enabled = state.habitName.isNotBlank(),
             )
         }
     }
@@ -313,19 +307,12 @@ private fun rememberHabitEditingSaveAction(
     onSave: () -> Unit,
 ): AsyncAction {
     return rememberAsyncAction {
-        state.habitNameError = checkHabitNewName(
-            newName = state.habitName,
-            initialName = state.initialHabit?.name,
-            maxLength = HabitsRules.MaxHabitNameLength,
-            nameIsExists = { AppDatabase.habitsDao.countWithName(it) > 0L },
-        )
-        if (state.habitNameError != null) {
+        if (state.habitName.length > HabitsRules.MaxHabitNameLength) {
             return@rememberAsyncAction
         }
         val now = Clock.System.now()
         val eventTime = state.resolveLastEventTime(now)
-        state.lastEventError = eventTime?.let { now < it } ?: false
-        if (state.lastEventError) {
+        if (eventTime != null && now < eventTime) {
             return@rememberAsyncAction
         }
         val habitId = state.initialHabit?.id ?: Uuid.generateV7()
@@ -354,16 +341,6 @@ private fun rememberHabitEditingSaveAction(
         }
         onSave()
     }
-}
-
-private fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant? = lastEventDate?.let { date ->
-    val nowDateTime = now.toLocalDateTime(AppTimeZone)
-    val time = lastEventTime
-        ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(hour = 23, minute = 59)
-    LocalDateTime(date = date, time = time).toInstant(
-        timeZone = AppTimeZone,
-        onTransition = TransitionHandler.USE_OFFSET_BEFORE,
-    )
 }
 
 @Composable
@@ -539,7 +516,6 @@ private fun HabitEditingScreenCreatePreview() {
         }
         HabitEditingScreenContent(
             state = state,
-            isNew = true,
             saveAction = PreviewIdleHabitEditingSaveAction,
             onBack = {},
             onDelete = {},
@@ -561,7 +537,6 @@ private fun HabitEditingScreenCreateEventPreview() {
         }
         HabitEditingScreenContent(
             state = state,
-            isNew = true,
             saveAction = PreviewIdleHabitEditingSaveAction,
             onBack = {},
             onDelete = {},
@@ -585,7 +560,6 @@ private fun HabitEditingScreenEditPreview() {
         }
         HabitEditingScreenContent(
             state = state,
-            isNew = false,
             saveAction = PreviewIdleHabitEditingSaveAction,
             onBack = {},
             onDelete = {},

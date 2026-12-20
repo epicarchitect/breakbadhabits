@@ -286,7 +286,7 @@ Use synthetic data only and reset (`"$DEV" reset`) between independent scenario 
 project limits from code:
 - `HabitsRules.MaxHabitNameLength = 30`; `HabitsRules.MaxEventCommentLength = 1000`;
   `HabitsRules.MaxEventCount = 99999`.
-- Duplicate habit name validation exists (`AlreadyUsed`); empty/whitespace name → `Empty`.
+- Duplicate habit names are allowed; Save is disabled for blank names; over 30 characters → too-long error.
 - Event time range cannot be in the future (`checkHabitEventRecordTimeRange`);
   backup format version is validated (older/newer/malformed).
 

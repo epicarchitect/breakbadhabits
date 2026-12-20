@@ -11,10 +11,15 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.habits.HabitNewNameError
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class HabitEditingScreenState(val initialHabit: Habit?) {
@@ -31,11 +36,19 @@ class HabitEditingScreenState(val initialHabit: Habit?) {
                 selection = TextRange(value.length),
             )
         }
-    var habitNameError by mutableStateOf<HabitNewNameError?>(null)
     var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.DefaultIconId)
     var lastEventDate by mutableStateOf<LocalDate?>(null)
     var lastEventTime by mutableStateOf<LocalTime?>(null)
-    var lastEventError by mutableStateOf(false)
+}
+
+internal fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant? = lastEventDate?.let { date ->
+    val nowDateTime = now.toLocalDateTime(AppTimeZone)
+    val time = lastEventTime
+        ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(hour = 23, minute = 59)
+    LocalDateTime(date = date, time = time).toInstant(
+        timeZone = AppTimeZone,
+        onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+    )
 }
 
 @Composable
