@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mock_purchase_title">Test RuStore payment · %1$s</string>
+    <string name="mock_purchase_success">Successful payment</string>
+    <string name="mock_purchase_pending">Pending confirmation</string>
+    <string name="mock_purchase_failed">Failed payment</string>
+    <string name="mock_purchase_cancelled">Cancel</string>
+    <string name="mock_purchase_product_month">Month</string>
+    <string name="mock_purchase_product_year">Year</string>
+    <string name="mock_purchase_product_lifetime">Lifetime</string>
+</resources>

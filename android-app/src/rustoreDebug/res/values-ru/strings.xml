@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mock_purchase_title">Тестовая оплата RuStore · %1$s</string>
+    <string name="mock_purchase_success">Успешная оплата</string>
+    <string name="mock_purchase_pending">Ожидает подтверждения</string>
+    <string name="mock_purchase_failed">Неудачная оплата</string>
+    <string name="mock_purchase_cancelled">Отмена</string>
+    <string name="mock_purchase_product_month">Месяц</string>
+    <string name="mock_purchase_product_year">Год</string>
+    <string name="mock_purchase_product_lifetime">Навсегда</string>
+</resources>
