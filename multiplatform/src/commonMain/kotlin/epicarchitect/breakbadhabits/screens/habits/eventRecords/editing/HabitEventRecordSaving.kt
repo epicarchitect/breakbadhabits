@@ -1,8 +1,6 @@
 package epicarchitect.breakbadhabits.screens.habits.eventRecords.editing
 
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.habits.checkHabitEventComment
-import epicarchitect.breakbadhabits.habits.checkHabitEventRecordTimeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -33,15 +31,8 @@ suspend fun saveHabitEventRecord(state: HabitEventRecordEditingScreenState): Boo
 }
 
 private fun validateHabitEventRecord(state: HabitEventRecordEditingScreenState): Boolean {
-    state.commentError = checkHabitEventComment(
-        comment = state.comment,
-        maxLength = HabitsRules.MaxEventCommentLength,
-    )
-    if (state.commentError != null) return false
+    if (state.comment.length > HabitsRules.MaxEventCommentLength) return false
 
-    state.timeRangeError = checkHabitEventRecordTimeRange(
-        timeRange = state.timeRange,
-        currentTime = Clock.System.now(),
-    )
-    return state.timeRangeError.not()
+    val currentTime = Clock.System.now()
+    return !(currentTime < state.timeRange.start || currentTime < state.timeRange.endInclusive)
 }

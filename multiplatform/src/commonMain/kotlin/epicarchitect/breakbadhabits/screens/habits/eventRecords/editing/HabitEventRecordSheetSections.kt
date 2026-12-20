@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.format.formattedFull
-import epicarchitect.breakbadhabits.habits.HabitEventCommentError
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.comment_error_too_long
 import epicarchitect.breakbadhabits.resources.event_count_unit
@@ -135,6 +134,9 @@ internal fun HabitEventRecordDateTimeSection(
     }
     val startTimeLabel = startLocal.time.formatted()
     val duration = state.timeRange.endInclusive - state.timeRange.start
+    val currentTime = Clock.System.now()
+    val timeRangeError =
+        currentTime < state.timeRange.start || currentTime < state.timeRange.endInclusive
 
     Column {
         FlowRow(
@@ -153,7 +155,6 @@ internal fun HabitEventRecordDateTimeSection(
                         time = startLocal.time,
                     ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
-                    state.timeRangeError = false
                 },
                 onClearClick = null,
                 modifier = Modifier,
@@ -168,13 +169,12 @@ internal fun HabitEventRecordDateTimeSection(
                         time = newTime,
                     ).toInstant(timeZone)
                     state.timeRange = newStart..(newStart + duration)
-                    state.timeRangeError = false
                 },
                 onClearClick = null,
                 modifier = Modifier,
             )
         }
-        if (state.timeRangeError) {
+        if (timeRangeError) {
             FormError(stringResource(Res.string.time_range_error_future))
         }
     }
@@ -196,7 +196,6 @@ internal fun HabitEventDurationSection(
             onMenuClick = { showMenu = true },
             onClear = {
                 state.timeRange = state.timeRange.start..state.timeRange.start
-                state.timeRangeError = false
                 showMenu = false
             },
         )
@@ -207,7 +206,6 @@ internal fun HabitEventDurationSection(
             onPresetClick = { preset ->
                 state.timeRange =
                     state.timeRange.start..(state.timeRange.start + preset.minutes)
-                state.timeRangeError = false
                 showMenu = false
             },
             onCustomClick = {
@@ -341,7 +339,6 @@ internal fun HabitEventNoteSection(
             focusRequester = noteFocusRequester,
             onClear = {
                 state.comment = ""
-                state.commentError = null
                 noteExpanded = false
                 shouldFocusNote = false
             },
@@ -356,6 +353,8 @@ private fun HabitEventNoteField(
     focusRequester: FocusRequester,
     onClear: () -> Unit,
 ) {
+    val commentTooLong = state.comment.length > maxCommentLength
+
     OutlinedTextField(
         modifier = Modifier
             .padding(top = 8.dp)
@@ -364,7 +363,6 @@ private fun HabitEventNoteField(
         value = state.comment,
         onValueChange = {
             state.comment = it.take(maxCommentLength)
-            state.commentError = null
         },
         placeholder = { Text(stringResource(Res.string.event_note_placeholder)) },
         trailingIcon = {
@@ -376,38 +374,25 @@ private fun HabitEventNoteField(
             }
         },
         supportingText = {
-            HabitEventCommentSupportingText(
-                comment = state.comment,
-                commentError = state.commentError,
-                maxCommentLength = maxCommentLength,
+            Text(
+                text = if (commentTooLong) {
+                    stringResource(
+                        Res.string.comment_error_too_long,
+                        maxCommentLength,
+                    )
+                } else {
+                    "${state.comment.length} / $maxCommentLength"
+                },
+                color = if (commentTooLong) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         },
-        isError = state.commentError != null,
+        isError = commentTooLong,
         minLines = 3,
         maxLines = 6,
-    )
-}
-
-@Composable
-private fun HabitEventCommentSupportingText(
-    comment: String,
-    commentError: HabitEventCommentError?,
-    maxCommentLength: Int,
-) {
-    Text(
-        text = commentError?.let { error ->
-            when (error) {
-                is HabitEventCommentError.TooLong -> stringResource(
-                    Res.string.comment_error_too_long,
-                    error.maxLength,
-                )
-            }
-        } ?: "${comment.length} / $maxCommentLength",
-        color = if (commentError != null) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
     )
 }
 

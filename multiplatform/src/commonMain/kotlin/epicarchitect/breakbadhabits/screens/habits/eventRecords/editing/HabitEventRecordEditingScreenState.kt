@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
-import epicarchitect.breakbadhabits.habits.HabitEventCommentError
 import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlin.time.Clock
@@ -26,10 +25,8 @@ class HabitEventRecordEditingScreenState(
     defaultTimeRange: ClosedRange<Instant>,
 ) {
     var timeRange by mutableStateOf(initialRecord?.timeRange() ?: defaultTimeRange)
-    var timeRangeError by mutableStateOf(false)
     var eventCount by mutableIntStateOf(initialRecord?.eventCount ?: 1)
     var comment by mutableStateOf(initialRecord?.comment ?: "")
-    var commentError by mutableStateOf<HabitEventCommentError?>(null)
 }
 
 @Composable
@@ -37,14 +34,11 @@ fun rememberHabitEventRecordEditingState(
     eventRecordId: Uuid?,
     habitId: Uuid,
 ): HabitEventRecordEditingScreenState? {
-    val habitState = remember {
+    val habit = remember {
         AppDatabase.habitsDao.habitById(habitId)
-    }.collectAsState(null)
-    val habit = habitState.value
+    }.collectAsState(null).value ?: return null
 
     return when {
-        habit == null -> null
-
         eventRecordId == null -> rememberSaveable(
             habit,
             saver = habitEventRecordEditingStateSaver(

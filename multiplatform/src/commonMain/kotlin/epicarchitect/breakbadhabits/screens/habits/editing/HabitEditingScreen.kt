@@ -48,7 +48,6 @@ import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.habits.checkHabitEventRecordTimeRange
 import epicarchitect.breakbadhabits.habits.checkHabitNewName
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
@@ -315,9 +314,7 @@ private fun rememberHabitEditingSaveAction(
         }
         val now = Clock.System.now()
         val eventTime = state.resolveLastEventTime(now)
-        state.lastEventError = eventTime?.let {
-            checkHabitEventRecordTimeRange(timeRange = it..it, currentTime = now)
-        } ?: false
+        state.lastEventError = eventTime?.let { now < it } ?: false
         if (state.lastEventError) {
             return@rememberAsyncAction
         }

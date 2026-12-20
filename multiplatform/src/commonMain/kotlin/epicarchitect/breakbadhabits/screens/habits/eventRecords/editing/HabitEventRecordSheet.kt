@@ -167,7 +167,6 @@ private fun HabitEventDurationArea(
                 onDismiss = { showCustomDurationDialog = false },
                 onConfirm = { range ->
                     state.timeRange = range
-                    state.timeRangeError = false
                     showCustomDurationDialog = false
                 },
             )
