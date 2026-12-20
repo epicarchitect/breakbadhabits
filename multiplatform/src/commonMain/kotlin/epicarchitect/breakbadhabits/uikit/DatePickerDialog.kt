@@ -19,6 +19,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -92,7 +93,7 @@ private fun DatePickerDialogPreview() {
             onDismiss = {},
             onConfirm = {},
             isSelectableDate = { true },
-            timeZone = TimeZone.currentSystemDefault(),
+            timeZone = TimeZoneContext.System.currentTimeZone(),
             modifier = Modifier,
         )
     }

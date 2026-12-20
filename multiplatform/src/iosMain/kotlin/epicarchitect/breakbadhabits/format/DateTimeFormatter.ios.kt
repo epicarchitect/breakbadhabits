@@ -4,6 +4,7 @@ import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSDate
@@ -28,7 +29,10 @@ actual fun LocalTime.formatted(): String {
         time = this,
     )
     val seconds = dateTime
-        .toInstant(AppTimeZone)
+        .toInstant(
+            timeZone = AppTimeZone,
+            onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+        )
         .toEpochMilliseconds() / 1000.0
     val formatter = NSDateFormatter().apply {
         timeStyle = NSDateFormatterShortStyle

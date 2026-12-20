@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @Composable
 fun DateInputChip(
@@ -89,7 +90,7 @@ private fun DateInputChipPreview() {
             label = { "28 ноября 2026" },
             icon = Icons.Filled.Today,
             maxDate = LocalDate(year = 2026, month = 11, day = 28),
-            timeZone = TimeZone.currentSystemDefault(),
+            timeZone = TimeZoneContext.System.currentTimeZone(),
             onValueChange = {},
             onClearClick = {},
             modifier = Modifier,

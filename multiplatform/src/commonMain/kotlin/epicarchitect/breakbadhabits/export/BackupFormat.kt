@@ -2,7 +2,7 @@ package epicarchitect.breakbadhabits.export
 
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
@@ -77,7 +77,7 @@ internal fun backupExportDateText(
         .takeIf { it.isNotBlank() }
         ?.let {
             try {
-                TimeZone.of(it)
+                TimeZoneContext.System.get(it)
             } catch (_: Exception) {
                 null
             }

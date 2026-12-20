@@ -67,6 +67,7 @@ import epicarchitect.breakbadhabits.uikit.TimeInputChip
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -153,7 +154,10 @@ internal fun HabitEventRecordDateTimeSection(
                     val newStart = LocalDateTime(
                         date = newDate,
                         time = startLocal.time,
-                    ).toInstant(timeZone)
+                    ).toInstant(
+                        timeZone = timeZone,
+                        onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+                    )
                     state.timeRange = newStart..(newStart + duration)
                 },
                 onClearClick = null,
@@ -167,7 +171,10 @@ internal fun HabitEventRecordDateTimeSection(
                     val newStart = LocalDateTime(
                         date = startLocal.date,
                         time = newTime,
-                    ).toInstant(timeZone)
+                    ).toInstant(
+                        timeZone = timeZone,
+                        onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+                    )
                     state.timeRange = newStart..(newStart + duration)
                 },
                 onClearClick = null,

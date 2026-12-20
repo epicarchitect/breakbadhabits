@@ -16,7 +16,7 @@ import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.common_ok
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -30,7 +30,7 @@ fun TimePickerDialog(
     modifier: Modifier = Modifier,
 ) {
     val currentTime = remember {
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
+        Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).time
     }
     val timePickerState = rememberTimePickerState(
         initialHour = initialTime?.hour ?: currentTime.hour,

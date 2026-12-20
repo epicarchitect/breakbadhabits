@@ -6,6 +6,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -23,7 +25,11 @@ import kotlin.uuid.Uuid
 class HabitRiskMapDataTest {
 
     private val timeZone = TimeZone.UTC
-    private val now = LocalDateTime(year = 2026, month = 12, day = 31, hour = 12, minute = 0).toInstant(timeZone)
+    private val now = LocalDateTime(year = 2026, month = 12, day = 31, hour = 12, minute = 0)
+        .toInstant(
+            timeZone = timeZone,
+            onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+        )
 
     @Test
     fun doesNotRequireFourteenDayHistory() {
@@ -295,8 +301,12 @@ class HabitRiskMapDataTest {
 
     @Test
     fun usesLocalDateNearMidnight() {
-        val zone = TimeZone.of("Pacific/Pago_Pago")
-        val zoneNow = LocalDateTime(year = 2026, month = 12, day = 20, hour = 12, minute = 0).toInstant(zone)
+        val zone = TimeZoneContext.System.get("Pacific/Pago_Pago")
+        val zoneNow = LocalDateTime(year = 2026, month = 12, day = 20, hour = 12, minute = 0)
+            .toInstant(
+                timeZone = zone,
+                onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+            )
         val lateEvening = LocalDateTime(year = 2026, month = 12, day = 10, hour = 23, minute = 30)
         val records = listOf(
             recordAt(dateTime = lateEvening, zone = zone),
@@ -314,8 +324,12 @@ class HabitRiskMapDataTest {
 
     @Test
     fun usesLocalTimeAcrossDaylightSavingTransition() {
-        val zone = TimeZone.of("America/New_York")
-        val zoneNow = LocalDateTime(year = 2026, month = 3, day = 15, hour = 12, minute = 0).toInstant(zone)
+        val zone = TimeZoneContext.System.get("America/New_York")
+        val zoneNow = LocalDateTime(year = 2026, month = 3, day = 15, hour = 12, minute = 0)
+            .toInstant(
+                timeZone = zone,
+                onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+            )
         val beforeTransition = LocalDateTime(year = 2026, month = 3, day = 8, hour = 1, minute = 30)
         val afterTransition = LocalDateTime(year = 2026, month = 3, day = 8, hour = 3, minute = 30)
         val records = listOf(
@@ -394,7 +408,10 @@ class HabitRiskMapDataTest {
         zone: TimeZone,
         count: Int,
     ): HabitEventRecord {
-        val instant = dateTime.toInstant(zone)
+        val instant = dateTime.toInstant(
+            timeZone = zone,
+            onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+        )
         return HabitEventRecord(
             id = Uuid.random(),
             habitId = Uuid.random(),

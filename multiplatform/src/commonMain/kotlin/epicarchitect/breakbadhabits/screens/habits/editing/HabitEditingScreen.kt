@@ -90,6 +90,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -359,7 +360,10 @@ private fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant?
     val nowDateTime = now.toLocalDateTime(AppTimeZone)
     val time = lastEventTime
         ?: if (date == nowDateTime.date) nowDateTime.time else LocalTime(hour = 23, minute = 59)
-    LocalDateTime(date = date, time = time).toInstant(AppTimeZone)
+    LocalDateTime(date = date, time = time).toInstant(
+        timeZone = AppTimeZone,
+        onTransition = TransitionHandler.USE_OFFSET_BEFORE,
+    )
 }
 
 @Composable

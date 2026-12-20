@@ -1,5 +1,5 @@
 package epicarchitect.breakbadhabits.infrastructure
 
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
-val AppTimeZone = TimeZone.currentSystemDefault()
+val AppTimeZone = TimeZoneContext.System.currentTimeZone()
