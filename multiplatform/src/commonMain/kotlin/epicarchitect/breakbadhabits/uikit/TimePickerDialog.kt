@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import epicarchitect.breakbadhabits.format.is24HourFormat
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.common_ok
@@ -35,6 +36,7 @@ fun TimePickerDialog(
     val timePickerState = rememberTimePickerState(
         initialHour = initialTime?.hour ?: currentTime.hour,
         initialMinute = initialTime?.minute ?: currentTime.minute,
+        is24Hour = is24HourFormat(),
     )
 
     MaterialTimePickerDialog(

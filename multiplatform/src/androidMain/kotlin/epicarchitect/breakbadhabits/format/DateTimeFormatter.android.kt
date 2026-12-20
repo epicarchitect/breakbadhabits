@@ -44,7 +44,7 @@ private fun currentLocale() = try {
     Locale.getDefault()
 }
 
-private fun is24HourFormat() = try {
+actual fun is24HourFormat(): Boolean = try {
     DateFormat.is24HourFormat(Application)
 } catch (_: Exception) {
     true

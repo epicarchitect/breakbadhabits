@@ -8,6 +8,10 @@ expect fun LocalDate.formatted(): String
 
 expect fun LocalTime.formatted(): String
 
+expect fun is24HourFormat(): Boolean
+
+internal fun hourFormatUses24Hour(hourFormat: String?): Boolean = hourFormat == null || 'a' !in hourFormat
+
 fun LocalDateTime.formatted() = date.formatted() + ", " + time.formatted()
 
 fun ClosedRange<LocalDateTime>.formatted() = when {

@@ -11,6 +11,8 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateFormatterLongStyle
 import platform.Foundation.NSDateFormatterShortStyle
+import platform.Foundation.NSLocale
+import platform.Foundation.currentLocale
 
 actual fun LocalDate.formatted(): String {
     val seconds = atStartOfDayIn(AppTimeZone)
@@ -41,3 +43,11 @@ actual fun LocalTime.formatted(): String {
         NSDate(timeIntervalSinceReferenceDate = seconds - 978307200.0),
     )
 }
+
+actual fun is24HourFormat(): Boolean = hourFormatUses24Hour(
+    NSDateFormatter.dateFormatFromTemplate(
+        tmplate = "j",
+        options = 0UL,
+        locale = NSLocale.currentLocale,
+    ),
+)
