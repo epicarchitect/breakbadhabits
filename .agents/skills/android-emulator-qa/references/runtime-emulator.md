@@ -286,8 +286,6 @@ Use synthetic data only and reset (`"$DEV" reset`) between independent scenario 
 project limits from code:
 - `HabitsRules.MaxHabitNameLength = 30`; `HabitsRules.MaxEventCommentLength = 1000`;
   `HabitsRules.MaxEventCount = 99999`.
-- Free habit limit = 3 (`HabitLimitOfferCard.kt: FreeHabitLimit = 3L`): adding the 4th habit on a
-  non-premium state triggers `HabitLimitPremiumDialog`.
 - Duplicate habit name validation exists (`AlreadyUsed`); empty/whitespace name → `Empty`.
 - Event time range cannot be in the future (`checkHabitEventRecordTimeRange`);
   backup format version is validated (older/newer/malformed).
@@ -322,8 +320,8 @@ Recipes (create via Maestro flow or UI so DB stays consistent):
 1. **Fresh/empty**: `reset` → dashboard empty state.
 2. **Boundary habit**: create names `"A"*30` (accepted), try `31` (rejected/clamped), duplicate
    same name (error), blank name (error). Check card wrapping with 30 chars at fontScale 2.0.
-3. **Free limit / paywall**: create 3 habits → add 4th → limit dialog → open paywall; verify
-   cancelling keeps state and 4th habit is not created.
+3. **Paywall**: open paywall from Settings; verify plans load, purchase/restore states and
+   unavailable-store handling.
 4. **Many habits / long scroll**: create 5–10 habits (long names, different icons), reorder
    drag top↔bottom, scroll retention after details/back; check grid performance/hierarchy.
 5. **Events/stages**: add events for a habit across day/month/year boundaries (including before
@@ -354,7 +352,7 @@ PREMIUM=.agents/skills/android-emulator-qa/scripts/premium_mock.py
 python3 "$PREMIUM" install                  # builds/installs RuStore debug + separate test APK
 "$DEV" reset                               # fresh synthetic app data
 python3 "$PREMIUM" start --state active   # existing active entitlement
-# Run settings/widget/free-limit/navigation cases with Maestro/adb.
+# Run settings/widget/navigation cases with Maestro/adb.
 
 python3 "$PREMIUM" start --state free --outcome success
 # Open the real paywall, select a plan, press Continue and verify premium becomes active.

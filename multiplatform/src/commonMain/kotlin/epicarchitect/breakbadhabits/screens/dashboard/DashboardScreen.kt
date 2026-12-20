@@ -19,10 +19,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -33,11 +29,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.dashboard_empty_hint
 import epicarchitect.breakbadhabits.resources.dashboard_empty_title
-import epicarchitect.breakbadhabits.screens.offers.isHabitLimitReached
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
@@ -57,18 +51,6 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
         state.move(fromKey = from.key, toKey = to.key)
     }
-    var showHabitLimitDialog by remember { mutableStateOf(false) }
-
-    if (showHabitLimitDialog) {
-        HabitLimitPremiumDialog(
-            onDismiss = { showHabitLimitDialog = false },
-            onOpenPremium = {
-                showHabitLimitDialog = false
-                navBackStack.push(RootRoute.Paywall)
-            },
-        )
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -77,16 +59,7 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
         DashboardTopBar(
             showEmptyState = state.habits.isEmpty(),
             onAddHabit = {
-                val limitReached = isHabitLimitReached(
-                    habitsCount = state.habits.size.toLong(),
-                    premiumState = PremiumStore.premiumState.value,
-                    purchasesAvailable = PremiumStore.purchasesAvailable,
-                )
-                if (limitReached) {
-                    showHabitLimitDialog = true
-                } else {
-                    navBackStack.push(RootRoute.HabitEditing(habitId = null))
-                }
+                navBackStack.push(RootRoute.HabitEditing(habitId = null))
             },
             onOpenSettings = { navBackStack.push(RootRoute.Settings) },
         )
@@ -137,7 +110,6 @@ private fun ColumnScope.DashboardContent(
                 onHabitClick = { habit ->
                     navBackStack.push(RootRoute.HabitDetails(habit.habit.id))
                 },
-                onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
             )
         }
     }

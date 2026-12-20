@@ -21,7 +21,7 @@ Project UI facts:
 - Locales: EN/RU; `composeResources/values*`; `LocalizationResourcesTest` checks key/placeholder/
   plural parity. Russian expansion must be checked visually.
 - Screen map for scenario selection:
-  - Dashboard: top bar add/settings, empty state, habit grid, reorder drag, premium habit-limit dialog.
+  - Dashboard: top bar add/settings, empty state, habit grid, reorder drag.
   - Habit editing/creation: name input, icon picker, templates, last event date, validation, delete dialog.
   - Habit details: stage, progress, calendar, histogram, risk map, widget install banner, premium offer cards.
   - Event records details + event record bottom sheet: add/edit/delete, date/time chips/pickers, custom duration, comment input, validation, saving.
@@ -169,12 +169,12 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
 - **Lifecycle**: background/foreground, screen off/on, process death while on a nested screen
   (navigation restore), activity recreation ("Don't keep activities"), deep link cold/warm,
   dialogs across config changes.
-- **Inputs/boundaries**: empty/whitespace/max-length name (30/31) and comment (1000/1001), free
-  habit limit 3→4, invalid calendar dates, time ranges crossing midnight/future time, duration
+- **Inputs/boundaries**: empty/whitespace/max-length name (30/31) and comment (1000/1001),
+  invalid calendar dates, time ranges crossing midnight/future time, duration
   counts max/min, double tap save/add, rapid back during animation/save, delete confirmation
   cancel/confirm, duplicate import, malformed backup file.
 - **States/cancellation**: empty dashboard, habit details with zero events (including the full offer
-  visibility matrix), free habit limit dialog, premium offer cards, paywall available vs unavailable
+  visibility matrix), premium offer cards, paywall available vs unavailable
   store, loading skeletons, error states where reachable, offline remote config (`$DEV network
   offline`), cancelled SAF file picker, denied/cancelled widget pin or store unavailable — no stuck
   loading/dead end.

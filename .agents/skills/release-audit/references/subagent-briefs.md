@@ -99,7 +99,7 @@ hardcoded colors/typography/shapes/spacing, fixed sizes/clipping at fontScale 2.
 touch targets <48dp, icon-only controls without visible text (NoContentDescription is a project
 rule; TalkBack is not supported), missing loading/empty/error/disabled/premium states, keyboard/
 inset/scroll/adaptive/layout issues, copy/grammar/units/EN-RU parity, paywall transparency. Check
-exact boundary values from code when relevant (name max 30, comment max 1000, free habit limit 3).
+exact boundary values from code when relevant (name max 30, comment max 1000).
 List state-contrast cases and expected absences that need screenshot/UI-tree confirmation. Do not
 report missing previews, missing tests or current Detekt policy.
 <COMMON OUTPUT CONTRACT>

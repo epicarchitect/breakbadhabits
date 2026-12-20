@@ -194,7 +194,7 @@ or command dumps in visible fields. Use human terms such as "экран поку
    - shared-code changes that can break iOS compilation or behavior.
    Use exact project boundaries from
    `.agents/skills/android-emulator-qa/references/runtime-emulator.md` (name 30, comment 1000,
-   event count 99999, free habit limit 3) and the test-data recipes there.
+   event count 99999) and the test-data recipes there.
    Prioritize by **impact × likelihood**: crash/data loss/security/purchase/migration/core flow
    first, cosmetic last. Reserve a short time-boxed exploratory pass on the highest-risk changed
    area (charter: "explore X after change Y with boundary/interruption/config-change/rapid-input
@@ -211,7 +211,7 @@ or command dumps in visible fields. Use human terms such as "экран поку
    and accept it instead of opening a decision. If presence of a new element is the only evidence
    that it belongs in a state, product intent is unverified and the case cannot be PASS.
    Also cover unchanged key flows for release regression with a focused smoke: dashboard, habit
-   create/edit/delete, event record add/edit/delete, habit details/charts, paywall/free limit,
+   create/edit/delete, event record add/edit/delete, habit details/charts, paywall,
    settings, import/export, widget, deep link. Put these outcomes in `checks`; the change-story
    sections remain limited to changed areas. If a previous release APK/screenshots are available,
    include upgrade-with-data and visual comparison against them.

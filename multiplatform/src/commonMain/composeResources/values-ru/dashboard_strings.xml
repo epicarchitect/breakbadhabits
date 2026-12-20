@@ -1,10 +1,6 @@
 <resources>
     <string name="dashboard_empty_title">У вас нет плохих привычек!.. Или есть?</string>
     <string name="dashboard_empty_hint">Чтобы добавить привычку, нажмите кнопку «+» в левом верхнем углу.</string>
-    <string name="dashboard_habit_limit_title">Больше привычек с Premium</string>
-    <string name="dashboard_habit_limit_dialog_title">Больше привычек доступно в Premium</string>
-    <string name="dashboard_habit_limit_description">С Premium можно добавлять больше трёх привычек.</string>
-    <string name="dashboard_habit_limit_action">Открыть Premium</string>
     <string name="dashboard_analytics_title">Помогите сделать приложение стабильнее</string>
     <string name="dashboard_analytics_description">Разрешите отправлять отчёты об ошибках, сбоях и использовании приложения.</string>
     <string name="dashboard_analytics_enable">Разрешить</string>

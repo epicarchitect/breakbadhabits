@@ -92,7 +92,7 @@ ledger and simplification findings there; this reference covers the broader arch
   validation, size limits, truncation, malformed/older/newer formats, duplicate ids, cache cleanup,
   FileProvider URI grants.
 - Premium state/purchases: restore/entitlement lifecycle, flavor differences (`googleplay` vs
-  `rustore`), unavailable store state, free-limit calculations, review prompt eligibility.
+  `rustore`), unavailable store state, review prompt eligibility.
 - Widgets (`HabitWidget`, widget provider/manager/pin receiver): data refresh after DB/premium
   changes, stale state, deep links.
 

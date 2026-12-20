@@ -35,9 +35,7 @@ import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
-import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
-import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitOfferCanBeShown
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import sh.calvin.reorderable.ReorderableItem
@@ -49,7 +47,6 @@ internal fun DashboardHabitGrid(
     lazyGridState: LazyGridState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
-    onOpenPaywall: () -> Unit,
 ) {
     val isWide = currentWindowAdaptiveInfoV2().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -63,9 +60,6 @@ internal fun DashboardHabitGrid(
         contentWidth = AdaptiveContentWidth.Wide.maxWidth,
     )
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
-    val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown(
-        habitsCount = state.habits.size.toLong(),
-    )
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
 
     LazyVerticalGrid(
@@ -81,17 +75,7 @@ internal fun DashboardHabitGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         overscrollEffect = null,
     ) {
-        if (habitLimitOfferCanBeShown) {
-            item(
-                key = "habit_limit_offer",
-                span = { GridItemSpan(maxLineSpan) },
-            ) {
-                HabitLimitOfferCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onOpenPaywall,
-                )
-            }
-        } else if (analyticsOfferCanBeShown) {
+        if (analyticsOfferCanBeShown) {
             item(
                 key = "analytics_offer",
                 span = { GridItemSpan(maxLineSpan) },
