@@ -74,6 +74,7 @@ import epicarchitect.breakbadhabits.resources.habit_template_social
 import epicarchitect.breakbadhabits.resources.habit_template_sweets
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
+import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
@@ -82,6 +83,7 @@ import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.SingleSelectionGrid
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import epicarchitect.breakbadhabits.uikit.roundedCornerBottomExtraPadding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -259,6 +261,13 @@ private fun HabitEditingBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(
+                    bottom = roundedCornerBottomExtraPadding(
+                        bottomPadding = 12.dp,
+                        horizontalPadding = 16.dp,
+                        contentWidth = AdaptiveContentWidth.Reading.maxWidth,
+                    ),
+                )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             if (isNew && state.habitName.isBlank()) {

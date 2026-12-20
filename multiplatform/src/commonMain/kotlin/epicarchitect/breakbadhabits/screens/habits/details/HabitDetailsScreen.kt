@@ -38,9 +38,10 @@ import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
+import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import kotlin.uuid.Uuid
 
 @Composable
@@ -134,14 +135,18 @@ private fun HabitDetailsRecordsContent(
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 0.dp,
+        horizontalPadding = 16.dp,
+        contentWidth = AdaptiveContentWidth.Reading.maxWidth,
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(bottom = navigationBarBottom),
+            .padding(bottom = screenBottom),
     ) {
         HabitDetailsTopBar(
             title = state.habit.name,

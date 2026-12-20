@@ -50,9 +50,11 @@ import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
+import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
+import epicarchitect.breakbadhabits.uikit.roundedCornerBottomExtraPadding
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -115,7 +117,14 @@ fun WidgetPremiumScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .padding(
+                bottom = roundedCornerBottomExtraPadding(
+                    bottomPadding = 14.dp,
+                    horizontalPadding = 16.dp,
+                    contentWidth = AdaptiveContentWidth.Reading.maxWidth,
+                ),
+            ),
     ) {
         Column(
             modifier = Modifier

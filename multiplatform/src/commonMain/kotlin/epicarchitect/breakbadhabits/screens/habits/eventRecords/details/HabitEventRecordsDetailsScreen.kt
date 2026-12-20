@@ -48,7 +48,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import epicarchitect.calendar.compose.basis.contains
 import epicarchitect.calendar.compose.basis.state.LocalBasisEpicCalendarState
 import epicarchitect.calendar.compose.pager.EpicCalendarPager
@@ -243,14 +243,18 @@ private fun HabitEventRecordsList(
     listState: LazyListState,
     onRecordClick: (HabitEventRecord) -> Unit,
 ) {
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 24.dp,
+        horizontalPadding = 16.dp,
+        contentWidth = AdaptiveContentWidth.Wide.maxWidth,
+    )
 
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = 12.dp,
-            bottom = 24.dp + navigationBarBottom,
+            bottom = 24.dp + screenBottom,
         ),
     ) {
         if (state.currentMonthRecords.isEmpty()) {

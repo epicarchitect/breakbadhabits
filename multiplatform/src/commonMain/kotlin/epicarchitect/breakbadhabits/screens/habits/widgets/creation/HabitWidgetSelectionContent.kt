@@ -50,12 +50,13 @@ import epicarchitect.breakbadhabits.resources.habit_widget_creation_title
 import epicarchitect.breakbadhabits.resources.habit_widget_empty_habits
 import epicarchitect.breakbadhabits.resources.habit_widget_save_changes
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
+import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppIconTile
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
@@ -69,7 +70,11 @@ internal fun HabitWidgetSelectionContent(
     onCancel: () -> Unit,
     onSelectionChange: (Uuid) -> Unit,
 ) {
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 24.dp,
+        horizontalPadding = 16.dp,
+        contentWidth = AdaptiveContentWidth.Reading.maxWidth,
+    )
     val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -78,7 +83,7 @@ internal fun HabitWidgetSelectionContent(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    bottom = navigationBarBottom,
+                    bottom = screenBottom,
                 ),
                 state = listState,
             ) {

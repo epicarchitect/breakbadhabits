@@ -44,7 +44,7 @@ import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyGridState
@@ -109,7 +109,11 @@ private fun ColumnScope.DashboardContent(
     val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
     val safeStart = safeDrawingInsets.calculateStartPadding(layoutDirection)
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 24.dp,
+        horizontalPadding = 24.dp,
+        contentWidth = AdaptiveContentWidth.Wide.maxWidth,
+    )
 
     AdaptiveContent(
         modifier = Modifier.weight(1f),
@@ -122,7 +126,7 @@ private fun ColumnScope.DashboardContent(
                     .padding(
                         start = 24.dp + safeStart,
                         end = 24.dp + safeEnd,
-                        bottom = 24.dp + navigationBarBottom,
+                        bottom = 24.dp + screenBottom,
                     ),
             )
         } else {

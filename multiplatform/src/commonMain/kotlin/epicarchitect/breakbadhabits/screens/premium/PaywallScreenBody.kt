@@ -39,7 +39,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PremiumShimmerLabel
 import epicarchitect.breakbadhabits.uikit.appGlow
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,7 +50,11 @@ internal fun PaywallScreenBody(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 20.dp,
+        horizontalPadding = 16.dp,
+        contentWidth = AdaptiveContentWidth.Reading.maxWidth,
+    )
     val selectedProduct = (state.productsState as? PaywallProductsState.Loaded)
         ?.products
         ?.find { it.id == state.selectedProductId }
@@ -92,7 +96,7 @@ internal fun PaywallScreenBody(
             if (state.purchasesAvailable) {
                 PaywallFooterSection(state = state)
             }
-            Spacer(Modifier.height(20.dp + navigationBarBottom))
+            Spacer(Modifier.height(20.dp + screenBottom))
         }
     }
 }

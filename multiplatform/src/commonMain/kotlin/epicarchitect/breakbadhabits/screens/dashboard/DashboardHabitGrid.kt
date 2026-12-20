@@ -38,7 +38,8 @@ import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
 import epicarchitect.breakbadhabits.screens.offers.HabitLimitOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
 import epicarchitect.breakbadhabits.screens.offers.rememberHabitLimitOfferCanBeShown
-import epicarchitect.breakbadhabits.uikit.navigationBarsBottomPadding
+import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
+import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyGridState
 
@@ -56,7 +57,11 @@ internal fun DashboardHabitGrid(
     val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
     val safeStart = safeDrawingInsets.calculateStartPadding(layoutDirection)
     val safeEnd = safeDrawingInsets.calculateEndPadding(layoutDirection)
-    val navigationBarBottom = navigationBarsBottomPadding()
+    val screenBottom = screenBottomPadding(
+        bottomPadding = 24.dp,
+        horizontalPadding = 16.dp,
+        contentWidth = AdaptiveContentWidth.Wide.maxWidth,
+    )
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
     val habitLimitOfferCanBeShown = rememberHabitLimitOfferCanBeShown(
         habitsCount = state.habits.size.toLong(),
@@ -70,7 +75,7 @@ internal fun DashboardHabitGrid(
         contentPadding = PaddingValues(
             start = 16.dp + safeStart,
             end = 16.dp + safeEnd,
-            bottom = 24.dp + navigationBarBottom,
+            bottom = 24.dp + screenBottom,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
