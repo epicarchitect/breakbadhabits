@@ -49,6 +49,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.screenBottomPadding
+import epicarchitect.calendar.compose.basis.config.LocalBasisEpicCalendarConfig
 import epicarchitect.calendar.compose.basis.contains
 import epicarchitect.calendar.compose.basis.state.LocalBasisEpicCalendarState
 import epicarchitect.calendar.compose.pager.EpicCalendarPager
@@ -158,6 +159,13 @@ private fun HabitEventRecordsCalendarCard(
         EpicCalendarPager(
             pageModifier = {
                 Modifier.drawEpicRanges(ranges = state.calendarRanges, color = rangeColor)
+            },
+            dayOfWeekContent = { dayOfWeek ->
+                Text(
+                    text = dayOfWeek.formatted(),
+                    textAlign = TextAlign.Center,
+                    color = LocalBasisEpicCalendarConfig.current.contentColor,
+                )
             },
             dayOfMonthContent = { date ->
                 HabitEventRecordsCalendarDay(
