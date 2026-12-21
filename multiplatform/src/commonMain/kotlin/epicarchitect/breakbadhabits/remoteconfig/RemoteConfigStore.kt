@@ -13,7 +13,6 @@ object RemoteConfigStore {
     val state: StateFlow<RemoteConfig?>
         field = MutableStateFlow(null)
 
-    @Suppress("TooGenericExceptionCaught")
     suspend fun refresh() {
         try {
             state.value = HttpClient.get(RemoteConfigUrl).body()

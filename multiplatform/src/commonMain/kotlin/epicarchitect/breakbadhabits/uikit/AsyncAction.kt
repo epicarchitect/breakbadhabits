@@ -63,7 +63,6 @@ internal class AsyncActionImpl(
     override var isRunning by mutableStateOf(false)
         private set
 
-    @Suppress("TooGenericExceptionCaught")
     override fun invoke() {
         if (isRunning) return
         isRunning = true
