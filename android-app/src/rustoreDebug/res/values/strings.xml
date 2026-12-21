@@ -8,4 +8,18 @@
     <string name="mock_purchase_product_month">Month</string>
     <string name="mock_purchase_product_year">Year</string>
     <string name="mock_purchase_product_lifetime">Lifetime</string>
+    <string name="mock_purchase_failure_title">Failure reason</string>
+    <string name="mock_purchase_failure_network">Network error</string>
+    <string name="mock_purchase_failure_declined">Payment declined</string>
+    <string name="mock_purchase_failure_unavailable">Unavailable</string>
+    <string name="mock_purchase_failure_already_active">Already active</string>
+    <string name="mock_purchase_failure_no_payment_method">No payment method</string>
+    <string name="mock_purchase_failure_sign_in">Sign in required</string>
+    <string name="mock_purchase_failure_blocked">Blocked</string>
+    <string name="mock_purchase_failure_payment_system">Payment system error</string>
+    <string name="mock_purchase_failure_unknown">Unknown error</string>
+    <string name="mock_restore_title">Restore purchases</string>
+    <string name="mock_restore_success">Success</string>
+    <string name="mock_restore_no_purchases">No purchases</string>
+    <string name="mock_restore_store_error">Store error</string>
 </resources>

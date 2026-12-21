@@ -28,8 +28,13 @@
     <string name="paywall_products_error">Не удалось загрузить тарифы</string>
     <string name="paywall_products_error_reason">Не удалось связаться с магазином. Проверьте интернет и попробуйте ещё раз.</string>
     <string name="paywall_retry">Попробовать снова</string>
-    <string name="paywall_purchase_pending_title">Оплата принята</string>
-    <string name="paywall_purchase_pending_message">Магазин ещё не подтвердил покупку. Premium включится после подтверждения. Попробуйте восстановить покупку.</string>
+    <string name="paywall_purchase_waiting_title">Ожидаем подтверждение оплаты</string>
+    <string name="paywall_purchase_waiting_message">Проверяем статус платежа в магазине…</string>
+    <string name="paywall_purchase_success_title">Оплата подтверждена</string>
+    <string name="paywall_purchase_success_message">Premium активен.</string>
+    <string name="paywall_purchase_pending_title">Оплата пока не подтверждена</string>
+    <string name="paywall_purchase_pending_message">Платёж пока не подтверждён магазином.</string>
+    <string name="paywall_purchase_pending_instructions">Если оплата прошла, проверьте покупку в RuStore: Подписки или История платежей. Также можно попробовать восстановить покупку позже.</string>
     <string name="paywall_purchase_error_title">Ошибка оплаты</string>
     <string name="paywall_purchase_error">Не удалось оформить покупку. Попробуйте позже.</string>
     <string name="paywall_purchase_error_network">Не удалось связаться с магазином. Проверьте интернет и попробуйте снова.</string>

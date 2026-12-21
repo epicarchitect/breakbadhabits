@@ -1,15 +1,20 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
 import epicarchitect.breakbadhabits.database.HabitWidget
+import epicarchitect.breakbadhabits.database.PremiumStatus
 import epicarchitect.breakbadhabits.premium.PremiumState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class HabitWidgetInstallBannerVisibilityTest {
 
+    private val activePremiumStatus = PremiumStatus(
+        expiresAt = Instant.DISTANT_FUTURE,
+    )
     private val habitId = Uuid.random()
     private val otherHabitId = Uuid.random()
 
@@ -52,7 +57,7 @@ class HabitWidgetInstallBannerVisibilityTest {
         assertFalse(
             actual = habitWidgetInstallBannerVisible(
                 widgetAvailable = false,
-                premiumState = PremiumState.Active,
+                premiumState = PremiumState.Active(status = activePremiumStatus),
                 dismissed = false,
                 widgets = emptyList(),
                 habitId = habitId,
@@ -65,7 +70,7 @@ class HabitWidgetInstallBannerVisibilityTest {
         assertFalse(
             actual = habitWidgetInstallBannerVisible(
                 widgetAvailable = true,
-                premiumState = PremiumState.Active,
+                premiumState = PremiumState.Active(status = activePremiumStatus),
                 dismissed = true,
                 widgets = emptyList(),
                 habitId = habitId,
@@ -78,7 +83,7 @@ class HabitWidgetInstallBannerVisibilityTest {
         assertFalse(
             actual = habitWidgetInstallBannerVisible(
                 widgetAvailable = true,
-                premiumState = PremiumState.Active,
+                premiumState = PremiumState.Active(status = activePremiumStatus),
                 dismissed = false,
                 widgets = listOf(
                     HabitWidget(
@@ -113,7 +118,7 @@ class HabitWidgetInstallBannerVisibilityTest {
         assertTrue(
             actual = habitWidgetInstallBannerVisible(
                 widgetAvailable = true,
-                premiumState = PremiumState.Active,
+                premiumState = PremiumState.Active(status = activePremiumStatus),
                 dismissed = false,
                 widgets = widgets,
                 habitId = habitId,

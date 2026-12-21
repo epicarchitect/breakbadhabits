@@ -91,7 +91,7 @@ private class QaPremiumStore(
     override val purchasesAvailable = true
     override val premiumState = AppDatabase.premiumStatusDao.get().map { status ->
         if (status != null && status.expiresAt > Clock.System.now()) {
-            PremiumState.Active
+            PremiumState.Active(status = status)
         } else {
             PremiumState.NotActive
         }

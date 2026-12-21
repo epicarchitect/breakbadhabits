@@ -30,14 +30,10 @@ import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
-import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_message
-import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_title
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaywallScreen(modifier: Modifier = Modifier) {
@@ -74,13 +70,15 @@ internal fun PaywallScreenContent(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val holdOpen = state.actionState.isInProgress()
     val contentAlpha = rememberPaywallContentAlpha(
         isPremium = isPremium,
         restoreFlowActive = state.restoreFlowActive,
+        holdOpen = holdOpen,
         onClose = onClose,
     )
 
-    if (isPremium && !state.restoreFlowActive) {
+    if (isPremium && !state.restoreFlowActive && !holdOpen) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -105,12 +103,10 @@ internal fun PaywallScreenContent(
                 onDismiss = state::dismissPurchaseError,
             )
         }
-        if (state.purchasePendingDialogVisible) {
-            PaywallAlertDialog(
-                title = stringResource(Res.string.paywall_purchase_pending_title),
-                message = stringResource(Res.string.paywall_purchase_pending_message),
-                onDismiss = state::dismissPurchasePending,
-                details = null,
+        if (state.actionState.isInProgress()) {
+            PaywallPurchaseDialog(
+                state = state.actionState,
+                onDismiss = state::dismissPurchaseDialog,
             )
         }
     }
@@ -120,6 +116,7 @@ internal fun PaywallScreenContent(
 private fun rememberPaywallContentAlpha(
     isPremium: Boolean,
     restoreFlowActive: Boolean,
+    holdOpen: Boolean,
     onClose: () -> Unit,
 ): () -> Float {
     val inspectionMode = LocalInspectionMode.current
@@ -138,15 +135,16 @@ private fun rememberPaywallContentAlpha(
         contentVisible = true
     }
 
-    SideEffect(isPremium, restoreFlowActive) {
-        if (isPremium && !restoreFlowActive) currentOnClose()
+    SideEffect(isPremium, restoreFlowActive, holdOpen) {
+        if (isPremium && !restoreFlowActive && !holdOpen) currentOnClose()
     }
 
     return { contentAlpha.value }
 }
 
-internal fun PaywallActionState.isInProgress() =
-    this is PaywallActionState.Purchasing || this is PaywallActionState.Pending
+internal fun PaywallActionState.isInProgress() = this is PaywallActionState.Purchasing ||
+    this is PaywallActionState.Confirmed ||
+    this is PaywallActionState.Pending
 
 internal fun paywallContentTransition() = fadeIn(
     animationSpec = tween(

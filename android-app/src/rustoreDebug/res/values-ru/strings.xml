@@ -8,4 +8,18 @@
     <string name="mock_purchase_product_month">Месяц</string>
     <string name="mock_purchase_product_year">Год</string>
     <string name="mock_purchase_product_lifetime">Навсегда</string>
+    <string name="mock_purchase_failure_title">Причина ошибки</string>
+    <string name="mock_purchase_failure_network">Ошибка сети</string>
+    <string name="mock_purchase_failure_declined">Платёж отклонён</string>
+    <string name="mock_purchase_failure_unavailable">Недоступно</string>
+    <string name="mock_purchase_failure_already_active">Уже активен</string>
+    <string name="mock_purchase_failure_no_payment_method">Нет способа оплаты</string>
+    <string name="mock_purchase_failure_sign_in">Требуется вход</string>
+    <string name="mock_purchase_failure_blocked">Заблокировано</string>
+    <string name="mock_purchase_failure_payment_system">Ошибка платёжной системы</string>
+    <string name="mock_purchase_failure_unknown">Неизвестная ошибка</string>
+    <string name="mock_restore_title">Восстановление покупок</string>
+    <string name="mock_restore_success">Успех</string>
+    <string name="mock_restore_no_purchases">Покупок нет</string>
+    <string name="mock_restore_store_error">Ошибка магазина</string>
 </resources>

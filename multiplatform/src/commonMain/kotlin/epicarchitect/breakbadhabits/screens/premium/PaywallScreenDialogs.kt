@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
@@ -30,6 +40,7 @@ import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
 import epicarchitect.breakbadhabits.premium.RestoreFailureReason
 import epicarchitect.breakbadhabits.premium.RestoreOutcome
+import epicarchitect.breakbadhabits.premium.isRuStoreInstalled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.common_ok
 import epicarchitect.breakbadhabits.resources.paywall_purchase_error
@@ -50,6 +61,13 @@ import epicarchitect.breakbadhabits.resources.paywall_purchase_error_technical
 import epicarchitect.breakbadhabits.resources.paywall_purchase_error_title
 import epicarchitect.breakbadhabits.resources.paywall_purchase_error_unavailable
 import epicarchitect.breakbadhabits.resources.paywall_purchase_error_version
+import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_instructions
+import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_message
+import epicarchitect.breakbadhabits.resources.paywall_purchase_pending_title
+import epicarchitect.breakbadhabits.resources.paywall_purchase_success_message
+import epicarchitect.breakbadhabits.resources.paywall_purchase_success_title
+import epicarchitect.breakbadhabits.resources.paywall_purchase_waiting_message
+import epicarchitect.breakbadhabits.resources.paywall_purchase_waiting_title
 import epicarchitect.breakbadhabits.resources.paywall_restore_failed_title
 import epicarchitect.breakbadhabits.resources.paywall_restore_no_purchases
 import epicarchitect.breakbadhabits.resources.paywall_restore_store_error
@@ -57,12 +75,192 @@ import epicarchitect.breakbadhabits.resources.paywall_restore_success_message
 import epicarchitect.breakbadhabits.resources.paywall_restore_success_title
 import epicarchitect.breakbadhabits.resources.paywall_technical_details_hide
 import epicarchitect.breakbadhabits.resources.paywall_technical_details_show
+import epicarchitect.breakbadhabits.resources.settings_premium_link_payment_history
+import epicarchitect.breakbadhabits.resources.settings_premium_link_subscriptions
 import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.url.RuStorePaymentHistoryUrl
+import epicarchitect.breakbadhabits.url.RuStoreSubscriptionsUrl
+import epicarchitect.breakbadhabits.url.openUrl
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun PaywallPurchaseDialog(
+    state: PaywallActionState,
+    onDismiss: () -> Unit,
+) {
+    when (state) {
+        PaywallActionState.Purchasing -> Dialog(onDismiss = {}) {
+            PaywallPurchaseDialogContent(
+                title = stringResource(Res.string.paywall_purchase_waiting_title),
+                message = stringResource(Res.string.paywall_purchase_waiting_message),
+                instructions = null,
+                loading = true,
+                onDismiss = null,
+            )
+        }
+
+        PaywallActionState.Confirmed -> Dialog(onDismiss = onDismiss) {
+            PaywallPurchaseDialogContent(
+                title = stringResource(Res.string.paywall_purchase_success_title),
+                message = stringResource(Res.string.paywall_purchase_success_message),
+                instructions = null,
+                loading = false,
+                onDismiss = onDismiss,
+            )
+        }
+
+        PaywallActionState.Pending -> Dialog(onDismiss = onDismiss) {
+            PaywallPurchaseDialogContent(
+                title = stringResource(Res.string.paywall_purchase_pending_title),
+                message = stringResource(Res.string.paywall_purchase_pending_message),
+                instructions = pendingInstructions(),
+                loading = false,
+                onDismiss = onDismiss,
+            )
+        }
+
+        PaywallActionState.Idle, is PaywallActionState.Failed -> Unit
+    }
+}
+
+@Composable
+private fun PaywallPurchaseDialogContent(
+    title: String,
+    message: String,
+    instructions: AnnotatedString?,
+    loading: Boolean,
+    onDismiss: (() -> Unit)?,
+) {
+    Column(Modifier.padding(18.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(Modifier.height(8.dp))
+        if (loading) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        } else {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        instructions?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (onDismiss != null) {
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Button(onClick = onDismiss) {
+                    Text(stringResource(Res.string.common_ok))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun pendingInstructions(): AnnotatedString {
+    val text = stringResource(Res.string.paywall_purchase_pending_instructions)
+    val subscriptions = stringResource(Res.string.settings_premium_link_subscriptions)
+    val paymentHistory = stringResource(Res.string.settings_premium_link_payment_history)
+    val inspectionMode = LocalInspectionMode.current
+    // Links open only when RuStore is installed, so check the device rather than the build's target store.
+    val ruStoreInstalled = remember(inspectionMode) {
+        inspectionMode || isRuStoreInstalled()
+    }
+    val links = if (ruStoreInstalled) {
+        listOf(
+            subscriptions to RuStoreSubscriptionsUrl,
+            paymentHistory to RuStorePaymentHistoryUrl,
+        )
+            .mapNotNull { (label, url) ->
+                text.indexOf(label).takeIf { it >= 0 }?.let {
+                    Triple(first = label, second = url, third = it)
+                }
+            }
+            .sortedBy { it.third }
+    } else {
+        emptyList()
+    }
+    val linkStyle = TextLinkStyles(
+        SpanStyle(
+            color = MaterialTheme.colorScheme.primary,
+            textDecoration = TextDecoration.Underline,
+        ),
+    )
+    return buildAnnotatedString {
+        if (links.isEmpty()) {
+            append(text)
+        } else {
+            var cursor = 0
+            links.forEach { (label, url, start) ->
+                append(text.substring(startIndex = cursor, endIndex = start))
+                withLink(
+                    LinkAnnotation.Clickable(
+                        tag = url,
+                        styles = linkStyle,
+                        linkInteractionListener = { openUrl(url) },
+                    ),
+                ) {
+                    append(label)
+                }
+                cursor = start + label.length
+            }
+            append(text.substring(cursor))
+        }
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun PaywallPurchaseWaitingPreview() {
+    PreviewTheme {
+        PaywallPurchaseDialog(state = PaywallActionState.Purchasing, onDismiss = {})
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun PaywallPurchaseSuccessPreview() {
+    PreviewTheme {
+        PaywallPurchaseDialog(state = PaywallActionState.Confirmed, onDismiss = {})
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun PaywallPurchasePendingPreview() {
+    PreviewTheme {
+        PaywallPurchaseDialog(state = PaywallActionState.Pending, onDismiss = {})
+    }
+}
 
 @Composable
 internal fun PaywallRestoreResultDialog(

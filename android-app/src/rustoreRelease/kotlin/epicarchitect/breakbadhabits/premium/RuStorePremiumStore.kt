@@ -1,11 +1,13 @@
 package epicarchitect.breakbadhabits.premium
 
 import epicarchitect.breakbadhabits.database.PremiumStatus
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -25,6 +27,7 @@ import ru.rustore.sdk.pay.model.SubscriptionPurchase
 import ru.rustore.sdk.pay.model.SubscriptionPurchaseStatus
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -37,7 +40,7 @@ class RuStorePremiumStore : PremiumStore {
     override val purchasesAvailable = true
     override val premiumState = AppDatabase.premiumStatusDao.get().map { status ->
         if (status != null && status.expiresAt > Clock.System.now()) {
-            PremiumState.Active
+            PremiumState.Active(status = status)
         } else {
             PremiumState.NotActive
         }
@@ -50,7 +53,7 @@ class RuStorePremiumStore : PremiumStore {
     init {
         scope.launch {
             try {
-                refreshPurchases()
+                refreshPurchases(timeout = StoreOperationTimeout)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Throwable) {
@@ -81,7 +84,6 @@ class RuStorePremiumStore : PremiumStore {
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
     override suspend fun purchase(productId: ProductId): PurchaseOutcome {
         val cancellationTracker = PurchaseCancellationTracker()
         return try {
@@ -100,13 +102,7 @@ class RuStorePremiumStore : PremiumStore {
                     purchaseEventListener = cancellationTracker,
                 )
                 .awaitResult(timeout = 15.minutes)
-            val status = try {
-                refreshPurchases()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (_: Throwable) {
-                null
-            }
+            val status = awaitConfirmedPurchase()
             if (status == null) {
                 return PurchaseOutcome.Pending
             }
@@ -124,10 +120,9 @@ class RuStorePremiumStore : PremiumStore {
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
     override suspend fun restorePurchases(): RestoreOutcome {
         val status = try {
-            refreshPurchases()
+            refreshPurchases(timeout = StoreOperationTimeout)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (exception: Exception) {
@@ -147,11 +142,11 @@ class RuStorePremiumStore : PremiumStore {
         }
     }
 
-    private suspend fun refreshPurchases(): PremiumStatus? {
+    private suspend fun refreshPurchases(timeout: Duration): PremiumStatus? {
         val purchases = RuStorePayClient.instance
             .getPurchaseInteractor()
             .getPurchases()
-            .awaitResult(timeout = 30.seconds)
+            .awaitResult(timeout = timeout)
 
         acknowledgePurchases(purchases)
         val now = Clock.System.now()
@@ -164,6 +159,31 @@ class RuStorePremiumStore : PremiumStore {
             AppDatabase.premiumStatusDao.clear()
         }
 
+        return status
+    }
+
+    private suspend fun awaitConfirmedPurchase(): PremiumStatus? {
+        var lastError: Exception? = null
+        val status = withTimeoutOrNull(PurchaseConfirmationTimeout) {
+            var status: PremiumStatus? = null
+            while (status == null) {
+                status = try {
+                    refreshPurchases(timeout = PurchaseStatusCheckTimeout)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (exception: Exception) {
+                    lastError = exception
+                    null
+                }
+                if (status == null) {
+                    delay(PendingStatusPollInterval)
+                }
+            }
+            status
+        }
+        if (status == null) {
+            lastError?.let { AnalyticsOperator.logError(it) }
+        }
         return status
     }
 
@@ -186,12 +206,18 @@ class RuStorePremiumStore : PremiumStore {
                         .awaitResult(timeout = 30.seconds)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
-                } catch (_: Throwable) {
+                } catch (exception: Exception) {
+                    AnalyticsOperator.logError(exception)
                 }
             }
         }
     }
 }
+
+private val StoreOperationTimeout = 30.seconds
+private val PurchaseConfirmationTimeout = 5.seconds
+private val PurchaseStatusCheckTimeout = 2.seconds
+private val PendingStatusPollInterval = 500.milliseconds
 
 private fun Throwable.toPurchaseFailure(productId: String): PurchaseFailure {
     val purchaseException = findCause<RuStorePaymentException.ProductPurchaseException>()

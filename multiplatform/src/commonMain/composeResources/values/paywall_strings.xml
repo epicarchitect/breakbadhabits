@@ -26,8 +26,13 @@
     <string name="paywall_products_error">Couldn't load plans</string>
     <string name="paywall_products_error_reason">Couldn't reach the store. Check your internet connection and try again.</string>
     <string name="paywall_retry">Try again</string>
-    <string name="paywall_purchase_pending_title">Payment received</string>
-    <string name="paywall_purchase_pending_message">The store hasn't confirmed the purchase yet. Premium will activate after confirmation. Try restoring purchases.</string>
+    <string name="paywall_purchase_waiting_title">Waiting for payment confirmation</string>
+    <string name="paywall_purchase_waiting_message">Checking your payment status with the store...</string>
+    <string name="paywall_purchase_success_title">Payment confirmed</string>
+    <string name="paywall_purchase_success_message">Premium is active.</string>
+    <string name="paywall_purchase_pending_title">Payment not confirmed yet</string>
+    <string name="paywall_purchase_pending_message">Payment has not been confirmed by the store yet.</string>
+    <string name="paywall_purchase_pending_instructions">If you were charged, check your purchase in RuStore: Subscriptions or Payment history. You can also try restoring the purchase later.</string>
     <string name="paywall_purchase_error_title">Payment error</string>
     <string name="paywall_purchase_error">Purchase failed. Please try again later.</string>
     <string name="paywall_purchase_error_network">Couldn't connect to the store. Check your internet connection and try again.</string>

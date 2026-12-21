@@ -14,9 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -62,14 +63,19 @@ internal fun SkeletonBlock(
             .clip(shape)
             .drawWithCache {
                 val bandWidth = size.width * 0.9f
+                val brush = Brush.horizontalGradient(
+                    colors = listOf(base, highlight, base),
+                    startX = 0f,
+                    endX = bandWidth,
+                )
                 onDrawBehind {
                     val startX = -bandWidth + progressProvider() * (size.width + bandWidth * 2f)
-                    val brush = Brush.linearGradient(
-                        colors = listOf(base, highlight, base),
-                        start = Offset(x = startX, y = 0f),
-                        end = Offset(x = startX + bandWidth, y = 0f),
-                    )
-                    drawRect(brush)
+                    translate(left = startX) {
+                        drawRect(
+                            brush = brush,
+                            size = Size(width = bandWidth, height = size.height),
+                        )
+                    }
                 }
             },
     )

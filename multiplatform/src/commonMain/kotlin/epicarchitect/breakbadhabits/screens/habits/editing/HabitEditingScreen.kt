@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
@@ -323,20 +324,22 @@ private fun rememberHabitEditingSaveAction(
                 iconId = state.selectedIconId,
             )
         } else {
-            AppDatabase.habitsDao.insert(
-                id = habitId,
-                name = state.habitName.trim(),
-                iconId = state.selectedIconId,
-            )
-            eventTime?.let { time ->
-                AppDatabase.habitEventRecordsDao.insert(
-                    id = Uuid.generateV7(),
-                    habitId = habitId,
-                    startTime = time,
-                    endTime = time,
-                    eventCount = 1,
-                    comment = "",
+            AppDatabase.withWriteTransaction {
+                AppDatabase.habitsDao.insert(
+                    id = habitId,
+                    name = state.habitName.trim(),
+                    iconId = state.selectedIconId,
                 )
+                eventTime?.let { time ->
+                    AppDatabase.habitEventRecordsDao.insert(
+                        id = Uuid.generateV7(),
+                        habitId = habitId,
+                        startTime = time,
+                        endTime = time,
+                        eventCount = 1,
+                        comment = "",
+                    )
+                }
             }
         }
         onSave()

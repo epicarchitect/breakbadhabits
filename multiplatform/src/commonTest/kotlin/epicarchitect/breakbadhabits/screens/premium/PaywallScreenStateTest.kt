@@ -44,6 +44,8 @@ class PaywallScreenStateTest {
         assertEquals(expected = 1, actual = monetization.purchaseCalls)
 
         gate.complete(Unit)
+        assertEquals(expected = PaywallActionState.Confirmed, actual = state.actionState)
+        state.dismissPurchaseDialog()
         assertEquals(expected = PaywallActionState.Idle, actual = state.actionState)
         scope.cancel()
     }
@@ -126,6 +128,38 @@ class PaywallScreenStateTest {
     }
 
     @Test
+    fun pendingPurchaseCanBeRetriedAfterDismissingPendingDialog() {
+        var purchaseOutcome: PurchaseOutcome = PurchaseOutcome.Pending
+        val monetization = FakePremiumStore(
+            onPurchase = { purchaseOutcome },
+            onRestore = { RestoreOutcome.Success },
+        )
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val state = PaywallScreenState(
+            premiumStore = monetization,
+            coroutineScope = scope,
+            initialProductsState = PaywallProductsState.Loading,
+        )
+
+        state.purchase()
+        assertEquals(expected = PaywallActionState.Pending, actual = state.actionState)
+
+        state.restorePurchases()
+        assertEquals(expected = 0, actual = monetization.restoreCalls)
+
+        state.dismissPurchaseDialog()
+        assertEquals(expected = PaywallActionState.Idle, actual = state.actionState)
+
+        purchaseOutcome = PurchaseOutcome.Success
+        state.purchase()
+        assertEquals(expected = 2, actual = monetization.purchaseCalls)
+        assertEquals(expected = PaywallActionState.Confirmed, actual = state.actionState)
+        state.dismissPurchaseDialog()
+        assertEquals(expected = PaywallActionState.Idle, actual = state.actionState)
+        scope.cancel()
+    }
+
+    @Test
     fun purchaseIsIgnoredWhileRestoreIsRunning() {
         val gate = CompletableDeferred<Unit>()
         val monetization = FakePremiumStore(
@@ -156,6 +190,7 @@ class PaywallScreenStateTest {
         private val onRestore: suspend () -> RestoreOutcome,
     ) : PremiumStore {
         var purchaseCalls = 0
+        var restoreCalls = 0
 
         override val purchasesAvailable = true
         override val premiumState = MutableStateFlow<PremiumState>(PremiumState.NotActive)
@@ -167,6 +202,9 @@ class PaywallScreenStateTest {
             return onPurchase()
         }
 
-        override suspend fun restorePurchases(): RestoreOutcome = onRestore()
+        override suspend fun restorePurchases(): RestoreOutcome {
+            restoreCalls++
+            return onRestore()
+        }
     }
 }

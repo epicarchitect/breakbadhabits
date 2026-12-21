@@ -30,6 +30,7 @@ sealed interface PaywallProductsState {
 sealed interface PaywallActionState {
     data object Idle : PaywallActionState
     data object Purchasing : PaywallActionState
+    data object Confirmed : PaywallActionState
     data object Pending : PaywallActionState
     data class Failed(val failure: PurchaseFailure) : PaywallActionState
 }
@@ -46,8 +47,6 @@ class PaywallScreenState(
     val purchasesAvailable: Boolean
         get() = premiumStore.purchasesAvailable
     var actionState by mutableStateOf<PaywallActionState>(PaywallActionState.Idle)
-        private set
-    var purchasePendingDialogVisible by mutableStateOf(false)
         private set
     var restoreOutcome by mutableStateOf<RestoreOutcome?>(null)
         private set
@@ -81,9 +80,8 @@ class PaywallScreenState(
         selectedProductId = productId
     }
 
-    @Suppress("TooGenericExceptionCaught")
     fun restorePurchases() {
-        if (!purchasesAvailable || restoreInProgress || actionState is PaywallActionState.Purchasing) return
+        if (!purchasesAvailable || restoreInProgress || actionState.isInProgress()) return
         restoreFlowActive = true
         restoreInProgress = true
         coroutineScope.launch {
@@ -113,15 +111,16 @@ class PaywallScreenState(
         }
     }
 
-    fun dismissPurchasePending() {
-        purchasePendingDialogVisible = false
+    fun dismissPurchaseDialog() {
+        if (actionState is PaywallActionState.Pending || actionState is PaywallActionState.Confirmed) {
+            actionState = PaywallActionState.Idle
+        }
     }
 
-    @Suppress("TooGenericExceptionCaught")
     fun purchase() {
         if (!purchasesAvailable ||
             restoreInProgress ||
-            actionState is PaywallActionState.Purchasing
+            actionState.isInProgress()
         ) {
             return
         }
@@ -146,15 +145,9 @@ class PaywallScreenState(
                 )
             }
             actionState = when (outcome) {
-                PurchaseOutcome.Success -> PaywallActionState.Idle
-
+                PurchaseOutcome.Success -> PaywallActionState.Confirmed
                 PurchaseOutcome.Cancelled -> PaywallActionState.Idle
-
-                PurchaseOutcome.Pending -> {
-                    purchasePendingDialogVisible = true
-                    PaywallActionState.Pending
-                }
-
+                PurchaseOutcome.Pending -> PaywallActionState.Pending
                 is PurchaseOutcome.Failed -> PaywallActionState.Failed(outcome.failure)
             }
         }

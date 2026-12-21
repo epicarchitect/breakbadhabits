@@ -11,19 +11,31 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-enum class MockPurchaseDecision {
+private sealed interface MockPurchaseDecision {
+    data object Success : MockPurchaseDecision
+    data object Pending : MockPurchaseDecision
+    data object Cancelled : MockPurchaseDecision
+    data class Failed(val reason: PurchaseFailureReason) : MockPurchaseDecision
+}
+
+private enum class MockRestoreDecision {
     Success,
-    Pending,
-    Failed,
-    Cancelled,
+    NoPurchases,
+    StoreError,
 }
 
 class MockPremiumStore(
@@ -32,12 +44,13 @@ class MockPremiumStore(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     override val purchasesAvailable = true
-    override val premiumState = AppDatabase.premiumStatusDao.get().map { status ->
-        if (status != null && status.expiresAt > Clock.System.now()) {
-            PremiumState.Active
-        } else {
-            PremiumState.NotActive
-        }
+    override val premiumState = flow {
+        AppDatabase.premiumStatusDao.clear()
+        emitAll(
+            AppDatabase.premiumStatusDao.get().flatMapLatest { status ->
+                premiumStateFlow(status = status)
+            },
+        )
     }.stateIn(
         scope = scope,
         started = SharingStarted.Eagerly,
@@ -47,6 +60,8 @@ class MockPremiumStore(
     private var currentActivity: Activity? = null
     private var pendingDecision: CompletableDeferred<MockPurchaseDecision>? = null
     private var pendingDialog: AlertDialog? = null
+    private var pendingRestoreDecision: CompletableDeferred<MockRestoreDecision>? = null
+    private var pendingRestoreDialog: AlertDialog? = null
 
     init {
         application.registerActivityLifecycleCallbacks(
@@ -92,21 +107,28 @@ class MockPremiumStore(
         return when (decision) {
             MockPurchaseDecision.Cancelled -> PurchaseOutcome.Cancelled
 
-            MockPurchaseDecision.Pending -> PurchaseOutcome.Pending
+            MockPurchaseDecision.Pending -> {
+                delay(MockPendingDelay)
+                PurchaseOutcome.Pending
+            }
 
-            MockPurchaseDecision.Failed -> PurchaseOutcome.Failed(
-                PurchaseFailure(
-                    reason = PurchaseFailureReason.PaymentDeclined,
-                    productId = productId.id,
-                    purchaseId = null,
-                    orderId = null,
-                    invoiceId = null,
-                    errorCode = "MOCK_PAYMENT_DECLINED",
-                    technicalMessage = "Simulated RuStore payment failure",
-                ),
-            )
+            is MockPurchaseDecision.Failed -> {
+                delay(MockFailureDelay)
+                PurchaseOutcome.Failed(
+                    PurchaseFailure(
+                        reason = decision.reason,
+                        productId = productId.id,
+                        purchaseId = null,
+                        orderId = null,
+                        invoiceId = null,
+                        errorCode = "MOCK_${decision.reason.name}",
+                        technicalMessage = "Simulated RuStore ${decision.reason.name} failure",
+                    ),
+                )
+            }
 
             MockPurchaseDecision.Success -> {
+                delay(MockSuccessDelay)
                 AppDatabase.premiumStatusDao.save(
                     PremiumStatus(expiresAt = mockExpiresAt(productId)),
                 )
@@ -122,9 +144,9 @@ class MockPremiumStore(
 
         val decision = CompletableDeferred<MockPurchaseDecision>()
         pendingDecision = decision
-        showPurchaseDialog(activity = activity, productId = productId)
-
         return try {
+            delay(MockDialogShowDelay)
+            showPurchaseDialog(activity = activity, productId = productId)
             decision.await()
         } finally {
             clearPendingDecision(decision = decision)
@@ -135,9 +157,12 @@ class MockPremiumStore(
         activity: Activity,
         productId: ProductId,
     ) {
-        val labels = MockPurchaseDecision.entries.map { decision ->
-            activity.getString(decision.labelResource())
-        }.toTypedArray()
+        val labels = arrayOf(
+            activity.getString(R.string.mock_purchase_success),
+            activity.getString(R.string.mock_purchase_pending),
+            activity.getString(R.string.mock_purchase_failed),
+            activity.getString(R.string.mock_purchase_cancelled),
+        )
         val dialog = AlertDialog.Builder(activity)
             .setTitle(
                 activity.getString(
@@ -146,7 +171,29 @@ class MockPremiumStore(
                 ),
             )
             .setItems(labels) { _, which ->
-                resolvePurchase(decision = MockPurchaseDecision.entries[which])
+                when (which) {
+                    SuccessItemIndex -> resolvePurchase(decision = MockPurchaseDecision.Success)
+
+                    PendingItemIndex -> resolvePurchase(decision = MockPurchaseDecision.Pending)
+
+                    FailedItemIndex -> {
+                        pendingDialog?.dismiss()
+                        pendingDialog = createFailureReasonDialog(
+                            activity = activity,
+                            onReason = { reason ->
+                                resolvePurchase(
+                                    decision = MockPurchaseDecision.Failed(reason = reason),
+                                )
+                            },
+                            onCancel = {
+                                resolvePurchase(decision = MockPurchaseDecision.Cancelled)
+                            },
+                        )
+                        pendingDialog?.show()
+                    }
+
+                    CancelledItemIndex -> resolvePurchase(decision = MockPurchaseDecision.Cancelled)
+                }
             }
             .setOnCancelListener {
                 resolvePurchase(decision = MockPurchaseDecision.Cancelled)
@@ -173,24 +220,147 @@ class MockPremiumStore(
     }
 
     override suspend fun restorePurchases(): RestoreOutcome {
-        val status = AppDatabase.premiumStatusDao.get().first()
+        val activity = currentActivity
+        if (activity == null) {
+            val status = AppDatabase.premiumStatusDao.get().first()
+            return if (status != null && status.expiresAt > Clock.System.now()) {
+                RestoreOutcome.Success
+            } else {
+                RestoreOutcome.Failed(
+                    reason = RestoreFailureReason.NoPurchases,
+                    details = null,
+                )
+            }
+        }
 
-        return if (status != null && status.expiresAt > Clock.System.now()) {
-            RestoreOutcome.Success
-        } else {
-            RestoreOutcome.Failed(
+        return when (awaitRestoreDecision(activity = activity)) {
+            MockRestoreDecision.Success -> {
+                AppDatabase.premiumStatusDao.save(
+                    PremiumStatus(expiresAt = Clock.System.now() + 30.days),
+                )
+                RestoreOutcome.Success
+            }
+
+            MockRestoreDecision.NoPurchases -> RestoreOutcome.Failed(
                 reason = RestoreFailureReason.NoPurchases,
                 details = null,
             )
+
+            MockRestoreDecision.StoreError -> RestoreOutcome.Failed(
+                reason = RestoreFailureReason.StoreError,
+                details = "Simulated RuStore restore error",
+            )
+        }
+    }
+
+    private suspend fun awaitRestoreDecision(activity: Activity): MockRestoreDecision {
+        check(pendingRestoreDecision == null) { "Mock restore is already awaiting a decision" }
+        val decision = CompletableDeferred<MockRestoreDecision>()
+        pendingRestoreDecision = decision
+        return try {
+            pendingRestoreDialog = createRestoreDialog(
+                activity = activity,
+                onDecision = ::resolveRestore,
+                onCancel = { resolveRestore(decision = MockRestoreDecision.NoPurchases) },
+            )
+            pendingRestoreDialog?.show()
+            decision.await()
+        } finally {
+            clearPendingRestoreDecision(decision = decision)
+        }
+    }
+
+    private fun resolveRestore(decision: MockRestoreDecision) {
+        val pending = pendingRestoreDecision ?: return
+        pendingRestoreDecision = null
+        val dialog = pendingRestoreDialog
+        pendingRestoreDialog = null
+        dialog?.dismiss()
+        pending.complete(decision)
+    }
+
+    private fun clearPendingRestoreDecision(decision: CompletableDeferred<MockRestoreDecision>) {
+        if (pendingRestoreDecision !== decision) return
+        pendingRestoreDecision = null
+        pendingRestoreDialog?.dismiss()
+        pendingRestoreDialog = null
+    }
+}
+
+private const val SuccessItemIndex = 0
+private const val PendingItemIndex = 1
+private const val FailedItemIndex = 2
+private const val CancelledItemIndex = 3
+private fun premiumStateFlow(status: PremiumStatus?): Flow<PremiumState> = flow {
+    val now = Clock.System.now()
+    if (status == null || status.expiresAt <= now) {
+        emit(PremiumState.NotActive)
+    } else {
+        emit(PremiumState.Active(status = status))
+        val remaining = status.expiresAt - now
+        if (remaining.isFinite()) {
+            delay(remaining)
+            emit(PremiumState.NotActive)
         }
     }
 }
 
-private fun MockPurchaseDecision.labelResource(): Int = when (this) {
-    MockPurchaseDecision.Success -> R.string.mock_purchase_success
-    MockPurchaseDecision.Pending -> R.string.mock_purchase_pending
-    MockPurchaseDecision.Failed -> R.string.mock_purchase_failed
-    MockPurchaseDecision.Cancelled -> R.string.mock_purchase_cancelled
+private val MockDialogShowDelay = 300.milliseconds
+private val MockSuccessDelay = 2.seconds
+private val MockFailureDelay = 1.seconds
+private val MockPendingDelay = 5.seconds
+
+private fun createFailureReasonDialog(
+    activity: Activity,
+    onReason: (PurchaseFailureReason) -> Unit,
+    onCancel: () -> Unit,
+): AlertDialog {
+    val reasons = PurchaseFailureReason.entries
+    val labels = reasons.map { reason ->
+        activity.getString(reason.labelResource())
+    }.toTypedArray()
+    return AlertDialog.Builder(activity)
+        .setTitle(R.string.mock_purchase_failure_title)
+        .setItems(labels) { _, which ->
+            onReason(reasons[which])
+        }
+        .setOnCancelListener {
+            onCancel()
+        }
+        .create()
+}
+
+private fun createRestoreDialog(
+    activity: Activity,
+    onDecision: (MockRestoreDecision) -> Unit,
+    onCancel: () -> Unit,
+): AlertDialog {
+    val labels = arrayOf(
+        activity.getString(R.string.mock_restore_success),
+        activity.getString(R.string.mock_restore_no_purchases),
+        activity.getString(R.string.mock_restore_store_error),
+    )
+    return AlertDialog.Builder(activity)
+        .setTitle(R.string.mock_restore_title)
+        .setItems(labels) { _, which ->
+            onDecision(MockRestoreDecision.entries[which])
+        }
+        .setOnCancelListener {
+            onCancel()
+        }
+        .create()
+}
+
+private fun PurchaseFailureReason.labelResource(): Int = when (this) {
+    PurchaseFailureReason.Network -> R.string.mock_purchase_failure_network
+    PurchaseFailureReason.PaymentDeclined -> R.string.mock_purchase_failure_declined
+    PurchaseFailureReason.Unavailable -> R.string.mock_purchase_failure_unavailable
+    PurchaseFailureReason.AlreadyActive -> R.string.mock_purchase_failure_already_active
+    PurchaseFailureReason.NoPaymentMethod -> R.string.mock_purchase_failure_no_payment_method
+    PurchaseFailureReason.SignInRequired -> R.string.mock_purchase_failure_sign_in
+    PurchaseFailureReason.Blocked -> R.string.mock_purchase_failure_blocked
+    PurchaseFailureReason.PaymentSystem -> R.string.mock_purchase_failure_payment_system
+    PurchaseFailureReason.Unknown -> R.string.mock_purchase_failure_unknown
 }
 
 private fun ProductId.titleResource(): Int = when (this) {

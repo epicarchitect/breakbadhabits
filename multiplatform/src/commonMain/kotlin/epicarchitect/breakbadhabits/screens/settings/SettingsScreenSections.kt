@@ -35,7 +35,6 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
@@ -89,9 +88,6 @@ internal fun SettingsPremiumItem() {
     val premiumState by PremiumStore.premiumState.collectAsState()
     val isPremium = premiumState is PremiumState.Active
     val premiumLoaded = premiumState != PremiumState.Loading
-    val premiumStatus by remember {
-        AppDatabase.premiumStatusDao.get()
-    }.collectAsState(initial = null)
     var manageDialogVisible by remember { mutableStateOf(false) }
 
     Card(
@@ -136,13 +132,24 @@ internal fun SettingsPremiumItem() {
         )
     }
 
-    val currentPremiumStatus = premiumStatus
-    if (manageDialogVisible && currentPremiumStatus != null) {
-        PremiumStatusDialog(
-            premiumStatus = currentPremiumStatus,
+    if (manageDialogVisible) {
+        SettingsPremiumDialog(
+            premiumState = premiumState,
             onDismiss = { manageDialogVisible = false },
         )
     }
+}
+
+@Composable
+private fun SettingsPremiumDialog(
+    premiumState: PremiumState,
+    onDismiss: () -> Unit,
+) {
+    val activePremium = premiumState as? PremiumState.Active ?: return
+    PremiumStatusDialog(
+        premiumStatus = activePremium.status,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
