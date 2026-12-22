@@ -34,7 +34,7 @@ import epicarchitect.breakbadhabits.habits.habitProgress
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_has_no_events
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.uikit.title
+import epicarchitect.breakbadhabits.uikit.titleResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -72,7 +72,9 @@ internal fun WidgetHabitPreview(
         }
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = progress?.title() ?: stringResource(Res.string.habit_has_no_events),
+            text = progress?.let {
+                stringResource(it.titleResource())
+            } ?: stringResource(Res.string.habit_has_no_events),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,

@@ -102,4 +102,60 @@ class NoContentDescriptionTest {
             ).size,
         )
     }
+
+    @Test
+    fun `reports non null positional icon description`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                fun screen() {
+                    Icon(Icons.Default.Add, "Add")
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `reports non null positional image description`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                fun screen() {
+                    Image(painter, "Logo")
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report null positional icon description`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                fun screen() {
+                    Icon(Icons.Default.Add, null)
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
+    fun `does not report second positional argument of unrelated call`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                fun screen() {
+                    Text("id", "contentDescription")
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
 }

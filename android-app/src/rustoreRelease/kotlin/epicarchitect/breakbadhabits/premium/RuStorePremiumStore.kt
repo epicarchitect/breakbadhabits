@@ -7,7 +7,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -27,7 +26,6 @@ import ru.rustore.sdk.pay.model.SubscriptionPurchase
 import ru.rustore.sdk.pay.model.SubscriptionPurchaseStatus
 import kotlin.time.Clock
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -56,7 +54,8 @@ class RuStorePremiumStore : PremiumStore {
                 refreshPurchases(timeout = StoreOperationTimeout)
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (_: Throwable) {
+            } catch (exception: Exception) {
+                AnalyticsOperator.logError(exception)
             }
         }
     }
@@ -67,12 +66,16 @@ class RuStorePremiumStore : PremiumStore {
             .getProducts(ProductId.entries.map { StoreProductId(it.id) })
             .awaitResult(timeout = 30.seconds)
         val products = rawProducts.mapNotNull { it.toStoreProduct() }
+        val yearCurrencyCode = rawProducts
+            .firstOrNull { it.productId.value == ProductId.Year.id }
+            ?.currency
+            ?.value
         val savings = savingsAmountLabel(
             savings = premiumYearSavings(
                 monthly = products.find { it.id == ProductId.Month },
                 year = products.find { it.id == ProductId.Year },
             ),
-            rawProducts = rawProducts,
+            currencyCode = yearCurrencyCode,
         )
 
         return products.map { product ->
@@ -101,8 +104,15 @@ class RuStorePremiumStore : PremiumStore {
                     sdkTheme = SdkTheme.DARK,
                     purchaseEventListener = cancellationTracker,
                 )
-                .awaitResult(timeout = 15.minutes)
-            val status = awaitConfirmedPurchase()
+                .awaitResult(timeout = PurchaseTimeout)
+            val status = try {
+                refreshPurchases(timeout = StoreOperationTimeout)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (exception: Exception) {
+                AnalyticsOperator.logError(exception)
+                null
+            }
             if (status == null) {
                 return PurchaseOutcome.Pending
             }
@@ -162,31 +172,6 @@ class RuStorePremiumStore : PremiumStore {
         return status
     }
 
-    private suspend fun awaitConfirmedPurchase(): PremiumStatus? {
-        var lastError: Exception? = null
-        val status = withTimeoutOrNull(PurchaseConfirmationTimeout) {
-            var status: PremiumStatus? = null
-            while (status == null) {
-                status = try {
-                    refreshPurchases(timeout = PurchaseStatusCheckTimeout)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (exception: Exception) {
-                    lastError = exception
-                    null
-                }
-                if (status == null) {
-                    delay(PendingStatusPollInterval)
-                }
-            }
-            status
-        }
-        if (status == null) {
-            lastError?.let { AnalyticsOperator.logError(it) }
-        }
-        return status
-    }
-
     private suspend fun acknowledgePurchases(purchases: List<Purchase>) {
         purchases.forEach { purchase ->
             val acknowledgementState = when (purchase) {
@@ -215,9 +200,7 @@ class RuStorePremiumStore : PremiumStore {
 }
 
 private val StoreOperationTimeout = 30.seconds
-private val PurchaseConfirmationTimeout = 5.seconds
-private val PurchaseStatusCheckTimeout = 2.seconds
-private val PendingStatusPollInterval = 500.milliseconds
+private val PurchaseTimeout = 15.minutes
 
 private fun Throwable.toPurchaseFailure(productId: String): PurchaseFailure {
     val purchaseException = findCause<RuStorePaymentException.ProductPurchaseException>()
@@ -240,7 +223,8 @@ private fun Throwable.purchaseFailureReason(): PurchaseFailureReason {
     purchaseErrorCode()?.let { return it.purchaseFailureReason() }
 
     return when {
-        findCause<RuStorePaymentException.RuStorePaymentNetworkException>() != null ->
+        findCause<RuStorePaymentException.RuStorePaymentNetworkException>() != null ||
+            findCause<RuStoreTimeoutException>() != null ->
             PurchaseFailureReason.Network
 
         findCause<RuStorePaymentException.RuStorePayInvalidActivePurchase>() != null ->
@@ -298,9 +282,11 @@ private fun String.purchaseFailureReason() = when {
 private inline fun <reified T : Throwable> Throwable.findCause(): T? =
     generateSequence(this) { it.cause }.filterIsInstance<T>().firstOrNull()
 
+private class RuStoreTimeoutException : Exception("RuStore operation timed out")
+
 private suspend fun <T : Any> Task<T>.awaitResult(timeout: Duration): T = withTimeoutOrNull(timeout) {
     toSuspendResult().getOrThrow()
-} ?: error("RuStore operation timed out")
+} ?: throw RuStoreTimeoutException()
 
 private fun List<Purchase>.toPremiumStatus(now: Instant): PremiumStatus? {
     val lifetime = filterIsInstance<ProductPurchase>().firstOrNull {

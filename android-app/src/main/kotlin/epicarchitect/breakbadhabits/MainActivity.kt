@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
@@ -24,13 +23,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.isStatusBarContrastEnforced = false
-        window.isNavigationBarContrastEnforced = false
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-        }
+        applyAppWindowChrome()
         protectRecentAppsPreview()
 
         if (savedInstanceState == null) {

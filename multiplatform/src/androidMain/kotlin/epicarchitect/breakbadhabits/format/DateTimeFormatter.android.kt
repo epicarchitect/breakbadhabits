@@ -51,10 +51,7 @@ actual fun LocalDateTime.formatted(): String {
     val locale = currentLocale()
     val use24Hour = is24HourFormat()
     val pattern = try {
-        DateFormat.getBestDateTimePattern(
-            locale,
-            if (use24Hour) "yMMMMdHm" else "yMMMMdhm",
-        )
+        DateFormat.getBestDateTimePattern(locale, if (use24Hour) "yMMMMdHm" else "yMMMMdhm")
     } catch (_: Exception) {
         DateTimeFormatterBuilder.getLocalizedDateTimePattern(
             FormatStyle.LONG,

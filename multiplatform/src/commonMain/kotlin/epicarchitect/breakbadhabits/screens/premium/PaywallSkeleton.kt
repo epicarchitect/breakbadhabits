@@ -7,8 +7,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,18 +16,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.unit.dp
-
-@Composable
-internal fun PaywallCtaSkeleton() {
-    SkeletonBlock(
-        progressProvider = rememberPaywallShimmerProgress(),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-    )
-}
 
 @Composable
 internal fun rememberPaywallShimmerProgress(): () -> Float {

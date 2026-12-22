@@ -1,15 +1,14 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -91,18 +90,18 @@ fun SecondaryButton(
 @Composable
 private fun AppButtonsPreview() {
     PreviewTheme {
-        Row(
-            modifier = Modifier.width(328.dp),
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SecondaryButton(
-                modifier = Modifier.weight(1f),
-                text = "Удалить",
+            PrimaryButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Сохранить",
                 onClick = {},
             )
-            Spacer(Modifier.width(10.dp))
-            PrimaryButton(
-                modifier = Modifier.weight(1.4f),
-                text = "Сохранить",
+            SecondaryButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Удалить",
                 onClick = {},
             )
         }

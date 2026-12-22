@@ -23,16 +23,70 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.database.OfferInfo
+import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.premium_offer_sample_data
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+
+internal val PremiumOfferCooldown = 7.days
+
+@Composable
+internal fun rememberOfferInfo(key: String): OfferInfo? {
+    val info by remember(key) {
+        AppDatabase.offerInfoDao.get(key)
+            .map { it ?: OfferInfo(id = key, dismissTime = null) }
+    }.collectAsState(initial = null)
+    return info
+}
+
+@Composable
+internal fun rememberPremiumOfferCanBeShown(key: String): Boolean? {
+    val info = rememberOfferInfo(key)
+    val premiumState by PremiumStore.premiumState.collectAsState()
+    if (info == null || premiumState == PremiumState.Loading) return null
+    val dismissTime = info.dismissTime
+    return premiumState !is PremiumState.Active &&
+        (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
+}
+
+@Composable
+internal fun rememberOfferDismissal(key: String): () -> Unit {
+    val scope = rememberCoroutineScope()
+    return remember(scope, key) {
+        {
+            scope.launch {
+                withContext(NonCancellable) {
+                    AppDatabase.offerInfoDao.save(
+                        OfferInfo(
+                            id = key,
+                            dismissTime = Clock.System.now(),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun PremiumOfferCard(

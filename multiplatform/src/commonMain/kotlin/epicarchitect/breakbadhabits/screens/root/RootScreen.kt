@@ -36,7 +36,6 @@ import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
 import kotlin.time.Duration.Companion.milliseconds
 
-@Suppress("CompositionLocalAllowlist")
 val LocalNavBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> {
     error("LocalNavBackStack not present")
 }

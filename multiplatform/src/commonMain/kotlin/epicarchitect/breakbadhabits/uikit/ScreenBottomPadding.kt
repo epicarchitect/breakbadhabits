@@ -15,16 +15,11 @@ fun screenBottomPadding(
     bottomPadding: Dp,
     horizontalPadding: Dp,
     contentWidth: Dp,
-): Dp {
-    val navigationBarsBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
-    val cornerClearance = bottomCornerClearance(
-        horizontalPadding = horizontalPadding,
-        contentWidth = contentWidth,
-    )
-    return maxOf(a = navigationBarsBottom, b = cornerClearance - bottomPadding)
-}
+): Dp = navigationBarBottomPadding() + roundedCornerBottomExtraPadding(
+    bottomPadding = bottomPadding,
+    horizontalPadding = horizontalPadding,
+    contentWidth = contentWidth,
+)
 
 @Composable
 fun roundedCornerBottomExtraPadding(
@@ -32,15 +27,18 @@ fun roundedCornerBottomExtraPadding(
     horizontalPadding: Dp,
     contentWidth: Dp,
 ): Dp {
-    val navigationBarsBottom = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    val navigationBarsBottom = navigationBarBottomPadding()
     val cornerClearance = bottomCornerClearance(
         horizontalPadding = horizontalPadding,
         contentWidth = contentWidth,
     )
     return (cornerClearance - navigationBarsBottom - bottomPadding).coerceAtLeast(0.dp)
 }
+
+@Composable
+private fun navigationBarBottomPadding(): Dp = WindowInsets.navigationBars
+    .asPaddingValues()
+    .calculateBottomPadding()
 
 @Composable
 private fun bottomCornerClearance(

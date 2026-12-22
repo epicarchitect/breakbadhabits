@@ -25,18 +25,26 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
         ).first() as String
         val databasesDirectory = "$applicationSupportDirectory/databases"
 
-        NSFileManager.defaultManager.createDirectoryAtPath(
-            path = databasesDirectory,
-            withIntermediateDirectories = true,
-            attributes = null,
-            error = null,
-        )
+        check(
+            NSFileManager.defaultManager.createDirectoryAtPath(
+                path = databasesDirectory,
+                withIntermediateDirectories = true,
+                attributes = null,
+                error = null,
+            ),
+        ) {
+            "Failed to create databases directory"
+        }
 
-        NSURL.fileURLWithPath(databasesDirectory).setResourceValue(
-            value = true,
-            forKey = NSURLIsExcludedFromBackupKey,
-            error = null,
-        )
+        check(
+            NSURL.fileURLWithPath(databasesDirectory).setResourceValue(
+                value = true,
+                forKey = NSURLIsExcludedFromBackupKey,
+                error = null,
+            ),
+        ) {
+            "Failed to exclude databases directory from backup"
+        }
 
         val databaseFilePath = "$databasesDirectory/$databaseName"
 

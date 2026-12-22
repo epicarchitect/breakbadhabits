@@ -23,26 +23,21 @@
 
     <style name="WidgetProgressSegment.Resistance">
         <item name="android:layout_weight">7</item>
-        <item name="android:max">7</item>
     </style>
 
     <style name="WidgetProgressSegment.Adjustment">
         <item name="android:layout_weight">14</item>
-        <item name="android:max">14</item>
     </style>
 
     <style name="WidgetProgressSegment.Rewiring">
         <item name="android:layout_weight">24</item>
-        <item name="android:max">24</item>
     </style>
 
     <style name="WidgetProgressSegment.Consolidation">
         <item name="android:layout_weight">24</item>
-        <item name="android:max">24</item>
     </style>
 
     <style name="WidgetProgressSegment.Liberation">
         <item name="android:layout_weight">21</item>
-        <item name="android:max">21</item>
     </style>
 </resources>

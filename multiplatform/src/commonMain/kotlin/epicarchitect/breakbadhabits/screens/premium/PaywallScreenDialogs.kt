@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.premium.PurchaseFailure
 import epicarchitect.breakbadhabits.premium.PurchaseFailureReason
 import epicarchitect.breakbadhabits.premium.RestoreFailureReason
@@ -94,32 +93,37 @@ internal fun PaywallPurchaseDialog(
 ) {
     when (state) {
         PaywallActionState.Purchasing -> Dialog(onDismiss = {}) {
-            PaywallPurchaseDialogContent(
+            PaywallDialogContent(
                 title = stringResource(Res.string.paywall_purchase_waiting_title),
                 message = stringResource(Res.string.paywall_purchase_waiting_message),
-                instructions = null,
                 loading = true,
-                onDismiss = null,
+                details = null,
+                onConfirm = null,
             )
         }
 
         PaywallActionState.Confirmed -> Dialog(onDismiss = onDismiss) {
-            PaywallPurchaseDialogContent(
+            PaywallDialogContent(
                 title = stringResource(Res.string.paywall_purchase_success_title),
                 message = stringResource(Res.string.paywall_purchase_success_message),
-                instructions = null,
                 loading = false,
-                onDismiss = onDismiss,
+                details = null,
+                onConfirm = onDismiss,
             )
         }
 
         PaywallActionState.Pending -> Dialog(onDismiss = onDismiss) {
-            PaywallPurchaseDialogContent(
+            PaywallDialogContent(
                 title = stringResource(Res.string.paywall_purchase_pending_title),
                 message = stringResource(Res.string.paywall_purchase_pending_message),
-                instructions = pendingInstructions(),
                 loading = false,
-                onDismiss = onDismiss,
+                details = {
+                    Text(
+                        text = pendingInstructions(),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                onConfirm = onDismiss,
             )
         }
 
@@ -128,12 +132,12 @@ internal fun PaywallPurchaseDialog(
 }
 
 @Composable
-private fun PaywallPurchaseDialogContent(
+private fun PaywallDialogContent(
     title: String,
     message: String,
-    instructions: AnnotatedString?,
     loading: Boolean,
-    onDismiss: (() -> Unit)?,
+    details: (@Composable () -> Unit)?,
+    onConfirm: (() -> Unit)?,
 ) {
     Column(Modifier.padding(18.dp)) {
         Text(
@@ -161,20 +165,17 @@ private fun PaywallPurchaseDialogContent(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        instructions?.let {
+        details?.let {
             Spacer(Modifier.height(12.dp))
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            it()
         }
-        if (onDismiss != null) {
+        if (onConfirm != null) {
             Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                Button(onClick = onDismiss) {
+                Button(onClick = onConfirm) {
                     Text(stringResource(Res.string.common_ok))
                 }
             }
@@ -332,6 +333,7 @@ private fun PaywallRestoreFailedPreview() {
 @Composable
 internal fun PaywallPurchaseErrorDialog(
     failure: PurchaseFailure,
+    appVersionName: String,
     onDismiss: () -> Unit,
 ) {
     val productLabel = stringResource(Res.string.paywall_purchase_error_product)
@@ -348,7 +350,7 @@ internal fun PaywallPurchaseErrorDialog(
         failure.invoiceId?.takeIf { it.isNotBlank() }?.let { add(invoiceLabel to it) }
         failure.errorCode?.takeIf { it.isNotBlank() }?.let { add(codeLabel to it) }
         failure.technicalMessage?.takeIf { it.isNotBlank() }?.let { add(technicalLabel to it) }
-        AppBuildConfig.versionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
+        appVersionName.takeIf { it.isNotBlank() }?.let { add(versionLabel to it) }
     }
     PaywallAlertDialog(
         title = stringResource(Res.string.paywall_purchase_error_title),
@@ -377,6 +379,7 @@ private fun PaywallPurchaseErrorPreview() {
                 errorCode = "PAYMENT_DECLINED",
                 technicalMessage = "The payment was declined by the issuer.",
             ),
+            appVersionName = "1.0.0",
             onDismiss = {},
         )
     }
@@ -484,29 +487,12 @@ internal fun PaywallAlertDialog(
     details: (@Composable () -> Unit)?,
 ) {
     Dialog(onDismiss = onDismiss) {
-        Column(Modifier.padding(18.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            details?.let {
-                Spacer(Modifier.height(12.dp))
-                it()
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                Button(onClick = onDismiss) {
-                    Text(stringResource(Res.string.common_ok))
-                }
-            }
-        }
+        PaywallDialogContent(
+            title = title,
+            message = message,
+            loading = false,
+            details = details,
+            onConfirm = onDismiss,
+        )
     }
 }

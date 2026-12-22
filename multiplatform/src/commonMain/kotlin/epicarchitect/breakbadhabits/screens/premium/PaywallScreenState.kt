@@ -50,8 +50,8 @@ class PaywallScreenState(
         private set
     var restoreOutcome by mutableStateOf<RestoreOutcome?>(null)
         private set
-    var restoreInProgress by mutableStateOf(false)
-        private set
+    val restoreInProgress: Boolean
+        get() = restoreFlowActive && restoreOutcome == null
     var restoreFlowActive by mutableStateOf(false)
         private set
 
@@ -82,8 +82,8 @@ class PaywallScreenState(
 
     fun restorePurchases() {
         if (!purchasesAvailable || restoreInProgress || actionState.isInProgress()) return
+        restoreOutcome = null
         restoreFlowActive = true
-        restoreInProgress = true
         coroutineScope.launch {
             val outcome = try {
                 premiumStore.restorePurchases()
@@ -95,7 +95,6 @@ class PaywallScreenState(
                     details = exception.message,
                 )
             }
-            restoreInProgress = false
             restoreOutcome = outcome
         }
     }
@@ -106,15 +105,11 @@ class PaywallScreenState(
     }
 
     fun dismissPurchaseError() {
-        if (actionState is PaywallActionState.Failed) {
-            actionState = PaywallActionState.Idle
-        }
+        actionState = PaywallActionState.Idle
     }
 
     fun dismissPurchaseDialog() {
-        if (actionState is PaywallActionState.Pending || actionState is PaywallActionState.Confirmed) {
-            actionState = PaywallActionState.Idle
-        }
+        actionState = PaywallActionState.Idle
     }
 
     fun purchase() {

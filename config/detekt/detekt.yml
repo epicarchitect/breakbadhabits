@@ -49,6 +49,8 @@ standard-library:
     active: false
 
 style:
+  MagicNumber:
+    active: false
   UnnecessaryFullyQualifiedName:
     active: true
   UnusedPrivateFunction:
@@ -92,3 +94,9 @@ Custom:
     active: true
   PreviewRequired:
     active: true
+
+Compose:
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals:
+      - 'LocalNavBackStack'

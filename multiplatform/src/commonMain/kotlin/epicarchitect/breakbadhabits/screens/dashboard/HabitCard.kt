@@ -39,7 +39,7 @@ import epicarchitect.breakbadhabits.resources.habit_has_no_events
 import epicarchitect.breakbadhabits.uikit.AppIconTile
 import epicarchitect.breakbadhabits.uikit.HabitProgressBar
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.uikit.title
+import epicarchitect.breakbadhabits.uikit.titleResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -57,8 +57,9 @@ fun HabitCard(
     dragHandleModifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val now = Ticks.value
     val duration = habitWithLastEvent.lastEventEndTime?.let { lastEventEndTime ->
-        (lastEventEndTime..Ticks.value).duration()
+        (lastEventEndTime..now).duration()
     }
     val progress = duration?.let(::habitProgress)
 
@@ -161,7 +162,9 @@ private fun HabitCardHeader(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = progress?.title() ?: stringResource(Res.string.habit_has_no_events),
+                text = progress?.let {
+                    stringResource(it.titleResource())
+                } ?: stringResource(Res.string.habit_has_no_events),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 overflow = TextOverflow.Ellipsis,

@@ -2,7 +2,11 @@ package epicarchitect.breakbadhabits.premium
 
 import kotlin.math.roundToInt
 
-private const val MinSavingsMinorUnits = 100L
+// Do not advertise savings below one major currency unit.
+private const val MinVisibleSavingsMinorUnits = 100L
+private const val MinDiscountPercent = 1
+private const val MaxDiscountPercent = 99
+private const val PercentMultiplier = 100.0
 
 data class PremiumYearSavings(
     val amountMinorUnits: Int,
@@ -22,11 +26,12 @@ fun premiumYearSavings(
     } else {
         val fullYearPrice = monthlyPrice.toLong() * 12L
         val amount = fullYearPrice - yearPrice
-        val discountPercent = ((1.0 - yearPrice.toDouble() / fullYearPrice.toDouble()) * 100.0)
-            .roundToInt()
-            .takeIf { it in 1..99 }
+        val discountPercent = priceDiscountPercent(
+            currentMinorUnits = yearPrice.toLong(),
+            baseMinorUnits = fullYearPrice,
+        )
 
-        if (amount in MinSavingsMinorUnits..Int.MAX_VALUE.toLong()) {
+        if (amount in MinVisibleSavingsMinorUnits..Int.MAX_VALUE.toLong()) {
             PremiumYearSavings(
                 amountMinorUnits = amount.toInt(),
                 discountPercent = discountPercent,
@@ -35,4 +40,14 @@ fun premiumYearSavings(
             null
         }
     }
+}
+
+fun priceDiscountPercent(
+    currentMinorUnits: Long,
+    baseMinorUnits: Long,
+): Int? {
+    if (baseMinorUnits <= 0) return null
+    return ((1.0 - currentMinorUnits.toDouble() / baseMinorUnits.toDouble()) * PercentMultiplier)
+        .roundToInt()
+        .takeIf { it in MinDiscountPercent..MaxDiscountPercent }
 }

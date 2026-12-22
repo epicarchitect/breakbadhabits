@@ -32,7 +32,6 @@ import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
-import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_widget_add
@@ -71,9 +70,11 @@ internal fun habitWidgetInstallBannerVisible(
 }
 
 @Composable
-internal fun rememberHabitWidgetInstallBannerVisible(habitId: Uuid): Boolean? {
+internal fun rememberHabitWidgetInstallBannerVisible(
+    habitId: Uuid,
+    premiumState: PremiumState,
+): Boolean? {
     val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
-    val premiumState by PremiumStore.premiumState.collectAsState()
     val widgets by remember {
         AppDatabase.habitWidgetDao.habitWidgets()
     }.collectAsState(null)
@@ -93,9 +94,9 @@ internal fun rememberHabitWidgetInstallBannerVisible(habitId: Uuid): Boolean? {
 @Composable
 internal fun HabitWidgetInstallSection(
     habitId: Uuid,
+    isPremium: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val premiumState by PremiumStore.premiumState.collectAsState()
     val navBackStack = LocalNavBackStack.current
     val onDismiss = rememberHabitWidgetBannerDismiss(habitId = habitId)
     var showPinError by remember { mutableStateOf(false) }
@@ -110,10 +111,10 @@ internal fun HabitWidgetInstallSection(
 
     HabitWidgetInstallBanner(
         modifier = modifier,
-        isPremium = premiumState is PremiumState.Active,
+        isPremium = isPremium,
         isInstalling = pinAction.isRunning,
         onInstall = {
-            if (premiumState is PremiumState.Active) {
+            if (isPremium) {
                 pinAction.invoke()
             } else {
                 navBackStack.push(RootRoute.HabitWidgetPremium)

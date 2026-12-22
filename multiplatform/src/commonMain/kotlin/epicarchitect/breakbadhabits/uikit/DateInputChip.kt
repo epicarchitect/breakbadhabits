@@ -1,16 +1,7 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.uikit
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
@@ -47,37 +37,16 @@ fun DateInputChip(
             },
             isSelectableDate = { date -> maxDate == null || date <= maxDate },
             timeZone = timeZone,
-            modifier = Modifier,
         )
     }
 
-    InputChip(
-        modifier = modifier,
+    SelectionInputChip(
         selected = selectedDate != null,
+        label = label,
+        icon = icon,
+        onClearClick = onClearClick,
         onClick = { showPicker = true },
-        leadingIcon = {
-            Icon(
-                modifier = Modifier.size(18.dp),
-                imageVector = if (selectedDate == null) Icons.Filled.Add else icon,
-                contentDescription = null,
-            )
-        },
-        label = { Text(text = label()) },
-        trailingIcon = if (selectedDate == null || onClearClick == null) {
-            null
-        } else {
-            {
-                IconButton(
-                    modifier = Modifier.size(18.dp),
-                    onClick = onClearClick,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Clear,
-                        contentDescription = null,
-                    )
-                }
-            }
-        },
+        modifier = modifier,
     )
 }
 
@@ -93,6 +62,23 @@ private fun DateInputChipPreview() {
             timeZone = TimeZoneContext.System.currentTimeZone(),
             onValueChange = {},
             onClearClick = {},
+            modifier = Modifier,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DateInputChipUnselectedPreview() {
+    PreviewTheme {
+        DateInputChip(
+            selectedDate = null,
+            label = { "Выбрать дату" },
+            icon = Icons.Filled.Today,
+            maxDate = null,
+            timeZone = TimeZoneContext.System.currentTimeZone(),
+            onValueChange = {},
+            onClearClick = null,
             modifier = Modifier,
         )
     }

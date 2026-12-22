@@ -41,6 +41,7 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
@@ -53,10 +54,10 @@ import epicarchitect.breakbadhabits.resources.habit_name_title
 import epicarchitect.breakbadhabits.resources.time_range_error_future
 import epicarchitect.breakbadhabits.uikit.DateInputChip
 import epicarchitect.breakbadhabits.uikit.TimeInputChip
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 
 @Composable
 internal fun HabitFields(
@@ -234,8 +235,9 @@ internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
 ) {
-    val now = Clock.System.now()
+    val now = Ticks.value
     val lastEventError = state.resolveLastEventTime(now)?.let { now < it } == true
+    val today = now.toLocalDateTime(dateTimeZone).date
 
     Column(modifier = Modifier.padding(top = 18.dp)) {
         Text(
@@ -248,6 +250,7 @@ internal fun LastEventSection(
         LastEventInputs(
             state = state,
             dateTimeZone = dateTimeZone,
+            today = today,
         )
 
         if (lastEventError) {
@@ -265,9 +268,9 @@ internal fun LastEventSection(
 private fun LastEventInputs(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
+    today: LocalDate,
 ) {
     val date = state.lastEventDate
-    val today = Clock.System.now().toLocalDateTime(dateTimeZone).date
     val dateText = date?.formatted() ?: stringResource(Res.string.habit_editing_last_event_date)
     val timeText = state.lastEventTime?.formatted()
         ?: stringResource(Res.string.habit_editing_last_event_add_time)

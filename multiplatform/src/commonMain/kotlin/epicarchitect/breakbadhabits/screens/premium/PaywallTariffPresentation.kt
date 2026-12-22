@@ -27,8 +27,8 @@ import kotlin.time.Instant
 // https://www.rustore.ru/help/developers/monetization/promotions-payment-sheet
 private val PromotionTimeZone = TimeZoneContext.System.get("Europe/Moscow")
 
-internal fun StoreProduct?.activePromotion(now: Instant): Promotion? =
-    this?.promotion?.takeIf { it.endDate == null || it.endDate > now }
+internal fun StoreProduct.activePromotion(now: Instant): Promotion? =
+    promotion?.takeIf { it.endDate == null || it.endDate > now }
 
 internal fun Promotion.promotionEndDate(): LocalDate? = endDate
     ?.toLocalDateTime(PromotionTimeZone)
@@ -60,7 +60,7 @@ internal fun StoreProduct.tariffNote(introNote: String?): String {
 }
 
 @Composable
-internal fun StoreProduct?.introNote(unit: String): String? =
+internal fun StoreProduct.introNote(unit: String): String? =
     (this as? StoreProduct.Subscription)?.introOffer?.let { (priceLabel, nextPriceLabel) ->
         stringResource(Res.string.paywall_intro_offer, priceLabel, nextPriceLabel, unit)
     }

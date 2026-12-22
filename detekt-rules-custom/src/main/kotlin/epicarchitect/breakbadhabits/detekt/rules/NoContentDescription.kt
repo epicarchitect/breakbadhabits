@@ -29,16 +29,25 @@ class NoContentDescription(config: Config) : Rule(
 
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)
-        expression.valueArguments.forEach { argument ->
-            if (argument.getArgumentName()?.asName?.asString() != "contentDescription") {
-                return@forEach
+        val calleeName = expression.calleeExpression?.text
+        expression.valueArguments.forEachIndexed { index, argument ->
+            val isContentDescription = when (argument.getArgumentName()?.asName?.asString()) {
+                "contentDescription" -> true
+                null -> index == 1 && calleeName in positionalContentDescriptionCalls
+                else -> false
             }
-            if (argument.getArgumentExpression()?.text == "null") return@forEach
+            if (!isContentDescription) return@forEachIndexed
+            if (argument.getArgumentExpression()?.text == "null") return@forEachIndexed
             report(Finding(entity = Entity.from(argument), message = Message))
         }
     }
 
     private companion object {
+        private val positionalContentDescriptionCalls = setOf(
+            "Icon",
+            "Image",
+        )
+
         private const val Message =
             "contentDescription is not allowed: use visible text instead and pass null to standard icons."
     }

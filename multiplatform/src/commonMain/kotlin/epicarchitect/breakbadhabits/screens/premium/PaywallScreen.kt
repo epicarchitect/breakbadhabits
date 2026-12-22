@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -20,13 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
+import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
@@ -56,6 +55,7 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
         PaywallScreenContent(
             state = state,
             isPremium = isPremium,
+            targetStore = AppBuildConfig.targetStore,
             onClose = { navBackStack.removeLastOrNull() },
             modifier = modifier,
         )
@@ -66,59 +66,48 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
 internal fun PaywallScreenContent(
     state: PaywallScreenState,
     isPremium: Boolean,
+    targetStore: TargetStore,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val holdOpen = state.actionState.isInProgress()
-    val contentAlpha = rememberPaywallContentAlpha(
-        isPremium = isPremium,
-        restoreFlowActive = state.restoreFlowActive,
-        holdOpen = holdOpen,
-        onClose = onClose,
-    )
+    val shouldClose = isPremium && !state.restoreFlowActive && !holdOpen
+    val contentAlpha = rememberPaywallContentAlpha()
 
-    if (isPremium && !state.restoreFlowActive && !holdOpen) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(scheme.background),
+    SideEffect(shouldClose) {
+        if (shouldClose) onClose()
+    }
+
+    PaywallScreenBody(
+        state = state,
+        targetStore = targetStore,
+        contentAlphaProvider = contentAlpha,
+        onClose = onClose,
+        modifier = modifier,
+    )
+    state.restoreOutcome?.let { outcome ->
+        PaywallRestoreResultDialog(
+            outcome = outcome,
+            onDismiss = state::dismissRestoreOutcome,
         )
-    } else {
-        PaywallScreenBody(
-            state = state,
-            contentAlphaProvider = contentAlpha,
-            onClose = onClose,
-            modifier = modifier,
+    }
+    (state.actionState as? PaywallActionState.Failed)?.let { failed ->
+        PaywallPurchaseErrorDialog(
+            failure = failed.failure,
+            appVersionName = AppBuildConfig.versionName,
+            onDismiss = state::dismissPurchaseError,
         )
-        state.restoreOutcome?.let { outcome ->
-            PaywallRestoreResultDialog(
-                outcome = outcome,
-                onDismiss = state::dismissRestoreOutcome,
-            )
-        }
-        (state.actionState as? PaywallActionState.Failed)?.let { failed ->
-            PaywallPurchaseErrorDialog(
-                failure = failed.failure,
-                onDismiss = state::dismissPurchaseError,
-            )
-        }
-        if (state.actionState.isInProgress()) {
-            PaywallPurchaseDialog(
-                state = state.actionState,
-                onDismiss = state::dismissPurchaseDialog,
-            )
-        }
+    }
+    if (state.actionState.isInProgress()) {
+        PaywallPurchaseDialog(
+            state = state.actionState,
+            onDismiss = state::dismissPurchaseDialog,
+        )
     }
 }
 
 @Composable
-private fun rememberPaywallContentAlpha(
-    isPremium: Boolean,
-    restoreFlowActive: Boolean,
-    holdOpen: Boolean,
-    onClose: () -> Unit,
-): () -> Float {
+private fun rememberPaywallContentAlpha(): () -> Float {
     val inspectionMode = LocalInspectionMode.current
     var contentVisible by remember { mutableStateOf(inspectionMode) }
     val contentAlpha = animateFloatAsState(
@@ -129,14 +118,9 @@ private fun rememberPaywallContentAlpha(
         ),
         label = "paywallContentAlpha",
     )
-    val currentOnClose by rememberUpdatedState(onClose)
 
     SideEffect(Unit) {
         contentVisible = true
-    }
-
-    SideEffect(isPremium, restoreFlowActive, holdOpen) {
-        if (isPremium && !restoreFlowActive && !holdOpen) currentOnClose()
     }
 
     return { contentAlpha.value }
@@ -180,6 +164,7 @@ private fun PreviewPaywall(
         PaywallScreenContent(
             state = state,
             isPremium = false,
+            targetStore = TargetStore.GooglePlay,
             onClose = {},
         )
     }
@@ -257,18 +242,6 @@ private fun PaywallGooglePlayPreview() {
     )
 }
 
-@Preview(locale = "en")
-@Preview(locale = "ru")
-@Composable
-private fun PaywallLandscapePreview() {
-    PreviewPaywall(
-        initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = ProductId.Month,
-        products = previewPromoProducts,
-        purchasesAvailable = true,
-    )
-}
-
 @Preview(locale = "en", fontScale = 2f)
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
@@ -301,18 +274,6 @@ private fun PaywallLifetimePromoPreview() {
         initialState = PaywallProductsState.Loaded(previewLifetimePromoProducts),
         selectedProduct = ProductId.Lifetime,
         products = previewLifetimePromoProducts,
-        purchasesAvailable = true,
-    )
-}
-
-@Preview(locale = "en")
-@Preview(locale = "ru")
-@Composable
-private fun PaywallTabletPreview() {
-    PreviewPaywall(
-        initialState = PaywallProductsState.Loaded(previewPromoProducts),
-        selectedProduct = ProductId.Month,
-        products = previewPromoProducts,
         purchasesAvailable = true,
     )
 }

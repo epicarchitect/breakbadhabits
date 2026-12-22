@@ -10,44 +10,14 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
-import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.Application
-import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.url.RuStoreAppUrl
 import epicarchitect.breakbadhabits.url.openUrl
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 
-class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
-    private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
+    override val ignoreStoreUpdateWhenRuStoreInstalled = true
     private val manager = AppUpdateManagerFactory.create(Application)
-    private val storeUpdateAvailable = MutableStateFlow(false)
-
-    // Product decision: when RuStore is installed, updates are routed through RuStore
-    // even in the Google Play build, so Play in-app updates are intentionally ignored.
-    override val updateAvailable = combine(
-        RemoteConfigStore.state,
-        storeUpdateAvailable,
-    ) { config, storeUpdate ->
-        if (Application.isRuStoreInstalled()) {
-            val versionCode = config?.ruStoreAppInfo?.versionCode
-            versionCode != null && versionCode > AppBuildConfig.versionCode
-        } else {
-            storeUpdate
-        }
-    }.stateIn(
-        scope = coroutineScope,
-        started = SharingStarted.Eagerly,
-        initialValue = false,
-    )
-    private var activity: ComponentActivity? = null
-    private var updateStarted = false
-    private var completionStarted = false
 
     private val installStateListener = InstallStateUpdatedListener { state ->
         when (state.installStatus()) {
@@ -57,25 +27,17 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
 
             InstallStatus.FAILED, InstallStatus.CANCELED -> {
                 unregisterListener()
-                storeUpdateAvailable.value = true
+                markStoreUpdateAvailable(true)
             }
 
             else -> Unit
         }
     }
 
-    override fun attach(activity: ComponentActivity) {
-        this.activity = activity
-    }
-
-    override fun detach() {
-        activity = null
-    }
-
     override fun handle() {
-        // RuStore takes precedence; Play update checks are skipped by the product decision above.
+        // RuStore takes precedence; Play update checks are skipped by the product decision.
         if (Application.isRuStoreInstalled()) {
-            storeUpdateAvailable.value = false
+            markStoreUpdateAvailable(false)
             return
         }
 
@@ -88,22 +50,23 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
                     info.installStatus() == InstallStatus.INSTALLING ||
                     info.updateAvailability() ==
                     UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
-                    storeUpdateAvailable.value = false
+                    markStoreUpdateAvailable(false)
                     registerListener()
                 }
 
                 info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                    !updateStarted -> {
-                    storeUpdateAvailable.value = true
+                    canStartUpdate() -> {
+                    markStoreUpdateAvailable(true)
                 }
 
                 else -> {
-                    storeUpdateAvailable.value = false
+                    markStoreUpdateAvailable(false)
                 }
             }
-        }.addOnFailureListener {
-            storeUpdateAvailable.value = false
+        }.addOnFailureListener { exception ->
+            AnalyticsOperator.logError(exception)
+            markStoreUpdateAvailable(false)
         }
     }
 
@@ -111,18 +74,19 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         when {
             Application.isRuStoreInstalled() -> openUrl(RuStoreAppUrl)
 
-            updateStarted || !storeUpdateAvailable.value -> Unit
+            !canStartUpdate() || !isStoreUpdateAvailable() -> Unit
 
             else -> activity?.let { host ->
-                storeUpdateAvailable.value = false
+                markStoreUpdateAvailable(false)
                 manager.appUpdateInfo.addOnSuccessListener { info ->
                     if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                         info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
                     ) {
                         startUpdate(info = info, host = host)
                     }
-                }.addOnFailureListener {
-                    storeUpdateAvailable.value = true
+                }.addOnFailureListener { exception ->
+                    AnalyticsOperator.logError(exception)
+                    markStoreUpdateAvailable(true)
                 }
             }
         }
@@ -134,7 +98,7 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
     ) {
         if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
 
-        storeUpdateAvailable.value = false
+        markStoreUpdateAvailable(false)
         registerListener()
         manager.startUpdateFlow(
             info,
@@ -143,31 +107,24 @@ class AppUpdateHandlerImpl : AndroidAppUpdateHandler {
         ).addOnSuccessListener { resultCode ->
             if (resultCode != Activity.RESULT_OK) {
                 unregisterListener()
-                storeUpdateAvailable.value = true
+                markStoreUpdateAvailable(true)
             }
-        }.addOnFailureListener {
+        }.addOnFailureListener { exception ->
+            AnalyticsOperator.logError(exception)
             unregisterListener()
-            storeUpdateAvailable.value = true
+            markStoreUpdateAvailable(true)
         }
     }
 
-    private fun registerListener() {
-        if (updateStarted) return
+    override fun startListening() {
         manager.registerListener(installStateListener)
-        updateStarted = true
     }
 
-    private fun unregisterListener() {
-        if (!updateStarted) return
+    override fun stopListening() {
         manager.unregisterListener(installStateListener)
-        updateStarted = false
     }
 
-    private fun completeUpdate() {
-        if (completionStarted) return
-        completionStarted = true
-        storeUpdateAvailable.value = false
-        unregisterListener()
+    override fun completeUpdateInStore() {
         manager.completeUpdate()
     }
 }

@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.foundation.background
@@ -34,7 +32,6 @@ import epicarchitect.breakbadhabits.resources.paywall_feature_risk_subtitle
 import epicarchitect.breakbadhabits.resources.paywall_feature_risk_title
 import epicarchitect.breakbadhabits.resources.paywall_feature_widget_subtitle
 import epicarchitect.breakbadhabits.resources.paywall_feature_widget_title
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val HeatLevels = listOf(
@@ -50,51 +47,43 @@ private val PaywallFeatureRowMinHeight = 74.dp
 @Composable
 internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val features = listOf(
-        PaywallFeatureItem(
-            title = Res.string.paywall_feature_risk_title,
-            subtitle = Res.string.paywall_feature_risk_subtitle,
-            visual = { RiskHeatmap() },
-        ),
-        PaywallFeatureItem(
-            title = Res.string.paywall_feature_histogram_title,
-            subtitle = Res.string.paywall_feature_histogram_subtitle,
-            visual = { AbstinenceBars() },
-        ),
-        PaywallFeatureItem(
-            title = Res.string.paywall_feature_widget_title,
-            subtitle = Res.string.paywall_feature_widget_subtitle,
-            visual = { WidgetMini() },
-        ),
-    )
-
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
-        features.forEachIndexed { index, feature ->
-            PaywallFeatureRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = PaywallFeatureRowMinHeight),
-                title = stringResource(feature.title),
-                subtitle = stringResource(feature.subtitle),
-                visual = feature.visual,
-            )
-            if (index != features.lastIndex) {
-                HorizontalDivider(
-                    color = scheme.outlineVariant.copy(alpha = 0.50f),
-                    thickness = 1.dp,
-                )
-            }
-        }
+        PaywallFeatureRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = PaywallFeatureRowMinHeight),
+            title = stringResource(Res.string.paywall_feature_risk_title),
+            subtitle = stringResource(Res.string.paywall_feature_risk_subtitle),
+            visual = { RiskHeatmap() },
+        )
+        HorizontalDivider(
+            color = scheme.outlineVariant.copy(alpha = 0.50f),
+            thickness = 1.dp,
+        )
+        PaywallFeatureRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = PaywallFeatureRowMinHeight),
+            title = stringResource(Res.string.paywall_feature_histogram_title),
+            subtitle = stringResource(Res.string.paywall_feature_histogram_subtitle),
+            visual = { AbstinenceBars() },
+        )
+        HorizontalDivider(
+            color = scheme.outlineVariant.copy(alpha = 0.50f),
+            thickness = 1.dp,
+        )
+        PaywallFeatureRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = PaywallFeatureRowMinHeight),
+            title = stringResource(Res.string.paywall_feature_widget_title),
+            subtitle = stringResource(Res.string.paywall_feature_widget_subtitle),
+            visual = { WidgetMini() },
+        )
     }
 }
-
-private data class PaywallFeatureItem(
-    val title: StringResource,
-    val subtitle: StringResource,
-    val visual: @Composable () -> Unit,
-)
 
 @Composable
 private fun PaywallFeatureRow(
@@ -218,7 +207,7 @@ private fun AbstinenceBars() {
 @Composable
 private fun WidgetMini() {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(11.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     Column(
         modifier = Modifier
             .width(72.dp)
@@ -255,7 +244,7 @@ private fun WidgetMiniRow() {
                 .height(3.dp)
                 .background(
                     color = scheme.onSurface.copy(alpha = 0.09f),
-                    shape = RoundedCornerShape(9.dp),
+                    shape = CircleShape,
                 ),
         )
     }

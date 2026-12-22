@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,11 +24,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.premium.PremiumYearSavings
 import epicarchitect.breakbadhabits.premium.ProductId
@@ -68,14 +64,30 @@ internal fun PaywallTariffRow(
         color = Color.Transparent,
         border = BorderStroke(
             width = 1.dp,
-            color = paywallTariffBorderColor(selected = selected, scheme = scheme),
+            color = if (selected) {
+                scheme.primary.copy(alpha = 0.72f)
+            } else {
+                scheme.outlineVariant.copy(alpha = 0.50f)
+            },
         ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    brush = paywallTariffBrush(selected = selected, scheme = scheme),
+                    brush = Brush.linearGradient(
+                        colors = if (selected) {
+                            listOf(
+                                scheme.primary.copy(alpha = 0.24f),
+                                scheme.primary.copy(alpha = 0.08f),
+                            )
+                        } else {
+                            listOf(
+                                scheme.onSurface.copy(alpha = 0.045f),
+                                scheme.onSurface.copy(alpha = 0.018f),
+                            )
+                        },
+                    ),
                     shape = shape,
                 )
                 .padding(16.dp),
@@ -131,7 +143,7 @@ private fun PaywallTariffIndicator(selected: Boolean) {
 @Composable
 private fun RowScope.PaywallTariffTitleColumn(
     title: String,
-    note: String?,
+    note: String,
     highlighted: Boolean,
     badgeDiscountPercent: Int?,
     softAccent: Color,
@@ -160,17 +172,15 @@ private fun RowScope.PaywallTariffTitleColumn(
                 )
             }
         }
-        note?.let { noteText ->
-            Text(
-                text = noteText,
-                color = if (highlighted) {
-                    scheme.onBackground
-                } else {
-                    scheme.onSurfaceVariant
-                },
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(
+            text = note,
+            color = if (highlighted) {
+                scheme.onBackground
+            } else {
+                scheme.onSurfaceVariant
+            },
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
@@ -180,7 +190,7 @@ private fun PaywallTariffDiscountBadge(
     softAccent: Color,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
+    val shape = CircleShape
     Box(
         modifier = Modifier
             .clip(shape)
@@ -195,9 +205,7 @@ private fun PaywallTariffDiscountBadge(
         Text(
             text = stringResource(Res.string.paywall_discount, discountPercent),
             color = softAccent,
-            style = MaterialTheme.typography.labelSmall.copy(
-                letterSpacing = 0.sp,
-            ),
+            style = MaterialTheme.typography.labelSmall,
         )
     }
 }
@@ -226,22 +234,14 @@ private fun PaywallTariffPriceColumn(
             Text(
                 text = stringResource(Res.string.paywall_plan_savings, savingsLabel),
                 color = softAccent,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.sp,
-                ),
+                style = MaterialTheme.typography.labelMedium,
             )
         }
         promotion?.promotionEndDate()?.formatted()?.let { promotionUntil ->
             Text(
                 text = stringResource(Res.string.paywall_promotion_until, promotionUntil),
                 color = scheme.onSurface.copy(alpha = 0.45f),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    lineHeight = 13.sp,
-                    fontWeight = FontWeight.Normal,
-                    letterSpacing = 0.sp,
-                ),
+                style = MaterialTheme.typography.labelSmall,
             )
         }
     }
@@ -265,11 +265,7 @@ private fun PaywallTariffPriceRow(
                 modifier = Modifier.alignByBaseline(),
                 text = label,
                 color = scheme.onSurface.copy(alpha = 0.45f),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.Normal,
-                    letterSpacing = 0.sp,
-                ),
+                style = MaterialTheme.typography.labelMedium,
                 textDecoration = TextDecoration.LineThrough,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -279,10 +275,7 @@ private fun PaywallTariffPriceRow(
             modifier = Modifier.alignByBaseline(),
             text = priceLabel,
             color = scheme.onBackground,
-            style = MaterialTheme.typography.titleLarge.copy(
-                lineHeight = 24.sp,
-                letterSpacing = (-0.4).sp,
-            ),
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -291,39 +284,9 @@ private fun PaywallTariffPriceRow(
                 modifier = Modifier.alignByBaseline(),
                 text = unitText,
                 color = scheme.onSurface.copy(alpha = 0.60f),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.Normal,
-                    letterSpacing = 0.sp,
-                ),
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
             )
         }
     }
-}
-
-private fun paywallTariffBrush(
-    selected: Boolean,
-    scheme: ColorScheme,
-) = Brush.linearGradient(
-    colors = if (selected) {
-        listOf(
-            scheme.primary.copy(alpha = 0.24f),
-            scheme.primary.copy(alpha = 0.08f),
-        )
-    } else {
-        listOf(
-            scheme.onSurface.copy(alpha = 0.045f),
-            scheme.onSurface.copy(alpha = 0.018f),
-        )
-    },
-)
-
-private fun paywallTariffBorderColor(
-    selected: Boolean,
-    scheme: ColorScheme,
-) = if (selected) {
-    scheme.primary.copy(alpha = 0.72f)
-} else {
-    scheme.outlineVariant.copy(alpha = 0.50f)
 }

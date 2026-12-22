@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -116,7 +115,13 @@ private fun PaywallCtaButton(
             label = "paywallCta",
         ) { productsState ->
             if (productsState is PaywallProductsState.Loading) {
-                PaywallCtaSkeleton()
+                SkeletonBlock(
+                    progressProvider = rememberPaywallShimmerProgress(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                )
             } else if (selectedProduct != null) {
                 PrimaryButton(
                     modifier = Modifier.fillMaxWidth(),
@@ -176,13 +181,13 @@ private fun PaywallFooterShimmerBlock(
         SkeletonBlock(
             progressProvider = progressProvider,
             modifier = Modifier.matchParentSize(),
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
         )
     }
 }
 
 @Composable
-internal fun PaywallLegalFooter(state: PaywallScreenState) {
+internal fun PaywallLegalFooter(onRestore: () -> Unit) {
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,7 +199,7 @@ internal fun PaywallLegalFooter(state: PaywallScreenState) {
     ) {
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_restore),
-            onClick = state::restorePurchases,
+            onClick = onRestore,
         )
         PaywallFooterSeparator()
         PaywallFooterLink(
@@ -216,7 +221,7 @@ private fun PaywallFooterLink(
 ) {
     Text(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 4.dp),
         text = text,

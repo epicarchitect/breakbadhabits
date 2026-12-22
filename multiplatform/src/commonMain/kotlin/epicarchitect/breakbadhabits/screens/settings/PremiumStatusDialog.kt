@@ -1,18 +1,13 @@
 package epicarchitect.breakbadhabits.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -171,8 +166,9 @@ private fun instructionsWithLink(
 @Composable
 private fun PremiumStatusContentPreview() {
     PreviewTheme {
-        PremiumStatusDialogCard(
+        PremiumStatusDialog(
             premiumStatus = PremiumStatus(expiresAt = Clock.System.now()),
+            onDismiss = {},
         )
     }
 }
@@ -182,24 +178,9 @@ private fun PremiumStatusContentPreview() {
 @Composable
 private fun PremiumStatusLifetimePreview() {
     PreviewTheme {
-        PremiumStatusDialogCard(
+        PremiumStatusDialog(
             premiumStatus = PremiumStatus(expiresAt = Instant.DISTANT_FUTURE),
+            onDismiss = {},
         )
-    }
-}
-
-@Composable
-private fun PremiumStatusDialogCard(premiumStatus: PremiumStatus) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 6.dp,
-    ) {
-        Box(modifier = Modifier.padding(24.dp)) {
-            PremiumStatusDialogContent(premiumStatus = premiumStatus)
-        }
     }
 }

@@ -10,6 +10,7 @@ const val GooglePlayAppUrl =
 
 // Replace the placeholder id when the App Store page is available.
 const val AppStoreAppUrl = "https://apps.apple.com/app/break-bad-habits/id0000000000"
+
 const val EpicTodoListGooglePlayUrl =
     "https://play.google.com/store/apps/details?id=kolmachikhin.alexander.epicto_dolist"
 const val EpicTodoListRuStoreUrl =

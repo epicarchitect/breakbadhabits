@@ -19,13 +19,17 @@ internal class ProtectDatabaseFilesCallback(
             "$databaseFilePath-shm",
         ).forEach { path ->
             if (fileManager.fileExistsAtPath(path)) {
-                fileManager.setAttributes(
-                    attributes = mapOf(
-                        NSFileProtectionKey to NSFileProtectionComplete,
+                check(
+                    fileManager.setAttributes(
+                        attributes = mapOf(
+                            NSFileProtectionKey to NSFileProtectionComplete,
+                        ),
+                        ofItemAtPath = path,
+                        error = null,
                     ),
-                    ofItemAtPath = path,
-                    error = null,
-                )
+                ) {
+                    "Failed to protect database file $path"
+                }
             }
         }
     }

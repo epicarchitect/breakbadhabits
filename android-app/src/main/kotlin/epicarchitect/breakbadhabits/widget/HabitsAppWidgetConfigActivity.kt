@@ -5,9 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
-import epicarchitect.breakbadhabits.R
+import epicarchitect.breakbadhabits.applyAppWindowChrome
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetCreationRoot
 import kotlinx.coroutines.launch
@@ -22,15 +21,8 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.App_Theme)
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.isStatusBarContrastEnforced = false
-        window.isNavigationBarContrastEnforced = false
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-        }
+        applyAppWindowChrome()
         setResult(RESULT_CANCELED)
 
         val systemWidgetId = intent.getIntExtra(
@@ -53,7 +45,6 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
                     finish()
                 },
                 onCancel = {
-                    setResult(RESULT_CANCELED)
                     finish()
                 },
             )

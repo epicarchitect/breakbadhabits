@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.animation.AnimatedContent
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Icon
@@ -28,10 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.premium.ProductId
 import epicarchitect.breakbadhabits.premium.StoreProduct
 import epicarchitect.breakbadhabits.premium.premiumYearSavings
@@ -50,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PaywallPlans(
     state: PaywallScreenState,
+    targetStore: TargetStore,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -57,12 +55,7 @@ internal fun PaywallPlans(
     ) {
         if (state.purchasesAvailable.not()) {
             Spacer(Modifier.height(12.dp))
-            PaywallUnavailableNotice()
-        } else if (LocalInspectionMode.current) {
-            PaywallPlansContent(
-                state = state,
-                productsState = state.productsState,
-            )
+            PaywallUnavailableNotice(targetStore = targetStore)
         } else {
             AnimatedContent(
                 targetState = state.productsState,
@@ -87,7 +80,7 @@ private fun PaywallPlansContent(
     when (productsState) {
         PaywallProductsState.Loading -> PaywallPlansSkeleton()
 
-        PaywallProductsState.Error -> PaywallProductsError(state = state)
+        PaywallProductsState.Error -> PaywallProductsError(onRetry = state::loadProducts)
 
         is PaywallProductsState.Loaded -> PaywallTariffs(
             state = state,
@@ -205,7 +198,7 @@ private fun SkeletonTitleColumn(
                 modifier = Modifier
                     .width(72.dp)
                     .height(14.dp),
-                shape = RoundedCornerShape(6.dp),
+                shape = MaterialTheme.shapes.extraSmall,
             )
             if (withSavings) {
                 SkeletonBlock(
@@ -213,7 +206,7 @@ private fun SkeletonTitleColumn(
                     modifier = Modifier
                         .width(38.dp)
                         .height(18.dp),
-                    shape = RoundedCornerShape(50),
+                    shape = CircleShape,
                 )
             }
         }
@@ -222,7 +215,7 @@ private fun SkeletonTitleColumn(
             modifier = Modifier
                 .width(92.dp)
                 .height(9.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
         )
     }
 }
@@ -241,20 +234,20 @@ private fun SkeletonPriceColumn(
             modifier = Modifier
                 .width(78.dp)
                 .height(20.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
         )
         SkeletonBlock(
             progressProvider = progressProvider,
             modifier = Modifier
                 .width(if (withSavings) 78.dp else 40.dp)
                 .height(9.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
         )
     }
 }
 
 @Composable
-private fun PaywallProductsError(state: PaywallScreenState) {
+private fun PaywallProductsError(onRetry: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
 
     Surface(
@@ -303,7 +296,7 @@ private fun PaywallProductsError(state: PaywallScreenState) {
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.paywall_retry),
-                onClick = state::loadProducts,
+                onClick = onRetry,
             )
         }
     }

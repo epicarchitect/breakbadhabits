@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.habits.editing
 
 import androidx.compose.foundation.BorderStroke
@@ -51,6 +49,7 @@ import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.habit_editing_apply
@@ -80,8 +79,8 @@ import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.AsyncPrimaryButton
 import epicarchitect.breakbadhabits.uikit.Dialog
+import epicarchitect.breakbadhabits.uikit.HabitIconSelectionGrid
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import epicarchitect.breakbadhabits.uikit.SingleSelectionGrid
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import epicarchitect.breakbadhabits.uikit.roundedCornerBottomExtraPadding
 import kotlinx.collections.immutable.ImmutableList
@@ -252,6 +251,12 @@ private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
     saveAction: AsyncAction,
 ) {
+    val now = Ticks.value
+    val lastEventTime = state.resolveLastEventTime(now)
+    val canSave = state.habitName.isNotBlank() &&
+        state.habitName.length <= HabitsRules.MaxHabitNameLength &&
+        (lastEventTime == null || now >= lastEventTime)
+
     AdaptiveContent(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -280,7 +285,7 @@ private fun HabitEditingBottomBar(
                 modifier = Modifier.fillMaxWidth(),
                 action = saveAction,
                 text = stringResource(Res.string.habit_editing_save),
-                enabled = state.habitName.isNotBlank(),
+                enabled = canSave,
             )
         }
     }
@@ -306,44 +311,36 @@ private fun habitTemplates(): List<HabitTemplate> = listOf(
 private fun rememberHabitEditingSaveAction(
     state: HabitEditingScreenState,
     onSave: () -> Unit,
-): AsyncAction {
-    return rememberAsyncAction {
-        if (state.habitName.length > HabitsRules.MaxHabitNameLength) {
-            return@rememberAsyncAction
-        }
-        val now = Clock.System.now()
-        val eventTime = state.resolveLastEventTime(now)
-        if (eventTime != null && now < eventTime) {
-            return@rememberAsyncAction
-        }
-        val habitId = state.initialHabit?.id ?: Uuid.generateV7()
-        if (state.initialHabit != null) {
-            AppDatabase.habitsDao.update(
+): AsyncAction = rememberAsyncAction {
+    val now = Clock.System.now()
+    val eventTime = state.resolveLastEventTime(now)
+    val habitId = state.initialHabit?.id ?: Uuid.generateV7()
+    if (state.initialHabit != null) {
+        AppDatabase.habitsDao.update(
+            id = habitId,
+            name = state.habitName.trim(),
+            iconId = state.selectedIconId,
+        )
+    } else {
+        AppDatabase.withWriteTransaction {
+            AppDatabase.habitsDao.insert(
                 id = habitId,
                 name = state.habitName.trim(),
                 iconId = state.selectedIconId,
             )
-        } else {
-            AppDatabase.withWriteTransaction {
-                AppDatabase.habitsDao.insert(
-                    id = habitId,
-                    name = state.habitName.trim(),
-                    iconId = state.selectedIconId,
+            eventTime?.let { time ->
+                AppDatabase.habitEventRecordsDao.insert(
+                    id = Uuid.generateV7(),
+                    habitId = habitId,
+                    startTime = time,
+                    endTime = time,
+                    eventCount = 1,
+                    comment = "",
                 )
-                eventTime?.let { time ->
-                    AppDatabase.habitEventRecordsDao.insert(
-                        id = Uuid.generateV7(),
-                        habitId = habitId,
-                        startTime = time,
-                        endTime = time,
-                        eventCount = 1,
-                        comment = "",
-                    )
-                }
             }
         }
-        onSave()
     }
+    onSave()
 }
 
 @Composable
@@ -366,19 +363,11 @@ internal fun HabitIconPickerDialog(
                 style = MaterialTheme.typography.titleLarge,
             )
             Spacer(Modifier.height(12.dp))
-            SingleSelectionGrid(
+            HabitIconSelectionGrid(
                 modifier = Modifier.fillMaxWidth(),
                 items = HabitIcons.items,
                 selectedItem = HabitIcons.getById(pendingIconId),
                 onSelect = { pendingIconId = it.id },
-                maxItemsInRow = 6,
-                cell = { icon ->
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        imageVector = icon.imageVector,
-                        contentDescription = null,
-                    )
-                },
             )
             Spacer(Modifier.height(12.dp))
             Row(

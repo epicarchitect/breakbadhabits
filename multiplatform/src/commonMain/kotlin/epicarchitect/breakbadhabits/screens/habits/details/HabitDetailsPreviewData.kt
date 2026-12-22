@@ -1,9 +1,8 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.habits.details
 
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
+import epicarchitect.breakbadhabits.uikit.RiskMapData
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -40,7 +39,7 @@ internal fun previewHabitState(): HabitDetailsScreenState {
             now - 45.days..now - 45.days + 3.hours,
             now - 20.days..now - 20.days + 2.hours,
         ),
-        riskMap = HabitRiskMapData(
+        riskMap = RiskMapData(
             highlightedCells = mapOf(9 to 3, 12 to 2, 20 to 1),
             maxCount = 3,
         ),

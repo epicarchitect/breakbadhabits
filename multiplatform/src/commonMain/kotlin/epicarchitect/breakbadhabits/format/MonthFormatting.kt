@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.format
 
 import androidx.compose.foundation.layout.padding

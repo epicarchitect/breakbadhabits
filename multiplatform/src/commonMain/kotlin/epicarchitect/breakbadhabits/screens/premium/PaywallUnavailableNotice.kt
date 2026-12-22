@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.TargetStore
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.paywall_support_email
@@ -36,7 +34,7 @@ import epicarchitect.breakbadhabits.url.openUrl
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PaywallUnavailableNotice() {
+internal fun PaywallUnavailableNotice(targetStore: TargetStore) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
 
@@ -76,7 +74,7 @@ internal fun PaywallUnavailableNotice() {
             Text(
                 text = stringResource(
                     Res.string.paywall_unavailable_message,
-                    AppBuildConfig.targetStore.displayName(),
+                    targetStore.displayName(),
                 ),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
@@ -100,7 +98,7 @@ private fun PaywallNoticeIcon() {
     Box(
         modifier = Modifier
             .size(52.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(scheme.primary.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -118,7 +116,7 @@ private fun PaywallSupportLink() {
     val scheme = MaterialTheme.colorScheme
     Text(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable { openUrl("mailto:$SupportEmail") }
             .padding(horizontal = 6.dp, vertical = 4.dp),
         text = stringResource(Res.string.paywall_support_email, SupportEmail),

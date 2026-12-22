@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_duration_error_future
 import epicarchitect.breakbadhabits.resources.event_duration_error_zero
@@ -64,9 +65,8 @@ fun HabitEventRecordSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
         val saveAction = rememberAsyncAction {
-            if (saveHabitEventRecord(state)) {
-                onDismiss()
-            }
+            saveHabitEventRecord(state)
+            onDismiss()
         }
 
         ModalBottomSheet(
@@ -95,8 +95,10 @@ internal fun HabitEventRecordSheetContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val now = Ticks.value
     val startLocal = state.timeRange.start.toLocalDateTime(timeZone)
-    val today = Clock.System.now().toLocalDateTime(timeZone).date
+    val today = now.toLocalDateTime(timeZone).date
+    val timeRangeError = now < state.timeRange.start || now < state.timeRange.endInclusive
     val title = stringResource(
         if (state.initialRecord == null) {
             Res.string.event_record_editing_title_new
@@ -116,7 +118,7 @@ internal fun HabitEventRecordSheetContent(
         HabitEventRecordHeader(
             title = title,
             saveText = saveText,
-            saveEnabled = !saveAction.isRunning,
+            saveEnabled = !saveAction.isRunning && !timeRangeError,
             onSave = { saveAction() },
         )
         HabitEventRecordCountInput(state)
@@ -125,6 +127,7 @@ internal fun HabitEventRecordSheetContent(
             timeZone = timeZone,
             startLocal = startLocal,
             today = today,
+            timeRangeError = timeRangeError,
         )
         HabitEventDurationArea(
             state = state,
@@ -148,11 +151,12 @@ private fun HabitEventDurationArea(
     timeZone: TimeZone,
 ) {
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
+    val now = Ticks.value
 
     Column {
         if (
             state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
-            isDurationAvailable(start = state.timeRange.start, now = Clock.System.now())
+            state.timeRange.start <= now - 10.minutes
         ) {
             HabitEventDurationSection(
                 state = state,
@@ -182,7 +186,7 @@ internal fun HabitEventCustomDurationDialog(
     onDismiss: () -> Unit,
     onConfirm: (ClosedRange<Instant>) -> Unit,
 ) {
-    val now = Clock.System.now()
+    val now = Ticks.value
     val maxDuration = (now - start).coerceAtLeast(Duration.ZERO)
     val initialMinutes = customDurationInitialMinutes(
         currentDuration = currentDuration,
@@ -191,7 +195,7 @@ internal fun HabitEventCustomDurationDialog(
     var daysText by rememberSaveable { mutableStateOf((initialMinutes / 1440).toString()) }
     var hoursText by rememberSaveable { mutableStateOf(((initialMinutes % 1440) / 60).toString()) }
     var minutesText by rememberSaveable { mutableStateOf((initialMinutes % 60).toString()) }
-    var errorText by rememberSaveable { mutableStateOf<String?>(null) }
+    var doneAttempted by rememberSaveable { mutableStateOf(false) }
     val zeroError = stringResource(Res.string.event_duration_error_zero)
     val futureError = stringResource(Res.string.event_duration_error_future)
     val durationMinutes = customDurationMinutes(
@@ -199,6 +203,20 @@ internal fun HabitEventCustomDurationDialog(
         hoursText = hoursText,
         minutesText = minutesText,
     )
+    val validation = validateCustomDuration(
+        start = start,
+        durationMinutes = durationMinutes,
+        now = now,
+    )
+    val errorText = if (doneAttempted) {
+        when (validation) {
+            CustomDurationValidation.Zero -> zeroError
+            CustomDurationValidation.Future -> futureError
+            is CustomDurationValidation.Valid -> null
+        }
+    } else {
+        null
+    }
 
     Dialog(onDismiss = onDismiss) {
         CustomDurationDialogBody(
@@ -217,15 +235,17 @@ internal fun HabitEventCustomDurationDialog(
                 daysText = fields.daysText
                 hoursText = fields.hoursText
                 minutesText = fields.minutesText
-                errorText = null
             },
             onDismiss = onDismiss,
             onDone = {
-                val validation = validateCustomDuration(start = start, durationMinutes = durationMinutes, now = now)
-                when (validation) {
-                    CustomDurationValidation.Zero -> errorText = zeroError
-                    CustomDurationValidation.Future -> errorText = futureError
-                    is CustomDurationValidation.Valid -> onConfirm(validation.range)
+                val freshValidation = validateCustomDuration(
+                    start = start,
+                    durationMinutes = durationMinutes,
+                    now = Clock.System.now(),
+                )
+                when (freshValidation) {
+                    is CustomDurationValidation.Valid -> onConfirm(freshValidation.range)
+                    else -> doneAttempted = true
                 }
             },
         )
@@ -243,23 +263,13 @@ internal fun validateCustomDuration(
     durationMinutes: Int,
     now: Instant,
 ): CustomDurationValidation {
-    val range = durationRange(start = start, duration = durationMinutes.minutes)
+    val range = start..(start + durationMinutes.minutes)
     return when {
         durationMinutes <= 0 -> CustomDurationValidation.Zero
         range.endInclusive > now -> CustomDurationValidation.Future
         else -> CustomDurationValidation.Valid(range)
     }
 }
-
-internal fun durationRange(
-    start: Instant,
-    duration: Duration,
-): ClosedRange<Instant> = start..(start + duration)
-
-internal fun isDurationAvailable(
-    start: Instant,
-    now: Instant,
-): Boolean = start <= now - 10.minutes
 
 @Preview(locale = "en")
 @Preview(locale = "ru")

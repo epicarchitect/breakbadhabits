@@ -4,8 +4,6 @@ import android.app.Application
 import epicarchitect.breakbadhabits.analytics.AppMetricaAnalyticsOperator
 import epicarchitect.breakbadhabits.appupdate.AppUpdateHandlerImpl
 import epicarchitect.breakbadhabits.database.AndroidAppDatabaseFactory
-import epicarchitect.breakbadhabits.database.HabitWidget
-import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.export.AndroidDataExporter
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AndroidAppBuildConfig
@@ -29,7 +27,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 import android.appwidget.AppWidgetManager as SystemAppWidgetManager
 
@@ -70,35 +68,21 @@ class BreakBadHabitsApp : Application() {
     }
 
     private fun observeHabitWidgets() {
-        applicationScope.launch {
-            combine(
-                AppDatabase.habitWidgetDao.habitWidgets(),
-                AppDatabase.habitsDao.habitsWithLastEvent(),
-                PremiumStore.premiumState,
-            ) { widgets, habits, premiumState ->
-                if (premiumState is PremiumState.Loading) return@combine null
-
-                HabitWidgetsState(
-                    widgets = widgets,
-                    habits = habits,
-                    isPremium = premiumState is PremiumState.Active,
-                )
-            }.filterNotNull().collect { state ->
+        combine(
+            AppDatabase.habitWidgetDao.habitWidgets(),
+            AppDatabase.habitsDao.habitsWithLastEvent(),
+            PremiumStore.premiumState,
+        ) { widgets, habits, premiumState ->
+            if (premiumState !is PremiumState.Loading) {
                 updateHabitsAppWidgets(
                     context = this@BreakBadHabitsApp,
                     manager = SystemAppWidgetManager.getInstance(this@BreakBadHabitsApp),
-                    widgets = state.widgets,
-                    habitsWithLastEvent = state.habits,
-                    isPremium = state.isPremium,
+                    widgets = widgets,
+                    habitsWithLastEvent = habits,
+                    isPremium = premiumState is PremiumState.Active,
                     widgetSystemIds = null,
                 )
             }
-        }
+        }.launchIn(applicationScope)
     }
 }
-
-private data class HabitWidgetsState(
-    val widgets: List<HabitWidget>,
-    val habits: List<HabitWithLastEvent>,
-    val isPremium: Boolean,
-)

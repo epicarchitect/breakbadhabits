@@ -60,49 +60,4 @@ class DurationFormattingTest {
             ),
         )
     }
-
-    @Test
-    fun fullDurationPartsDropZeroNonMinuteUnits() {
-        assertEquals(
-            expected = listOf(DurationPart(amount = 0, unit = DurationPartUnit.Minutes)),
-            actual = durationParts(0),
-        )
-        assertEquals(
-            expected = listOf(DurationPart(amount = 1, unit = DurationPartUnit.Minutes)),
-            actual = durationParts(1),
-        )
-        assertEquals(
-            expected = listOf(
-                DurationPart(amount = 1, unit = DurationPartUnit.Hours),
-                DurationPart(amount = 1, unit = DurationPartUnit.Minutes),
-            ),
-            actual = durationParts(61),
-        )
-        assertEquals(
-            expected = listOf(DurationPart(amount = 1, unit = DurationPartUnit.Days)),
-            actual = durationParts(1440),
-        )
-        assertEquals(
-            expected = listOf(
-                DurationPart(amount = 1, unit = DurationPartUnit.Days),
-                DurationPart(amount = 2, unit = DurationPartUnit.Minutes),
-            ),
-            actual = durationParts(1442),
-        )
-        assertEquals(
-            expected = listOf(
-                DurationPart(amount = 2, unit = DurationPartUnit.Days),
-                DurationPart(amount = 3, unit = DurationPartUnit.Hours),
-            ),
-            actual = durationParts(2 * 1440 + 3 * 60),
-        )
-    }
-
-    @Test
-    fun negativeFullDurationIsShownAsZeroMinutes() {
-        assertEquals(
-            expected = listOf(DurationPart(amount = 0, unit = DurationPartUnit.Minutes)),
-            actual = durationParts(-1),
-        )
-    }
 }

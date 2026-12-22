@@ -119,6 +119,7 @@ dependencies {
     implementation(projects.multiplatform)
     implementation(libs.android.activityCompose)
     implementation(libs.android.navigation3Runtime)
+    implementation(libs.jetbrains.composeResources)
     implementation(libs.android.roomRuntime)
     implementation(libs.android.sqliteBundled)
     implementation(libs.android.fragment)

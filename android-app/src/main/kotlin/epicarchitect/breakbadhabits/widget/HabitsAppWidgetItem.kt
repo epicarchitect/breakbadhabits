@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.widget
 
 import android.appwidget.AppWidgetManager
@@ -27,7 +25,8 @@ import epicarchitect.breakbadhabits.format.formattedText
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.uikit.stageNameText
+import epicarchitect.breakbadhabits.uikit.titleResource
+import org.jetbrains.compose.resources.getString
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -40,7 +39,6 @@ internal data class HabitsAppWidgetItem(
     val progress: HabitProgress?,
 )
 
-@Suppress("TooGenericExceptionCaught")
 internal suspend fun updateHabitsAppWidgets(
     context: Context,
     manager: AppWidgetManager,
@@ -200,7 +198,7 @@ internal suspend fun createHabitsAppWidgetItemView(
     )
     val progress = item.progress
     if (progress != null) {
-        setTextViewText(R.id.habitStage_textView, progress.stageNameText())
+        setTextViewText(R.id.habitStage_textView, getString(progress.titleResource()))
         setViewVisibility(R.id.habitStage_textView, View.VISIBLE)
         setProgress(context = context, progress = progress)
     } else {

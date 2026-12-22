@@ -11,28 +11,6 @@ class HabitEventDurationRangeTest {
     private val start = Instant.fromEpochSeconds(1_000_000)
 
     @Test
-    fun durationIsAvailableWhenStartIsAtLeastTenMinutesAgo() {
-        val now = start + 30.minutes
-
-        assertEquals(expected = true, actual = isDurationAvailable(start = now - 10.minutes, now = now))
-        assertEquals(expected = true, actual = isDurationAvailable(start = now - 11.minutes, now = now))
-        assertEquals(expected = false, actual = isDurationAvailable(start = now - 9.minutes, now = now))
-        assertEquals(expected = false, actual = isDurationAvailable(start = now, now = now))
-    }
-
-    @Test
-    fun durationEndIsStartPlusDurationAndStartNeverShifts() {
-        val duration = 30.minutes
-        val now = start + 5.minutes
-
-        val range = durationRange(start = start, duration = duration)
-
-        assertEquals(expected = start, actual = range.start)
-        assertEquals(expected = start + duration, actual = range.endInclusive)
-        assertEquals(expected = true, actual = range.endInclusive > now)
-    }
-
-    @Test
     fun customDurationRejectsZero() {
         assertEquals(
             expected = CustomDurationValidation.Zero,

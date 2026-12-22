@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.LocalIndication
@@ -44,6 +42,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Composable
 fun CountInputChip(
     count: Int,
+    maxCount: Int,
     onCountChange: (Int) -> Unit,
     label: @Composable (Int) -> String,
     modifier: Modifier = Modifier,
@@ -82,7 +81,7 @@ fun CountInputChip(
                 style = MaterialTheme.typography.labelLarge,
             )
             RepeatClickBox(
-                enabled = count < Int.MAX_VALUE,
+                enabled = count < maxCount,
                 shape = chipShape,
                 onStep = { onCountChange(count + 1) },
                 modifier = Modifier.size(width = 32.dp, height = chipHeight),
@@ -92,7 +91,7 @@ fun CountInputChip(
                     imageVector = Icons.Filled.Add,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(
-                        alpha = if (count < Int.MAX_VALUE) 1f else 0.38f,
+                        alpha = if (count < maxCount) 1f else 0.38f,
                     ),
                     modifier = Modifier.size(16.dp),
                 )
@@ -190,6 +189,7 @@ private fun CountInputChipPreview() {
     PreviewTheme {
         CountInputChip(
             count = 4,
+            maxCount = 10,
             onCountChange = {},
             label = { count -> "$count times" },
         )
@@ -202,6 +202,7 @@ private fun CountInputChipMinimumPreview() {
     PreviewTheme {
         CountInputChip(
             count = 1,
+            maxCount = 10,
             onCountChange = {},
             label = { count -> "$count time" },
         )

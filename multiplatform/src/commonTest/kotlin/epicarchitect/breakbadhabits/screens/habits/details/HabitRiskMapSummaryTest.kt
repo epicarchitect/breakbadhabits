@@ -1,5 +1,9 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
+import epicarchitect.breakbadhabits.uikit.RiskMapData
+import epicarchitect.breakbadhabits.uikit.RiskMapSummaryLabels
+import epicarchitect.breakbadhabits.uikit.buildRiskMapSummary
+import epicarchitect.breakbadhabits.uikit.riskMapSummaryHighlightRanges
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -173,7 +177,7 @@ class HabitRiskMapSummaryTest {
         )
     }
 
-    private fun riskMap(vararg cells: Pair<Int, Int>) = HabitRiskMapData(
+    private fun riskMap(vararg cells: Pair<Int, Int>) = RiskMapData(
         highlightedCells = cells.toMap(),
         maxCount = cells.maxOf { it.second },
     )

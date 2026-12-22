@@ -24,7 +24,7 @@ interface AsyncAction {
 
 @Composable
 fun rememberAsyncAction(
-    onError: suspend (Throwable) -> Unit = AnalyticsOperator::logError,
+    onError: (suspend (Throwable) -> Unit)? = null,
     action: suspend () -> Unit,
 ): AsyncAction {
     val coroutineScope = rememberCoroutineScope()
@@ -33,7 +33,9 @@ fun rememberAsyncAction(
     return remember {
         AsyncActionImpl(
             coroutineScope = coroutineScope,
-            onError = { currentOnError(it) },
+            onError = { throwable ->
+                currentOnError?.invoke(throwable) ?: AnalyticsOperator.logError(throwable)
+            },
             action = { currentAction() },
         )
     }

@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
-import epicarchitect.breakbadhabits.format.formattedFull
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.event_duration_days
@@ -164,9 +164,9 @@ private fun CustomDurationPreview(
     timeZone: TimeZone,
     durationMinutes: Int,
 ) {
-    val durationPreview = durationRange(start = start, duration = durationMinutes.minutes)
+    val end = start + durationMinutes.minutes
     val startLocal = start.toLocalDateTime(timeZone)
-    val endLocal = durationPreview.endInclusive.toLocalDateTime(timeZone)
+    val endLocal = end.toLocalDateTime(timeZone)
     val sameDate = startLocal.date == endLocal.date
     val startText = if (sameDate) {
         startLocal.time.formatted()
@@ -180,7 +180,7 @@ private fun CustomDurationPreview(
     }
 
     Text(
-        text = "$startText → $endText · ${durationMinutes.minutes.formattedFull()}",
+        text = "$startText → $endText · ${durationMinutes.minutes.formatted(Accuracy.MINUTES)}",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

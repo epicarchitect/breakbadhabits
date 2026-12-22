@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.screens.habits.eventRecords.details
 
 import androidx.compose.foundation.background

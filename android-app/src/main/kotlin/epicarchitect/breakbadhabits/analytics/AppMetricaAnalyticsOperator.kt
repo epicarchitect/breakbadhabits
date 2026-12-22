@@ -46,8 +46,6 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
 
         AppMetrica.activate(application, config)
         AppMetrica.enableActivityAutoTracking(application)
-        AppMetrica.setLocationTracking(false)
-        AppMetrica.setAdvIdentifiersTracking(false)
         AppMetrica.setDataSendingEnabled(isEnabledState.value)
     }
 

@@ -13,6 +13,7 @@ import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.math.ranges.ascended
+import epicarchitect.breakbadhabits.uikit.RiskMapData
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -25,7 +26,7 @@ data class HabitDetailsScreenState(
     val lastEventEndTime: Instant?,
     val calendarRanges: List<ClosedRange<LocalDate>>,
     val failedRanges: List<ClosedRange<Instant>>,
-    val riskMap: HabitRiskMapData?,
+    val riskMap: RiskMapData?,
 )
 
 @Composable

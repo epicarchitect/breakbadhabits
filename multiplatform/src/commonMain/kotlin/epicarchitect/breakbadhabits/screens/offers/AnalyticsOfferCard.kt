@@ -15,16 +15,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_description
@@ -32,10 +28,6 @@ import epicarchitect.breakbadhabits.resources.dashboard_analytics_enable
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_not_now
 import epicarchitect.breakbadhabits.resources.dashboard_analytics_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -46,10 +38,7 @@ private val AnalyticsOfferCooldown = 14.days
 
 @Composable
 fun rememberAnalyticsOfferCanBeShown(): Boolean {
-    val info by remember {
-        AppDatabase.offerInfoDao.get(AnalyticsOfferKey)
-            .map { it ?: OfferInfo(id = AnalyticsOfferKey, dismissTime = null) }
-    }.collectAsState(initial = null)
+    val info = rememberOfferInfo(AnalyticsOfferKey)
     val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
     val dismissTime = info?.dismissTime
     return info != null &&
@@ -87,7 +76,7 @@ fun AnalyticsOfferCard(modifier: Modifier = Modifier) {
 
 @Composable
 private fun AnalyticsOfferActions() {
-    val scope = rememberCoroutineScope()
+    val onDismiss = rememberOfferDismissal(AnalyticsOfferKey)
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(
@@ -96,18 +85,7 @@ private fun AnalyticsOfferActions() {
         ),
     ) {
         TextButton(
-            onClick = {
-                scope.launch {
-                    withContext(NonCancellable) {
-                        AppDatabase.offerInfoDao.save(
-                            OfferInfo(
-                                id = AnalyticsOfferKey,
-                                dismissTime = Clock.System.now(),
-                            ),
-                        )
-                    }
-                }
-            },
+            onClick = onDismiss,
             colors = ButtonDefaults.textButtonColors(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),

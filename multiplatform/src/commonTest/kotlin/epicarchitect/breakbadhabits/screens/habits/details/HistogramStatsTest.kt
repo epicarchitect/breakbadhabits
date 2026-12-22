@@ -1,5 +1,6 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
+import epicarchitect.breakbadhabits.uikit.histogramStats
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

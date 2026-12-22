@@ -16,9 +16,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+
+private val ClickSuppressionDuration = 150.milliseconds
 
 @Stable
 class DashboardScreenState(
@@ -30,10 +33,13 @@ class DashboardScreenState(
     var habits by mutableStateOf(initialHabits)
         private set
     private var orderBeforeDrag = initialHabits.map { it.habit.id.toString() }
-    var suppressClick by mutableStateOf(false)
+    private var isDragging = false
+    private var suppressClickResetJob: Job? = null
+    var suppressClick: Boolean = false
         private set
 
     fun update(habits: List<HabitWithLastEvent>) {
+        if (isDragging) return
         this.habits = habits
         orderBeforeDrag = habits.map { it.habit.id.toString() }
     }
@@ -52,18 +58,22 @@ class DashboardScreenState(
     }
 
     fun onDragStarted() {
+        suppressClickResetJob?.cancel()
         suppressClick = true
+        isDragging = true
         orderBeforeDrag = habits.map { it.habit.id.toString() }
         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
     fun onDragStopped() {
+        isDragging = false
         val newOrder = habits.map { it.habit.id.toString() }
         if (newOrder != orderBeforeDrag) {
             saveOrder(newOrder)
         }
-        coroutineScope.launch {
-            delay(150.milliseconds)
+        suppressClickResetJob?.cancel()
+        suppressClickResetJob = coroutineScope.launch {
+            delay(ClickSuppressionDuration)
             suppressClick = false
         }
     }

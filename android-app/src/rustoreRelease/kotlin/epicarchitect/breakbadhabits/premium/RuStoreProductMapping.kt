@@ -57,13 +57,9 @@ internal fun Product.toStoreProduct(): StoreProduct? {
 
 internal fun savingsAmountLabel(
     savings: PremiumYearSavings?,
-    rawProducts: List<Product>,
+    currencyCode: String?,
 ): String? {
     val amount = savings?.amountMinorUnits
-    val currencyCode = rawProducts
-        .firstOrNull { it.productId.value == ProductId.Year.id }
-        ?.currency
-        ?.value
     return if (amount == null || currencyCode == null) {
         null
     } else {
@@ -116,8 +112,6 @@ private fun formatWholePrice(
 }
 
 private const val DigitsPerGroup = 3
-private const val MinDiscountPercent = 1
-private const val MaxDiscountPercent = 99
 private const val DaysPerYear = 365
 private const val DaysPerMonth = 30
 private const val DaysPerWeek = 7
@@ -136,9 +130,10 @@ private fun PromotionInfo.toPromotion(
     } else {
         Promotion(
             basePriceLabel = formatWholePrice(minorUnits = basePrice, currencyCode = currencyCode),
-            percent = ((1.0 - currentPrice.toDouble() / basePrice) * 100.0)
-                .roundToInt()
-                .takeIf { it in MinDiscountPercent..MaxDiscountPercent },
+            percent = priceDiscountPercent(
+                currentMinorUnits = currentPrice.toLong(),
+                baseMinorUnits = basePrice.toLong(),
+            ),
             endDate = endDate?.toInstant()?.toKotlinInstant(),
         )
     }

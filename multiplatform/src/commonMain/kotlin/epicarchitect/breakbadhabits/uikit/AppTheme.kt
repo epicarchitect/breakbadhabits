@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.shape.RoundedCornerShape

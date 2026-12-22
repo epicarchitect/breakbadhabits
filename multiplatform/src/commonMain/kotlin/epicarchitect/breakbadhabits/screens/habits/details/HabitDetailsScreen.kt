@@ -41,6 +41,7 @@ import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
+import epicarchitect.breakbadhabits.uikit.RiskMapData
 import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import kotlin.uuid.Uuid
 
@@ -67,14 +68,10 @@ fun HabitDetailsScreen(
                     onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
                 )
-            } else if (
-                premiumState != PremiumState.Loading &&
-                riskMapCanBeShown != null &&
-                histogramCanBeShown != null
-            ) {
+            } else {
                 HabitDetailsRecordsContent(
                     state = state,
-                    isPremium = premiumState is PremiumState.Active,
+                    premiumState = premiumState,
                     riskMapCanBeShown = riskMapCanBeShown,
                     histogramCanBeShown = histogramCanBeShown,
                     onBack = { navBackStack.removeLastOrNull() },
@@ -127,9 +124,9 @@ private fun HabitDetailsEmptyContent(
 @Composable
 private fun HabitDetailsRecordsContent(
     state: HabitDetailsScreenState,
-    isPremium: Boolean,
-    riskMapCanBeShown: Boolean,
-    histogramCanBeShown: Boolean,
+    premiumState: PremiumState,
+    riskMapCanBeShown: Boolean?,
+    histogramCanBeShown: Boolean?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onRecordSlip: () -> Unit,
@@ -156,7 +153,7 @@ private fun HabitDetailsRecordsContent(
         )
         HabitDetailsRecordsBody(
             state = state,
-            isPremium = isPremium,
+            premiumState = premiumState,
             riskMapCanBeShown = riskMapCanBeShown,
             histogramCanBeShown = histogramCanBeShown,
             onRecordSlip = onRecordSlip,
@@ -168,14 +165,16 @@ private fun HabitDetailsRecordsContent(
 @Composable
 private fun HabitDetailsRecordsBody(
     state: HabitDetailsScreenState,
-    isPremium: Boolean,
-    riskMapCanBeShown: Boolean,
-    histogramCanBeShown: Boolean,
+    premiumState: PremiumState,
+    riskMapCanBeShown: Boolean?,
+    histogramCanBeShown: Boolean?,
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
+    val isPremium = premiumState is PremiumState.Active
     val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
         habitId = state.habit.id,
+        premiumState = premiumState,
     )
     AdaptiveContent {
         Column(
@@ -223,6 +222,7 @@ private fun HabitDetailsRecordsBody(
             if (widgetInstallBannerVisible == true) {
                 HabitWidgetInstallSection(
                     habitId = state.habit.id,
+                    isPremium = isPremium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
@@ -236,9 +236,9 @@ private fun HabitDetailsRecordsBody(
 
 @Composable
 private fun ColumnScope.HabitDetailsRiskMapSection(
-    riskMap: HabitRiskMapData,
+    riskMap: RiskMapData,
     isPremium: Boolean,
-    offerCanBeShown: Boolean,
+    offerCanBeShown: Boolean?,
     onOpenPaywall: () -> Unit,
 ) {
     if (isPremium) {
@@ -249,7 +249,7 @@ private fun ColumnScope.HabitDetailsRiskMapSection(
             riskMap = riskMap,
         )
         Spacer(Modifier.height(12.dp))
-    } else if (offerCanBeShown) {
+    } else if (offerCanBeShown == true) {
         RiskMapOfferCard(
             onClick = onOpenPaywall,
             modifier = Modifier
@@ -264,7 +264,7 @@ private fun ColumnScope.HabitDetailsRiskMapSection(
 private fun ColumnScope.HabitDetailsHistogramSection(
     state: HabitDetailsScreenState,
     isPremium: Boolean,
-    offerCanBeShown: Boolean,
+    offerCanBeShown: Boolean?,
     onOpenPaywall: () -> Unit,
 ) {
     if (isPremium) {
@@ -275,7 +275,7 @@ private fun ColumnScope.HabitDetailsHistogramSection(
             state = state,
         )
         Spacer(Modifier.height(12.dp))
-    } else if (offerCanBeShown) {
+    } else if (offerCanBeShown == true) {
         HistogramOfferCard(
             onClick = onOpenPaywall,
             modifier = Modifier

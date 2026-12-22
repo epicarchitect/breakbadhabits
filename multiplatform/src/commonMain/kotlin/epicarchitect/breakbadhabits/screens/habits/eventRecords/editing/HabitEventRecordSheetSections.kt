@@ -44,10 +44,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
-import epicarchitect.breakbadhabits.format.formattedFull
+import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.comment_error_too_long
 import epicarchitect.breakbadhabits.resources.event_count_unit
 import epicarchitect.breakbadhabits.resources.event_date_today
 import epicarchitect.breakbadhabits.resources.event_duration_10_minutes
@@ -71,7 +72,6 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -114,6 +114,7 @@ internal fun HabitEventRecordHeader(
 internal fun HabitEventRecordCountInput(state: HabitEventRecordEditingScreenState) {
     CountInputChip(
         count = state.eventCount,
+        maxCount = HabitsRules.MaxEventCount,
         onCountChange = { state.eventCount = it },
         label = { count ->
             pluralStringResource(Res.plurals.event_count_unit, count, count)
@@ -127,6 +128,7 @@ internal fun HabitEventRecordDateTimeSection(
     timeZone: TimeZone,
     startLocal: LocalDateTime,
     today: LocalDate,
+    timeRangeError: Boolean,
 ) {
     val startDateLabel = if (startLocal.date == today) {
         stringResource(Res.string.event_date_today)
@@ -135,9 +137,6 @@ internal fun HabitEventRecordDateTimeSection(
     }
     val startTimeLabel = startLocal.time.formatted()
     val duration = state.timeRange.endInclusive - state.timeRange.start
-    val currentTime = Clock.System.now()
-    val timeRangeError =
-        currentTime < state.timeRange.start || currentTime < state.timeRange.endInclusive
 
     Column {
         FlowRow(
@@ -192,7 +191,7 @@ internal fun HabitEventDurationSection(
     state: HabitEventRecordEditingScreenState,
     onCustomDurationClick: () -> Unit,
 ) {
-    val now = Clock.System.now()
+    val now = Ticks.value
     val duration = state.timeRange.endInclusive - state.timeRange.start
     val maxDurationMinutes = (now - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
     var showMenu by rememberSaveable { mutableStateOf(false) }
@@ -240,7 +239,7 @@ private fun HabitEventDurationChip(
                     contentDescription = null,
                 )
             },
-            label = { Text(duration.formattedFull()) },
+            label = { Text(duration.formatted(Accuracy.MINUTES)) },
             trailingIcon = {
                 IconButton(
                     modifier = Modifier.size(18.dp),
@@ -360,8 +359,6 @@ private fun HabitEventNoteField(
     focusRequester: FocusRequester,
     onClear: () -> Unit,
 ) {
-    val commentTooLong = state.comment.length > maxCommentLength
-
     OutlinedTextField(
         modifier = Modifier
             .padding(top = 8.dp)
@@ -382,22 +379,10 @@ private fun HabitEventNoteField(
         },
         supportingText = {
             Text(
-                text = if (commentTooLong) {
-                    stringResource(
-                        Res.string.comment_error_too_long,
-                        maxCommentLength,
-                    )
-                } else {
-                    "${state.comment.length} / $maxCommentLength"
-                },
-                color = if (commentTooLong) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                text = "${state.comment.length} / $maxCommentLength",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        isError = commentTooLong,
         minLines = 3,
         maxLines = 6,
     )

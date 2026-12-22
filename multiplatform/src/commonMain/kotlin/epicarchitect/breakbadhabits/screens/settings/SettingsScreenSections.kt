@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import epicarchitect.breakbadhabits.database.PremiumStatus
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
@@ -86,9 +87,9 @@ private fun SettingsTopBarPreview() {
 internal fun SettingsPremiumItem() {
     val navBackStack = LocalNavBackStack.current
     val premiumState by PremiumStore.premiumState.collectAsState()
-    val isPremium = premiumState is PremiumState.Active
+    val activeStatus = (premiumState as? PremiumState.Active)?.status
     val premiumLoaded = premiumState != PremiumState.Loading
-    var manageDialogVisible by remember { mutableStateOf(false) }
+    var manageStatus by remember { mutableStateOf<PremiumStatus?>(null) }
 
     Card(
         modifier = Modifier
@@ -97,8 +98,8 @@ internal fun SettingsPremiumItem() {
     ) {
         ListItem(
             modifier = Modifier.clickable(enabled = premiumLoaded) {
-                if (isPremium) {
-                    manageDialogVisible = true
+                if (activeStatus != null) {
+                    manageStatus = activeStatus
                 } else {
                     navBackStack.push(RootRoute.Paywall)
                 }
@@ -114,7 +115,7 @@ internal fun SettingsPremiumItem() {
                 Text(text = stringResource(Res.string.paywall_title))
             },
             supportingContent = if (premiumLoaded) {
-                { SettingsPremiumSupportingContent(premiumState = premiumState) }
+                { SettingsPremiumSupportingContent(isPremium = activeStatus != null) }
             } else {
                 null
             },
@@ -132,31 +133,19 @@ internal fun SettingsPremiumItem() {
         )
     }
 
-    if (manageDialogVisible) {
-        SettingsPremiumDialog(
-            premiumState = premiumState,
-            onDismiss = { manageDialogVisible = false },
+    manageStatus?.let { status ->
+        PremiumStatusDialog(
+            premiumStatus = status,
+            onDismiss = { manageStatus = null },
         )
     }
 }
 
 @Composable
-private fun SettingsPremiumDialog(
-    premiumState: PremiumState,
-    onDismiss: () -> Unit,
-) {
-    val activePremium = premiumState as? PremiumState.Active ?: return
-    PremiumStatusDialog(
-        premiumStatus = activePremium.status,
-        onDismiss = onDismiss,
-    )
-}
-
-@Composable
-private fun SettingsPremiumSupportingContent(premiumState: PremiumState) {
+private fun SettingsPremiumSupportingContent(isPremium: Boolean) {
     Text(
         text = stringResource(
-            if (premiumState is PremiumState.Active) {
+            if (isPremium) {
                 Res.string.settings_premium_active_description
             } else {
                 Res.string.settings_premium_unlock_description
@@ -169,6 +158,19 @@ private fun SettingsPremiumSupportingContent(premiumState: PremiumState) {
 internal fun SettingsPrivacySection() {
     val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
 
+    SettingsPrivacySectionContent(
+        analyticsEnabled = analyticsEnabled,
+        showAnalytics = AppBuildConfig.platform != AppPlatform.Ios,
+        onAnalyticsChange = AnalyticsOperator::setEnabled,
+    )
+}
+
+@Composable
+private fun SettingsPrivacySectionContent(
+    analyticsEnabled: Boolean,
+    showAnalytics: Boolean,
+    onAnalyticsChange: (Boolean) -> Unit,
+) {
     SettingsSection(title = stringResource(Res.string.settings_privacy_title)) {
         SettingsLinkItem(
             imageVector = Icons.Filled.PrivacyTip,
@@ -181,11 +183,11 @@ internal fun SettingsPrivacySection() {
             text = stringResource(Res.string.settings_terms_of_use),
             onClick = { openUrl(TermsOfUseUrl) },
         )
-        if (AppBuildConfig.platform != AppPlatform.Ios) {
+        if (showAnalytics) {
             SettingsDivider()
             SettingsAnalyticsItem(
                 analyticsEnabled = analyticsEnabled,
-                onAnalyticsChange = AnalyticsOperator::setEnabled,
+                onAnalyticsChange = onAnalyticsChange,
             )
         }
     }
@@ -196,7 +198,11 @@ internal fun SettingsPrivacySection() {
 @Composable
 private fun SettingsPrivacySectionPreview() {
     PreviewTheme {
-        SettingsPrivacySection()
+        SettingsPrivacySectionContent(
+            analyticsEnabled = false,
+            showAnalytics = true,
+            onAnalyticsChange = {},
+        )
     }
 }
 

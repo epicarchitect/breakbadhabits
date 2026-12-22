@@ -1,5 +1,3 @@
-@file:Suppress("MagicNumber")
-
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.animation.core.tween

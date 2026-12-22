@@ -1,18 +1,12 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
-import androidx.compose.runtime.Immutable
 import epicarchitect.breakbadhabits.database.HabitEventRecord
+import epicarchitect.breakbadhabits.uikit.RiskMapData
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
-
-@Immutable
-data class HabitRiskMapData(
-    val highlightedCells: Map<Int, Int>,
-    val maxCount: Int,
-)
 
 private const val MinRiskZoneEvents = 2
 private const val MaxHighlightedRiskCells = 5
@@ -24,7 +18,7 @@ fun buildHabitRiskMapData(
     records: List<HabitEventRecord>,
     timeZone: TimeZone,
     currentTime: Instant,
-): HabitRiskMapData? {
+): RiskMapData? {
     val windowStart = currentTime - RiskMapWindow
     val windowRecords = records.filter { it.startTime >= windowStart }
     val totalEvents = windowRecords.sumOf { it.eventCount }
@@ -65,7 +59,7 @@ fun buildHabitRiskMapData(
     return if (highlightedCells.isEmpty()) {
         null
     } else {
-        HabitRiskMapData(
+        RiskMapData(
             highlightedCells = highlightedCells,
             maxCount = highlightedCells.values.max(),
         )

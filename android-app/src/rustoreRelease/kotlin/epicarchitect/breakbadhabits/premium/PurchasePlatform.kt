@@ -1,6 +1,7 @@
 package epicarchitect.breakbadhabits.premium
 
 import android.content.Intent
+import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import ru.rustore.sdk.pay.RuStorePayClient
 import ru.rustore.sdk.pay.model.SdkTheme
 
@@ -13,7 +14,8 @@ object PurchasePlatform {
             RuStorePayClient.instance
                 .getIntentInteractor()
                 .proceedIntent(intent = intent, sdkTheme = SdkTheme.DARK)
-        } catch (_: Throwable) {
+        } catch (exception: Exception) {
+            AnalyticsOperator.logError(exception)
         }
     }
 }

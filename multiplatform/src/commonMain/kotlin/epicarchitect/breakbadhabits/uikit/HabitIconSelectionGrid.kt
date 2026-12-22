@@ -1,44 +1,40 @@
 package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.habits.HabitIcon
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 
+private const val MaxItemsInRow = 6
 private val SelectionCellMinSize = 48.dp
 private val SelectionCellSpacing = 8.dp
 
 @Composable
-fun <T> SingleSelectionGrid(
-    items: ImmutableList<T>,
-    selectedItem: T?,
-    onSelect: (T) -> Unit,
+internal fun HabitIconSelectionGrid(
+    items: ImmutableList<HabitIcon>,
+    selectedItem: HabitIcon,
+    onSelect: (HabitIcon) -> Unit,
     modifier: Modifier = Modifier,
-    maxItemsInRow: Int = 10,
-    cell: @Composable BoxScope.(T) -> Unit,
 ) {
     Layout(
         modifier = modifier,
         content = {
             items.forEach { item ->
-                SingleSelectionCell(
+                HabitIconSelectionCell(
                     item = item,
                     selected = item == selectedItem,
                     onSelect = onSelect,
-                    cell = cell,
                 )
             }
         },
@@ -47,7 +43,7 @@ fun <T> SingleSelectionGrid(
         val minCellSize = SelectionCellMinSize.roundToPx()
         val width = constraints.maxWidth
         val itemsInRow = ((width + spacing) / (minCellSize + spacing))
-            .coerceIn(minimumValue = 1, maximumValue = maxItemsInRow)
+            .coerceIn(minimumValue = 1, maximumValue = MaxItemsInRow)
         val cellSize = (width - spacing * (itemsInRow - 1)) / itemsInRow
         val cellConstraints = Constraints.fixed(width = cellSize, height = cellSize)
         val placeables = measurables.map { it.measure(cellConstraints) }
@@ -72,18 +68,15 @@ fun <T> SingleSelectionGrid(
 }
 
 @Composable
-private fun <T> SingleSelectionCell(
-    item: T,
+private fun HabitIconSelectionCell(
+    item: HabitIcon,
     selected: Boolean,
-    onSelect: (T) -> Unit,
-    cell: @Composable BoxScope.(T) -> Unit,
+    onSelect: (HabitIcon) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxSize(),
         shape = MaterialTheme.shapes.medium,
-        onClick = {
-            onSelect(item)
-        },
+        onClick = { onSelect(item) },
         colors = CardDefaults.cardColors(
             containerColor = if (selected) {
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
@@ -102,45 +95,11 @@ private fun <T> SingleSelectionCell(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            cell(item)
+            Icon(
+                modifier = Modifier.size(24.dp),
+                imageVector = item.imageVector,
+                contentDescription = null,
+            )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun SingleSelectionGridCompactPreview() {
-    PreviewTheme {
-        SingleSelectionGrid(
-            modifier = Modifier.fillMaxWidth(),
-            items = (1..20).toList().toImmutableList(),
-            selectedItem = 4,
-            onSelect = {},
-            cell = { item ->
-                Text(
-                    text = item.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            },
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun SingleSelectionGridWidePreview() {
-    PreviewTheme {
-        SingleSelectionGrid(
-            modifier = Modifier.fillMaxWidth(),
-            items = (1..20).toList().toImmutableList(),
-            selectedItem = 4,
-            onSelect = {},
-            cell = { item ->
-                Text(
-                    text = item.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            },
-        )
     }
 }

@@ -89,22 +89,27 @@
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Resistance"
+                    android:max="7"
                     android:progress="7" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Adjustment"
+                    android:max="14"
                     android:progress="14" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Rewiring"
+                    android:max="24"
                     android:progress="13" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Consolidation"
+                    android:max="24"
                     android:progress="0" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Liberation"
+                    android:max="21"
                     android:progress="0" />
             </LinearLayout>
         </LinearLayout>
@@ -191,22 +196,27 @@
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Resistance"
+                    android:max="7"
                     android:progress="7" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Adjustment"
+                    android:max="14"
                     android:progress="11" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Rewiring"
+                    android:max="24"
                     android:progress="0" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Consolidation"
+                    android:max="24"
                     android:progress="0" />
 
                 <ProgressBar
                     style="@style/WidgetProgressSegment.Liberation"
+                    android:max="21"
                     android:progress="0" />
             </LinearLayout>
         </LinearLayout>
