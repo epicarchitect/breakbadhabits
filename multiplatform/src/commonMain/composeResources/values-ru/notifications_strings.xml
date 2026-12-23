@@ -1,0 +1,9 @@
+<resources>
+    <string name="progress_notification_stage_title">Новый этап: %1$s</string>
+    <string name="progress_notification_adjustment_body">7 дней позади. Первая неделя — уже результат.</string>
+    <string name="progress_notification_rewiring_body">21 день позади. Три недели — уже устойчивый ритм.</string>
+    <string name="progress_notification_consolidation_body">45 дней позади. Половина пути к цели пройдена.</string>
+    <string name="progress_notification_liberation_body">69 дней позади. Начался финальный этап.</string>
+    <string name="progress_notification_goal_title">Цель достигнута</string>
+    <string name="progress_notification_goal_body">90 дней позади. Этап «Освобождение» пройден.</string>
+</resources>

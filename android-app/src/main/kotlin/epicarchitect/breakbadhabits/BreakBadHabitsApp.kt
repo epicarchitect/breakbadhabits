@@ -14,9 +14,12 @@ import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.Application
 import epicarchitect.breakbadhabits.infrastructure.DataExporter
+import epicarchitect.breakbadhabits.infrastructure.NotificationManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.infrastructure.TargetStore
+import epicarchitect.breakbadhabits.notifications.AndroidNotificationManager
+import epicarchitect.breakbadhabits.notifications.observeProgressNotifications
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
@@ -57,12 +60,16 @@ class BreakBadHabitsApp : Application() {
                 else -> error("Unknown target store: ${BuildConfig.TARGET_STORE}")
             },
         )
+        NotificationManager = AndroidNotificationManager(context = this)
         AnalyticsOperator.setUserProperty(
             name = TargetStoreProperty,
             value = BuildConfig.TARGET_STORE,
         )
         applicationScope.launch {
             RemoteConfigStore.refresh()
+        }
+        applicationScope.launch {
+            observeProgressNotifications()
         }
         observeHabitWidgets()
     }

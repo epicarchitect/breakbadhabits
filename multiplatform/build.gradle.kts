@@ -43,7 +43,7 @@ kotlin {
             implementation(libs.reorderable)
             implementation(libs.jetbrains.composeUiToolingPreview)
             implementation(libs.jetbrains.composeMaterialIconsExtended)
-            implementation(libs.jetbrains.kotlinDatetime)
+            api(libs.jetbrains.kotlinDatetime)
             implementation(libs.jetbrains.kotlinCoroutinesCore)
             implementation(libs.jetbrains.collectionsImmutable)
             implementation(libs.jetbrains.navigation3Ui)

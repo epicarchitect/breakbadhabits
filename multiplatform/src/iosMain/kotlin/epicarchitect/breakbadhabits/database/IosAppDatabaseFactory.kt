@@ -4,6 +4,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import epicarchitect.breakbadhabits.database.migrations.Migration1To2
 import epicarchitect.breakbadhabits.database.migrations.Migration2To3
+import epicarchitect.breakbadhabits.database.migrations.Migration3To4
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -54,6 +55,7 @@ class IosAppDatabaseFactory : AppDatabaseFactory {
             .addMigrations(
                 Migration1To2(),
                 Migration2To3(),
+                Migration3To4(),
             )
             .addCallback(DefaultAppSettingsCallback())
             .addCallback(ProtectDatabaseFilesCallback(databaseFilePath))

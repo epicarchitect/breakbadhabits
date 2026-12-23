@@ -145,7 +145,13 @@ private suspend fun AppDatabaseType.clearAllUserDataPreservingPremium(now: Insta
     withWriteTransaction {
         clearAllTables()
         premiumStatus?.let { premiumStatusDao.save(it) }
-        appSettingsDao.save(AppSettings(id = 0, habitOrder = emptyList()))
+        appSettingsDao.save(
+            AppSettings(
+                id = 0,
+                habitOrder = emptyList(),
+                habitsWithNotificationsEnabled = emptyList(),
+            ),
+        )
     }
 }
 

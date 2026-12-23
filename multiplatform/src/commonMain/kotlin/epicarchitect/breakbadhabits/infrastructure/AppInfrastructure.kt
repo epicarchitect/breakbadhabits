@@ -6,6 +6,7 @@ import epicarchitect.breakbadhabits.appupdate.AppUpdateHandler
 import epicarchitect.breakbadhabits.config.AppBuildConfig
 import epicarchitect.breakbadhabits.database.AppDatabaseFactory
 import epicarchitect.breakbadhabits.export.DataExporter
+import epicarchitect.breakbadhabits.notifications.NotificationManager
 import epicarchitect.breakbadhabits.premium.PremiumStore
 import epicarchitect.breakbadhabits.review.ReviewPrompt
 import epicarchitect.breakbadhabits.widget.AppWidgetManager
@@ -23,6 +24,7 @@ lateinit var ReviewPrompter: ReviewPrompt
 lateinit var AppBuildConfig: AppBuildConfig
 lateinit var AppUpdateHandler: AppUpdateHandler
 lateinit var AppWidgetManager: AppWidgetManager
+lateinit var NotificationManager: NotificationManager
 
 val AppDatabase by lazy {
     AppDatabaseFactory.create(databaseName = "breakbadhabits.db")

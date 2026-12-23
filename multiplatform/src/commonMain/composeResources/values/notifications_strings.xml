@@ -1,0 +1,9 @@
+<resources>
+    <string name="progress_notification_stage_title">New stage: %1$s</string>
+    <string name="progress_notification_adjustment_body">7 days in. The first week is behind you.</string>
+    <string name="progress_notification_rewiring_body">21 days in. Three weeks are behind you.</string>
+    <string name="progress_notification_consolidation_body">45 days in. Halfway to the goal.</string>
+    <string name="progress_notification_liberation_body">69 days in. The final stage has begun.</string>
+    <string name="progress_notification_goal_title">Goal reached</string>
+    <string name="progress_notification_goal_body">90 days in. The “Liberation” stage is complete.</string>
+</resources>

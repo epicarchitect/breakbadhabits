@@ -14,4 +14,5 @@
     <string name="widget_preview_stage_second">Adjustment</string>
     <string name="widget_preview_day_second">18d</string>
     <string name="widget_preview_hours_second">7h</string>
+    <string name="notification_channel_name">Progress notifications</string>
 </resources>

@@ -30,11 +30,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +52,9 @@ import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
+import epicarchitect.breakbadhabits.infrastructure.NotificationManager
 import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.notifications.updateProgressNotificationsEnabled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.habit_editing_apply
@@ -87,6 +91,7 @@ import epicarchitect.breakbadhabits.uikit.roundedCornerBottomExtraPadding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +104,8 @@ fun HabitEditingScreen(habitId: Uuid?) {
     val state = rememberHabitEditingScreenState(habitId)
     if (state != null) {
         val navBackStack = LocalNavBackStack.current
+        val canPostNotifications by NotificationManager.canPostNotifications.collectAsState()
+        val coroutineScope = rememberCoroutineScope()
         var showDeletion by remember { mutableStateOf(false) }
         val editingHabitId = state.initialHabit?.id
         val saveAction = rememberHabitEditingSaveAction(
@@ -118,6 +125,20 @@ fun HabitEditingScreen(habitId: Uuid?) {
         HabitEditingScreenContent(
             state = state,
             saveAction = saveAction,
+            canPostNotifications = canPostNotifications,
+            onNotificationsEnabledChange = { enabled ->
+                state.notificationsEnabled = enabled
+                if (enabled) {
+                    coroutineScope.launch {
+                        NotificationManager.askPostNotifications()
+                    }
+                }
+            },
+            onOpenNotificationSettings = {
+                coroutineScope.launch {
+                    NotificationManager.openNotificationSettings()
+                }
+            },
             onBack = { navBackStack.removeLastOrNull() },
             onDelete = { showDeletion = true },
         )
@@ -128,6 +149,9 @@ fun HabitEditingScreen(habitId: Uuid?) {
 internal fun HabitEditingScreenContent(
     state: HabitEditingScreenState,
     saveAction: AsyncAction,
+    canPostNotifications: Boolean,
+    onNotificationsEnabledChange: (Boolean) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onBack: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -174,6 +198,9 @@ internal fun HabitEditingScreenContent(
         )
         HabitEditingBody(
             state = state,
+            canPostNotifications = canPostNotifications,
+            onNotificationsEnabledChange = onNotificationsEnabledChange,
+            onOpenNotificationSettings = onOpenNotificationSettings,
             currentTime = currentTime,
             onIconClick = { showIconPicker = true },
             onTemplatesClick = { showTemplates = true },
@@ -220,6 +247,9 @@ private fun HabitEditingTopBar(
 @Composable
 private fun ColumnScope.HabitEditingBody(
     state: HabitEditingScreenState,
+    canPostNotifications: Boolean,
+    onNotificationsEnabledChange: (Boolean) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     currentTime: () -> Instant,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
@@ -231,11 +261,14 @@ private fun ColumnScope.HabitEditingBody(
     ) {
         AdaptiveContent(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 4.dp,
-                ),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 4.dp,
+                        bottom = 16.dp,
+                    ),
             ) {
                 HabitFields(
                     state = state,
@@ -249,6 +282,12 @@ private fun ColumnScope.HabitEditingBody(
                         currentTime = currentTime,
                     )
                 }
+                HabitNotificationsSection(
+                    enabled = state.notificationsEnabled,
+                    canPostNotifications = canPostNotifications,
+                    onEnabledChange = onNotificationsEnabledChange,
+                    onOpenNotificationSettings = onOpenNotificationSettings,
+                )
             }
         }
     }
@@ -330,11 +369,17 @@ private fun rememberHabitEditingSaveAction(
     val eventTime = state.resolveLastEventTime(now)
     val habitId = state.initialHabit?.id ?: Uuid.generateV7()
     if (state.initialHabit != null) {
-        AppDatabase.habitsDao.update(
-            id = habitId,
-            name = state.habitName.trim(),
-            iconId = state.selectedIconId,
-        )
+        AppDatabase.withWriteTransaction {
+            AppDatabase.habitsDao.update(
+                id = habitId,
+                name = state.habitName.trim(),
+                iconId = state.selectedIconId,
+            )
+            updateProgressNotificationsEnabled(
+                habitId = habitId,
+                enabled = state.notificationsEnabled,
+            )
+        }
     } else {
         AppDatabase.withWriteTransaction {
             AppDatabase.habitsDao.insert(
@@ -352,6 +397,10 @@ private fun rememberHabitEditingSaveAction(
                     comment = "",
                 )
             }
+            updateProgressNotificationsEnabled(
+                habitId = habitId,
+                enabled = state.notificationsEnabled,
+            )
         }
     }
     onSave()
@@ -518,11 +567,17 @@ private fun TemplateCard(
 private fun HabitEditingScreenCreatePreview() {
     PreviewTheme {
         val state = remember {
-            HabitEditingScreenState(initialHabit = null)
+            HabitEditingScreenState(
+                initialHabit = null,
+                initialNotificationsEnabled = false,
+            )
         }
         HabitEditingScreenContent(
             state = state,
             saveAction = PreviewIdleHabitEditingSaveAction,
+            canPostNotifications = true,
+            onNotificationsEnabledChange = {},
+            onOpenNotificationSettings = {},
             onBack = {},
             onDelete = {},
         )
@@ -535,7 +590,10 @@ private fun HabitEditingScreenCreatePreview() {
 private fun HabitEditingScreenCreateEventPreview() {
     PreviewTheme {
         val state = remember {
-            HabitEditingScreenState(initialHabit = null).apply {
+            HabitEditingScreenState(
+                initialHabit = null,
+                initialNotificationsEnabled = false,
+            ).apply {
                 habitName = "Smoking"
                 lastEventDate = LocalDate(year = 2026, month = 11, day = 28)
                 lastEventTime = LocalTime(hour = 16, minute = 16)
@@ -544,6 +602,9 @@ private fun HabitEditingScreenCreateEventPreview() {
         HabitEditingScreenContent(
             state = state,
             saveAction = PreviewIdleHabitEditingSaveAction,
+            canPostNotifications = true,
+            onNotificationsEnabledChange = {},
+            onOpenNotificationSettings = {},
             onBack = {},
             onDelete = {},
         )
@@ -562,11 +623,15 @@ private fun HabitEditingScreenEditPreview() {
                     name = "Smoking",
                     iconId = 0,
                 ),
+                initialNotificationsEnabled = true,
             )
         }
         HabitEditingScreenContent(
             state = state,
             saveAction = PreviewIdleHabitEditingSaveAction,
+            canPostNotifications = false,
+            onNotificationsEnabledChange = {},
+            onOpenNotificationSettings = {},
             onBack = {},
             onDelete = {},
         )

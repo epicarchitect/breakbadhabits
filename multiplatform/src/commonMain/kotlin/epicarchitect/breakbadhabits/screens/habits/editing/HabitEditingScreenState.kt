@@ -22,7 +22,10 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-class HabitEditingScreenState(val initialHabit: Habit?) {
+class HabitEditingScreenState(
+    val initialHabit: Habit?,
+    initialNotificationsEnabled: Boolean,
+) {
     var habitNameValue by mutableStateOf(
         initialHabit?.name.orEmpty().let { name ->
             TextFieldValue(text = name, selection = TextRange(name.length))
@@ -39,6 +42,7 @@ class HabitEditingScreenState(val initialHabit: Habit?) {
     var selectedIconId by mutableIntStateOf(initialHabit?.iconId ?: HabitIcons.DefaultIconId)
     var lastEventDate by mutableStateOf<LocalDate?>(null)
     var lastEventTime by mutableStateOf<LocalTime?>(null)
+    var notificationsEnabled by mutableStateOf(initialNotificationsEnabled)
 }
 
 internal fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant? = lastEventDate?.let { date ->
@@ -54,15 +58,26 @@ internal fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant
 @Composable
 fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = if (habitId == null) {
     remember {
-        HabitEditingScreenState(initialHabit = null)
+        HabitEditingScreenState(
+            initialHabit = null,
+            initialNotificationsEnabled = false,
+        )
     }
 } else {
     val habit = remember {
         AppDatabase.habitsDao.habitById(habitId)
     }.collectAsState(null).value
-    habit?.let {
-        remember(it) {
-            HabitEditingScreenState(initialHabit = it)
+    val settings = remember {
+        AppDatabase.appSettingsDao.appSettings()
+    }.collectAsState(null).value
+    if (habit == null || settings == null) {
+        null
+    } else {
+        remember(habit) {
+            HabitEditingScreenState(
+                initialHabit = habit,
+                initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled,
+            )
         }
     }
 }

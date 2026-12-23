@@ -16,7 +16,7 @@ import androidx.room3.RoomDatabaseConstructor
         HabitWidget::class,
         AppSettings::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @ColumnTypeConverters(

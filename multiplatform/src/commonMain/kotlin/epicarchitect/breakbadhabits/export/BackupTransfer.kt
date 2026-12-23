@@ -116,6 +116,7 @@ private suspend fun saveSettings(
             habitOrder = settings?.habitOrder.orEmpty()
                 .filter { it in knownHabitIds }
                 .distinct(),
+            habitsWithNotificationsEnabled = emptyList(),
         ),
     )
 }

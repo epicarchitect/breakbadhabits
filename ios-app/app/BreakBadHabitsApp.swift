@@ -5,7 +5,7 @@ import KMPLib
 struct BreakBadHabitsApp: App {
 
     init() {
-        IosAppInitializer().initialize()
+        IosAppInitializer().initialize(notificationManager: NotificationManagerImpl())
     }
 
     var body: some Scene {

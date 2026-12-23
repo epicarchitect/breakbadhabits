@@ -11,8 +11,10 @@ import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
+import epicarchitect.breakbadhabits.infrastructure.NotificationManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
+import epicarchitect.breakbadhabits.notifications.AndroidNotificationManager
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.review.AndroidReviewPrompt
 import epicarchitect.breakbadhabits.screens.habits.details.parseHabitDetailsDeepLink
@@ -25,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         applyAppWindowChrome()
         protectRecentAppsPreview()
+        (NotificationManager as AndroidNotificationManager).attach(this)
 
         if (savedInstanceState == null) {
             PurchasePlatform.handlePayIntent(intent)
@@ -49,12 +52,18 @@ class MainActivity : ComponentActivity() {
         (AppUpdateHandler as AndroidAppUpdateHandler).attach(this)
         (AppUpdateHandler as AndroidAppUpdateHandler).handle()
         AppWidgetManager.refresh()
+        (NotificationManager as AndroidNotificationManager).refresh()
     }
 
     override fun onPause() {
         (AppUpdateHandler as AndroidAppUpdateHandler).detach()
         (ReviewPrompter as AndroidReviewPrompt).detach()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        (NotificationManager as AndroidNotificationManager).detach()
+        super.onDestroy()
     }
 
     private fun protectRecentAppsPreview() {

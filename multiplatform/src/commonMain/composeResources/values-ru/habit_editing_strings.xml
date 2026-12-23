@@ -25,4 +25,8 @@
     <string name="habit_template_energy_drinks">Энергетики</string>
     <string name="habit_editing_apply">Применить</string>
     <string name="habit_editing_last_event_date">Дата</string>
+    <string name="habit_editing_notifications_title">Уведомления о прогрессе</string>
+    <string name="habit_editing_notifications_description">В 12:00 в день нового этапа или достижения цели</string>
+    <string name="habit_editing_notifications_disabled">Уведомления отключены в системе</string>
+    <string name="habit_editing_notifications_open_settings">Открыть настройки</string>
 </resources>

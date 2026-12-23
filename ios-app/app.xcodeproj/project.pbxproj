@@ -10,6 +10,7 @@
 		FAFF65F42BE21C820077393D /* BreakBadHabitsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF65F32BE21C820077393D /* BreakBadHabitsApp.swift */; };
 		FAFF66122BE21C830077393D /* AppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF66102BE21C830077393D /* AppView.swift */; };
 		FAFF66132BE21C830077393D /* HidesWhenInactive.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF66112BE21C830077393D /* HidesWhenInactive.swift */; };
+		FAFF67002BE21C830077393D /* NotificationManagerImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF67012BE21C830077393D /* NotificationManagerImpl.swift */; };
 		FAFF65F82BE21C830077393D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAFF65F72BE21C830077393D /* Assets.xcassets */; };
 		FAFF66232BE21C830077393D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FAFF66222BE21C830077393D /* PrivacyInfo.xcprivacy */; };
 		FA6B84012BE2220700F961DD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FA6B84032BE2220700F961DD /* InfoPlist.strings */; };
@@ -20,6 +21,7 @@
 		FAFF65F32BE21C820077393D /* BreakBadHabitsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakBadHabitsApp.swift; sourceTree = "<group>"; };
 		FAFF66102BE21C830077393D /* AppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppView.swift; sourceTree = "<group>"; };
 		FAFF66112BE21C830077393D /* HidesWhenInactive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HidesWhenInactive.swift; sourceTree = "<group>"; };
+		FAFF67012BE21C830077393D /* NotificationManagerImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManagerImpl.swift; sourceTree = "<group>"; };
 		FAFF65F72BE21C830077393D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FAFF66222BE21C830077393D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		FA6B84022BE2220700F961DD /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -58,6 +60,7 @@
 				FAFF65F32BE21C820077393D /* BreakBadHabitsApp.swift */,
 				FAFF66102BE21C830077393D /* AppView.swift */,
 				FAFF66112BE21C830077393D /* HidesWhenInactive.swift */,
+				FAFF67012BE21C830077393D /* NotificationManagerImpl.swift */,
 				FAFF65F72BE21C830077393D /* Assets.xcassets */,
 				FAFF66222BE21C830077393D /* PrivacyInfo.xcprivacy */,
 				FA6B84032BE2220700F961DD /* InfoPlist.strings */,
@@ -174,6 +177,7 @@
 				FAFF65F42BE21C820077393D /* BreakBadHabitsApp.swift in Sources */,
 				FAFF66122BE21C830077393D /* AppView.swift in Sources */,
 				FAFF66132BE21C830077393D /* HidesWhenInactive.swift in Sources */,
+				FAFF67002BE21C830077393D /* NotificationManagerImpl.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

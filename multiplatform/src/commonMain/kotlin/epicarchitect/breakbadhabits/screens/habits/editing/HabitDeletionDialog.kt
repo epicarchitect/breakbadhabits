@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.notifications.updateProgressNotificationsEnabled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.common_delete
@@ -34,7 +36,10 @@ fun HabitDeletionDialog(
     onDelete: () -> Unit,
 ) {
     val deleteAction = rememberAsyncAction {
-        AppDatabase.habitsDao.deleteById(habitId)
+        AppDatabase.withWriteTransaction {
+            AppDatabase.habitsDao.deleteById(habitId)
+            updateProgressNotificationsEnabled(habitId = habitId, enabled = false)
+        }
         onDelete()
     }
 
