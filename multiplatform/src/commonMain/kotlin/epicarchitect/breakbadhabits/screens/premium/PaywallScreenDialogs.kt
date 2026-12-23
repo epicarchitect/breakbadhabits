@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -145,29 +147,35 @@ private fun PaywallDialogContent(
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(8.dp))
-        if (loading) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp,
-                )
+        Column(
+            modifier = Modifier
+                .weight(weight = 1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (loading) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            } else {
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        } else {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        details?.let {
-            Spacer(Modifier.height(12.dp))
-            it()
+            details?.let {
+                Spacer(Modifier.height(12.dp))
+                it()
+            }
         }
         if (onConfirm != null) {
             Spacer(Modifier.height(16.dp))
@@ -256,6 +264,7 @@ private fun PaywallPurchaseSuccessPreview() {
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 2f, widthDp = 640, heightDp = 360)
 @Composable
 private fun PaywallPurchasePendingPreview() {
     PreviewTheme {
@@ -366,6 +375,7 @@ internal fun PaywallPurchaseErrorDialog(
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 2f, widthDp = 640, heightDp = 360)
 @Composable
 private fun PaywallPurchaseErrorPreview() {
     PreviewTheme {
