@@ -14,6 +14,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_duration_error_future
 import epicarchitect.breakbadhabits.resources.event_duration_error_zero
@@ -95,10 +96,22 @@ internal fun HabitEventRecordSheetContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val now = Ticks.value
+    val ticks = rememberTicks()
+    val currentTime = remember(ticks) { { ticks.value } }
     val startLocal = state.timeRange.start.toLocalDateTime(timeZone)
-    val today = now.toLocalDateTime(timeZone).date
-    val timeRangeError = now < state.timeRange.start || now < state.timeRange.endInclusive
+    val today by remember(timeZone, currentTime) {
+        computedStateOf {
+            currentTime()
+            Clock.System.now().toLocalDateTime(timeZone).date
+        }
+    }
+    val timeRangeError by remember(state, currentTime) {
+        computedStateOf {
+            currentTime()
+            val now = Clock.System.now()
+            now < state.timeRange.start || now < state.timeRange.endInclusive
+        }
+    }
     val title = stringResource(
         if (state.initialRecord == null) {
             Res.string.event_record_editing_title_new
@@ -132,6 +145,7 @@ internal fun HabitEventRecordSheetContent(
         HabitEventDurationArea(
             state = state,
             timeZone = timeZone,
+            currentTime = currentTime,
         )
         HabitEventNoteSection(
             state = state,
@@ -149,17 +163,23 @@ internal fun HabitEventRecordSheetContent(
 private fun HabitEventDurationArea(
     state: HabitEventRecordEditingScreenState,
     timeZone: TimeZone,
+    currentTime: () -> Instant,
 ) {
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
-    val now = Ticks.value
+    val showDurationSection by remember(state, currentTime) {
+        computedStateOf {
+            currentTime()
+            val now = Clock.System.now()
+            state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
+                state.timeRange.start <= now - 10.minutes
+        }
+    }
 
     Column {
-        if (
-            state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
-            state.timeRange.start <= now - 10.minutes
-        ) {
+        if (showDurationSection) {
             HabitEventDurationSection(
                 state = state,
+                currentTime = currentTime,
                 onCustomDurationClick = { showCustomDurationDialog = true },
             )
         }
@@ -168,6 +188,7 @@ private fun HabitEventDurationArea(
                 start = state.timeRange.start,
                 currentDuration = state.timeRange.endInclusive - state.timeRange.start,
                 timeZone = timeZone,
+                currentTime = currentTime,
                 onDismiss = { showCustomDurationDialog = false },
                 onConfirm = { range ->
                     state.timeRange = range
@@ -183,15 +204,16 @@ internal fun HabitEventCustomDurationDialog(
     start: Instant,
     currentDuration: Duration,
     timeZone: TimeZone,
+    currentTime: () -> Instant,
     onDismiss: () -> Unit,
     onConfirm: (ClosedRange<Instant>) -> Unit,
 ) {
-    val now = Ticks.value
-    val maxDuration = (now - start).coerceAtLeast(Duration.ZERO)
-    val initialMinutes = customDurationInitialMinutes(
-        currentDuration = currentDuration,
-        maxDuration = maxDuration,
-    )
+    val initialMinutes = remember(start, currentDuration) {
+        customDurationInitialMinutes(
+            currentDuration = currentDuration,
+            maxDuration = (Clock.System.now() - start).coerceAtLeast(Duration.ZERO),
+        )
+    }
     var daysText by rememberSaveable { mutableStateOf((initialMinutes / 1440).toString()) }
     var hoursText by rememberSaveable { mutableStateOf(((initialMinutes % 1440) / 60).toString()) }
     var minutesText by rememberSaveable { mutableStateOf((initialMinutes % 60).toString()) }
@@ -203,11 +225,28 @@ internal fun HabitEventCustomDurationDialog(
         hoursText = hoursText,
         minutesText = minutesText,
     )
-    val validation = validateCustomDuration(
-        start = start,
-        durationMinutes = durationMinutes,
-        now = now,
-    )
+    val validation by remember(start, durationMinutes, currentTime) {
+        computedStateOf {
+            currentTime()
+            validateCustomDuration(
+                start = start,
+                durationMinutes = durationMinutes,
+                now = Clock.System.now(),
+            )
+        }
+    }
+    val showDays by remember(start, currentTime) {
+        computedStateOf {
+            currentTime()
+            Clock.System.now() - start >= 1.days
+        }
+    }
+    val showHours by remember(start, currentTime) {
+        computedStateOf {
+            currentTime()
+            Clock.System.now() - start >= 1.hours
+        }
+    }
     val errorText = if (doneAttempted) {
         when (validation) {
             CustomDurationValidation.Zero -> zeroError
@@ -224,8 +263,8 @@ internal fun HabitEventCustomDurationDialog(
                 daysText = daysText,
                 hoursText = hoursText,
                 minutesText = minutesText,
-                showDays = maxDuration >= 1.days,
-                showHours = maxDuration >= 1.hours,
+                showDays = showDays,
+                showHours = showHours,
             ),
             start = start,
             timeZone = timeZone,
@@ -358,6 +397,7 @@ private fun HabitEventCustomDurationDialogPreview() {
             start = start,
             currentDuration = 30.minutes,
             timeZone = TimeZone.UTC,
+            currentTime = { Clock.System.now() },
             onDismiss = {},
             onConfirm = {},
         )
@@ -374,6 +414,7 @@ private fun HabitEventCustomDurationDialogDaysPreview() {
             start = start,
             currentDuration = 1.days + 2.hours,
             timeZone = TimeZone.UTC,
+            currentTime = { Clock.System.now() },
             onDismiss = {},
             onConfirm = {},
         )

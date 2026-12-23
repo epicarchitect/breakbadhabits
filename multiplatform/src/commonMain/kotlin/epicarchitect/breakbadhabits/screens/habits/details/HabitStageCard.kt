@@ -38,7 +38,6 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
 import epicarchitect.breakbadhabits.resources.habit_details_without_slips
@@ -53,7 +52,6 @@ import epicarchitect.breakbadhabits.uikit.titleResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -63,11 +61,10 @@ import kotlin.time.Instant
 @Composable
 fun HabitStageCard(
     lastEventEndTime: Instant,
+    currentTime: () -> Instant,
     onRecordSlip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val duration = (lastEventEndTime..Ticks.value).duration()
-    val progress = habitProgress(duration)
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -81,17 +78,10 @@ fun HabitStageCard(
 
             Spacer(Modifier.height(12.dp))
 
-            TimerRow(duration = duration)
-
-            Spacer(Modifier.height(12.dp))
-
-            HabitStage.entries.forEachIndexed { index, stage ->
-                StageRow(
-                    stage = stage,
-                    progress = progress,
-                    isLast = index == HabitStage.entries.lastIndex,
-                )
-            }
+            HabitStageProgress(
+                lastEventEndTime = lastEventEndTime,
+                currentTime = currentTime,
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -105,31 +95,46 @@ fun HabitStageCard(
 }
 
 @Composable
-private fun TimerRow(duration: Duration) {
+private fun HabitStageProgress(
+    lastEventEndTime: Instant,
+    currentTime: () -> Instant,
+) {
+    val duration = (lastEventEndTime..currentTime()).duration()
+    val progress = habitProgress(duration)
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
     val leading = if (firstSpace == -1) formatted else formatted.take(firstSpace)
     val remainder = if (firstSpace == -1) null else formatted.substring(firstSpace + 1)
 
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(
-            text = leading,
-            style = MaterialTheme.typography.titleLarge,
-        )
-        if (remainder != null) {
+    Column {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = leading,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (remainder != null) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = remainder,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.width(6.dp))
             Text(
-                text = remainder,
+                text = stringResource(Res.string.habit_details_without_slips),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = stringResource(Res.string.habit_details_without_slips),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Spacer(Modifier.height(12.dp))
+        HabitStage.entries.forEachIndexed { index, stage ->
+            StageRow(
+                stage = stage,
+                progress = progress,
+                isLast = index == HabitStage.entries.lastIndex,
+            )
+        }
     }
 }
 
@@ -440,6 +445,7 @@ private fun HabitStageCardPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
+            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -455,6 +461,7 @@ private fun HabitStageCardHoursPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 4.hours - 5.minutes - 6.seconds,
+            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -470,6 +477,7 @@ private fun HabitStageCardSecondsPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 6.seconds,
+            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -485,6 +493,7 @@ private fun HabitStageCardCompletePreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 120.days,
+            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }

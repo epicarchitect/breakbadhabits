@@ -15,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,10 +33,9 @@ import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
+import epicarchitect.breakbadhabits.resources.habit_freedom
 import epicarchitect.breakbadhabits.resources.habit_has_no_events
 import epicarchitect.breakbadhabits.uikit.AppIconTile
 import epicarchitect.breakbadhabits.uikit.HabitProgressBar
@@ -42,27 +43,22 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.titleResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
 fun HabitCard(
     habitWithLastEvent: HabitWithLastEvent,
+    currentTime: () -> Instant,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     dragHandleModifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val now = Ticks.value
-    val duration = habitWithLastEvent.lastEventEndTime?.let { lastEventEndTime ->
-        (lastEventEndTime..now).duration()
-    }
-    val progress = duration?.let(::habitProgress)
-
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -77,8 +73,7 @@ fun HabitCard(
         ) {
             HabitCardContent(
                 habitWithLastEvent = habitWithLastEvent,
-                duration = duration,
-                progress = progress,
+                currentTime = currentTime,
             )
         }
     }
@@ -87,8 +82,7 @@ fun HabitCard(
 @Composable
 private fun HabitCardContent(
     habitWithLastEvent: HabitWithLastEvent,
-    duration: Duration?,
-    progress: HabitProgress?,
+    currentTime: () -> Instant,
 ) {
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
@@ -121,15 +115,14 @@ private fun HabitCardContent(
     ) {
         HabitCardHeader(
             habitWithLastEvent = habitWithLastEvent,
-            progress = progress,
-            duration = duration,
+            currentTime = currentTime,
             minHeight = timerSlotMinHeight,
         )
 
         Spacer(Modifier.height(10.dp))
-        HabitProgressBar(
-            progress = progress,
-            modifier = Modifier.fillMaxWidth(),
+        HabitCardProgress(
+            habitWithLastEvent = habitWithLastEvent,
+            currentTime = currentTime,
         )
     }
 }
@@ -137,10 +130,10 @@ private fun HabitCardContent(
 @Composable
 private fun HabitCardHeader(
     habitWithLastEvent: HabitWithLastEvent,
-    progress: HabitProgress?,
-    duration: Duration?,
+    currentTime: () -> Instant,
     minHeight: Dp,
 ) {
+    val lastEventEndTime = habitWithLastEvent.lastEventEndTime
     Row(
         modifier = Modifier.heightIn(min = minHeight),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,25 +154,72 @@ private fun HabitCardHeader(
                 maxLines = 1,
             )
             Spacer(Modifier.height(2.dp))
-            Text(
-                text = progress?.let {
-                    stringResource(it.titleResource())
-                } ?: stringResource(Res.string.habit_has_no_events),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
+            HabitCardProgressText(
+                lastEventEndTime = lastEventEndTime,
+                currentTime = currentTime,
             )
         }
-        if (duration != null) {
+        if (lastEventEndTime != null) {
             Spacer(Modifier.width(12.dp))
-            TimerText(duration = duration)
+            TimerText(
+                lastEventEndTime = lastEventEndTime,
+                currentTime = currentTime,
+            )
         }
     }
 }
 
 @Composable
-private fun TimerText(duration: Duration) {
+private fun HabitCardProgressText(
+    lastEventEndTime: Instant?,
+    currentTime: () -> Instant,
+) {
+    val text = if (lastEventEndTime == null) {
+        stringResource(Res.string.habit_has_no_events)
+    } else {
+        val status by remember(lastEventEndTime, currentTime) {
+            computedStateOf {
+                val progress = habitProgress((lastEventEndTime..currentTime()).duration())
+                progress.isComplete to progress.stage
+            }
+        }
+        val (isComplete, stage) = status
+        stringResource(if (isComplete) Res.string.habit_freedom else stage.titleResource())
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun HabitCardProgress(
+    habitWithLastEvent: HabitWithLastEvent,
+    currentTime: () -> Instant,
+) {
+    val lastEventEndTime = habitWithLastEvent.lastEventEndTime
+    val progress by remember(lastEventEndTime, currentTime) {
+        computedStateOf {
+            lastEventEndTime?.let { endTime ->
+                habitProgress((endTime..currentTime()).duration())
+            }
+        }
+    }
+    HabitProgressBar(
+        progress = progress,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun TimerText(
+    lastEventEndTime: Instant,
+    currentTime: () -> Instant,
+) {
+    val duration = (lastEventEndTime..currentTime()).duration()
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
 
@@ -225,6 +265,7 @@ private fun HabitCardActivePreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
             ),
+            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -247,6 +288,7 @@ private fun HabitCardFreedomPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 100.days,
             ),
+            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -269,6 +311,7 @@ private fun HabitCardHoursPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 2.hours - 2.minutes - 2.seconds,
             ),
+            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -291,6 +334,7 @@ private fun HabitCardSecondsPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 2.seconds,
             ),
+            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -313,6 +357,7 @@ private fun HabitCardEmptyPreview() {
                 ),
                 lastEventEndTime = null,
             ),
+            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }

@@ -14,21 +14,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.habits.habitAbstinenceRangesByFailedRanges
-import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.abstinence_chart_title
 import epicarchitect.breakbadhabits.uikit.HistogramContent
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun HabitDetailsHistogramCard(
     state: HabitDetailsScreenState,
+    currentTime: () -> Instant,
     modifier: Modifier = Modifier,
 ) {
     val values = habitAbstinenceRangesByFailedRanges(
         failedRanges = state.failedRanges,
-        currentTime = Ticks.value,
+        currentTime = currentTime(),
     ).map { it.duration().inWholeSeconds.toFloat() }
 
     Card(
@@ -63,6 +65,7 @@ private fun HabitDetailsHistogramCardPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             state = previewHabitState(),
+            currentTime = { Clock.System.now() },
         )
     }
 }

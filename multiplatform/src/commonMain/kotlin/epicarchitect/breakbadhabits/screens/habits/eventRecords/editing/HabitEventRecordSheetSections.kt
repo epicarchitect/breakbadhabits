@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_count_unit
 import epicarchitect.breakbadhabits.resources.event_date_today
@@ -72,8 +72,10 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -189,11 +191,16 @@ internal fun HabitEventRecordDateTimeSection(
 @Composable
 internal fun HabitEventDurationSection(
     state: HabitEventRecordEditingScreenState,
+    currentTime: () -> Instant,
     onCustomDurationClick: () -> Unit,
 ) {
-    val now = Ticks.value
     val duration = state.timeRange.endInclusive - state.timeRange.start
-    val maxDurationMinutes = (now - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
+    val maxDurationMinutes by remember(state, currentTime) {
+        computedStateOf {
+            currentTime()
+            (Clock.System.now() - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
+        }
+    }
     var showMenu by rememberSaveable { mutableStateOf(false) }
 
     Box {

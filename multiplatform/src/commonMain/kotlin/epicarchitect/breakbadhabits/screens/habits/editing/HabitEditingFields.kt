@@ -27,6 +27,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +44,6 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
@@ -58,6 +60,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 internal fun HabitFields(
@@ -234,10 +238,21 @@ private fun HabitNameField(
 internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
+    currentTime: () -> Instant,
 ) {
-    val now = Ticks.value
-    val lastEventError = state.resolveLastEventTime(now)?.let { now < it } == true
-    val today = now.toLocalDateTime(dateTimeZone).date
+    val lastEventError by remember(state, currentTime) {
+        computedStateOf {
+            currentTime()
+            val now = Clock.System.now()
+            state.resolveLastEventTime(now)?.let { now < it } == true
+        }
+    }
+    val today by remember(dateTimeZone, currentTime) {
+        computedStateOf {
+            currentTime()
+            Clock.System.now().toLocalDateTime(dateTimeZone).date
+        }
+    }
 
     Column(modifier = Modifier.padding(top = 18.dp)) {
         Text(

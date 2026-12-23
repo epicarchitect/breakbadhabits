@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +50,7 @@ import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
 import epicarchitect.breakbadhabits.resources.habit_editing_apply
@@ -90,6 +91,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -133,6 +135,8 @@ internal fun HabitEditingScreenContent(
     var showTemplates by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val templates = habitTemplates().toImmutableList()
+    val ticks = rememberTicks()
+    val currentTime = remember(ticks) { { ticks.value } }
 
     if (showIconPicker) {
         HabitIconPickerDialog(
@@ -170,11 +174,13 @@ internal fun HabitEditingScreenContent(
         )
         HabitEditingBody(
             state = state,
+            currentTime = currentTime,
             onIconClick = { showIconPicker = true },
             onTemplatesClick = { showTemplates = true },
         )
         HabitEditingBottomBar(
             state = state,
+            currentTime = currentTime,
             saveAction = saveAction,
         )
     }
@@ -214,6 +220,7 @@ private fun HabitEditingTopBar(
 @Composable
 private fun ColumnScope.HabitEditingBody(
     state: HabitEditingScreenState,
+    currentTime: () -> Instant,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -239,6 +246,7 @@ private fun ColumnScope.HabitEditingBody(
                     LastEventSection(
                         state = state,
                         dateTimeZone = AppTimeZone,
+                        currentTime = currentTime,
                     )
                 }
             }
@@ -249,13 +257,19 @@ private fun ColumnScope.HabitEditingBody(
 @Composable
 private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
+    currentTime: () -> Instant,
     saveAction: AsyncAction,
 ) {
-    val now = Ticks.value
-    val lastEventTime = state.resolveLastEventTime(now)
-    val canSave = state.habitName.isNotBlank() &&
-        state.habitName.length <= HabitsRules.MaxHabitNameLength &&
-        (lastEventTime == null || now >= lastEventTime)
+    val canSave by remember(state, currentTime) {
+        computedStateOf {
+            currentTime()
+            val now = Clock.System.now()
+            val lastEventTime = state.resolveLastEventTime(now)
+            state.habitName.isNotBlank() &&
+                state.habitName.length <= HabitsRules.MaxHabitNameLength &&
+                (lastEventTime == null || now >= lastEventTime)
+        }
+    }
 
     AdaptiveContent(modifier = Modifier.fillMaxWidth()) {
         Column(
