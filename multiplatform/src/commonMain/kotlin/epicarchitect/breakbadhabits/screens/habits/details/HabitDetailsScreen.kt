@@ -141,9 +141,7 @@ private fun HabitDetailsRecordsContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = screenBottom),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         HabitDetailsTopBar(
             title = state.habit.name,
@@ -151,14 +149,21 @@ private fun HabitDetailsRecordsContent(
             onBack = onBack,
             onEdit = onEdit,
         )
-        HabitDetailsRecordsBody(
-            state = state,
-            premiumState = premiumState,
-            riskMapCanBeShown = riskMapCanBeShown,
-            histogramCanBeShown = histogramCanBeShown,
-            onRecordSlip = onRecordSlip,
-            onOpenPaywall = onOpenPaywall,
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = screenBottom),
+        ) {
+            HabitDetailsRecordsBody(
+                state = state,
+                premiumState = premiumState,
+                riskMapCanBeShown = riskMapCanBeShown,
+                histogramCanBeShown = histogramCanBeShown,
+                onRecordSlip = onRecordSlip,
+                onOpenPaywall = onOpenPaywall,
+            )
+        }
     }
 }
 

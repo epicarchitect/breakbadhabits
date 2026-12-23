@@ -126,23 +126,23 @@ fun WidgetPremiumScreen(
                 ),
             ),
     ) {
+        AppTopBar(
+            title = stringResource(Res.string.habit_widget_screen_title),
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = null,
+                    )
+                }
+            },
+        )
+
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scrollState),
         ) {
-            AppTopBar(
-                title = stringResource(Res.string.habit_widget_screen_title),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = null,
-                        )
-                    }
-                },
-            )
-
             AdaptiveContent {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
