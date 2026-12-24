@@ -53,6 +53,7 @@ class NotificationReceiver : BroadcastReceiver() {
             .build()
         context.getSystemService(SystemNotificationManager::class.java)
             .notify(notificationId, notification)
+        rescheduleProgressNotificationsAsync()
     }
 
     companion object {

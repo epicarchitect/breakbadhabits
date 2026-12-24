@@ -21,13 +21,17 @@ class NotificationRescheduleReceiver : BroadcastReceiver() {
     ) {
         if (intent.action !in RescheduleActions) return
 
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                rescheduleProgressNotifications()
-            } finally {
-                pendingResult.finish()
-            }
+        rescheduleProgressNotificationsAsync()
+    }
+}
+
+internal fun BroadcastReceiver.rescheduleProgressNotificationsAsync() {
+    val pendingResult = goAsync()
+    CoroutineScope(Dispatchers.Default).launch {
+        try {
+            rescheduleProgressNotifications()
+        } finally {
+            pendingResult.finish()
         }
     }
 }

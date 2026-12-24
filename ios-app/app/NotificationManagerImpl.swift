@@ -27,6 +27,7 @@ class NotificationManagerImpl: NSObject, NotificationManager, UNUserNotification
         ) { [weak self] _ in
             Task {
                 await self?.refreshCanPostNotifications()
+                try await ProgressNotificationSchedulerKt.rescheduleProgressNotifications()
             }
         }
     }
