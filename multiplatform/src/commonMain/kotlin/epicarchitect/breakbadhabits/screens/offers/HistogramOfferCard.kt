@@ -24,9 +24,6 @@ private val HistogramOfferValues = listOf(3, 8, 5, 10, 7, 4, 9, 12, 6)
     .map { it.hours.inWholeSeconds.toFloat() }
 
 @Composable
-fun rememberHistogramCanBeShown(): Boolean? = rememberPremiumOfferCanBeShown(PremiumOfferHistogramKey)
-
-@Composable
 fun HistogramOfferCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

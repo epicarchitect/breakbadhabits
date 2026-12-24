@@ -31,9 +31,6 @@ private val RiskMapOfferData = RiskMapData(
 )
 
 @Composable
-fun rememberRiskMapCanBeShown(): Boolean? = rememberPremiumOfferCanBeShown(PremiumOfferRiskMapKey)
-
-@Composable
 fun RiskMapOfferCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

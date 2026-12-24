@@ -33,9 +33,10 @@ import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.offers.HistogramOfferCard
+import epicarchitect.breakbadhabits.screens.offers.PremiumOfferHistogramKey
+import epicarchitect.breakbadhabits.screens.offers.PremiumOfferRiskMapKey
 import epicarchitect.breakbadhabits.screens.offers.RiskMapOfferCard
-import epicarchitect.breakbadhabits.screens.offers.rememberHistogramCanBeShown
-import epicarchitect.breakbadhabits.screens.offers.rememberRiskMapCanBeShown
+import epicarchitect.breakbadhabits.screens.offers.rememberPremiumOfferCanBeShown
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
@@ -56,8 +57,8 @@ fun HabitDetailsScreen(
     val state = rememberHabitDetailsScreenState(habitId)
     val navBackStack = LocalNavBackStack.current
     val premiumState by PremiumStore.premiumState.collectAsState()
-    val riskMapCanBeShown = rememberRiskMapCanBeShown()
-    val histogramCanBeShown = rememberHistogramCanBeShown()
+    val riskMapCanBeShown = rememberPremiumOfferCanBeShown(PremiumOfferRiskMapKey)
+    val histogramCanBeShown = rememberPremiumOfferCanBeShown(PremiumOfferHistogramKey)
     var showCreation by rememberSaveable { mutableStateOf(false) }
 
     if (state != null) {
