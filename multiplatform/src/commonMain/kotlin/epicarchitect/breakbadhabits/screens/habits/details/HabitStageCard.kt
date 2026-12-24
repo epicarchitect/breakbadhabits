@@ -38,7 +38,7 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
 import epicarchitect.breakbadhabits.resources.habit_details_without_slips
@@ -95,7 +95,8 @@ fun HabitStageCard(
 
 @Composable
 private fun HabitStageProgress(lastEventEndTime: Instant) {
-    val duration = (lastEventEndTime..Ticks.value).duration()
+    val currentTime = rememberTicks()
+    val duration = (lastEventEndTime..currentTime()).duration()
     val progress = habitProgress(duration)
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')

@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.habits.habitAbstinenceRangesByFailedRanges
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.abstinence_chart_title
 import epicarchitect.breakbadhabits.uikit.HistogramContent
@@ -39,7 +39,8 @@ fun HabitDetailsHistogramCard(
             ).dropLast(1).map { it.duration().inWholeSeconds.toFloat() }
         }
     }
-    val currentTimeValue = Ticks.value
+    val currentTime = rememberTicks()
+    val currentTimeValue = currentTime()
     val values = remember(completedValues, lastFailedEnd, currentTimeValue) {
         if (lastFailedEnd == null) {
             emptyList()

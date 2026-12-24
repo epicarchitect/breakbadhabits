@@ -34,7 +34,7 @@ import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_freedom
 import epicarchitect.breakbadhabits.resources.habit_has_no_events
@@ -165,9 +165,10 @@ private fun HabitCardProgressText(lastEventEndTime: Instant?) {
     val text = if (lastEventEndTime == null) {
         stringResource(Res.string.habit_has_no_events)
     } else {
+        val currentTime = rememberTicks()
         val status by remember(lastEventEndTime) {
             computedStateOf {
-                val progress = habitProgress((lastEventEndTime..Ticks.value).duration())
+                val progress = habitProgress((lastEventEndTime..currentTime()).duration())
                 progress.isComplete to progress.stage
             }
         }
@@ -186,22 +187,29 @@ private fun HabitCardProgressText(lastEventEndTime: Instant?) {
 @Composable
 private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
     val lastEventEndTime = habitWithLastEvent.lastEventEndTime
-    val progress by remember(lastEventEndTime) {
-        computedStateOf {
-            lastEventEndTime?.let { endTime ->
-                habitProgress((endTime..Ticks.value).duration())
+    if (lastEventEndTime == null) {
+        HabitProgressBar(
+            progress = null,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        val currentTime = rememberTicks()
+        val progress by remember(lastEventEndTime) {
+            computedStateOf {
+                habitProgress((lastEventEndTime..currentTime()).duration())
             }
         }
+        HabitProgressBar(
+            progress = progress,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
-    HabitProgressBar(
-        progress = progress,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
 private fun TimerText(lastEventEndTime: Instant) {
-    val duration = (lastEventEndTime..Ticks.value).duration()
+    val currentTime = rememberTicks()
+    val duration = (lastEventEndTime..currentTime()).duration()
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
 

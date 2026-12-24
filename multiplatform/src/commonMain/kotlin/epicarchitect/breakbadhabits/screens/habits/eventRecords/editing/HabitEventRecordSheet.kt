@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.Ticks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_duration_error_future
 import epicarchitect.breakbadhabits.resources.event_duration_error_zero
@@ -96,15 +96,16 @@ internal fun HabitEventRecordSheetContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentTime = rememberTicks()
     val startLocal = state.timeRange.start.toLocalDateTime(timeZone)
     val today by remember(timeZone) {
         computedStateOf {
-            Ticks.value.toLocalDateTime(timeZone).date
+            currentTime().toLocalDateTime(timeZone).date
         }
     }
     val timeRangeError by remember(state) {
         computedStateOf {
-            val now = Ticks.value
+            val now = currentTime()
             now < state.timeRange.start || now < state.timeRange.endInclusive
         }
     }
@@ -160,9 +161,10 @@ private fun HabitEventDurationArea(
     timeZone: TimeZone,
 ) {
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
+    val currentTime = rememberTicks()
     val showDurationSection by remember(state) {
         computedStateOf {
-            val now = Ticks.value
+            val now = currentTime()
             state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
                 state.timeRange.start <= now - 10.minutes
         }
@@ -198,6 +200,7 @@ internal fun HabitEventCustomDurationDialog(
     onDismiss: () -> Unit,
     onConfirm: (ClosedRange<Instant>) -> Unit,
 ) {
+    val currentTime = rememberTicks()
     val initialMinutes = remember(start, currentDuration) {
         customDurationInitialMinutes(
             currentDuration = currentDuration,
@@ -220,18 +223,18 @@ internal fun HabitEventCustomDurationDialog(
             validateCustomDuration(
                 start = start,
                 durationMinutes = durationMinutes,
-                now = Ticks.value,
+                now = currentTime(),
             )
         }
     }
     val showDays by remember(start) {
         computedStateOf {
-            Ticks.value - start >= 1.days
+            currentTime() - start >= 1.days
         }
     }
     val showHours by remember(start) {
         computedStateOf {
-            Ticks.value - start >= 1.hours
+            currentTime() - start >= 1.hours
         }
     }
     val errorText = if (doneAttempted) {
