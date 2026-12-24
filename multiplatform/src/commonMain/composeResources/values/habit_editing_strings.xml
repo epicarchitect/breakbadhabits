@@ -26,7 +26,7 @@
     <string name="habit_editing_apply">Apply</string>
     <string name="habit_editing_last_event_date">Date</string>
     <string name="habit_editing_notifications_title">Progress notifications</string>
-    <string name="habit_editing_notifications_description">At 12:00 on the day a new stage starts or the goal is reached</string>
+    <string name="habit_editing_notifications_description">At 12:00 on the day a new stage starts or the goal is reached. If the stage starts or the goal is reached after 12:00, the reminder arrives the next day at 12:00.</string>
     <string name="habit_editing_notifications_disabled">Notifications are disabled in system settings</string>
     <string name="habit_editing_notifications_open_settings">Open settings</string>
 </resources>
