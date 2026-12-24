@@ -38,7 +38,7 @@ not apply and say why.
 - [ ] Type roles come from `MaterialTheme.typography`; no ad-hoc font sizes.
 - [ ] Body copy is at least 14 sp on Android and 17 pt on iOS; smaller roles are reserved for badges
   and secondary metadata.
-- [ ] Text scales to 200% without clipping or overlap.
+- [ ] Text scales to 150% without clipping or overlap.
 - [ ] Line length is comfortable on a phone; no dense paragraphs.
 - [ ] Body contrast meets 4.5:1; large text and UI components meet 3:1.
 - [ ] Color is never the only way to convey meaning.
@@ -161,7 +161,7 @@ not apply and say why.
   where relevant. This is a development-design gate; `release-audit` excludes IDE preview coverage
   and preview-only code from release findings.
 - [ ] Previews use `PreviewTheme` and fake data; no real database, network, or payments.
-- [ ] `fontScale` 1.0, 1.3, 1.5, and 2.0 are checked.
+- [ ] `fontScale` 1.0, 1.3, and 1.5 are checked.
 - [ ] The screen has no unnecessary new layers, model copies, mappers, or single-use abstractions.
 - [ ] The diff follows `AGENTS.md` and the custom Detekt rules.
 

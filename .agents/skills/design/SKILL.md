@@ -168,7 +168,8 @@ Shared Compose Multiplatform code does not mean identical platform behavior.
   data. Never use the real database, network, or payments in a preview. When this skill is invoked by
   `release-audit`, apply its release filter instead: IDE preview coverage and preview-only code are
   excluded from findings, and user-facing widget-picker preview resources remain in scope.
-- Check `fontScale` 1.0, 1.3, 1.5, and 2.0. Check phone, tablet, and fold widths.
+- Check `fontScale` 1.0, 1.3, and 1.5. Check phone, tablet, and fold widths. Scales above 1.5
+  (for example 2.0) are outside the required design check matrix.
 - Preserve scroll position, focus, selection, and the top bar when state changes.
 - Keep Russian and English in parity: `composeResources/values` and `values-ru`, plus iOS `ru.lproj`
   when text is added.

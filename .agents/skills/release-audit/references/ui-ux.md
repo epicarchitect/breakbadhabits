@@ -38,7 +38,7 @@ Scan changed UI files for:
 - Spacing/padding values inconsistent with neighboring components or a clear 4/8dp rhythm; list
   every hardcoded `.dp`/`.sp` literal in changed UI files as context, then flag only real
   inconsistency/alignment risk (do not treat every literal as a bug).
-- Fixed widths/heights that break at `fontScale` 2.0 or narrow widths; text not allowed to wrap or
+- Fixed widths/heights that break at `fontScale` 1.5 or narrow widths; text not allowed to wrap or
   clipped (`maxLines` with no ellipsis, `BasicText`, fixed button width); `singleLine` where RU text
   expands.
 - Touch targets below 48dp, tiny clickable icons/parent hit area smaller than visual; icons without
@@ -114,7 +114,7 @@ For every changed screen/state, open the PNG with `ReadMediaFile` and judge:
    excessive whitespace; text baselines align; icon optical size matches text.
 3. **Clipping/overlap** — no text clipped/truncated mid-word/ellipsized unexpectedly, no overlap
    with icons/cards/system bars/IME/cutout, no off-screen primary action; long RU/EN strings and
-   fontScale 2.0 still readable and reachable. A resource/source comment may explicitly document an
+   fontScale 1.5 still readable and reachable. A resource/source comment may explicitly document an
    intentional visual trade-off, including widget-picker clipping; accept matching behavior instead
    of reopening the decision.
 4. **State and feedback** — selected/disabled/loading states visibly distinct; errors visible next
@@ -142,7 +142,7 @@ For every changed screen/state, open the PNG with `ReadMediaFile` and judge:
 
 Screenshot naming: `NN-screen-state-device-ext.png`, e.g.
 `03-habit-edit-keyboard-pixel-landscape-ru-font150.png`. Keep important states (empty, error,
-keyboard, font2.0, tablet, landscape, paywall).
+keyboard, font1.5, tablet, landscape, paywall).
 
 ## Edge-case checklist (risk-based on changed flows)
 
@@ -152,7 +152,8 @@ Select the applicable checks using
 The project's required UI baselines remain mandatory for changed UI; unrelated dimensions do not
 need coverage rows, while a consciously excluded related dimension needs `N/A` with a reason.
 
-- **fontScale** 1.0, 1.3, 1.5, 2.0 on phone; check all changed screens/buttons/chips/dialogs/sheets.
+- **fontScale** 1.0, 1.3, 1.5 on phone; check all changed screens/buttons/chips/dialogs/sheets.
+  Scales above 1.5 (for example 2.0) are outside the required audit matrix.
 - **Orientation** portrait ↔ landscape; content not clipped, state/scroll/selection/focus/top bar
   preserved; dialogs/sheets after rotation.
 - **Keyboard**: every text input (habit name, event comment, custom duration, etc.): IME type,

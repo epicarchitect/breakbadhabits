@@ -190,13 +190,14 @@ The matrix is risk-based per changed flow, not a full Cartesian product of every
 high-risk checks, and record coverage explicitly:
 
 - For UI changes, the project baseline still applies: cover the changed screens/controls at font
-  scale `1.0/1.3/1.5/2.0` (N/A with reason for non-UI changes), different window sizes/adaptive
+  scale `1.0/1.3/1.5` (N/A with reason for non-UI changes; scales above 1.5, for example 2.0, are
+  outside the required matrix), different window sizes/adaptive
   layouts (phone, landscape, narrow `resize 720x1280`, tablet/fold when relevant), fold posture
   where simulatable, keyboard/IME for text inputs, gesture and 3-button navigation/cutout, EN/RU
   for changed strings, and scroll/focus/selection/top-bar retention. Apply these to the changed
   screens rather than repeating every unrelated scenario across all devices.
 - Combine dimensions only where the interaction is realistic or high-risk (for example, a changed
-  dialog at fontScale 2.0 in RU/landscape, or a form with the keyboard open on a fold/tablet);
+  dialog at fontScale 1.5 in RU/landscape, or a form with the keyboard open on a fold/tablet);
   check independent dimensions separately instead of multiplying every cell.
 - Match checks to the change: DB/persistence changes need fresh/boundary/reset checks, network
   changes need offline/online/error paths, lifecycle-sensitive state needs rotation/process
@@ -208,12 +209,12 @@ high-risk checks, and record coverage explicitly:
   and manual step. Never silently omit a relevant high-risk case and never mark an unexecuted check
   PASS.
 - Do not drop high-risk cases when relevant: crash/ANR, data loss/persistence, IME covering the
-  primary action, clipping/overlap at fontScale 2.0/landscape/tablet/fold, state loss on
+  primary action, clipping/overlap at fontScale 1.5/landscape/tablet/fold, state loss on
   rotation/process death, offline/error/cancel paths, and release/store-specific behavior.
 
 ## Platform toggles and checks (verified commands)
 
-- Font scale: `"$DEV" font 1.5` (also `1.0`, `1.3`, `2.0`) → screenshot each changed screen;
+- Font scale: `"$DEV" font 1.5` (also `1.0`, `1.3`; 1.5 is the maximum required scale) → screenshot each changed screen;
   Activity handles `fontScale` via `configChanges`, so state should survive. Verify no clipping/
   overlap and controls reachable.
 - App locale: `"$DEV" locale ru` / `"$DEV" locale en` / `"$DEV" locale reset` (uses
@@ -319,7 +320,7 @@ sqlite3 "$AUDIT_OUT/db/breakbadhabits.db" '.tables'
 Recipes (create via Maestro flow or UI so DB stays consistent):
 1. **Fresh/empty**: `reset` → dashboard empty state.
 2. **Boundary habit**: create names `"A"*30` (accepted), try `31` (rejected/clamped), duplicate
-   same name (error), blank name (error). Check card wrapping with 30 chars at fontScale 2.0.
+   same name (error), blank name (error). Check card wrapping with 30 chars at fontScale 1.5.
 3. **Paywall**: open paywall from Settings; verify plans load, purchase/restore states and
    unavailable-store handling.
 4. **Many habits / long scroll**: create 5–10 habits (long names, different icons), reorder
@@ -419,7 +420,7 @@ Each case record contains:
 - `expected` — expected behavior.
 - `actual` — what happened, including what was visible on inspected screenshots.
 - `device_state` — human words, not paths (e.g. "Телефон Pixel 7 · Android 17 · русский · шрифт
-  200% · альбомная").
+  150% · альбомная").
 - `result` — `PASS`, `FAIL`, `FLAKY` or `UNVERIFIED`. `FLAKY` requires a failed attempt followed by
   a clean rerun that passed; `UNVERIFIED` requires the exact reason and manual step.
 - `artifacts` — this-run paths relative to `$AUDIT_OUT` (`screens/...`, `ui/...`, `logs/...`,

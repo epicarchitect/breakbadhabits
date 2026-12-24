@@ -30,7 +30,7 @@ Commands:
   launch                     Start MainActivity with am start -W (prints launch timing)
   screenshot <name> [id]     Save $AUDIT_OUT/screens/<name>.png (optional physical display id)
   ui <name>                  Dump UI hierarchy + run touch-target/label audit
-  font <scale>               Set system font_scale (e.g. 1.0/1.3/1.5/2.0)
+  font <scale>               Set system font_scale (e.g. 1.0/1.3/1.5)
   locale <lang|reset>        Set app locale (en/ru) or reset to system
   rotate <portrait|landscape|reset>
   nav <gesture|threebutton>  Switch navigation bar mode

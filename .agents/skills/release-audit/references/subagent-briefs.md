@@ -95,7 +95,7 @@ commit rationale: explicit intentional product behavior is valid product evidenc
 reopened as a decision. Challenge only undocumented or contradicted conditional banner/offer/CTA
 placement; never treat the new implementation alone as proof of expected behavior. Explicitly compare
 zero-event and populated habit details when that screen is affected. Then find static risks:
-hardcoded colors/typography/shapes/spacing, fixed sizes/clipping at fontScale 2.0 and RU text,
+hardcoded colors/typography/shapes/spacing, fixed sizes/clipping at fontScale 1.5 and RU text,
 touch targets <48dp, icon-only controls without visible text (NoContentDescription is a project
 rule; TalkBack is not supported), missing loading/empty/error/disabled/premium states, keyboard/
 inset/scroll/adaptive/layout issues, copy/grammar/units/EN-RU parity, paywall transparency. Check

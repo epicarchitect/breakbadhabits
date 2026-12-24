@@ -66,15 +66,15 @@
           "title": "Диалог при крупном шрифте",
           "steps": [
             "Открыть диалог лимита",
-            "Увеличить шрифт до 200%"
+            "Увеличить шрифт до 150%"
           ],
           "expected": "Текст не обрезан, кнопки доступны, диалог помещается на экране.",
           "actual": "Весь текст виден, кнопки нажимаются, обрезки нет.",
-          "device": "Телефон Pixel 7 · Android 17 · русский · шрифт 200%",
+          "device": "Телефон Pixel 7 · Android 17 · русский · шрифт 150%",
           "result": "PASS",
           "screenshots": [
             {
-              "file": "03-limit-dialog-font200.png",
+              "file": "03-limit-dialog-font150.png",
               "caption": "Диалог лимита при увеличенном шрифте"
             }
           ]
@@ -110,7 +110,7 @@
       "impact": "На небольших телефонах в кнопку сложно попасть с первого раза, особенно при крупном шрифте.",
       "execution": "fix",
       "fix": "Увеличить область нажатия кнопки закрытия до 48 dp.",
-      "test": "Добавить проверку минимальной области нажатия кнопки закрытия при шрифте 200%.",
+      "test": "Добавить проверку минимальной области нажатия кнопки закрытия при шрифте 150%.",
       "allowed_paths": [
         "multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/dashboard/HabitLimitPremiumDialog.kt",
         "multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/screens/dashboard/"
