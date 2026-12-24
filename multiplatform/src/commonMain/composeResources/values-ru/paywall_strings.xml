@@ -68,5 +68,5 @@
     <string name="paywall_restore_store_error">Не удалось получить данные из магазина. Попробуйте позднее.</string>
     <string name="paywall_analytics_per_year">годовой тариф</string>
     <string name="paywall_lifetime_note">Одна покупка — доступ навсегда.</string>
-    <string name="paywall_autorenew_hint">Подписка&#160;продлевается&#160;автоматически. Отключить&#160;можно&#160;в&#160;RuStore: Моё&#160;→&#160;Подписки&#160;и&#160;платежи&#160;→&#160;Подписки.</string>
+    <string name="paywall_autorenew_hint">Подписка продлевается автоматически. Отключить можно в&#160;RuStore: Моё&#160;→&#160;Подписки и платежи&#160;→&#160;Подписки.</string>
 </resources>
