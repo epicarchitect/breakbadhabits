@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_count_unit
 import epicarchitect.breakbadhabits.resources.event_date_today
@@ -72,10 +73,8 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -191,14 +190,12 @@ internal fun HabitEventRecordDateTimeSection(
 @Composable
 internal fun HabitEventDurationSection(
     state: HabitEventRecordEditingScreenState,
-    currentTime: () -> Instant,
     onCustomDurationClick: () -> Unit,
 ) {
     val duration = state.timeRange.endInclusive - state.timeRange.start
-    val maxDurationMinutes by remember(state, currentTime) {
+    val maxDurationMinutes by remember(state) {
         computedStateOf {
-            currentTime()
-            (Clock.System.now() - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
+            (Ticks.value - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
         }
     }
     var showMenu by rememberSaveable { mutableStateOf(false) }

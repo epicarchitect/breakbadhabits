@@ -53,7 +53,7 @@ import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.infrastructure.NotificationManager
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.notifications.updateProgressNotificationsEnabled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
@@ -96,7 +96,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -159,8 +158,6 @@ internal fun HabitEditingScreenContent(
     var showTemplates by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val templates = habitTemplates().toImmutableList()
-    val ticks = rememberTicks()
-    val currentTime = remember(ticks) { { ticks.value } }
 
     if (showIconPicker) {
         HabitIconPickerDialog(
@@ -201,13 +198,11 @@ internal fun HabitEditingScreenContent(
             canPostNotifications = canPostNotifications,
             onNotificationsEnabledChange = onNotificationsEnabledChange,
             onOpenNotificationSettings = onOpenNotificationSettings,
-            currentTime = currentTime,
             onIconClick = { showIconPicker = true },
             onTemplatesClick = { showTemplates = true },
         )
         HabitEditingBottomBar(
             state = state,
-            currentTime = currentTime,
             saveAction = saveAction,
         )
     }
@@ -250,7 +245,6 @@ private fun ColumnScope.HabitEditingBody(
     canPostNotifications: Boolean,
     onNotificationsEnabledChange: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    currentTime: () -> Instant,
     onIconClick: () -> Unit,
     onTemplatesClick: () -> Unit,
 ) {
@@ -279,7 +273,6 @@ private fun ColumnScope.HabitEditingBody(
                     LastEventSection(
                         state = state,
                         dateTimeZone = AppTimeZone,
-                        currentTime = currentTime,
                     )
                 }
                 HabitNotificationsSection(
@@ -296,13 +289,11 @@ private fun ColumnScope.HabitEditingBody(
 @Composable
 private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
-    currentTime: () -> Instant,
     saveAction: AsyncAction,
 ) {
-    val canSave by remember(state, currentTime) {
+    val canSave by remember(state) {
         computedStateOf {
-            currentTime()
-            val now = Clock.System.now()
+            val now = Ticks.value
             val lastEventTime = state.resolveLastEventTime(now)
             state.habitName.isNotBlank() &&
                 state.habitName.length <= HabitsRules.MaxHabitNameLength &&

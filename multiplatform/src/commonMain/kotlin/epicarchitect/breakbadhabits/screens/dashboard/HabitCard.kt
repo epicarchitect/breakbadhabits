@@ -34,6 +34,7 @@ import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.habitProgress
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_freedom
 import epicarchitect.breakbadhabits.resources.habit_has_no_events
@@ -53,7 +54,6 @@ import kotlin.uuid.Uuid
 @Composable
 fun HabitCard(
     habitWithLastEvent: HabitWithLastEvent,
-    currentTime: () -> Instant,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     dragHandleModifier: Modifier = Modifier,
@@ -73,17 +73,13 @@ fun HabitCard(
         ) {
             HabitCardContent(
                 habitWithLastEvent = habitWithLastEvent,
-                currentTime = currentTime,
             )
         }
     }
 }
 
 @Composable
-private fun HabitCardContent(
-    habitWithLastEvent: HabitWithLastEvent,
-    currentTime: () -> Instant,
-) {
+private fun HabitCardContent(habitWithLastEvent: HabitWithLastEvent) {
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
     val textMeasurer = rememberTextMeasurer()
@@ -115,14 +111,12 @@ private fun HabitCardContent(
     ) {
         HabitCardHeader(
             habitWithLastEvent = habitWithLastEvent,
-            currentTime = currentTime,
             minHeight = timerSlotMinHeight,
         )
 
         Spacer(Modifier.height(10.dp))
         HabitCardProgress(
             habitWithLastEvent = habitWithLastEvent,
-            currentTime = currentTime,
         )
     }
 }
@@ -130,7 +124,6 @@ private fun HabitCardContent(
 @Composable
 private fun HabitCardHeader(
     habitWithLastEvent: HabitWithLastEvent,
-    currentTime: () -> Instant,
     minHeight: Dp,
 ) {
     val lastEventEndTime = habitWithLastEvent.lastEventEndTime
@@ -156,30 +149,25 @@ private fun HabitCardHeader(
             Spacer(Modifier.height(2.dp))
             HabitCardProgressText(
                 lastEventEndTime = lastEventEndTime,
-                currentTime = currentTime,
             )
         }
         if (lastEventEndTime != null) {
             Spacer(Modifier.width(12.dp))
             TimerText(
                 lastEventEndTime = lastEventEndTime,
-                currentTime = currentTime,
             )
         }
     }
 }
 
 @Composable
-private fun HabitCardProgressText(
-    lastEventEndTime: Instant?,
-    currentTime: () -> Instant,
-) {
+private fun HabitCardProgressText(lastEventEndTime: Instant?) {
     val text = if (lastEventEndTime == null) {
         stringResource(Res.string.habit_has_no_events)
     } else {
-        val status by remember(lastEventEndTime, currentTime) {
+        val status by remember(lastEventEndTime) {
             computedStateOf {
-                val progress = habitProgress((lastEventEndTime..currentTime()).duration())
+                val progress = habitProgress((lastEventEndTime..Ticks.value).duration())
                 progress.isComplete to progress.stage
             }
         }
@@ -196,15 +184,12 @@ private fun HabitCardProgressText(
 }
 
 @Composable
-private fun HabitCardProgress(
-    habitWithLastEvent: HabitWithLastEvent,
-    currentTime: () -> Instant,
-) {
+private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
     val lastEventEndTime = habitWithLastEvent.lastEventEndTime
-    val progress by remember(lastEventEndTime, currentTime) {
+    val progress by remember(lastEventEndTime) {
         computedStateOf {
             lastEventEndTime?.let { endTime ->
-                habitProgress((endTime..currentTime()).duration())
+                habitProgress((endTime..Ticks.value).duration())
             }
         }
     }
@@ -215,11 +200,8 @@ private fun HabitCardProgress(
 }
 
 @Composable
-private fun TimerText(
-    lastEventEndTime: Instant,
-    currentTime: () -> Instant,
-) {
-    val duration = (lastEventEndTime..currentTime()).duration()
+private fun TimerText(lastEventEndTime: Instant) {
+    val duration = (lastEventEndTime..Ticks.value).duration()
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
 
@@ -265,7 +247,6 @@ private fun HabitCardActivePreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
             ),
-            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -288,7 +269,6 @@ private fun HabitCardFreedomPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 100.days,
             ),
-            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -311,7 +291,6 @@ private fun HabitCardHoursPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 2.hours - 2.minutes - 2.seconds,
             ),
-            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -334,7 +313,6 @@ private fun HabitCardSecondsPreview() {
                 ),
                 lastEventEndTime = Clock.System.now() - 2.seconds,
             ),
-            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }
@@ -357,7 +335,6 @@ private fun HabitCardEmptyPreview() {
                 ),
                 lastEventEndTime = null,
             ),
-            currentTime = { Clock.System.now() },
             onClick = {},
         )
     }

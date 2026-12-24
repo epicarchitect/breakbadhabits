@@ -34,14 +34,12 @@ import androidx.window.core.layout.WindowSizeClass
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.screens.offers.AnalyticsOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberAnalyticsOfferCanBeShown
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.screenBottomPadding
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyGridState
-import kotlin.time.Instant
 
 @Composable
 internal fun DashboardHabitGrid(
@@ -63,8 +61,6 @@ internal fun DashboardHabitGrid(
     )
     val analyticsOfferCanBeShown = rememberAnalyticsOfferCanBeShown()
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
-    val ticks = rememberTicks()
-    val currentTime = remember(ticks) { { ticks.value } }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (isWide) 2 else 1),
@@ -109,7 +105,6 @@ internal fun DashboardHabitGrid(
         ) { habit ->
             DashboardHabitGridItem(
                 habit = habit,
-                currentTime = currentTime,
                 state = state,
                 reorderableState = reorderableState,
                 onHabitClick = onHabitClick,
@@ -121,7 +116,6 @@ internal fun DashboardHabitGrid(
 @Composable
 private fun LazyGridItemScope.DashboardHabitGridItem(
     habit: HabitWithLastEvent,
-    currentTime: () -> Instant,
     state: DashboardScreenState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
@@ -142,7 +136,6 @@ private fun LazyGridItemScope.DashboardHabitGridItem(
         )
         HabitCard(
             habitWithLastEvent = habit,
-            currentTime = currentTime,
             interactionSource = interactionSource,
             modifier = Modifier
                 .graphicsLayer {

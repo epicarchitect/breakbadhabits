@@ -38,6 +38,7 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitProgress
 import epicarchitect.breakbadhabits.habits.HabitStage
 import epicarchitect.breakbadhabits.habits.habitProgress
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_current_progress
 import epicarchitect.breakbadhabits.resources.habit_details_without_slips
@@ -61,7 +62,6 @@ import kotlin.time.Instant
 @Composable
 fun HabitStageCard(
     lastEventEndTime: Instant,
-    currentTime: () -> Instant,
     onRecordSlip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,7 +80,6 @@ fun HabitStageCard(
 
             HabitStageProgress(
                 lastEventEndTime = lastEventEndTime,
-                currentTime = currentTime,
             )
 
             Spacer(Modifier.height(16.dp))
@@ -95,11 +94,8 @@ fun HabitStageCard(
 }
 
 @Composable
-private fun HabitStageProgress(
-    lastEventEndTime: Instant,
-    currentTime: () -> Instant,
-) {
-    val duration = (lastEventEndTime..currentTime()).duration()
+private fun HabitStageProgress(lastEventEndTime: Instant) {
+    val duration = (lastEventEndTime..Ticks.value).duration()
     val progress = habitProgress(duration)
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
@@ -445,7 +441,6 @@ private fun HabitStageCardPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 34.days - 4.hours,
-            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -461,7 +456,6 @@ private fun HabitStageCardHoursPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 4.hours - 5.minutes - 6.seconds,
-            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -477,7 +471,6 @@ private fun HabitStageCardSecondsPreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 6.seconds,
-            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }
@@ -493,7 +486,6 @@ private fun HabitStageCardCompletePreview() {
                 .fillMaxWidth()
                 .padding(16.dp),
             lastEventEndTime = Clock.System.now() - 120.days,
-            currentTime = { Clock.System.now() },
             onRecordSlip = {},
         )
     }

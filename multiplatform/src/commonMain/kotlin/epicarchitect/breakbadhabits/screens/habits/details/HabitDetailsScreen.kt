@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,7 +28,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.editing.HabitEventRecordSheet
 import epicarchitect.breakbadhabits.screens.offers.HistogramOfferCard
@@ -46,7 +44,6 @@ import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.RiskMapData
 import epicarchitect.breakbadhabits.uikit.screenBottomPadding
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Composable
@@ -181,8 +178,6 @@ private fun HabitDetailsRecordsBody(
     onOpenPaywall: () -> Unit,
 ) {
     val isPremium = premiumState is PremiumState.Active
-    val ticks = rememberTicks()
-    val currentTime = remember(ticks) { { ticks.value } }
     val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
         habitId = state.habit.id,
         premiumState = premiumState,
@@ -196,7 +191,6 @@ private fun HabitDetailsRecordsBody(
             state.lastEventEndTime?.let { lastEventEndTime ->
                 HabitStageCard(
                     lastEventEndTime = lastEventEndTime,
-                    currentTime = currentTime,
                     onRecordSlip = onRecordSlip,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -225,7 +219,6 @@ private fun HabitDetailsRecordsBody(
             if (state.failedRanges.size > 2) {
                 HabitDetailsHistogramSection(
                     state = state,
-                    currentTime = currentTime,
                     isPremium = isPremium,
                     offerCanBeShown = histogramCanBeShown,
                     onOpenPaywall = onOpenPaywall,
@@ -276,7 +269,6 @@ private fun ColumnScope.HabitDetailsRiskMapSection(
 @Composable
 private fun ColumnScope.HabitDetailsHistogramSection(
     state: HabitDetailsScreenState,
-    currentTime: () -> Instant,
     isPremium: Boolean,
     offerCanBeShown: Boolean?,
     onOpenPaywall: () -> Unit,
@@ -287,7 +279,6 @@ private fun ColumnScope.HabitDetailsHistogramSection(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             state = state,
-            currentTime = currentTime,
         )
         Spacer(Modifier.height(12.dp))
     } else if (offerCanBeShown == true) {

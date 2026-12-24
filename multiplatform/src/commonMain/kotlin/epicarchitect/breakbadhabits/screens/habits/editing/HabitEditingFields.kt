@@ -44,6 +44,7 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.infrastructure.Ticks
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
@@ -60,8 +61,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @Composable
 internal fun HabitFields(
@@ -238,19 +237,16 @@ private fun HabitNameField(
 internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
-    currentTime: () -> Instant,
 ) {
-    val lastEventError by remember(state, currentTime) {
+    val lastEventError by remember(state) {
         computedStateOf {
-            currentTime()
-            val now = Clock.System.now()
+            val now = Ticks.value
             state.resolveLastEventTime(now)?.let { now < it } == true
         }
     }
-    val today by remember(dateTimeZone, currentTime) {
+    val today by remember(dateTimeZone) {
         computedStateOf {
-            currentTime()
-            Clock.System.now().toLocalDateTime(dateTimeZone).date
+            Ticks.value.toLocalDateTime(dateTimeZone).date
         }
     }
 
