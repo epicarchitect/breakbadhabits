@@ -7,9 +7,11 @@ class NotificationManagerImpl: NSObject, NotificationManager, UNUserNotification
 
     private let center = UNUserNotificationCenter.current()
     private var foregroundObserver: NSObjectProtocol?
+    private let canPostNotificationsFlow =
+        NotificationPermissionStateKt.createMutableStateFlow(value: KotlinBoolean(bool: false))
 
     var canPostNotifications: Kotlinx_coroutines_coreStateFlow {
-        NotificationPermissionState.shared.canPostNotifications
+        canPostNotificationsFlow
     }
 
     override init() {
@@ -104,6 +106,6 @@ class NotificationManagerImpl: NSObject, NotificationManager, UNUserNotification
 
     private func refreshCanPostNotifications() async {
         let status = await center.notificationSettings().authorizationStatus
-        NotificationPermissionState.shared.update(canPost: status == .authorized)
+        canPostNotificationsFlow.setValue(KotlinBoolean(bool: status == .authorized))
     }
 }

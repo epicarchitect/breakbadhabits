@@ -14,6 +14,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import epicarchitect.breakbadhabits.R
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,7 +49,8 @@ class AndroidNotificationManager(
     private var permissionLauncher: ActivityResultLauncher<String>? = null
     private var permissionResult: CompletableDeferred<Boolean>? = null
 
-    override val canPostNotifications: StateFlow<Boolean> = NotificationPermissionState.canPostNotifications
+    override val canPostNotifications: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     init {
         ensureProgressNotificationChannel(context)
@@ -71,10 +73,9 @@ class AndroidNotificationManager(
 
     fun refresh() {
         val channel = systemNotificationManager.getNotificationChannel(ProgressNotificationChannelId)
-        NotificationPermissionState.update(
-            canPost = systemNotificationManager.areNotificationsEnabled() &&
-                channel?.importance != SystemNotificationManager.IMPORTANCE_NONE,
-        )
+        val canPost = systemNotificationManager.areNotificationsEnabled() &&
+            channel?.importance != SystemNotificationManager.IMPORTANCE_NONE
+        canPostNotifications.value = canPost
     }
 
     override suspend fun askPostNotifications() {

@@ -1,14 +1,6 @@
 package epicarchitect.breakbadhabits.notifications
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
-object NotificationPermissionState {
-    private val state = MutableStateFlow(false)
-
-    val canPostNotifications: StateFlow<Boolean> = state
-
-    fun update(canPost: Boolean) {
-        state.value = canPost
-    }
-}
+// Swift cannot construct MutableStateFlow, so iOS creates its state flow through this factory.
+fun <T> createMutableStateFlow(value: T): MutableStateFlow<T> = MutableStateFlow(value)
