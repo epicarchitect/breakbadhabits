@@ -27,7 +27,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
 
             InstallStatus.FAILED, InstallStatus.CANCELED -> {
                 unregisterListener()
-                markStoreUpdateAvailable(true)
+                storeUpdateAvailable.value = true
             }
 
             else -> Unit
@@ -37,7 +37,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
     override fun handle() {
         // RuStore takes precedence; Play update checks are skipped by the product decision.
         if (Application.isRuStoreInstalled()) {
-            markStoreUpdateAvailable(false)
+            storeUpdateAvailable.value = false
             return
         }
 
@@ -50,23 +50,23 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
                     info.installStatus() == InstallStatus.INSTALLING ||
                     info.updateAvailability() ==
                     UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
-                    markStoreUpdateAvailable(false)
+                    storeUpdateAvailable.value = false
                     registerListener()
                 }
 
                 info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                    canStartUpdate() -> {
-                    markStoreUpdateAvailable(true)
+                    !updateStarted -> {
+                    storeUpdateAvailable.value = true
                 }
 
                 else -> {
-                    markStoreUpdateAvailable(false)
+                    storeUpdateAvailable.value = false
                 }
             }
         }.addOnFailureListener { exception ->
             AnalyticsOperator.logError(exception)
-            markStoreUpdateAvailable(false)
+            storeUpdateAvailable.value = false
         }
     }
 
@@ -74,10 +74,10 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
         when {
             Application.isRuStoreInstalled() -> openUrl(RuStoreAppUrl)
 
-            !canStartUpdate() || !isStoreUpdateAvailable() -> Unit
+            updateStarted || !storeUpdateAvailable.value -> Unit
 
             else -> activity?.let { host ->
-                markStoreUpdateAvailable(false)
+                storeUpdateAvailable.value = false
                 manager.appUpdateInfo.addOnSuccessListener { info ->
                     if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                         info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
@@ -86,7 +86,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
                     }
                 }.addOnFailureListener { exception ->
                     AnalyticsOperator.logError(exception)
-                    markStoreUpdateAvailable(true)
+                    storeUpdateAvailable.value = true
                 }
             }
         }
@@ -98,7 +98,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
     ) {
         if (!host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
 
-        markStoreUpdateAvailable(false)
+        storeUpdateAvailable.value = false
         registerListener()
         manager.startUpdateFlow(
             info,
@@ -107,12 +107,12 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
         ).addOnSuccessListener { resultCode ->
             if (resultCode != Activity.RESULT_OK) {
                 unregisterListener()
-                markStoreUpdateAvailable(true)
+                storeUpdateAvailable.value = true
             }
         }.addOnFailureListener { exception ->
             AnalyticsOperator.logError(exception)
             unregisterListener()
-            markStoreUpdateAvailable(true)
+            storeUpdateAvailable.value = true
         }
     }
 

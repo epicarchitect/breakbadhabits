@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 
 abstract class AppUpdateHandlerBase : AndroidAppUpdateHandler {
     protected val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val storeUpdateAvailable = MutableStateFlow(false)
+    protected val storeUpdateAvailable = MutableStateFlow(false)
 
     protected open val ignoreStoreUpdateWhenRuStoreInstalled: Boolean
         get() = false
@@ -43,7 +43,7 @@ abstract class AppUpdateHandlerBase : AndroidAppUpdateHandler {
         initialValue = false,
     )
     protected var activity: ComponentActivity? = null
-    private var updateStarted = false
+    protected var updateStarted = false
     private var completionStarted = false
 
     override fun attach(activity: ComponentActivity) {
@@ -53,14 +53,6 @@ abstract class AppUpdateHandlerBase : AndroidAppUpdateHandler {
     override fun detach() {
         activity = null
     }
-
-    protected fun markStoreUpdateAvailable(available: Boolean) {
-        storeUpdateAvailable.value = available
-    }
-
-    protected fun isStoreUpdateAvailable(): Boolean = storeUpdateAvailable.value
-
-    protected fun canStartUpdate(): Boolean = !updateStarted
 
     protected fun registerListener() {
         if (updateStarted) return

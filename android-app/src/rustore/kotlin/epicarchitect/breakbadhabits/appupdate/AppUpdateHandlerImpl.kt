@@ -30,7 +30,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
 
             InstallStatus.FAILED, InstallStatus.DOWNLOAD_INTERRUPTED -> {
                 unregisterListener()
-                markStoreUpdateAvailable(true)
+                storeUpdateAvailable.value = true
             }
 
             else -> Unit
@@ -49,37 +49,37 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
                         info.installStatus == InstallStatus.INSTALLING ||
                         info.updateAvailability ==
                         UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
-                        markStoreUpdateAvailable(false)
+                        storeUpdateAvailable.value = false
                         registerListener()
                     }
 
                     info.updateAvailability == UpdateAvailability.UPDATE_AVAILABLE &&
                         info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                        canStartUpdate() -> {
-                        markStoreUpdateAvailable(true)
+                        !updateStarted -> {
+                        storeUpdateAvailable.value = true
                     }
 
                     else -> {
-                        markStoreUpdateAvailable(false)
+                        storeUpdateAvailable.value = false
                     }
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (exception: Exception) {
                 AnalyticsOperator.logError(exception)
-                markStoreUpdateAvailable(false)
+                storeUpdateAvailable.value = false
             }
         }
     }
 
     override fun requestUpdate() {
-        if (!canStartUpdate()) return
-        if (!isStoreUpdateAvailable()) {
+        if (updateStarted) return
+        if (!storeUpdateAvailable.value) {
             openUrl(RuStoreAppUrl)
             return
         }
 
-        markStoreUpdateAvailable(false)
+        storeUpdateAvailable.value = false
         coroutineScope.launch {
             try {
                 val info = manager.getAppUpdateInfo().toSuspendResult().getOrThrow()
@@ -93,13 +93,13 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
             } catch (exception: Exception) {
                 AnalyticsOperator.logError(exception)
                 unregisterListener()
-                markStoreUpdateAvailable(true)
+                storeUpdateAvailable.value = true
             }
         }
     }
 
     private suspend fun startUpdate(info: AppUpdateInfo) {
-        markStoreUpdateAvailable(false)
+        storeUpdateAvailable.value = false
         registerListener()
         val resultCode = manager
             .startUpdateFlow(appUpdateInfo = info, appUpdateOptions = flexibleUpdateOptions)
@@ -107,7 +107,7 @@ class AppUpdateHandlerImpl : AppUpdateHandlerBase() {
             .getOrThrow()
         if (resultCode != Activity.RESULT_OK) {
             unregisterListener()
-            markStoreUpdateAvailable(true)
+            storeUpdateAvailable.value = true
         }
     }
 
