@@ -25,6 +25,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -226,11 +227,13 @@ private fun HistogramBar(
     } else {
         colorScheme.onSurface.copy(alpha = 0.55f)
     }
-    val barBrush = histogramBarBrush(
-        colors = colorScheme,
-        isCurrent = isCurrent,
-        isRecord = isRecord,
-    )
+    val barBrush = remember(colorScheme, isCurrent, isRecord) {
+        histogramBarBrush(
+            colors = colorScheme,
+            isCurrent = isCurrent,
+            isRecord = isRecord,
+        )
+    }
 
     Box(
         modifier = Modifier
