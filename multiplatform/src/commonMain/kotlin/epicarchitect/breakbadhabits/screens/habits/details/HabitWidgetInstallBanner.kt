@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
@@ -56,19 +55,6 @@ private const val HabitWidgetBannerKeyPrefix = "habit_widget_banner_"
 
 internal fun habitWidgetBannerKey(habitId: Uuid): String = HabitWidgetBannerKeyPrefix + habitId
 
-internal fun habitWidgetInstallBannerVisible(
-    widgetAvailable: Boolean,
-    premiumState: PremiumState,
-    dismissed: Boolean?,
-    widgets: List<HabitWidget>?,
-    habitId: Uuid,
-): Boolean? {
-    if (premiumState == PremiumState.Loading || dismissed == null || widgets == null) return null
-    return widgetAvailable &&
-        dismissed.not() &&
-        widgets.none { habitId in it.habitIds }
-}
-
 @Composable
 internal fun rememberHabitWidgetInstallBannerVisible(
     habitId: Uuid,
@@ -82,13 +68,15 @@ internal fun rememberHabitWidgetInstallBannerVisible(
         AppDatabase.offerInfoDao.get(habitWidgetBannerKey(habitId))
             .map { it != null }
     }.collectAsState(null)
-    return habitWidgetInstallBannerVisible(
-        widgetAvailable = widgetAvailable,
-        premiumState = premiumState,
-        dismissed = dismissed,
-        widgets = widgets,
-        habitId = habitId,
-    )
+    val loadedDismissed = dismissed
+    val loadedWidgets = widgets
+    return if (premiumState == PremiumState.Loading || loadedDismissed == null || loadedWidgets == null) {
+        null
+    } else {
+        widgetAvailable &&
+            loadedDismissed.not() &&
+            loadedWidgets.none { habitId in it.habitIds }
+    }
 }
 
 @Composable
