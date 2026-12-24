@@ -10,17 +10,16 @@ import io.appmetrica.analytics.profile.Attribute
 import io.appmetrica.analytics.profile.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator {
     private val preferences = application.getSharedPreferences(
         "privacy_analytics",
         Context.MODE_PRIVATE,
     )
-    private val isEnabledState = MutableStateFlow(
-        preferences.getLong("consent_time", 0L) > 0L,
-    )
-    override val isEnabled: StateFlow<Boolean> = isEnabledState.asStateFlow()
+    override val isEnabled: StateFlow<Boolean>
+        field = MutableStateFlow(
+            preferences.getLong("consent_time", 0L) > 0L,
+        )
 
     override fun setEnabled(enabled: Boolean) {
         preferences.edit(commit = true) {
@@ -31,7 +30,7 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
             }
         }
         AppMetrica.setDataSendingEnabled(enabled)
-        isEnabledState.value = enabled
+        isEnabled.value = enabled
     }
 
     init {
@@ -46,7 +45,7 @@ class AppMetricaAnalyticsOperator(application: Application) : AnalyticsOperator 
 
         AppMetrica.activate(application, config)
         AppMetrica.enableActivityAutoTracking(application)
-        AppMetrica.setDataSendingEnabled(isEnabledState.value)
+        AppMetrica.setDataSendingEnabled(isEnabled.value)
     }
 
     override fun logEvent(
