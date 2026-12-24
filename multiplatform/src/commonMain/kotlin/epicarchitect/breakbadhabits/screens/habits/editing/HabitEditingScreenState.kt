@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -57,7 +59,12 @@ internal fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant
 
 @Composable
 fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = if (habitId == null) {
-    remember {
+    rememberSaveable(
+        saver = habitEditingScreenStateSaver(
+            initialHabit = null,
+            initialNotificationsEnabled = false,
+        ),
+    ) {
         HabitEditingScreenState(
             initialHabit = null,
             initialNotificationsEnabled = false,
@@ -73,11 +80,45 @@ fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = 
     if (habit == null || settings == null) {
         null
     } else {
-        remember(habit) {
+        val initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled
+        rememberSaveable(
+            habit,
+            saver = habitEditingScreenStateSaver(
+                initialHabit = habit,
+                initialNotificationsEnabled = initialNotificationsEnabled,
+            ),
+        ) {
             HabitEditingScreenState(
                 initialHabit = habit,
-                initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled,
+                initialNotificationsEnabled = initialNotificationsEnabled,
             )
         }
     }
 }
+
+internal fun habitEditingScreenStateSaver(
+    initialHabit: Habit?,
+    initialNotificationsEnabled: Boolean,
+): Saver<HabitEditingScreenState, List<Any>> = Saver(
+    save = { state ->
+        listOf(
+            state.habitName,
+            state.selectedIconId,
+            state.lastEventDate?.toString().orEmpty(),
+            state.lastEventTime?.toString().orEmpty(),
+            state.notificationsEnabled,
+        )
+    },
+    restore = { savedValues ->
+        HabitEditingScreenState(
+            initialHabit = initialHabit,
+            initialNotificationsEnabled = initialNotificationsEnabled,
+        ).apply {
+            habitName = savedValues[0] as String
+            selectedIconId = savedValues[1] as Int
+            lastEventDate = (savedValues[2] as String).takeIf { it.isNotEmpty() }?.let { LocalDate.parse(it) }
+            lastEventTime = (savedValues[3] as String).takeIf { it.isNotEmpty() }?.let { LocalTime.parse(it) }
+            notificationsEnabled = savedValues[4] as Boolean
+        }
+    },
+)
