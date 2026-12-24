@@ -104,10 +104,6 @@ class PaywallScreenState(
         restoreFlowActive = false
     }
 
-    fun dismissPurchaseError() {
-        actionState = PaywallActionState.Idle
-    }
-
     fun dismissPurchaseDialog() {
         actionState = PaywallActionState.Idle
     }

@@ -95,7 +95,7 @@ internal fun PaywallScreenContent(
         PaywallPurchaseErrorDialog(
             failure = failed.failure,
             appVersionName = AppBuildConfig.versionName,
-            onDismiss = state::dismissPurchaseError,
+            onDismiss = state::dismissPurchaseDialog,
         )
     }
     if (state.actionState.isInProgress()) {
