@@ -16,7 +16,9 @@ Return ONLY this structure in your final message (no code edits, no generic advi
    - Area + file:line (or command output path)
    - Evidence: exact snippet/output proving it (not assumptions)
    - Why it fails: concrete reachable failure or current project-rule violation (not a hypothetical
-     best practice); one finding covers one defect/policy
+     best practice); name the actor, required privileges, access path and real user loss. A
+     consequence that needs root, forensics, access to app-private storage/files or lab conditions
+     is out-of-model hardening, not a defect; one finding covers one defect/policy
    - Execution: fix / decision / tooling / optional; for fix, the smallest allowed_paths and non-goals
    - Fix direction + concrete recheck for this confirmed defect through an existing boundary or
      runtime scenario
@@ -26,7 +28,9 @@ Rules: no edits, no git commands that change state, never print secret values, i
 or base is unclear report that instead of inventing scope. Do not report Detekt/rule-policy changes,
 missing tests or test infrastructure, IDE @Preview/preview-only code, or product trade-offs already
 documented in source/resource comments. Do not recommend repository-wide renames, narrowing fallback
-catches or changing audit tooling as incidental fixes.
+catches or changing audit tooling as incidental fixes. Out-of-model hardening (privileged access,
+forensics, app-private residual bytes, lab conditions) is at most `optional`, never Major/Blocker
+or a `fix`; a short fix does not make the threat real.
 ```
 
 ## Brief 1 — Last Arch review
@@ -76,7 +80,9 @@ export/import backup validation, permissions actually used (check POST_NOTIFICAT
 network/HTTPS/Ktor/logging, analytics/privacy, payments (Play/RuStore), debug-only code removal,
 R8/ProGuard risks. Use read-only commands (aapt2/apkanalyzer/git grep -l) but never print secret
 values or open secret files. Run <repo>/.agents/skills/release-audit/scripts/artifact_audit.py
-on the release APK if present.
+on the release APK if present. Follow the threat model in security.md: out-of-model scenarios (root,
+forensics, private-storage access, lab conditions) and private residual bytes unreachable by other
+apps/backup/export are at most `optional`, never Major/Blocker or a `fix`.
 <COMMON OUTPUT CONTRACT>
 ```
 
@@ -142,6 +148,10 @@ Verify:
   and finding where are inside collapsed "Для нейросети" details; checks/details are human, not dumps;
 - reject every finding about Detekt/rule policy, missing tests/test infrastructure, IDE previews or
   preview-only architecture, and every decision that reopens explicit product-intent comments;
+- apply the practical harm and proportionality gate: reject or downgrade to `optional` any
+  security/privacy finding that lacks a concrete actor and access path in the supported threat model
+  (root, forensics, private-storage access, lab conditions) or whose fix adds a platform workaround,
+  extra state or extra code for a theoretical risk; a short fix does not make the threat real;
 - expected behavior comes from user goals/product rules, not from restating the implementation;
   explicit source/resource comments documenting intentional behavior count as product evidence;
   changed conditional UI has a whole-screen state × element matrix, including unchanged sibling

@@ -88,6 +88,25 @@ Keep the report focused on shipping the production app. Do not create `fix`, `de
 Apply this filter again when deduplicating static, Last Arch, runtime and verifier output. A finding
 in these categories is discarded rather than downgraded.
 
+### Practical harm and proportionality gate
+
+Apply this gate before assigning severity or routing a finding to `fix`. A finding must name a
+concrete actor and a reachable harm path in the app's supported threat model: an ordinary user,
+another app on the device, an intent or link, the network, device loss or transfer, or a store
+requirement. Name the required privileges, the access path and what the user, another app, the
+network, a log or a backup actually receives.
+
+Scenarios that require root, forensics, access to the app's private storage or files, disabled OS
+protections, lab conditions or an unlikely coincidence are not release defects. Logically deleted
+rows whose raw bytes remain in private storage are not a privacy leak when other apps, backup and
+export cannot reach them. A short or easy fix does not make a threat real.
+
+If the only consequence is theoretical protection from privileged access, and the fix adds a
+platform workaround, extra state, a public contract or extra code, the finding is at most `optional`
+(or `decision` when the product policy itself is open). It is never `Major`/`Blocker` and never
+creates a `fix` task: complicating shipping code for an out-of-model scenario is worse than leaving
+it simple. Apply the same gate when reviewing deferred hardening in a diff.
+
 ## Project facts
 
 - Modules: `android-app` (Android shell, flavors `googleplay` and `rustore`), `multiplatform`
@@ -366,15 +385,21 @@ version.
 
 ### 4. Findings, checks and verdict (all inside the presentation)
 
-Deduplicate findings across tracks and classify severity internally:
+Deduplicate findings across tracks and classify severity internally. Apply the practical harm and
+proportionality gate first: `Blocker`/`Critical`/`Major` require harm reachable in supported usage;
+a consequence that needs root, forensics, access to app-private storage/files or lab conditions is
+`optional`, not Major or higher.
 
-- **Blocker** — crash, ANR, data loss/corruption, migration failure, security breach/privacy leak,
-  release build broken or R8 crash, store rejection risk, `./gradlew check` red.
+- **Blocker** — crash, ANR, data loss/corruption, migration failure, confirmed data exposure to
+  another app, user, network, log or backup, authorization bypass, release build broken or R8
+  crash, store rejection risk, `./gradlew check` red. Raw bytes in a private file that no other
+  app, backup or export can reach are not a data exposure.
 - **Critical** — broken changed flow, unusable screen at common state, severe UI/UX defect
   (overlapping/clipped content, keyboard hides the only action, lost state), leak on repeated flow.
-- **Major** — noticeable UX/edge-case bug, accessibility/touch-target problem, substantial
-  inconsistency, non-critical performance issue, confirmed production Last Arch violation. Last Arch
-  violations are never downgraded to Nit merely because runtime behavior passes.
+- **Major** — noticeable UX/edge-case bug in supported usage, accessibility/touch-target problem,
+  substantial inconsistency, non-critical performance issue, confirmed production Last Arch
+  violation. Last Arch violations are never downgraded to Nit merely because runtime behavior
+  passes.
 - **Minor** — small visual/copy/spacing inconsistency, low-risk cleanup.
 - **Nit** — optional polish.
 
@@ -395,9 +420,10 @@ Do **not** write `report.md`; put all results directly into `$AUDIT_OUT/presenta
   - `tooling`: an objectively broken audit helper/reference or CI check. It is reported separately
     and is never part of the app-fix command. Detekt configuration/custom-rule preferences and
     test-infrastructure gaps are excluded from findings entirely.
-  - `optional`: Minor/Nit cleanup, polish or non-reproduced hardening. The generated plan lists it
-    for awareness but does not ask the executor to implement it. Use `fix` for Minor/Nit only when
-    the user explicitly requested that class of cleanup.
+  - `optional`: Minor/Nit cleanup, polish, out-of-model hardening or non-reproduced hardening
+    (including residual bytes in private storage that require root/forensics to reach). The
+    generated plan lists it for awareness but does not ask the executor to implement it. Use `fix`
+    for Minor/Nit only when the user explicitly requested that class of cleanup.
   `fix` is the desired behavioral correction, not a license to prescribe a new layer or mechanism.
   `test` is the concrete recheck for this confirmed defect during the separate fix flow, through an
   existing suitable boundary or runtime scenario; it is not a request to improve general coverage or

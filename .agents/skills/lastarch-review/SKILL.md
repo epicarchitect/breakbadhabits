@@ -132,6 +132,9 @@ Stop signals requiring a finding or simplification:
 - optimization without a measured problem;
 - new synchronization, atomics, locks, retries, timers or wrap-around handling for a hypothetical
   event without a reachable reproduced failure and regression test;
+- out-of-model hardening code (platform workarounds, extra state or guards against privileged
+  access, forensics or app-private residual bytes) with no reachable in-model failure; the direct
+  behavior is simpler and the extra protection should be removed or not added;
 - a parallel source of truth or runtime metadata channel when an existing build/config value can be
   passed directly;
 - an incidental manifest metadata change, global API/interface change or repository-wide rename;

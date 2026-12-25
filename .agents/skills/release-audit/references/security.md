@@ -3,10 +3,20 @@
 Use for the static + dynamic security track of `release-audit`. Scope: OWASP MASVS/MASTG relevant
 to a local-first habit tracker with no accounts/backend auth, plus Google Play / RuStore privacy
 requirements. Every finding must cite `file:line` or an executed adb/aapt command output and show a
-reachable security/privacy failure. Check platform/modal/lifecycle constraints before claiming a
-collision or abuse path; hypothetical hardening is `optional`, not an executable defect. Preserve
-broad fallback error handling per `project-rules.md`; a generic security preference is not a reason
-to narrow catches or add synchronization.
+reachable security/privacy failure with a concrete actor, required privileges, access path and real
+user loss. Check platform/modal/lifecycle constraints before claiming a collision or abuse path;
+hypothetical hardening is `optional`, not an executable defect. Preserve broad fallback error
+handling per `project-rules.md`; a generic security preference is not a reason to narrow catches or
+add synchronization.
+
+**Threat model.** Local-first habit tracker with no accounts or backend. In scope: other apps and
+intents, exported components, deep links, FileProvider, network/HTTPS, analytics and privacy
+declarations, backup/export files, and store requirements. Out of scope: physical forensics, root,
+a device owner debugging their own app, access from inside the app's private sandbox, and
+hypothetical attackers without a concrete path. Logically deleted rows whose raw bytes remain in
+private storage are not a privacy leak when other apps, backup and export cannot reach them; note
+them at most as `optional` hardening. If preventing such an out-of-model risk needs a platform
+workaround, extra state or extra code, do not turn it into a `fix` finding.
 
 Project surface:
 - `AndroidManifest.xml` (main, `rustore` overlay), merged manifest per flavor.
