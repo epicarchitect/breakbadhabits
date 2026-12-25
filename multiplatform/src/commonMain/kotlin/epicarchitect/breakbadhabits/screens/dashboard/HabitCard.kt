@@ -34,7 +34,7 @@ import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.habitProgress
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_freedom
 import epicarchitect.breakbadhabits.resources.habit_has_no_events
@@ -165,7 +165,7 @@ private fun HabitCardProgressText(lastEventEndTime: Instant?) {
     val text = if (lastEventEndTime == null) {
         stringResource(Res.string.habit_has_no_events)
     } else {
-        val currentTime by rememberTicks()
+        val currentTime by rememberTicksState()
         val status by remember(lastEventEndTime) {
             computedStateOf {
                 val progress = habitProgress((lastEventEndTime..currentTime).duration())
@@ -193,7 +193,7 @@ private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
             modifier = Modifier.fillMaxWidth(),
         )
     } else {
-        val currentTime by rememberTicks()
+        val currentTime by rememberTicksState()
         val progress by remember(lastEventEndTime) {
             computedStateOf {
                 habitProgress((lastEventEndTime..currentTime).duration())
@@ -208,7 +208,7 @@ private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
 
 @Composable
 private fun TimerText(lastEventEndTime: Instant) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val duration = (lastEventEndTime..currentTime).duration()
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')

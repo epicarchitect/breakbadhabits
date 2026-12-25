@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_count_unit
 import epicarchitect.breakbadhabits.resources.event_date_today
@@ -192,7 +192,7 @@ internal fun HabitEventDurationSection(
     state: HabitEventRecordEditingScreenState,
     onCustomDurationClick: () -> Unit,
 ) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val duration = state.timeRange.endInclusive - state.timeRange.start
     val maxDurationMinutes by remember(state) {
         computedStateOf {

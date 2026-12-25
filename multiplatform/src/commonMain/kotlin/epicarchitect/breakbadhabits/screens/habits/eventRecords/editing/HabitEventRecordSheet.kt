@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.event_duration_error_future
 import epicarchitect.breakbadhabits.resources.event_duration_error_zero
@@ -96,7 +96,7 @@ internal fun HabitEventRecordSheetContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val startLocal = state.timeRange.start.toLocalDateTime(timeZone)
     val today by remember(timeZone) {
         computedStateOf {
@@ -161,7 +161,7 @@ private fun HabitEventDurationArea(
     timeZone: TimeZone,
 ) {
     var showCustomDurationDialog by rememberSaveable { mutableStateOf(false) }
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val showDurationSection by remember(state) {
         computedStateOf {
             val now = currentTime
@@ -200,7 +200,7 @@ internal fun HabitEventCustomDurationDialog(
     onDismiss: () -> Unit,
     onConfirm: (ClosedRange<Instant>) -> Unit,
 ) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val initialMinutes = remember(start, currentDuration) {
         customDurationInitialMinutes(
             currentDuration = currentDuration,

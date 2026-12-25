@@ -9,9 +9,11 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Composable
-fun rememberTicks(): State<Instant> = produceState(Clock.System.now()) {
+fun rememberTicksState(): State<Instant> = produceState(
+    initialValue = Instant.fromEpochSeconds(Clock.System.now().epochSeconds),
+) {
     while (true) {
-        value = Clock.System.now()
+        value = Instant.fromEpochSeconds(Clock.System.now().epochSeconds)
         delay(1.seconds)
     }
 }

@@ -44,7 +44,7 @@ import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_add_time
 import epicarchitect.breakbadhabits.resources.habit_editing_last_event_date
@@ -238,7 +238,7 @@ internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
 ) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val lastEventError by remember(state) {
         computedStateOf {
             val now = currentTime

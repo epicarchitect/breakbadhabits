@@ -53,7 +53,7 @@ import epicarchitect.breakbadhabits.habits.HabitsRules
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.infrastructure.NotificationManager
-import epicarchitect.breakbadhabits.infrastructure.rememberTicks
+import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.notifications.updateProgressNotificationsEnabled
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.cancel
@@ -291,7 +291,7 @@ private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
     saveAction: AsyncAction,
 ) {
-    val currentTime by rememberTicks()
+    val currentTime by rememberTicksState()
     val canSave by remember(state) {
         computedStateOf {
             val now = currentTime
