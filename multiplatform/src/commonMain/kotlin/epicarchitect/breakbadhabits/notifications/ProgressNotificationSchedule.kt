@@ -42,6 +42,11 @@ data class ScheduledProgressNotification(
     val dateTime: LocalDateTime,
 )
 
+internal fun progressNotificationId(
+    habitId: Uuid,
+    event: ProgressNotificationEvent,
+): Int = "$habitId:${event.name}".hashCode()
+
 fun scheduledProgressNotifications(
     habits: List<HabitWithLastEvent>,
     habitsWithNotificationsEnabled: Set<Uuid>,

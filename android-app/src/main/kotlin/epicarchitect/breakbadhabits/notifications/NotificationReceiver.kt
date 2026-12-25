@@ -20,10 +20,10 @@ class NotificationReceiver : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
-        val notificationId = intent.getIntExtra(ExtraNotificationId, -1)
+        val notificationId = intent.getIntExtra(ExtraNotificationId, 0)
         val title = intent.getStringExtra(ExtraTitle)
         val body = intent.getStringExtra(ExtraBody)
-        if (notificationId < 0 || title == null || body == null) return
+        if (!intent.hasExtra(ExtraNotificationId) || title == null || body == null) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED

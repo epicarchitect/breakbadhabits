@@ -114,7 +114,7 @@ class AndroidNotificationManager(
             context,
             request.id,
             Intent(context, NotificationReceiver::class.java).apply {
-                putExtra(NotificationReceiver.ExtraNotificationId, request.id)
+                putExtra(NotificationReceiver.ExtraNotificationId, request.notificationId)
                 putExtra(NotificationReceiver.ExtraHabitId, request.habitId)
                 putExtra(NotificationReceiver.ExtraTitle, request.title)
                 putExtra(NotificationReceiver.ExtraBody, request.body)
@@ -141,5 +141,9 @@ class AndroidNotificationManager(
                 pendingIntent.cancel()
             }
         }
+    }
+
+    override suspend fun cancelDelivered(ids: List<Int>) {
+        ids.forEach(systemNotificationManager::cancel)
     }
 }

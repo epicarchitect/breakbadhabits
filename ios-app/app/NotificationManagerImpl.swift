@@ -59,7 +59,7 @@ class NotificationManagerImpl: NSObject, NotificationManager, UNUserNotification
             repeats: false
         )
         let notificationRequest = UNNotificationRequest(
-            identifier: String(request.id),
+            identifier: String(request.notificationId),
             content: content,
             trigger: trigger
         )
@@ -67,7 +67,11 @@ class NotificationManagerImpl: NSObject, NotificationManager, UNUserNotification
     }
 
     func cancel(ids: [KotlinInt]) async throws {
-        center.removePendingNotificationRequests(
+        center.removeAllPendingNotificationRequests()
+    }
+
+    func cancelDelivered(ids: [KotlinInt]) async throws {
+        center.removeDeliveredNotifications(
             withIdentifiers: ids.map { String($0.intValue) }
         )
     }

@@ -48,6 +48,10 @@ private suspend fun rescheduleProgressNotifications(
         NotificationManager.schedule(
             request = NotificationRequest(
                 id = index,
+                notificationId = progressNotificationId(
+                    habitId = notification.habitId,
+                    event = notification.event,
+                ),
                 habitId = notification.habitId.toString(),
                 title = notification.event.title(),
                 body = notification.event.body(),
@@ -71,6 +75,13 @@ suspend fun updateProgressNotificationsEnabled(
     if (updatedHabitIds != habitsWithNotificationsEnabled) {
         AppDatabase.appSettingsDao.save(
             settings.copy(habitsWithNotificationsEnabled = updatedHabitIds),
+        )
+    }
+    if (!enabled) {
+        NotificationManager.cancelDelivered(
+            ids = ProgressNotificationEvent.entries.map { event ->
+                progressNotificationId(habitId = habitId, event = event)
+            },
         )
     }
 }

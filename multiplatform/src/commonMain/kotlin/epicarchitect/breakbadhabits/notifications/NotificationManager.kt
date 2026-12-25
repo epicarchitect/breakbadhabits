@@ -12,4 +12,6 @@ interface NotificationManager {
     suspend fun schedule(request: NotificationRequest)
 
     suspend fun cancel(ids: List<Int>)
+
+    suspend fun cancelDelivered(ids: List<Int>)
 }
