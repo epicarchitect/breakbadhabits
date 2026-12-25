@@ -192,11 +192,11 @@ internal fun HabitEventDurationSection(
     state: HabitEventRecordEditingScreenState,
     onCustomDurationClick: () -> Unit,
 ) {
-    val currentTime = rememberTicks()
+    val currentTime by rememberTicks()
     val duration = state.timeRange.endInclusive - state.timeRange.start
     val maxDurationMinutes by remember(state) {
         computedStateOf {
-            (currentTime() - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
+            (currentTime - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
         }
     }
     var showMenu by rememberSaveable { mutableStateOf(false) }

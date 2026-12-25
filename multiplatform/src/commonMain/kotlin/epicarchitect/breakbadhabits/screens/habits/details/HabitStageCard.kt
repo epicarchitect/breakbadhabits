@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,8 +96,8 @@ fun HabitStageCard(
 
 @Composable
 private fun HabitStageProgress(lastEventEndTime: Instant) {
-    val currentTime = rememberTicks()
-    val duration = (lastEventEndTime..currentTime()).duration()
+    val currentTime by rememberTicks()
+    val duration = (lastEventEndTime..currentTime).duration()
     val progress = habitProgress(duration)
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')

@@ -238,16 +238,16 @@ internal fun LastEventSection(
     state: HabitEditingScreenState,
     dateTimeZone: TimeZone,
 ) {
-    val currentTime = rememberTicks()
+    val currentTime by rememberTicks()
     val lastEventError by remember(state) {
         computedStateOf {
-            val now = currentTime()
+            val now = currentTime
             state.resolveLastEventTime(now)?.let { now < it } == true
         }
     }
     val today by remember(dateTimeZone) {
         computedStateOf {
-            currentTime().toLocalDateTime(dateTimeZone).date
+            currentTime.toLocalDateTime(dateTimeZone).date
         }
     }
 

@@ -165,10 +165,10 @@ private fun HabitCardProgressText(lastEventEndTime: Instant?) {
     val text = if (lastEventEndTime == null) {
         stringResource(Res.string.habit_has_no_events)
     } else {
-        val currentTime = rememberTicks()
+        val currentTime by rememberTicks()
         val status by remember(lastEventEndTime) {
             computedStateOf {
-                val progress = habitProgress((lastEventEndTime..currentTime()).duration())
+                val progress = habitProgress((lastEventEndTime..currentTime).duration())
                 progress.isComplete to progress.stage
             }
         }
@@ -193,10 +193,10 @@ private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
             modifier = Modifier.fillMaxWidth(),
         )
     } else {
-        val currentTime = rememberTicks()
+        val currentTime by rememberTicks()
         val progress by remember(lastEventEndTime) {
             computedStateOf {
-                habitProgress((lastEventEndTime..currentTime()).duration())
+                habitProgress((lastEventEndTime..currentTime).duration())
             }
         }
         HabitProgressBar(
@@ -208,8 +208,8 @@ private fun HabitCardProgress(habitWithLastEvent: HabitWithLastEvent) {
 
 @Composable
 private fun TimerText(lastEventEndTime: Instant) {
-    val currentTime = rememberTicks()
-    val duration = (lastEventEndTime..currentTime()).duration()
+    val currentTime by rememberTicks()
+    val duration = (lastEventEndTime..currentTime).duration()
     val formatted = duration.formatted(Accuracy.SECONDS)
     val firstSpace = formatted.indexOf(' ')
 

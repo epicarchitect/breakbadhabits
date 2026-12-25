@@ -291,10 +291,10 @@ private fun HabitEditingBottomBar(
     state: HabitEditingScreenState,
     saveAction: AsyncAction,
 ) {
-    val currentTime = rememberTicks()
+    val currentTime by rememberTicks()
     val canSave by remember(state) {
         computedStateOf {
-            val now = currentTime()
+            val now = currentTime
             val lastEventTime = state.resolveLastEventTime(now)
             state.habitName.isNotBlank() &&
                 state.habitName.length <= HabitsRules.MaxHabitNameLength &&

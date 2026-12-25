@@ -9,6 +9,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,8 +40,8 @@ fun HabitDetailsHistogramCard(
             ).dropLast(1).map { it.duration().inWholeSeconds.toFloat() }
         }
     }
-    val currentTime = rememberTicks()
-    val currentTimeValue = currentTime()
+    val currentTime by rememberTicks()
+    val currentTimeValue = currentTime
     val values = remember(completedValues, lastFailedEnd, currentTimeValue) {
         if (lastFailedEnd == null) {
             emptyList()
