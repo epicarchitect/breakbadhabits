@@ -61,6 +61,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 @Composable
 internal fun HabitFields(
@@ -241,13 +242,15 @@ internal fun LastEventSection(
     val currentTime by rememberTicksState()
     val lastEventError by remember(state) {
         computedStateOf {
-            val now = currentTime
+            currentTime
+            val now = Clock.System.now()
             state.resolveLastEventTime(now)?.let { now < it } == true
         }
     }
     val today by remember(dateTimeZone) {
         computedStateOf {
-            currentTime.toLocalDateTime(dateTimeZone).date
+            currentTime
+            Clock.System.now().toLocalDateTime(dateTimeZone).date
         }
     }
 

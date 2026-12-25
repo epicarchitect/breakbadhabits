@@ -73,6 +73,7 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -196,7 +197,8 @@ internal fun HabitEventDurationSection(
     val duration = state.timeRange.endInclusive - state.timeRange.start
     val maxDurationMinutes by remember(state) {
         computedStateOf {
-            (currentTime - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
+            currentTime
+            (Clock.System.now() - state.timeRange.start).inWholeMinutes.toInt().coerceAtLeast(0)
         }
     }
     var showMenu by rememberSaveable { mutableStateOf(false) }

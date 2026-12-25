@@ -100,12 +100,14 @@ internal fun HabitEventRecordSheetContent(
     val startLocal = state.timeRange.start.toLocalDateTime(timeZone)
     val today by remember(timeZone) {
         computedStateOf {
-            currentTime.toLocalDateTime(timeZone).date
+            currentTime
+            Clock.System.now().toLocalDateTime(timeZone).date
         }
     }
     val timeRangeError by remember(state) {
         computedStateOf {
-            val now = currentTime
+            currentTime
+            val now = Clock.System.now()
             now < state.timeRange.start || now < state.timeRange.endInclusive
         }
     }
@@ -164,7 +166,8 @@ private fun HabitEventDurationArea(
     val currentTime by rememberTicksState()
     val showDurationSection by remember(state) {
         computedStateOf {
-            val now = currentTime
+            currentTime
+            val now = Clock.System.now()
             state.timeRange.endInclusive - state.timeRange.start > Duration.ZERO ||
                 state.timeRange.start <= now - 10.minutes
         }
@@ -220,21 +223,24 @@ internal fun HabitEventCustomDurationDialog(
     )
     val validation by remember(start, durationMinutes) {
         computedStateOf {
+            currentTime
             validateCustomDuration(
                 start = start,
                 durationMinutes = durationMinutes,
-                now = currentTime,
+                now = Clock.System.now(),
             )
         }
     }
     val showDays by remember(start) {
         computedStateOf {
-            currentTime - start >= 1.days
+            currentTime
+            Clock.System.now() - start >= 1.days
         }
     }
     val showHours by remember(start) {
         computedStateOf {
-            currentTime - start >= 1.hours
+            currentTime
+            Clock.System.now() - start >= 1.hours
         }
     }
     val errorText = if (doneAttempted) {
