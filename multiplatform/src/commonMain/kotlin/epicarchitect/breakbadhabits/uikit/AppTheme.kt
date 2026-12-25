@@ -113,15 +113,15 @@ private val AppTypography = Typography(
         letterSpacing = 0.sp,
     ),
     labelMedium = TextStyle(
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.6.sp,
     ),
     labelSmall = TextStyle(
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontSize = 8.5.sp,
+        lineHeight = 10.sp,
+        fontWeight = FontWeight.Normal,
         letterSpacing = 0.2.sp,
     ),
 )

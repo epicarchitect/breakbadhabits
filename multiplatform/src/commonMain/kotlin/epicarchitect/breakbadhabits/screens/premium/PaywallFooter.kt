@@ -175,7 +175,7 @@ private fun PaywallFooterShimmerBlock(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             text = text,
             color = Color.Transparent,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
         )
         SkeletonBlock(
@@ -226,7 +226,7 @@ private fun PaywallFooterLink(
             .padding(horizontal = 6.dp, vertical = 4.dp),
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )
 }
@@ -237,7 +237,7 @@ private fun PaywallFooterSeparator() {
         modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp),
         text = "·",
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelMedium,
     )
 }
 

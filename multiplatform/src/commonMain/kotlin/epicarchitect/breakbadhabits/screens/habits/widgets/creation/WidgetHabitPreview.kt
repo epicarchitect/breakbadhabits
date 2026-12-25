@@ -106,7 +106,7 @@ private fun WidgetTimerText(duration: Duration) {
             }
             withStyle(
                 SpanStyle(
-                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
             ) {

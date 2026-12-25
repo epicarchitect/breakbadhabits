@@ -205,7 +205,7 @@ private fun PaywallTariffDiscountBadge(
         Text(
             text = stringResource(Res.string.paywall_discount, discountPercent),
             color = softAccent,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }
@@ -241,7 +241,7 @@ private fun PaywallTariffPriceColumn(
             Text(
                 text = stringResource(Res.string.paywall_promotion_until, promotionUntil),
                 color = scheme.onSurface.copy(alpha = 0.45f),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }

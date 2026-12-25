@@ -320,7 +320,7 @@ private fun HabitEditingBottomBar(
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.habit_editing_name_required),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )

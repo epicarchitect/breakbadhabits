@@ -446,7 +446,7 @@ private fun PaywallTechnicalDetailsContent(rows: ImmutableList<Pair<String, Stri
                             modifier = Modifier.width(88.dp),
                             text = label,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             modifier = Modifier.weight(1f),

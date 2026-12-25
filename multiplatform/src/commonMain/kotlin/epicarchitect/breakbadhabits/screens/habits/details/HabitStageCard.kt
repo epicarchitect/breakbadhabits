@@ -255,7 +255,7 @@ private fun StageDaysBadge(
             isCurrent = isCurrent,
             total = total,
         ),
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelMedium,
         color = if (isCurrent) {
             MaterialTheme.colorScheme.primary
         } else {

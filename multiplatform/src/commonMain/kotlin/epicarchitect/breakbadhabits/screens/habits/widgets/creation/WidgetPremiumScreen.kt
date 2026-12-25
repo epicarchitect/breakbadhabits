@@ -278,7 +278,7 @@ private fun WidgetFact(
             modifier = Modifier.width(20.dp),
             text = number,
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
         )
         Column(Modifier.weight(1f)) {
             Text(

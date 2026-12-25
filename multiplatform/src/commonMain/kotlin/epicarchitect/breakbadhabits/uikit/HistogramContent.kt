@@ -4,8 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -61,6 +61,8 @@ private val HistogramBarShape = RoundedCornerShape(
 private val HistogramBarWidth = 40.dp
 private val HistogramBarGap = 8.dp
 private val HistogramChartLabelSpace = 30.dp
+private val HistogramBarLabelGap = 4.dp
+private val HistogramBarLabelSpacing = 2.dp
 private val HistogramChartHeight = 170.dp
 
 internal data class HistogramStats(
@@ -156,8 +158,7 @@ private fun HistogramInsight(
         Text(
             text = text,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            fontSize = 10.sp,
-            lineHeight = 13.sp,
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }
@@ -173,10 +174,13 @@ private fun HistogramChart(
     val listState = rememberLazyListState()
     val normalizedMaxValue = maxValue.coerceAtLeast(1f)
     val barMaxHeight = chartHeight - HistogramChartLabelSpace
-    val showBarLabels = LocalDensity.current.fontScale < 1.3f
+    val labelLineHeight = with(LocalDensity.current) {
+        MaterialTheme.typography.labelSmall.lineHeight.toPx().toDp()
+    }
+    val labelSpace = labelLineHeight * 3f + HistogramBarLabelGap + HistogramBarLabelSpacing
 
     Box(
-        modifier = modifier.height(chartHeight),
+        modifier = modifier.height(barMaxHeight + labelSpace),
     ) {
         LazyRow(
             modifier = Modifier.fillMaxSize(),
@@ -202,7 +206,6 @@ private fun HistogramChart(
                     maxHeight = barMaxHeight,
                     isCurrent = originalIndex == values.lastIndex,
                     isRecord = originalIndex == recordIndex,
-                    showLabel = showBarLabels,
                 )
             }
         }
@@ -216,7 +219,6 @@ private fun HistogramBar(
     maxHeight: Dp,
     isCurrent: Boolean,
     isRecord: Boolean,
-    showLabel: Boolean,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val ratio = (value / maxValue).coerceIn(minimumValue = 0f, maximumValue = 1f)
@@ -260,15 +262,15 @@ private fun HistogramBar(
                 ),
         )
 
-        if (showLabel) {
-            HistogramBarLabels(
-                label = label,
-                isCurrent = isCurrent,
-                isRecord = isRecord,
-                barHeight = barHeight,
-                labelColor = labelColor,
-            )
-        }
+        HistogramBarLabels(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = barHeight + HistogramBarLabelGap),
+            label = label,
+            isCurrent = isCurrent,
+            isRecord = isRecord,
+            labelColor = labelColor,
+        )
     }
 }
 
@@ -297,36 +299,44 @@ private fun histogramBarBrush(
 }
 
 @Composable
-private fun BoxScope.HistogramBarLabels(
+private fun HistogramBarLabels(
     label: String,
     isCurrent: Boolean,
     isRecord: Boolean,
-    barHeight: Dp,
     labelColor: Color,
+    modifier: Modifier = Modifier,
 ) {
-    Text(
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .offset(y = -(barHeight + 4.dp)),
-        text = if (isRecord) "$label ★" else label,
-        color = labelColor,
-        fontSize = 9.sp,
-        fontWeight = if (isCurrent || isRecord) FontWeight.Medium else FontWeight.Normal,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Visible,
-        textAlign = TextAlign.Center,
-    )
+    val labelStyle = MaterialTheme.typography.labelSmall
 
-    if (isCurrent) {
+    Column(
+        modifier = modifier.width(HistogramBarWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(HistogramBarLabelSpacing),
+    ) {
+        if (isCurrent) {
+            Text(
+                modifier = Modifier.wrapContentWidth(
+                    align = Alignment.CenterHorizontally,
+                    unbounded = true,
+                ),
+                text = stringResource(Res.string.abstinence_chart_now),
+                color = MaterialTheme.colorScheme.primary,
+                style = labelStyle,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+            )
+        }
+
         Text(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .offset(y = -(barHeight + 18.dp)),
-            text = stringResource(Res.string.abstinence_chart_now),
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 8.sp,
-            fontWeight = FontWeight.Medium,
+            modifier = Modifier.wrapContentWidth(
+                align = Alignment.CenterHorizontally,
+                unbounded = true,
+            ),
+            text = if (isRecord) "★ $label" else label,
+            color = labelColor,
+            style = labelStyle,
+            fontWeight = if (isCurrent || isRecord) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Visible,
@@ -346,6 +356,7 @@ private fun HistogramSummary(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .clip(MaterialTheme.shapes.medium)
             .background(containerColor)
             .padding(vertical = 10.dp),
@@ -397,8 +408,7 @@ private fun HistogramSummaryItem(
                 Text(
                     text = "★",
                     color = colorScheme.primary,
-                    fontSize = 8.sp,
-                    lineHeight = 8.sp,
+                    style = MaterialTheme.typography.labelSmall,
                 )
                 Spacer(Modifier.width(3.dp))
             }
@@ -406,10 +416,9 @@ private fun HistogramSummaryItem(
             Text(
                 text = label.uppercase(),
                 color = colorScheme.onSurface.copy(alpha = 0.55f),
-                fontSize = 8.5.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 0.6.sp,
-                lineHeight = 10.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -420,9 +429,8 @@ private fun HistogramSummaryItem(
         Text(
             text = value,
             color = colorScheme.onSurface,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            lineHeight = 16.sp,
             maxLines = 1,
         )
     }
@@ -433,13 +441,15 @@ private fun HistogramSummaryDivider() {
     Box(
         modifier = Modifier
             .width(1.dp)
-            .height(24.dp)
+            .fillMaxHeight()
             .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     )
 }
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 1.5f)
+@Preview(locale = "ru", fontScale = 1.5f)
 @Composable
 private fun HistogramContentPreview() {
     PreviewTheme {

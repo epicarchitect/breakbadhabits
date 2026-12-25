@@ -165,7 +165,7 @@ fun PremiumOfferSampleFrame(
                 .align(Alignment.End)
                 .padding(end = 12.dp, bottom = 4.dp),
             text = stringResource(Res.string.premium_offer_sample_data),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )

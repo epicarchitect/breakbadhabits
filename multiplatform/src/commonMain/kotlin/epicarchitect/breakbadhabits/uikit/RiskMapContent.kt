@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import epicarchitect.breakbadhabits.habits.HabitGoalDays
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.risk_map_day_fri
@@ -222,6 +221,9 @@ private fun RiskHeatmap(riskMap: RiskMapData) {
     )
 
     val labelWidth = if (LocalDensity.current.fontScale >= 1.5f) 80.dp else 64.dp
+    val cellHeight = with(LocalDensity.current) {
+        (MaterialTheme.typography.labelMedium.lineHeight * 2).toPx().toDp()
+    }.coerceAtLeast(34.dp)
     Column(Modifier.fillMaxWidth()) {
         RiskHeatmapHeader(days = days, labelWidth = labelWidth)
         Spacer(Modifier.height(4.dp))
@@ -231,6 +233,7 @@ private fun RiskHeatmap(riskMap: RiskMapData) {
                 time = time,
                 riskMap = riskMap,
                 labelWidth = labelWidth,
+                cellHeight = cellHeight,
             )
             Spacer(Modifier.height(4.dp))
         }
@@ -242,7 +245,7 @@ private fun RiskHeatmapHeader(
     days: ImmutableList<StringResource>,
     labelWidth: Dp,
 ) {
-    val compactDayLabels = LocalDensity.current.fontScale >= 1.5f
+    val compactDayLabels = LocalDensity.current.fontScale >= 1.3f
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -253,7 +256,7 @@ private fun RiskHeatmapHeader(
             Text(
                 modifier = Modifier.weight(1f),
                 text = if (compactDayLabels) dayLabel.take(2) else dayLabel,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -269,24 +272,24 @@ private fun RiskHeatmapRow(
     time: Pair<StringResource, StringResource>,
     riskMap: RiskMapData,
     labelWidth: Dp,
+    cellHeight: Dp,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 34.dp),
+            .heightIn(min = cellHeight),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.width(labelWidth)) {
             Text(
                 text = stringResource(time.first),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(time.second),
-                fontSize = 8.sp,
-                lineHeight = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
             )
         }
@@ -295,7 +298,7 @@ private fun RiskHeatmapRow(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(34.dp)
+                    .height(cellHeight)
                     .clip(RoundedCornerShape(4.dp))
                     .background(riskCellColor(count = riskMap.highlightedCells[cellIndex], riskMap = riskMap)),
             )
@@ -320,6 +323,8 @@ private fun riskCellColor(
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
+@Preview(locale = "en", fontScale = 1.5f)
+@Preview(locale = "ru", fontScale = 1.5f)
 @Composable
 private fun RiskMapContentPreview() {
     PreviewTheme {
