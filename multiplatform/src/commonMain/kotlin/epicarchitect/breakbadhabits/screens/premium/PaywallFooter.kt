@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -187,7 +190,10 @@ private fun PaywallFooterShimmerBlock(
 }
 
 @Composable
-internal fun PaywallLegalFooter(onRestore: () -> Unit) {
+internal fun PaywallLegalFooter(
+    restoreInProgress: Boolean,
+    onRestore: () -> Unit,
+) {
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -200,6 +206,7 @@ internal fun PaywallLegalFooter(onRestore: () -> Unit) {
         PaywallFooterLink(
             text = stringResource(Res.string.paywall_restore),
             onClick = onRestore,
+            loading = restoreInProgress,
         )
         PaywallFooterSeparator()
         PaywallFooterLink(
@@ -218,17 +225,30 @@ internal fun PaywallLegalFooter(onRestore: () -> Unit) {
 private fun PaywallFooterLink(
     text: String,
     onClick: () -> Unit,
+    loading: Boolean = false,
 ) {
-    Text(
+    Row(
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick)
+            .clickable(enabled = !loading, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 4.dp),
-        text = text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-        maxLines = 1,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 2.dp,
+            )
+        }
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable
@@ -252,6 +272,29 @@ private fun PaywallFooterShimmerPreview() {
                 .padding(16.dp),
         ) {
             PaywallFooterShimmer()
+        }
+    }
+}
+
+@Preview(locale = "en")
+@Preview(locale = "ru")
+@Composable
+private fun PaywallLegalFooterPreview() {
+    PreviewTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PaywallLegalFooter(
+                restoreInProgress = false,
+                onRestore = {},
+            )
+            PaywallLegalFooter(
+                restoreInProgress = true,
+                onRestore = {},
+            )
         }
     }
 }

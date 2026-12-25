@@ -114,7 +114,12 @@ private fun PaywallFooterSection(state: PaywallScreenState) {
     ) { productsState ->
         when (productsState) {
             PaywallProductsState.Loading -> PaywallFooterShimmer()
-            is PaywallProductsState.Loaded -> PaywallLegalFooter(onRestore = state::restorePurchases)
+
+            is PaywallProductsState.Loaded -> PaywallLegalFooter(
+                restoreInProgress = state.restoreInProgress,
+                onRestore = state::restorePurchases,
+            )
+
             PaywallProductsState.Error -> Box(Modifier)
         }
     }
