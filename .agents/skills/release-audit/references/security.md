@@ -7,16 +7,21 @@ reachable security/privacy failure with a concrete actor, required privileges, a
 user loss. Check platform/modal/lifecycle constraints before claiming a collision or abuse path;
 hypothetical hardening is `optional`, not an executable defect. Preserve broad fallback error
 handling per `project-rules.md`; a generic security preference is not a reason to narrow catches or
-add synchronization.
+add synchronization. Discard entirely (not even `optional`) findings whose only trigger is a
+hand-crafted, corrupted or lab-only file/value the app never produces, or whose worst outcome is
+limited to the same user's imported data (for example an impossible timestamp in a backup JSON that
+crashes that restored habit); see the release relevance filter in `SKILL.md`.
 
 **Threat model.** Local-first habit tracker with no accounts or backend. In scope: other apps and
 intents, exported components, deep links, FileProvider, network/HTTPS, analytics and privacy
-declarations, backup/export files, and store requirements. Out of scope: physical forensics, root,
-a device owner debugging their own app, access from inside the app's private sandbox, and
-hypothetical attackers without a concrete path. Logically deleted rows whose raw bytes remain in
-private storage are not a privacy leak when other apps, backup and export cannot reach them; note
-them at most as `optional` hardening. If preventing such an out-of-model risk needs a platform
-workaround, extra state or extra code, do not turn it into a `fix` finding.
+declarations, backup/export files the app produces or that are realistically corrupted/edited, and
+store requirements. Out of scope: physical forensics, root, a device owner debugging their own app,
+access from inside the app's private sandbox, hypothetical attackers without a concrete path, and
+hand-crafted files with impossible values or other lab-only input the app cannot produce (even if
+they crash a screen displaying that same imported data). Logically deleted rows whose raw bytes
+remain in private storage are not a privacy leak when other apps, backup and export cannot reach
+them; note them at most as `optional` hardening. If preventing such an out-of-model risk needs a
+platform workaround, extra state or extra code, do not turn it into a `fix` finding.
 
 Project surface:
 - `AndroidManifest.xml` (main, `rustore` overlay), merged manifest per flavor.
@@ -78,9 +83,11 @@ Project surface:
   beyond what's needed for the audit.
 - Export/import: `BackupCodec` size limit, BOM/empty/whitespace, malformed JSON, unknown keys,
   format version older/newer, truncated names/comments, duplicate habit/event ids, orphan events,
-  invalid ranges/counts, invalid UUIDs; `BackupTransfer` reads/writes through SAF without path
-  trust; failed import does not partially corrupt DB; exported file stored only in cache and
-  cleaned after share.
+  invalid ranges/counts and invalid UUIDs that a realistic file can contain; `BackupTransfer`
+  reads/writes through SAF without path trust; failed import does not partially corrupt DB;
+  exported file stored only in cache and cleaned after share. Do not require rejection of
+  impossible hand-crafted values or report a crash limited to the imported file itself (see threat
+  model and the release relevance filter).
 - Shared preferences/database files are app-private; no `MODE_WORLD_READABLE`/external storage;
   `file_paths` minimal.
 - Logging: no user content (habit names, comments), ids, emails, purchase data, tokens, or full

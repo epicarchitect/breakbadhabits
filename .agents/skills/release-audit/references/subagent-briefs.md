@@ -18,7 +18,9 @@ Return ONLY this structure in your final message (no code edits, no generic advi
    - Why it fails: concrete reachable failure or current project-rule violation (not a hypothetical
      best practice); name the actor, required privileges, access path and real user loss. A
      consequence that needs root, forensics, access to app-private storage/files or lab conditions
-     is out-of-model hardening, not a defect; one finding covers one defect/policy
+     is out-of-model hardening, not a defect; one finding covers one defect/policy. The trigger must
+     be realistic: a hand-edited, hand-crafted, corrupted or lab-only file/value the app itself
+     never produces is not a realistic trigger.
    - Execution: fix / decision / tooling / optional; for fix, the smallest allowed_paths and non-goals
    - Fix direction + concrete recheck for this confirmed defect through an existing boundary or
      runtime scenario
@@ -30,7 +32,10 @@ missing tests or test infrastructure, IDE @Preview/preview-only code, or product
 documented in source/resource comments. Do not recommend repository-wide renames, narrowing fallback
 catches or changing audit tooling as incidental fixes. Out-of-model hardening (privileged access,
 forensics, app-private residual bytes, lab conditions) is at most `optional`, never Major/Blocker
-or a `fix`; a short fix does not make the threat real.
+or a `fix`; a short fix does not make the threat real. Discard entirely (not even `optional`) any
+finding whose only trigger is a hand-crafted, corrupted or lab-only file or impossible value that
+the app never produces, or whose worst outcome is limited to the same user's imported or entered
+data with no other loss or exposure; a crash on such self-inflicted data is not a Blocker.
 ```
 
 ## Brief 1 — Last Arch review
@@ -82,7 +87,10 @@ R8/ProGuard risks. Use read-only commands (aapt2/apkanalyzer/git grep -l) but ne
 values or open secret files. Run <repo>/.agents/skills/release-audit/scripts/artifact_audit.py
 on the release APK if present. Follow the threat model in security.md: out-of-model scenarios (root,
 forensics, private-storage access, lab conditions) and private residual bytes unreachable by other
-apps/backup/export are at most `optional`, never Major/Blocker or a `fix`.
+apps/backup/export are at most `optional`, never Major/Blocker or a `fix`. Treat hand-crafted or
+corrupted backup files with impossible values (for example a far-future timestamp) and crashes
+limited to the data that same user just imported as lab-only self-inflicted outcomes and discard
+them entirely (see the release relevance filter in SKILL.md).
 <COMMON OUTPUT CONTRACT>
 ```
 
@@ -152,6 +160,11 @@ Verify:
   security/privacy finding that lacks a concrete actor and access path in the supported threat model
   (root, forensics, private-storage access, lab conditions) or whose fix adds a platform workaround,
   extra state or extra code for a theoretical risk; a short fix does not make the threat real;
+- discard (do not downgrade to `optional`) every finding whose only trigger is a hand-crafted,
+  corrupted or lab-only file/value the app cannot produce, or whose worst outcome is limited to the
+  same user's imported/entered data with no other loss or exposure; reject any Blocker/Critical for
+  a crash limited to such self-inflicted data (for example a backup JSON with an impossible
+  timestamp crashing that restored habit);
 - expected behavior comes from user goals/product rules, not from restating the implementation;
   explicit source/resource comments documenting intentional behavior count as product evidence;
   changed conditional UI has a whole-screen state × element matrix, including unchanged sibling

@@ -58,7 +58,9 @@ and per-case output fields.
   run the asset in place.
 - On failure capture screenshot + `ui` + `logs`, mark `FAIL`, reset state and rerun once from clean
   state: pass on rerun → `FLAKY` with both evidence sets; fail again → `FAIL`. Never retry silently
-  until green. Any crash/ANR is a Blocker.
+  until green. Any crash/ANR reached through normal supported usage is a Blocker; hand-crafted or
+  lab-only inputs the app cannot produce follow the release relevance filter in
+  `release-audit/SKILL.md`.
 - Restore device state (`font 1.0`, `locale reset`, `rotate reset`, `network online`,
   `resize reset`), save `"$DEV" status | tee "$AUDIT_OUT/reports/status-after-reset.txt"`, then
   `"$DEV" stop`.

@@ -94,7 +94,9 @@ CPU/frame attribution — do not claim profiling data you didn't capture.
 Crash/ANR:
 - After every scenario group `"$DEV" logs <name>`: check crash buffer (`logcat -b crash`), app
   logcat for `FATAL EXCEPTION`, `AndroidRuntime`, `ANR in`, `am_anr` events, `dumpsys activity
-  lastanr`. Any crash/ANR on a changed flow is Blocker.
+  lastanr`. Any crash/ANR on a changed flow reached through normal supported usage is Blocker; a
+  crash only on hand-crafted/lab-only data that the app cannot produce follows the release
+  relevance filter in `SKILL.md`.
 - Frame jank: `"$DEV" gfx-reset`, run scroll/animation flow, `"$DEV" gfx <name>` (`dumpsys gfxinfo
   framestats` summary: total frames, janky %, percentiles). On debug + software-GL emulator values
   are inflated and not a release benchmark; use them for relative comparison and flag real-device

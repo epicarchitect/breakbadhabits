@@ -84,6 +84,24 @@ Keep the report focused on shipping the production app. Do not create `fix`, `de
   implementation matches it, use that behavior as `expected` and do not reopen a decision. Report
   only a concrete contradiction of the stated intent or a production crash/data-loss/security
   failure; another theoretically preferable policy is not a defect.
+- **Unrealistic inputs and self-inflicted outcomes.** Before accepting an input-driven finding,
+  answer two questions: who can realistically produce this input or state in supported usage (the
+  app itself, a normal OS/device condition, another app, a link or the network), and who or what is
+  harmed beyond the actor's own confirmed action? Discard the finding when the only producer is a
+  hand-edited, hand-crafted, corrupted or otherwise lab-only file or value that the app itself
+  never produces, or when even the worst outcome is limited to the same user's imported or entered
+  data with no loss or exposure of anything else. Example: a backup JSON with an impossible
+  timestamp (a year in the far future) is accepted on import and crashes when that restored habit
+  is opened — discarded, because the app always exports valid timestamps, a normal corrupted file
+  fails JSON decoding instead of inventing a huge valid epoch, the user explicitly confirmed
+  replacing their data, and existing data, other users, apps and stores stay unaffected. Verify
+  import/export with realistic inputs the app produces or common corruption (older/newer format,
+  truncated or malformed JSON, duplicate/orphan ids, invalid records the editor can actually
+  create); do not demand defenses against impossible values. Adding constants, bounds, clock
+  dependencies or extra validation for a value no producer can create is overprotection: it grows
+  shipping code, invents arbitrary limits and can reject legitimate data, so it is worse than
+  leaving the code simple. Discard such findings entirely rather than downgrading them to
+  `optional`.
 
 Apply this filter again when deduplicating static, Last Arch, runtime and verifier output. A finding
 in these categories is discarded rather than downgraded.
@@ -106,6 +124,17 @@ platform workaround, extra state, a public contract or extra code, the finding i
 (or `decision` when the product policy itself is open). It is never `Major`/`Blocker` and never
 creates a `fix` task: complicating shipping code for an out-of-model scenario is worse than leaving
 it simple. Apply the same gate when reviewing deferred hardening in a diff.
+
+The same gate discards unrealistic and self-inflicted scenarios. A defect needs a realistic way for
+the triggering input or state to appear in supported usage: the app itself can produce it, an
+ordinary device/OS condition causes it, or another app, link or network can reach it. A
+hand-modified or synthesized file, an absurd numeric value, a disabled-protection setup or a
+deliberate lab reproduction that the app cannot produce is not a defect, even when it crashes the
+screen that displays that same imported content. If the user's own confirmed action only breaks or
+loses the data it just replaced or entered, while existing data and other actors stay unaffected,
+do not report it at all (not even as `optional`), and do not prescribe validation, bounds or
+constants for a value no realistic producer can create. A crash or ANR is a release defect only
+when an ordinary user can hit it through normal supported usage.
 
 ## Project facts
 
@@ -307,6 +336,11 @@ specialist returns one record per case with stable `id`, `steps`, `expected`, `a
 - Before marking an executed result, add `evidence.json.cases[<id>]` with this-run relative
   `artifacts` and optionally `commands`. For `FLAKY`, put the failed attempt in `artifacts` and the
   clean rerun in `rerun_artifacts`. `UNVERIFIED` has an honest visible reason and no evidence entry.
+- Do not turn an auditor-synthesized impossible input into a `FAIL` case or finding. Runtime cases
+  use realistic inputs the app can produce (app exports, UI-created records, realistic corruption);
+  a crash or error reproduced only with a hand-crafted impossible value is a self-fulfilling
+  out-of-model observation and is discarded per the release relevance filter, not evidence of a
+  supported-flow defect.
 - Inspect every screenshot with `ReadMediaFile`. Give each cited screenshot a human caption and keep
   it in `$AUDIT_OUT/screens/`; use a curated initial/result/edge set for each changed behavior.
 - Every changed behavior needs its executed happy path and key edge cases. Unchanged screens appear
@@ -388,12 +422,16 @@ version.
 Deduplicate findings across tracks and classify severity internally. Apply the practical harm and
 proportionality gate first: `Blocker`/`Critical`/`Major` require harm reachable in supported usage;
 a consequence that needs root, forensics, access to app-private storage/files or lab conditions is
-`optional`, not Major or higher.
+`optional`, not Major or higher; unrealistic inputs and self-inflicted outcomes from the release
+relevance filter are discarded entirely and are not findings of any severity.
 
 - **Blocker** — crash, ANR, data loss/corruption, migration failure, confirmed data exposure to
   another app, user, network, log or backup, authorization bypass, release build broken or R8
-  crash, store rejection risk, `./gradlew check` red. Raw bytes in a private file that no other
-  app, backup or export can reach are not a data exposure.
+  crash, store rejection risk, `./gradlew check` red. A crash/ANR counts only when an ordinary user
+  can reach it in supported usage; a crash caused by a hand-crafted, corrupted or lab-only file or
+  impossible value that the app itself cannot produce is out of model (see the release relevance
+  filter). Raw bytes in a private file that no other app, backup or export can reach are not a data
+  exposure.
 - **Critical** — broken changed flow, unusable screen at common state, severe UI/UX defect
   (overlapping/clipped content, keyboard hides the only action, lost state), leak on repeated flow.
 - **Major** — noticeable UX/edge-case bug in supported usage, accessibility/touch-target problem,

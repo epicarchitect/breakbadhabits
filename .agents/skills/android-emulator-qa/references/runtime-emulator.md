@@ -397,8 +397,11 @@ Helper tests: `python3 -m unittest discover -s .agents/skills/android-emulator-q
   fix the flow/setup once and do not label it an app defect without app evidence.
 - Keep an exploratory pass time-boxed (e.g. 15–30 min) on the highest-risk changed flow with a
   written charter (target, heuristics, notes as you go, convert findings to scenarios/tests).
-- Any crash/ANR during a flow is a Blocker; do not continue on corrupted state — capture evidence,
-  restart/reset, continue remaining scenarios.
+- Any crash/ANR during a flow reached through normal supported usage is a Blocker; do not continue
+  on corrupted state — capture evidence, restart/reset, continue remaining scenarios. A crash that
+  appears only from hand-crafted or lab-only data the app cannot produce (for example a backup JSON
+  with an impossible timestamp) follows the release relevance filter in
+  `release-audit/SKILL.md` and is not a release defect.
 
 ## Multi-device sequencing
 
