@@ -17,8 +17,8 @@ import android.widget.RemoteViews
 import epicarchitect.breakbadhabits.MainActivity
 import epicarchitect.breakbadhabits.R
 import epicarchitect.breakbadhabits.database.Habit
-import epicarchitect.breakbadhabits.database.HabitWidget
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
+import epicarchitect.breakbadhabits.database.HabitsWidget
 import epicarchitect.breakbadhabits.datetime.duration
 import epicarchitect.breakbadhabits.format.Accuracy
 import epicarchitect.breakbadhabits.format.formattedText
@@ -42,7 +42,7 @@ internal data class HabitsAppWidgetItem(
 internal suspend fun updateHabitsAppWidgets(
     context: Context,
     manager: AppWidgetManager,
-    widgets: List<HabitWidget>,
+    widgets: List<HabitsWidget>,
     habitsWithLastEvent: List<HabitWithLastEvent>,
     isPremium: Boolean,
     widgetSystemIds: IntArray?,
@@ -78,7 +78,7 @@ private suspend fun createWidget(
     context: Context,
     widgetSystemId: Int,
     isPremium: Boolean,
-    widget: HabitWidget?,
+    widget: HabitsWidget?,
     habitsWithLastEvent: List<HabitWithLastEvent>,
     currentTime: Instant,
 ): RemoteViews = when {
@@ -106,7 +106,7 @@ private suspend fun createWidget(
 }
 
 internal fun habitsAppWidgetItems(
-    widget: HabitWidget,
+    widget: HabitsWidget,
     habitsWithLastEvent: List<HabitWithLastEvent>,
     currentTime: Instant,
 ): List<HabitsAppWidgetItem> {

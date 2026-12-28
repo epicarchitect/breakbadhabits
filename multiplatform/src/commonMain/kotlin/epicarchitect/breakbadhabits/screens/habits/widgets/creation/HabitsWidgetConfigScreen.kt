@@ -45,7 +45,7 @@ internal fun HabitsWidgetConfigScreen(
         val habits = habitsWithLastEvent ?: return@LaunchedEffect
         if (isLoaded) return@LaunchedEffect
 
-        val existingWidget = AppDatabase.habitWidgetDao.widgetBySystemId(systemWidgetId)
+        val existingWidget = AppDatabase.habitsWidgetDao.widgetBySystemId(systemWidgetId)
         val existingHabitIds = habits.mapTo(mutableSetOf()) { it.habit.id }
         isEditing = existingWidget != null
         selectedHabitIds = existingWidget?.habitIds
@@ -101,7 +101,7 @@ private fun rememberHabitsWidgetConfigSaveAction(
         ?.filter { it in selectedHabitIds }
         .orEmpty()
 
-    AppDatabase.habitWidgetDao.saveWidget(
+    AppDatabase.habitsWidgetDao.saveWidget(
         systemId = systemWidgetId,
         habitIds = habitIds,
     )

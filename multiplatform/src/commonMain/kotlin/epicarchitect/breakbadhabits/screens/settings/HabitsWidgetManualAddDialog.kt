@@ -6,9 +6,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_widget_add_error_close
-import epicarchitect.breakbadhabits.resources.habit_widget_add_error_message
-import epicarchitect.breakbadhabits.resources.habit_widget_manual_add_title
+import epicarchitect.breakbadhabits.resources.habits_widget_add_error_close
+import epicarchitect.breakbadhabits.resources.habits_widget_add_error_message
+import epicarchitect.breakbadhabits.resources.habits_widget_manual_add_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -17,14 +17,14 @@ internal fun HabitsWidgetManualAddDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = stringResource(Res.string.habit_widget_manual_add_title))
+            Text(text = stringResource(Res.string.habits_widget_manual_add_title))
         },
         text = {
-            Text(text = stringResource(Res.string.habit_widget_add_error_message))
+            Text(text = stringResource(Res.string.habits_widget_add_error_message))
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(Res.string.habit_widget_add_error_close))
+                Text(text = stringResource(Res.string.habits_widget_add_error_close))
             }
         },
     )

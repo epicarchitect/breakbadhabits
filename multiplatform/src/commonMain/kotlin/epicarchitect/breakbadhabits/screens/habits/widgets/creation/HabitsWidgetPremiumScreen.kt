@@ -37,18 +37,18 @@ import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_composition_subtitle
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_composition_title
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_stage_subtitle
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_stage_title
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_time_subtitle
-import epicarchitect.breakbadhabits.resources.habit_widget_fact_time_title
-import epicarchitect.breakbadhabits.resources.habit_widget_facts_title
-import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
-import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_smoking
-import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_sweets
-import epicarchitect.breakbadhabits.resources.habit_widget_preview_label
-import epicarchitect.breakbadhabits.resources.habit_widget_screen_title
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_composition_subtitle
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_composition_title
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_stage_subtitle
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_stage_title
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_time_subtitle
+import epicarchitect.breakbadhabits.resources.habits_widget_fact_time_title
+import epicarchitect.breakbadhabits.resources.habits_widget_facts_title
+import epicarchitect.breakbadhabits.resources.habits_widget_premium_open
+import epicarchitect.breakbadhabits.resources.habits_widget_preview_habit_smoking
+import epicarchitect.breakbadhabits.resources.habits_widget_preview_habit_sweets
+import epicarchitect.breakbadhabits.resources.habits_widget_preview_label
+import epicarchitect.breakbadhabits.resources.habits_widget_screen_title
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppTopBar
@@ -127,7 +127,7 @@ fun HabitsWidgetPremiumContent(
             ),
     ) {
         AppTopBar(
-            title = stringResource(Res.string.habit_widget_screen_title),
+            title = stringResource(Res.string.habits_widget_screen_title),
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(
@@ -149,7 +149,7 @@ fun HabitsWidgetPremiumContent(
                 ) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = stringResource(Res.string.habit_widget_preview_label).uppercase(),
+                        text = stringResource(Res.string.habits_widget_preview_label).uppercase(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium,
                     )
@@ -175,7 +175,7 @@ private fun WidgetPreviewCard() {
             modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp),
         ) {
             HabitsWidgetPreview(
-                name = stringResource(Res.string.habit_widget_preview_habit_smoking),
+                name = stringResource(Res.string.habits_widget_preview_habit_smoking),
                 duration = PreviewSmokingDuration,
             )
         }
@@ -188,7 +188,7 @@ private fun WidgetPreviewCard() {
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
         ) {
             HabitsWidgetPreview(
-                name = stringResource(Res.string.habit_widget_preview_habit_sweets),
+                name = stringResource(Res.string.habits_widget_preview_habit_sweets),
                 duration = PreviewSweetsDuration,
             )
         }
@@ -204,8 +204,8 @@ private fun HabitsWidgetFacts() {
 
         HabitsWidgetFact(
             number = "1",
-            title = stringResource(Res.string.habit_widget_fact_time_title),
-            subtitle = stringResource(Res.string.habit_widget_fact_time_subtitle),
+            title = stringResource(Res.string.habits_widget_fact_time_title),
+            subtitle = stringResource(Res.string.habits_widget_fact_time_subtitle),
         )
         HorizontalDivider(
             color = dividerColor,
@@ -213,8 +213,8 @@ private fun HabitsWidgetFacts() {
         )
         HabitsWidgetFact(
             number = "2",
-            title = stringResource(Res.string.habit_widget_fact_stage_title),
-            subtitle = stringResource(Res.string.habit_widget_fact_stage_subtitle),
+            title = stringResource(Res.string.habits_widget_fact_stage_title),
+            subtitle = stringResource(Res.string.habits_widget_fact_stage_subtitle),
         )
         HorizontalDivider(
             color = dividerColor,
@@ -222,8 +222,8 @@ private fun HabitsWidgetFacts() {
         )
         HabitsWidgetFact(
             number = "3",
-            title = stringResource(Res.string.habit_widget_fact_composition_title),
-            subtitle = stringResource(Res.string.habit_widget_fact_composition_subtitle),
+            title = stringResource(Res.string.habits_widget_fact_composition_title),
+            subtitle = stringResource(Res.string.habits_widget_fact_composition_subtitle),
         )
         HorizontalDivider(
             color = dividerColor,
@@ -241,7 +241,7 @@ private fun HabitsWidgetFactsHeader() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(Res.string.habit_widget_facts_title).uppercase(),
+            text = stringResource(Res.string.habits_widget_facts_title).uppercase(),
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelMedium,
         )
@@ -308,7 +308,7 @@ private fun PremiumCallToAction(onClick: () -> Unit) {
                     top = 12.dp,
                     bottom = 14.dp,
                 ),
-            text = stringResource(Res.string.habit_widget_premium_open),
+            text = stringResource(Res.string.habits_widget_premium_open),
             onClick = onClick,
         )
     }

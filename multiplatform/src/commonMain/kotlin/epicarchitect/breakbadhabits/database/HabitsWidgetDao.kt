@@ -7,30 +7,30 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.Uuid
 
 @Dao
-interface HabitWidgetDao {
-    @Query("SELECT * FROM habit_widgets")
-    fun habitWidgets(): Flow<List<HabitWidget>>
+interface HabitsWidgetDao {
+    @Query("SELECT * FROM habits_widgets")
+    fun habitsWidgets(): Flow<List<HabitsWidget>>
 
-    @Query("SELECT * FROM habit_widgets WHERE systemId = :systemId")
-    suspend fun widgetBySystemId(systemId: Int): HabitWidget?
+    @Query("SELECT * FROM habits_widgets WHERE systemId = :systemId")
+    suspend fun widgetBySystemId(systemId: Int): HabitsWidget?
 
     @Upsert
-    suspend fun save(widget: HabitWidget)
+    suspend fun save(widget: HabitsWidget)
 
-    @Query("DELETE FROM habit_widgets WHERE systemId = :systemId")
+    @Query("DELETE FROM habits_widgets WHERE systemId = :systemId")
     suspend fun deleteBySystemId(systemId: Int)
 
-    @Query("DELETE FROM habit_widgets")
+    @Query("DELETE FROM habits_widgets")
     suspend fun deleteAll()
 }
 
-suspend fun HabitWidgetDao.saveWidget(
+suspend fun HabitsWidgetDao.saveWidget(
     systemId: Int,
     habitIds: List<Uuid>,
 ) {
     val existingWidget = widgetBySystemId(systemId)
     save(
-        HabitWidget(
+        HabitsWidget(
             systemId = systemId,
             habitIds = habitIds,
             id = existingWidget?.id ?: 0,

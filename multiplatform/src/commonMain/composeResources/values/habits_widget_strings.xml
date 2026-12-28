@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="habits_widget_creation_title">Widget setup</string>
+    <string name="habits_widget_add">Add widget</string>
+    <string name="habits_widget_save_changes">Save changes</string>
+    <string name="habits_widget_empty_habits">Add a habit in the app first.</string>
+    <string name="habits_widget_screen_title">Habit widget</string>
+    <string name="habits_widget_preview_habit_smoking">Smoking</string>
+    <string name="habits_widget_preview_habit_sweets">Sweets after lunch</string>
+    <string name="habits_widget_facts_title">What it shows</string>
+    <string name="habits_widget_fact_time_title">Time without slips</string>
+    <string name="habits_widget_fact_time_subtitle">for each habit</string>
+    <string name="habits_widget_fact_stage_title">Stage and progress</string>
+    <string name="habits_widget_fact_stage_subtitle">current stage and 90-day scale</string>
+    <string name="habits_widget_fact_composition_title">Habit selection</string>
+    <string name="habits_widget_fact_composition_subtitle">choose which habits appear</string>
+    <string name="habits_widget_premium_open">Get Premium</string>
+    <string name="habits_widget_preview_label">Example widget</string>
+    <string name="habits_widget_add_error_title">Couldn't add widget</string>
+    <string name="habits_widget_add_error_message">Try adding the widget from the home screen: touch and hold an empty spot, tap Widgets, then choose this app.</string>
+    <string name="habits_widget_manual_add_title">Add widget manually</string>
+    <string name="habits_widget_add_error_close">Close</string>
+    <string name="habits_widget_save_error_title">Couldn't save widget</string>
+    <string name="habits_widget_save_error_message">Check your changes and try again.</string>
+    <string name="habits_widget_save_error_retry">Retry</string>
+    <string name="habits_widget_banner_title">Home screen widget</string>
+    <string name="habits_widget_banner_description">Track this habit's progress right from your home screen.</string>
+</resources>

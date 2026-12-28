@@ -71,12 +71,12 @@ class BreakBadHabitsApp : Application() {
         applicationScope.launch {
             observeProgressNotifications()
         }
-        observeHabitWidgets()
+        observeHabitsWidgets()
     }
 
-    private fun observeHabitWidgets() {
+    private fun observeHabitsWidgets() {
         combine(
-            AppDatabase.habitWidgetDao.habitWidgets(),
+            AppDatabase.habitsWidgetDao.habitsWidgets(),
             AppDatabase.habitsDao.habitsWithLastEvent(),
             PremiumStore.premiumState,
         ) { widgets, habits, premiumState ->

@@ -6,6 +6,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import epicarchitect.breakbadhabits.database.migrations.Migration1To2
 import epicarchitect.breakbadhabits.database.migrations.Migration2To3
 import epicarchitect.breakbadhabits.database.migrations.Migration3To4
+import epicarchitect.breakbadhabits.database.migrations.Migration4To5
 import kotlinx.coroutines.Dispatchers
 
 class AndroidAppDatabaseFactory(private val context: Context) : AppDatabaseFactory {
@@ -17,6 +18,7 @@ class AndroidAppDatabaseFactory(private val context: Context) : AppDatabaseFacto
                 Migration1To2(),
                 Migration2To3(),
                 Migration3To4(),
+                Migration4To5(),
             )
             .addCallback(DefaultAppSettingsCallback())
             .build()

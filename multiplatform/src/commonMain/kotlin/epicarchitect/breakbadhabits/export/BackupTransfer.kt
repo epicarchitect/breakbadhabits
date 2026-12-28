@@ -82,7 +82,7 @@ private suspend fun replaceBackup(backup: BackupFile): BackupResult {
 
     AppDatabase.habitEventRecordsDao.deleteAll()
     AppDatabase.habitsDao.deleteAll()
-    AppDatabase.habitWidgetDao.deleteAll()
+    AppDatabase.habitsWidgetDao.deleteAll()
 
     backup.data.habits.forEach { habit ->
         AppDatabase.habitsDao.insert(

@@ -90,7 +90,7 @@ private fun rememberHabitsWidgetPinAction(
         onPinError()
     },
 ) {
-    val widgetIdsBeforePin = AppDatabase.habitWidgetDao.habitWidgets()
+    val widgetIdsBeforePin = AppDatabase.habitsWidgetDao.habitsWidgets()
         .first()
         .mapTo(mutableSetOf()) { it.systemId }
     val habitIds = habits
@@ -114,7 +114,7 @@ private fun HabitsWidgetPinSuccessWatcher(
         val baseline = widgetIdsBeforePin ?: return@LaunchedEffect
         val expectedHabitIds = habitIds ?: return@LaunchedEffect
         if (expectedHabitIds.isEmpty()) return@LaunchedEffect
-        AppDatabase.habitWidgetDao.habitWidgets()
+        AppDatabase.habitsWidgetDao.habitsWidgets()
             .first { widgets ->
                 widgets.any { widget ->
                     widget.systemId !in baseline &&

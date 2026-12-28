@@ -7,10 +7,10 @@ import androidx.room3.PrimaryKey
 import kotlin.uuid.Uuid
 
 @Entity(
-    tableName = "habit_widgets",
+    tableName = "habits_widgets",
     indices = [Index(value = ["systemId"], unique = true)],
 )
-data class HabitWidget(
+data class HabitsWidget(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id")
     val id: Int,

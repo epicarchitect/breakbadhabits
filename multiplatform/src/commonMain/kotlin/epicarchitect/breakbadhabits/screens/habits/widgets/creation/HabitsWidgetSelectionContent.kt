@@ -44,10 +44,10 @@ import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_widget_add
-import epicarchitect.breakbadhabits.resources.habit_widget_creation_title
-import epicarchitect.breakbadhabits.resources.habit_widget_empty_habits
-import epicarchitect.breakbadhabits.resources.habit_widget_save_changes
+import epicarchitect.breakbadhabits.resources.habits_widget_add
+import epicarchitect.breakbadhabits.resources.habits_widget_creation_title
+import epicarchitect.breakbadhabits.resources.habits_widget_empty_habits
+import epicarchitect.breakbadhabits.resources.habits_widget_save_changes
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppIconTile
@@ -123,7 +123,7 @@ internal fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in th
 @Composable
 private fun HabitsWidgetCreationTopBar(onCancel: () -> Unit) {
     AppTopBar(
-        title = stringResource(Res.string.habit_widget_creation_title),
+        title = stringResource(Res.string.habits_widget_creation_title),
         navigationIcon = {
             IconButton(onClick = onCancel) {
                 Icon(
@@ -195,9 +195,9 @@ private fun HabitsWidgetCreationCta(
         action = saveAction,
         text = stringResource(
             if (isEditing) {
-                Res.string.habit_widget_save_changes
+                Res.string.habits_widget_save_changes
             } else {
-                Res.string.habit_widget_add
+                Res.string.habits_widget_add
             },
         ),
         enabled = enabled,
@@ -303,7 +303,7 @@ internal fun EmptyHabitsCard() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 28.dp),
-            text = stringResource(Res.string.habit_widget_empty_habits),
+            text = stringResource(Res.string.habits_widget_empty_habits),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

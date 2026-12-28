@@ -98,7 +98,7 @@ ledger and simplification findings there; this reference covers the broader arch
   FileProvider URI grants.
 - Premium state/purchases: restore/entitlement lifecycle, flavor differences (`googleplay` vs
   `rustore`), unavailable store state, review prompt eligibility.
-- Widgets (`HabitWidget`, widget provider/manager/pin receiver): data refresh after DB/premium
+- Widgets (`HabitsWidget`, widget provider/manager/pin receiver): data refresh after DB/premium
   changes, stale state, deep links.
 
 ### Async, concurrency, lifecycle

@@ -34,10 +34,10 @@ import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.habit_widget_add
-import epicarchitect.breakbadhabits.resources.habit_widget_banner_description
-import epicarchitect.breakbadhabits.resources.habit_widget_banner_title
-import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
+import epicarchitect.breakbadhabits.resources.habits_widget_add
+import epicarchitect.breakbadhabits.resources.habits_widget_banner_description
+import epicarchitect.breakbadhabits.resources.habits_widget_banner_title
+import epicarchitect.breakbadhabits.resources.habits_widget_premium_open
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -46,7 +46,7 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
-private const val HabitsWidgetBannerKeyPrefix = "habit_widget_banner_"
+private const val HabitsWidgetBannerKeyPrefix = "habits_widget_banner_"
 
 internal fun habitsWidgetBannerKey(habitId: Uuid): String = HabitsWidgetBannerKeyPrefix + habitId
 
@@ -57,7 +57,7 @@ internal fun rememberHabitsWidgetInstallBannerVisible(
 ): Boolean? {
     val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
     val widgets by remember {
-        AppDatabase.habitWidgetDao.habitWidgets()
+        AppDatabase.habitsWidgetDao.habitsWidgets()
     }.collectAsState(null)
     val dismissed by remember(habitId) {
         AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId))
@@ -139,12 +139,12 @@ internal fun HabitsWidgetInstallBanner(
                         .padding(top = 8.dp),
                 ) {
                     Text(
-                        text = stringResource(Res.string.habit_widget_banner_title),
+                        text = stringResource(Res.string.habits_widget_banner_title),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(Modifier.height(5.dp))
                     Text(
-                        text = stringResource(Res.string.habit_widget_banner_description),
+                        text = stringResource(Res.string.habits_widget_banner_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -191,9 +191,9 @@ private fun HabitsWidgetInstallAction(
             Text(
                 text = stringResource(
                     if (isPremium) {
-                        Res.string.habit_widget_add
+                        Res.string.habits_widget_add
                     } else {
-                        Res.string.habit_widget_premium_open
+                        Res.string.habits_widget_premium_open
                     },
                 ),
                 style = MaterialTheme.typography.labelLarge,

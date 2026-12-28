@@ -26,7 +26,7 @@ platform workaround, extra state or extra code, do not turn it into a `fix` find
 Project surface:
 - `AndroidManifest.xml` (main, `rustore` overlay), merged manifest per flavor.
 - `MainActivity` (`exported=true`, `singleTop`, `adjustResize`, recents preview protection).
-- Widget config activity + receiver (`exported=true`), `HabitWidgetPinReceiver` (`exported=false`),
+- Widget config activity + receiver (`exported=true`), `HabitsAppWidgetPinReceiver` (`exported=false`),
   `FileProvider`, `res/xml/file_paths.xml`, `data_extraction_rules.xml`, `locales_config.xml`.
 - Shared code: `MainActivity.handleDeepLink`, `AppHost` deep-link handling, `BackupCodec`,
   `BackupTransfer`, `AndroidDataExporter`, `RemoteConfigStore`, `HttpClient`, `PurchasePlatform`,

@@ -34,7 +34,7 @@ class HabitsAppWidgetPinReceiver : BroadcastReceiver() {
                 val habitIds = intent.getStringArrayListExtra(HabitsWidgetHabitIdsExtra)
                     ?.map(Uuid::parse)
                     .orEmpty()
-                AppDatabase.habitWidgetDao.saveWidget(
+                AppDatabase.habitsWidgetDao.saveWidget(
                     systemId = widgetSystemId,
                     habitIds = habitIds,
                 )

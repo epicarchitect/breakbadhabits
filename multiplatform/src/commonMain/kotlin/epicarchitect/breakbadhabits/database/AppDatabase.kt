@@ -13,10 +13,10 @@ import androidx.room3.RoomDatabaseConstructor
         HabitEventRecord::class,
         PremiumStatus::class,
         OfferInfo::class,
-        HabitWidget::class,
+        HabitsWidget::class,
         AppSettings::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @ColumnTypeConverters(
@@ -34,7 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract val offerInfoDao: OfferInfoDao
 
-    abstract val habitWidgetDao: HabitWidgetDao
+    abstract val habitsWidgetDao: HabitsWidgetDao
 
     abstract val appSettingsDao: AppSettingsDao
 }

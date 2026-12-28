@@ -2,6 +2,7 @@ package epicarchitect.breakbadhabits.database.migrations
 
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlin.uuid.Uuid
 
 class Migration1To2 : Migration(startVersion = 1, endVersion = 2) {
@@ -60,19 +61,19 @@ private const val EventCountBindIndex = 5
 private const val EventCommentBindIndex = 6
 
 private fun SQLiteConnection.dropLegacyTables() {
-    exec("DROP TABLE IF EXISTS `HabitEventRecord`")
-    exec("DROP TABLE IF EXISTS `Habit`")
+    execSQL("DROP TABLE IF EXISTS `HabitEventRecord`")
+    execSQL("DROP TABLE IF EXISTS `Habit`")
 }
 
 private fun SQLiteConnection.createSchema() {
-    exec(CreateHabitsTable)
-    exec(CreateHabitEventRecordsTable)
-    exec(CreateHabitEventRecordsIndex)
-    exec(CreatePremiumStatusTable)
-    exec(CreatePremiumOfferInfoTable)
-    exec(CreateHabitWidgetsTable)
-    exec(CreateHabitWidgetsIndex)
-    exec(CreateAppSettingsTable)
+    execSQL(CreateHabitsTable)
+    execSQL(CreateHabitEventRecordsTable)
+    execSQL(CreateHabitEventRecordsIndex)
+    execSQL(CreatePremiumStatusTable)
+    execSQL(CreatePremiumOfferInfoTable)
+    execSQL(CreateHabitWidgetsTable)
+    execSQL(CreateHabitWidgetsIndex)
+    execSQL(CreateAppSettingsTable)
 }
 
 private fun SQLiteConnection.insertHabits(habits: List<LegacyHabit>): Map<Long, String> {
@@ -165,9 +166,3 @@ private const val CreateHabitWidgetsIndex =
 private const val CreateAppSettingsTable =
     "CREATE TABLE IF NOT EXISTS `app_settings` " +
         "(`id` INTEGER NOT NULL, `habitOrder` TEXT NOT NULL, PRIMARY KEY(`id`))"
-
-private fun SQLiteConnection.exec(sql: String) {
-    prepare(sql).use { statement ->
-        statement.step()
-    }
-}

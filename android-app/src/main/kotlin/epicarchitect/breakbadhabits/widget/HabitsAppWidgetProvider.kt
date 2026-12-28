@@ -37,7 +37,7 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
                 updateHabitsAppWidgets(
                     context = context,
                     manager = manager,
-                    widgets = AppDatabase.habitWidgetDao.habitWidgets().first(),
+                    widgets = AppDatabase.habitsWidgetDao.habitsWidgets().first(),
                     habitsWithLastEvent = AppDatabase.habitsDao.habitsWithLastEvent().first(),
                     isPremium = premium is PremiumState.Active,
                     widgetSystemIds = widgetSystemIds,
@@ -79,7 +79,7 @@ class HabitsAppWidgetProvider : AppWidgetProvider() {
             try {
                 widgetSystemIds.forEach { widgetSystemId ->
                     try {
-                        AppDatabase.habitWidgetDao.deleteBySystemId(widgetSystemId)
+                        AppDatabase.habitsWidgetDao.deleteBySystemId(widgetSystemId)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (exception: Exception) {

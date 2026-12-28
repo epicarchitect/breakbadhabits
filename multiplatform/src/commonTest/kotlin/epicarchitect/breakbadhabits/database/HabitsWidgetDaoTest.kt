@@ -11,14 +11,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
-class HabitWidgetDaoTest {
+class HabitsWidgetDaoTest {
 
     private val firstHabitId = Uuid.random()
     private val secondHabitId = Uuid.random()
 
     @Test
     fun newWidgetIsSavedWithConstructorId() {
-        val dao = FakeHabitWidgetDao()
+        val dao = FakeHabitsWidgetDao()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
         scope.launch {
@@ -29,7 +29,7 @@ class HabitWidgetDaoTest {
         }
 
         assertEquals(
-            expected = HabitWidget(
+            expected = HabitsWidget(
                 id = 1,
                 systemId = 10,
                 habitIds = listOf(firstHabitId),
@@ -41,10 +41,10 @@ class HabitWidgetDaoTest {
 
     @Test
     fun existingWidgetKeepsItsIdAndUpdatesHabits() {
-        val dao = FakeHabitWidgetDao()
+        val dao = FakeHabitsWidgetDao()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         dao.seed(
-            HabitWidget(
+            HabitsWidget(
                 id = 5,
                 systemId = 10,
                 habitIds = listOf(firstHabitId),
@@ -59,7 +59,7 @@ class HabitWidgetDaoTest {
         }
 
         assertEquals(
-            expected = HabitWidget(
+            expected = HabitsWidget(
                 id = 5,
                 systemId = 10,
                 habitIds = listOf(firstHabitId, secondHabitId),
@@ -70,22 +70,22 @@ class HabitWidgetDaoTest {
     }
 }
 
-private class FakeHabitWidgetDao : HabitWidgetDao {
-    private val widgets = mutableMapOf<Int, HabitWidget>()
+private class FakeHabitsWidgetDao : HabitsWidgetDao {
+    private val widgets = mutableMapOf<Int, HabitsWidget>()
     private var nextId = 1
 
-    fun seed(widget: HabitWidget) {
+    fun seed(widget: HabitsWidget) {
         widgets[widget.systemId] = widget
         nextId = maxOf(nextId, widget.id + 1)
     }
 
-    fun savedWidget(systemId: Int): HabitWidget? = widgets[systemId]
+    fun savedWidget(systemId: Int): HabitsWidget? = widgets[systemId]
 
-    override fun habitWidgets(): Flow<List<HabitWidget>> = flowOf(widgets.values.toList())
+    override fun habitsWidgets(): Flow<List<HabitsWidget>> = flowOf(widgets.values.toList())
 
-    override suspend fun widgetBySystemId(systemId: Int): HabitWidget? = widgets[systemId]
+    override suspend fun widgetBySystemId(systemId: Int): HabitsWidget? = widgets[systemId]
 
-    override suspend fun save(widget: HabitWidget) {
+    override suspend fun save(widget: HabitsWidget) {
         val id = if (widget.id == 0) nextId++ else widget.id
         widgets[widget.systemId] = widget.copy(id = id)
     }
