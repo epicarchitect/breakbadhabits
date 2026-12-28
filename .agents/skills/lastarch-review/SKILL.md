@@ -72,6 +72,12 @@ Payload consists of conditions, branches, calculations, transformations, checks 
 to another entity adds zero. A number without the list of decisions is not evidence. If there are no
 new entities, write `New entities: 0` explicitly.
 
+For an entity that forms a named structural part of a larger whole and owns that part's content or
+responsibility, defining the part's own fields, literals, resources, layout or rules is its useful
+work even when it has no branches; a call to another entity still adds zero. Record those
+own-content responsibilities in the ledger: such a structural part is not a zero-payload forwarder
+(see Structural parts).
+
 Count every declared function separately, including member functions. A class, interface or object
 never absorbs its members into one total: list the container and each new member individually, even
 when a forwarding member has payload 0. Do not hide declarations behind a file-level total.
@@ -130,15 +136,31 @@ Group removals caused by the same unnecessary helper into one finding. Do not de
 tests for the same direct language expression; behavior tests can still be valuable at a real
 consumer boundary, but they do not justify keeping the helper.
 
+### Structural parts
+
+An entity that owns a named part of a larger whole (a section, block, step or component of a
+parent entity) is a structural part, not a proxy or alias, when it defines that part's own content
+or responsibility — its own data, fields, literals, resources, layout, rules or slots — and
+follows the existing decomposition of the surrounding code. Keep it separate even with one call
+site and no branches; do not recommend inlining it into its parent or deleting it just to reduce the
+entity count. Local structuring keeps each part responsible for its own content and localizes edits
+to one place; inlining the parent's parts mixes their responsibilities in one body.
+
+The exception is local structural decomposition, not a blanket rule for helpers: an entity remains
+a proxy/forwarder when it adds no own content or responsibility — it forwards already-produced
+data, arguments or callbacks to another entity, renames a call, or adapts parameters without own
+content, rule or decision.
+
 Stop signals requiring a finding or simplification:
 - a new interface with one implementation and no second consumer;
-- a proxy/forwarder with payload <= 1 unless frequent change or many dependents justify it;
+- a proxy/forwarder with payload <= 1 unless frequent change or many dependents justify it; a named
+  structural part owning its own content, rules or layout is not a proxy (see Structural parts);
 - an in-scope existing predicate or validator reduced to one trivial expression with one production
   consumer, regardless of its tests;
 - mutable error/validity state copied from current input and reset in input handlers when the UI can
   derive it directly;
-- a one-to-one mapper/model copy, a wrapper without its own decisions, or a repeated invariant check
-  already guaranteed by a type or branch;
+- a one-to-one mapper/model copy, a pass-through wrapper without its own content or decisions, or a
+  repeated invariant check already guaranteed by a type or branch;
 - a public helper introduced only for a test;
 - an arbitrary limit, delay or timeout without a product or measured reason;
 - optimization without a measured problem;
