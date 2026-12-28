@@ -63,7 +63,7 @@ private val PreviewSmokingDuration = 34.days + 4.hours
 private val PreviewSweetsDuration = 18.days + 7.hours
 
 @Composable
-internal fun HabitWidgetPremiumGate(
+internal fun HabitsWidgetPremiumGate(
     onBack: () -> Unit,
     onOpenPremium: () -> Unit,
     content: @Composable () -> Unit,
@@ -82,7 +82,7 @@ internal fun HabitWidgetPremiumGate(
             }
 
             !is PremiumState.Active -> {
-                WidgetPremiumScreen(
+                HabitsWidgetPremiumContent(
                     onBack = onBack,
                     onOpenPremium = onOpenPremium,
                 )
@@ -94,9 +94,9 @@ internal fun HabitWidgetPremiumGate(
 }
 
 @Composable
-internal fun HabitWidgetPremiumScreen() {
+internal fun HabitsWidgetPremiumScreen() {
     val navBackStack = LocalNavBackStack.current
-    WidgetPremiumScreen(
+    HabitsWidgetPremiumContent(
         onBack = { navBackStack.removeLastOrNull() },
         onOpenPremium = {
             navBackStack.removeLastOrNull()
@@ -106,7 +106,7 @@ internal fun HabitWidgetPremiumScreen() {
 }
 
 @Composable
-fun WidgetPremiumScreen(
+fun HabitsWidgetPremiumContent(
     onBack: () -> Unit,
     onOpenPremium: () -> Unit,
     modifier: Modifier = Modifier,
@@ -174,7 +174,7 @@ private fun WidgetPreviewCard() {
         Column(
             modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp),
         ) {
-            WidgetHabitPreview(
+            HabitsWidgetPreview(
                 name = stringResource(Res.string.habit_widget_preview_habit_smoking),
                 duration = PreviewSmokingDuration,
             )
@@ -187,7 +187,7 @@ private fun WidgetPreviewCard() {
         Column(
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
         ) {
-            WidgetHabitPreview(
+            HabitsWidgetPreview(
                 name = stringResource(Res.string.habit_widget_preview_habit_sweets),
                 duration = PreviewSweetsDuration,
             )
@@ -317,9 +317,9 @@ private fun PremiumCallToAction(onClick: () -> Unit) {
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun WidgetPremiumScreenPreview() {
+private fun HabitsWidgetPremiumContentPreview() {
     PreviewTheme {
-        WidgetPremiumScreen(
+        HabitsWidgetPremiumContent(
             onBack = {},
             onOpenPremium = {},
         )

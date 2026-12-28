@@ -55,7 +55,7 @@ internal fun HabitWidgetConfigScreen(
         isLoaded = true
     }
 
-    HabitWidgetPremiumGate(
+    HabitsWidgetPremiumGate(
         onBack = onCancel,
         onOpenPremium = onOpenPremium,
     ) {

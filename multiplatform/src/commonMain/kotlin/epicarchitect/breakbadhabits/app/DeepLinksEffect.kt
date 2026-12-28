@@ -7,7 +7,7 @@ import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
 import kotlinx.coroutines.flow.first
 
 @Composable
-internal fun DeepLinksHandleEffect() {
+internal fun DeepLinksEffect() {
     val navBackStack = LocalNavBackStack.current
     LaunchedEffect(Unit) {
         for (deepLink in DeepLinkChannel) {

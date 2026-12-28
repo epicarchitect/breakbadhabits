@@ -17,7 +17,7 @@ import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPinScreen
-import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPremiumScreen
+import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetPremiumScreen
 import epicarchitect.breakbadhabits.screens.home.HomeScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
@@ -50,8 +50,8 @@ fun AppHost(modifier: Modifier = Modifier) {
     val navBackStack = rememberNavBackStack(appSavedStateConfiguration, AppRoute.Home)
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
-        DeepLinksHandleEffect()
-        ReviewPromptHandleEffect()
+        DeepLinksEffect()
+        ReviewPromptEffect()
         AppTheme {
             NavDisplay(
                 modifier = modifier
@@ -95,7 +95,7 @@ fun AppHost(modifier: Modifier = Modifier) {
                         )
                     }
                     entry<AppRoute.HabitWidgetPremium> {
-                        HabitWidgetPremiumScreen()
+                        HabitsWidgetPremiumScreen()
                     }
                 },
             )

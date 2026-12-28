@@ -9,7 +9,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-internal fun ReviewPromptHandleEffect() {
+internal fun ReviewPromptEffect() {
     val navBackStack = LocalNavBackStack.current
     LaunchedEffect(Unit) {
         var previousRoute: NavKey? = null

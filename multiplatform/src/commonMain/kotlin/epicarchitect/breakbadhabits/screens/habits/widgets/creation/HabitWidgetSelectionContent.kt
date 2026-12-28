@@ -88,7 +88,7 @@ internal fun HabitWidgetSelectionContent(
             ) {
                 if (isLoaded.not() || habits == null) {
                     item(key = "loading") {
-                        WidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
+                        HabitsWidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
                     }
                 } else {
                     habitWidgetCreationItems(
@@ -205,7 +205,7 @@ private fun HabitWidgetCreationCta(
 }
 
 @Composable
-internal fun WidgetCreationLoading(modifier: Modifier = Modifier) {
+internal fun HabitsWidgetCreationLoading(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -317,7 +317,7 @@ internal fun EmptyHabitsCard() {
 private fun WidgetCreationComponentsPreview() {
     PreviewTheme {
         Column(Modifier.padding(16.dp)) {
-            WidgetCreationLoading(
+            HabitsWidgetCreationLoading(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp),

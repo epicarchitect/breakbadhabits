@@ -54,7 +54,7 @@ internal fun HabitWidgetPinScreen(
         onPinSuccess = onDone,
     )
 
-    HabitWidgetPremiumGate(
+    HabitsWidgetPremiumGate(
         onBack = onCancel,
         onOpenPremium = onOpenPremium,
     ) {

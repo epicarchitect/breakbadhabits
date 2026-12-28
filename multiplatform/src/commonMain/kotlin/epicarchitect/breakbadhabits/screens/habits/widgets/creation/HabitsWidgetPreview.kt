@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 @Composable
-internal fun WidgetHabitPreview(
+internal fun HabitsWidgetPreview(
     name: String,
     duration: Duration?,
 ) {
@@ -171,7 +171,7 @@ private fun WidgetProgressSegments(progress: HabitProgress) {
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun WidgetHabitPreviewPreview() {
+private fun HabitsWidgetPreviewPreview() {
     PreviewTheme {
         Surface(
             modifier = Modifier
@@ -179,7 +179,7 @@ private fun WidgetHabitPreviewPreview() {
                 .padding(16.dp),
             color = MaterialTheme.colorScheme.background,
         ) {
-            WidgetHabitPreview(
+            HabitsWidgetPreview(
                 name = "Курение",
                 duration = 34.days + 4.hours,
             )
