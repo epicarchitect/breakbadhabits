@@ -113,7 +113,7 @@ appId: kolmachikhin.alexander.breakbadhabits
 ---
 - launchApp                  # add clearState: true to wipe data for a fresh scenario
 - assertVisible: "You have no bad habits!.. Or do you?"
-- takeScreenshot: 01-dashboard-empty
+- takeScreenshot: 01-home-empty
 - assertVisible: "To add a habit, tap the “+” button in the top left corner."
 - tapOn: { point: "7%,9%" }  # add icon; coordinates derived from Pixel 7 UI tree
 - assertVisible: "Habit name"
@@ -127,7 +127,7 @@ appId: kolmachikhin.alexander.breakbadhabits
 ## Reusable create-habit template
 
 `.agents/skills/android-emulator-qa/assets/flows/create-habit.yaml` is a self-contained template for the
-known English empty-dashboard UI on Pixel 7 (1080x2400). The add control is icon-only, and the
+known English empty-home UI on Pixel 7 (1080x2400). The add control is icon-only, and the
 `Enter a name` placeholder is duplicated in the requirement footer, so the template uses relative
 points derived from that phone's UI tree: `7%,9%` for add and `60%,18%` for the name `EditText`.
 Copy it into the run's `flows` directory; never run the asset in place or commit the copy:
@@ -143,7 +143,7 @@ maestro --udid <serial> test --test-output-dir "$AUDIT_OUT/maestro" \
 
 Known initial state required by the template: `googleplay` debug build installed, Pixel 7 at
 1080x2400, English app locale (`"$DEV" locale en`, or `reset` with an English system locale), and
-clean app data (`launchApp` uses `clearState: true`). The template asserts the empty dashboard text
+clean app data (`launchApp` uses `clearState: true`). The template asserts the empty home text
 `You have no bad habits!.. Or do you?` and the add-hint text before tapping the add icon, asserts
 `New habit`/`Habit name` before focusing the input by point, inputs `Smoking`, hides the keyboard,
 asserts `Save` before tapping it, asserts the saved `Smoking` card and takes a screenshot. On any
@@ -157,7 +157,7 @@ other window size, derive fresh points from that run's UI tree before using the 
   UI-tree-derived point for the known window size and re-derive it when that size changes.
 - **Harness/selector failures vs app FAIL:** if Maestro fails because the device is not ready or
   unlocked, the locale/initial state is wrong, the selector is missing/ambiguous, or a precondition
-  was not met (for example `Enter a name` absent because the app was not on the fresh dashboard),
+  was not met (for example `Enter a name` absent because the app was not on the fresh home),
   treat it as a harness/precondition failure: capture a screenshot/hierarchy, repair the
   precondition once (`reset`, locale, navigation, or a verified selector update for an intentional
   UI change), and rerun. If preconditions are met and the app's expected behavior/assertion fails,
@@ -260,7 +260,7 @@ high-risk checks, and record coverage explicitly:
   UUID (create a habit, pull the debug DB snapshot with the main DB plus WAL/SHM as described
   below, read habit id via sqlite3/python), invalid UUID, nonexistent habit, repeated extra
   delivery, huge string, missing extra. Expected: valid opens details; invalid/missing is ignored;
-  deleted habit returns gracefully to dashboard.
+  deleted habit returns gracefully to home.
 - Widgets: exercise config/pin screens through app navigation and widget screenshots where
   possible; actual launcher placement/widget resize/update and MIUI pinning require launcher UI —
   do if feasible via Maestro/launcher, otherwise mark UNVERIFIED with manual steps. Security test:
@@ -318,7 +318,7 @@ sqlite3 "$AUDIT_OUT/db/breakbadhabits.db" '.tables'
 `$AUDIT_OUT/db/breakbadhabits.db`; SQLite reads them automatically when querying that path.
 
 Recipes (create via Maestro flow or UI so DB stays consistent):
-1. **Fresh/empty**: `reset` → dashboard empty state.
+1. **Fresh/empty**: `reset` → home empty state.
 2. **Boundary habit**: create names `"A"*30` (accepted), try `31` (rejected/clamped), duplicate
    same name (error), blank name (error). Check card wrapping with 30 chars at fontScale 1.5.
 3. **Paywall**: open paywall from Settings; verify plans load, purchase/restore states and

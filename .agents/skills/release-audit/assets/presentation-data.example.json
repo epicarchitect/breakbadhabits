@@ -30,7 +30,7 @@
       ],
       "screens": [
         {
-          "file": "01-dashboard-3-habits.png",
+          "file": "01-home-3-habits.png",
           "caption": "Дашборд с тремя привычками перед нажатием «+»"
         },
         {
@@ -52,7 +52,7 @@
           "result": "PASS",
           "screenshots": [
             {
-              "file": "01-dashboard-3-habits.png",
+              "file": "01-home-3-habits.png",
               "caption": "Исходное состояние: три привычки на дашборде"
             },
             {

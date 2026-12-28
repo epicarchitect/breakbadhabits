@@ -178,7 +178,7 @@ private fun HabitDetailsRecordsBody(
     onOpenPaywall: () -> Unit,
 ) {
     val isPremium = premiumState is PremiumState.Active
-    val widgetInstallBannerVisible = rememberHabitWidgetInstallBannerVisible(
+    val widgetInstallBannerVisible = rememberHabitsWidgetInstallBannerVisible(
         habitId = state.habit.id,
         premiumState = premiumState,
     )
@@ -226,7 +226,7 @@ private fun HabitDetailsRecordsBody(
             }
 
             if (widgetInstallBannerVisible == true) {
-                HabitWidgetInstallSection(
+                HabitsWidgetInstallSection(
                     habitId = state.habit.id,
                     isPremium = isPremium,
                     modifier = Modifier

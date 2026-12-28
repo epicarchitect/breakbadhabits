@@ -16,7 +16,7 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun HabitWidgetAddErrorDialog(onDismiss: () -> Unit) {
+internal fun HabitsWidgetAddErrorDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -34,7 +34,7 @@ internal fun HabitWidgetAddErrorDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-internal fun HabitWidgetSaveErrorDialog(
+internal fun HabitsWidgetSaveErrorDialog(
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -63,9 +63,9 @@ internal fun HabitWidgetSaveErrorDialog(
 @Preview(locale = "ru")
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun HabitWidgetAddErrorDialogPreview() {
+private fun HabitsWidgetAddErrorDialogPreview() {
     PreviewTheme {
-        HabitWidgetAddErrorDialog(onDismiss = {})
+        HabitsWidgetAddErrorDialog(onDismiss = {})
     }
 }
 
@@ -73,9 +73,9 @@ private fun HabitWidgetAddErrorDialogPreview() {
 @Preview(locale = "ru")
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun HabitWidgetSaveErrorDialogPreview() {
+private fun HabitsWidgetSaveErrorDialogPreview() {
     PreviewTheme {
-        HabitWidgetSaveErrorDialog(
+        HabitsWidgetSaveErrorDialog(
             onDismiss = {},
             onRetry = {},
         )

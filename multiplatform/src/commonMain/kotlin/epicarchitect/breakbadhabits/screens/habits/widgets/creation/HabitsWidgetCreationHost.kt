@@ -40,7 +40,7 @@ private val widgetCreationSavedStateConfiguration = SavedStateConfiguration {
 }
 
 @Composable
-fun HabitWidgetCreationHost(
+fun HabitsWidgetCreationHost(
     systemWidgetId: Int,
     onDone: () -> Unit,
     onCancel: () -> Unit,
@@ -78,7 +78,7 @@ fun HabitWidgetCreationHost(
                 },
                 entryProvider = entryProvider {
                     entry<WidgetCreationRoute.Config> { route ->
-                        HabitWidgetConfigScreen(
+                        HabitsWidgetConfigScreen(
                             systemWidgetId = route.systemWidgetId,
                             onDone = onDone,
                             onCancel = onCancel,

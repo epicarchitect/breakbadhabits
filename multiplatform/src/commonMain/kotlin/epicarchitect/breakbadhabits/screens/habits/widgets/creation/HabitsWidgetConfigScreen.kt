@@ -17,7 +17,7 @@ import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlin.uuid.Uuid
 
 @Composable
-internal fun HabitWidgetConfigScreen(
+internal fun HabitsWidgetConfigScreen(
     systemWidgetId: Int,
     onDone: () -> Unit,
     onCancel: () -> Unit,
@@ -33,7 +33,7 @@ internal fun HabitWidgetConfigScreen(
     var isLoaded by rememberSaveable(systemWidgetId) { mutableStateOf(false) }
     var showSaveError by rememberSaveable { mutableStateOf(false) }
 
-    val saveAction = rememberHabitWidgetConfigSaveAction(
+    val saveAction = rememberHabitsWidgetConfigSaveAction(
         systemWidgetId = systemWidgetId,
         habits = habitsWithLastEvent,
         selectedHabitIds = selectedHabitIds,
@@ -59,7 +59,7 @@ internal fun HabitWidgetConfigScreen(
         onBack = onCancel,
         onOpenPremium = onOpenPremium,
     ) {
-        HabitWidgetSelectionContent(
+        HabitsWidgetSelectionContent(
             habits = habitsWithLastEvent,
             isLoaded = isLoaded,
             selectedHabitIds = selectedHabitIds,
@@ -73,7 +73,7 @@ internal fun HabitWidgetConfigScreen(
     }
 
     if (showSaveError) {
-        HabitWidgetSaveErrorDialog(
+        HabitsWidgetSaveErrorDialog(
             onDismiss = { showSaveError = false },
             onRetry = {
                 showSaveError = false
@@ -84,7 +84,7 @@ internal fun HabitWidgetConfigScreen(
 }
 
 @Composable
-private fun rememberHabitWidgetConfigSaveAction(
+private fun rememberHabitsWidgetConfigSaveAction(
     systemWidgetId: Int,
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,

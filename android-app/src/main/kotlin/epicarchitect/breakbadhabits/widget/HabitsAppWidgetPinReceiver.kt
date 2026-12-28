@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
-internal const val HabitWidgetHabitIdsExtra =
+internal const val HabitsWidgetHabitIdsExtra =
     "epicarchitect.breakbadhabits.widget.HABIT_IDS"
 
 class HabitsAppWidgetPinReceiver : BroadcastReceiver() {
@@ -31,7 +31,7 @@ class HabitsAppWidgetPinReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val habitIds = intent.getStringArrayListExtra(HabitWidgetHabitIdsExtra)
+                val habitIds = intent.getStringArrayListExtra(HabitsWidgetHabitIdsExtra)
                     ?.map(Uuid::parse)
                     .orEmpty()
                 AppDatabase.habitWidgetDao.saveWidget(

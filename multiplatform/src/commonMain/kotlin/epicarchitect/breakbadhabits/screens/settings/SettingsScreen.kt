@@ -79,9 +79,9 @@ private fun SettingsScreenContent() {
             onClick = {
                 when {
                     premiumState == PremiumState.Loading -> Unit
-                    widgetAvailable -> navBackStack.push(AppRoute.HabitWidgetPin)
+                    widgetAvailable -> navBackStack.push(AppRoute.HabitsWidgetPin)
                     premiumState is PremiumState.Active -> showManualWidgetAddDialog = true
-                    else -> navBackStack.push(AppRoute.HabitWidgetPremium)
+                    else -> navBackStack.push(AppRoute.HabitsWidgetPremium)
                 }
             },
         )
@@ -94,7 +94,7 @@ private fun SettingsScreenContent() {
     }
 
     if (showManualWidgetAddDialog) {
-        HabitWidgetManualAddDialog(
+        HabitsWidgetManualAddDialog(
             onDismiss = { showManualWidgetAddDialog = false },
         )
     }

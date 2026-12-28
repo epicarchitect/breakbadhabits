@@ -156,7 +156,7 @@ fun HabitsWidgetPremiumContent(
                     Spacer(Modifier.height(6.dp))
                     WidgetPreviewCard()
                     Spacer(Modifier.height(18.dp))
-                    WidgetFacts()
+                    HabitsWidgetFacts()
                     Spacer(Modifier.height(20.dp))
                 }
             }
@@ -196,13 +196,13 @@ private fun WidgetPreviewCard() {
 }
 
 @Composable
-private fun WidgetFacts() {
+private fun HabitsWidgetFacts() {
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
 
     Column {
-        WidgetFactsHeader()
+        HabitsWidgetFactsHeader()
 
-        WidgetFact(
+        HabitsWidgetFact(
             number = "1",
             title = stringResource(Res.string.habit_widget_fact_time_title),
             subtitle = stringResource(Res.string.habit_widget_fact_time_subtitle),
@@ -211,7 +211,7 @@ private fun WidgetFacts() {
             color = dividerColor,
             thickness = 1.dp,
         )
-        WidgetFact(
+        HabitsWidgetFact(
             number = "2",
             title = stringResource(Res.string.habit_widget_fact_stage_title),
             subtitle = stringResource(Res.string.habit_widget_fact_stage_subtitle),
@@ -220,7 +220,7 @@ private fun WidgetFacts() {
             color = dividerColor,
             thickness = 1.dp,
         )
-        WidgetFact(
+        HabitsWidgetFact(
             number = "3",
             title = stringResource(Res.string.habit_widget_fact_composition_title),
             subtitle = stringResource(Res.string.habit_widget_fact_composition_subtitle),
@@ -233,7 +233,7 @@ private fun WidgetFacts() {
 }
 
 @Composable
-private fun WidgetFactsHeader() {
+private fun HabitsWidgetFactsHeader() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -263,7 +263,7 @@ private fun WidgetFactsHeader() {
 }
 
 @Composable
-private fun WidgetFact(
+private fun HabitsWidgetFact(
     number: String,
     title: String,
     subtitle: String,

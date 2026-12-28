@@ -17,10 +17,10 @@ sealed interface AppRoute : NavKey {
     data object Settings : AppRoute
 
     @Serializable
-    data object HabitWidgetPin : AppRoute
+    data object HabitsWidgetPin : AppRoute
 
     @Serializable
-    data object HabitWidgetPremium : AppRoute
+    data object HabitsWidgetPremium : AppRoute
 
     @Serializable
     data class HabitDetails(val habitId: Uuid) : AppRoute

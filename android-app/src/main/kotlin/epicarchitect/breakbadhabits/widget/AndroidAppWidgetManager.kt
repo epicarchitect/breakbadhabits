@@ -34,7 +34,7 @@ class AndroidAppWidgetManager(
             0,
             Intent(context, HabitsAppWidgetPinReceiver::class.java).apply {
                 putStringArrayListExtra(
-                    HabitWidgetHabitIdsExtra,
+                    HabitsWidgetHabitIdsExtra,
                     habitIds.mapTo(ArrayList(habitIds.size)) { it.toString() },
                 )
             },

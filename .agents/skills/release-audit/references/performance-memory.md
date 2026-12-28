@@ -41,7 +41,7 @@ release risk, leaks, startup, jank, and crash/ANR evidence.
   body, date range/histogram/risk-map calculations per recomposition without `remember`/derived
   state, calendar cell generation, JSON/backup parsing, DB queries on main, regex in composition.
 - Lazy grids/lists: stable keys, contentType, no nested scroll measurement problems, avoid
-  `items` with unstable keys; dashboard reorderable grid performance with many habits.
+  `items` with unstable keys; home reorderable grid performance with many habits.
 - Layout: deep nesting, `fillMaxSize` under scroll, repeated expensive `drawWithCache`/blur-like
   gradients per item, `Brush`/`Shader` allocations in draw phase, unbounded `Column` instead of
   lazy for many items.

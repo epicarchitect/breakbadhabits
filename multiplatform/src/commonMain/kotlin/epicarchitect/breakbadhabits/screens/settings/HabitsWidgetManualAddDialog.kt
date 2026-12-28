@@ -13,7 +13,7 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun HabitWidgetManualAddDialog(onDismiss: () -> Unit) {
+internal fun HabitsWidgetManualAddDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -34,8 +34,8 @@ internal fun HabitWidgetManualAddDialog(onDismiss: () -> Unit) {
 @Preview(locale = "ru")
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun HabitWidgetManualAddDialogPreview() {
+private fun HabitsWidgetManualAddDialogPreview() {
     PreviewTheme {
-        HabitWidgetManualAddDialog(onDismiss = {})
+        HabitsWidgetManualAddDialog(onDismiss = {})
     }
 }

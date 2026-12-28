@@ -67,7 +67,7 @@ internal fun HabitsWidgetPreview(
             )
             Spacer(Modifier.width(10.dp))
             if (duration != null) {
-                WidgetTimerText(duration = duration)
+                HabitsWidgetTimerText(duration = duration)
             }
         }
         Text(
@@ -82,13 +82,13 @@ internal fun HabitsWidgetPreview(
         )
         if (progress != null) {
             Spacer(Modifier.height(4.dp))
-            WidgetProgressSegments(progress = progress)
+            HabitsWidgetProgressSegments(progress = progress)
         }
     }
 }
 
 @Composable
-private fun WidgetTimerText(duration: Duration) {
+private fun HabitsWidgetTimerText(duration: Duration) {
     val formatted = duration.formatted(Accuracy.HOURS)
     val firstSpace = formatted.indexOf(' ')
     val hasDays = duration.inWholeDays > 0 && firstSpace > 0
@@ -132,7 +132,7 @@ private fun WidgetTimerText(duration: Duration) {
 }
 
 @Composable
-private fun WidgetProgressSegments(progress: HabitProgress) {
+private fun HabitsWidgetProgressSegments(progress: HabitProgress) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

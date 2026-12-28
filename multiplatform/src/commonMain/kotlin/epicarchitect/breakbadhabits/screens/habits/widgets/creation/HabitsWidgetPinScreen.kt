@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlin.uuid.Uuid
 
 @Composable
-internal fun HabitWidgetPinScreen(
+internal fun HabitsWidgetPinScreen(
     onDone: () -> Unit,
     onCancel: () -> Unit,
     onOpenPremium: () -> Unit,
@@ -37,7 +37,7 @@ internal fun HabitWidgetPinScreen(
     }
     var showPinError by rememberSaveable { mutableStateOf(false) }
 
-    val saveAction = rememberHabitWidgetPinAction(
+    val saveAction = rememberHabitsWidgetPinAction(
         habits = habitsWithLastEvent,
         selectedHabitIds = selectedHabitIds,
         onPinStart = { widgetIds, habitIds ->
@@ -48,7 +48,7 @@ internal fun HabitWidgetPinScreen(
         onPinError = { showPinError = true },
     )
 
-    HabitWidgetPinSuccessWatcher(
+    HabitsWidgetPinSuccessWatcher(
         widgetIdsBeforePin = pinBaseline.toSet().takeIf { pinStarted },
         habitIds = pinHabitIds.takeIf { pinStarted },
         onPinSuccess = onDone,
@@ -58,7 +58,7 @@ internal fun HabitWidgetPinScreen(
         onBack = onCancel,
         onOpenPremium = onOpenPremium,
     ) {
-        HabitWidgetSelectionContent(
+        HabitsWidgetSelectionContent(
             habits = habitsWithLastEvent,
             isLoaded = true,
             selectedHabitIds = selectedHabitIds,
@@ -72,14 +72,14 @@ internal fun HabitWidgetPinScreen(
     }
 
     if (showPinError) {
-        HabitWidgetAddErrorDialog(
+        HabitsWidgetAddErrorDialog(
             onDismiss = { showPinError = false },
         )
     }
 }
 
 @Composable
-private fun rememberHabitWidgetPinAction(
+private fun rememberHabitsWidgetPinAction(
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,
     onPinStart: (Set<Int>, List<Uuid>) -> Unit,
@@ -103,7 +103,7 @@ private fun rememberHabitWidgetPinAction(
 }
 
 @Composable
-private fun HabitWidgetPinSuccessWatcher(
+private fun HabitsWidgetPinSuccessWatcher(
     widgetIdsBeforePin: Set<Int>?,
     habitIds: List<Uuid>?,
     onPinSuccess: () -> Unit,

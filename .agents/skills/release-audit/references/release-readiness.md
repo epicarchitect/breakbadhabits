@@ -60,7 +60,7 @@ manual/store steps are marked UNVERIFIED, not assumed.
 - Install release APK on a fresh emulator through `android-emulator-qa`
   (`DEV=.agents/skills/android-emulator-qa/scripts/device.sh`, then `"$DEV" install
   <path-to-release-apk>`; clear data),
-  run the changed key flows + core smoke (dashboard, create habit, details, event record, settings,
+  run the changed key flows + core smoke (home, create habit, details, event record, settings,
   paywall open/close, deep link) on both flavors where signing/build exists. Check:
   - no R8/ClassNotFoundException/NoSuchMethodError crash; logcat clean;
   - no debug tools/LeakCanary/logging; no sensitive log output;

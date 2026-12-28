@@ -38,7 +38,7 @@ import epicarchitect.breakbadhabits.resources.habit_widget_add
 import epicarchitect.breakbadhabits.resources.habit_widget_banner_description
 import epicarchitect.breakbadhabits.resources.habit_widget_banner_title
 import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
-import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetAddErrorDialog
+import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
@@ -46,12 +46,12 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
-private const val HabitWidgetBannerKeyPrefix = "habit_widget_banner_"
+private const val HabitsWidgetBannerKeyPrefix = "habit_widget_banner_"
 
-internal fun habitWidgetBannerKey(habitId: Uuid): String = HabitWidgetBannerKeyPrefix + habitId
+internal fun habitsWidgetBannerKey(habitId: Uuid): String = HabitsWidgetBannerKeyPrefix + habitId
 
 @Composable
-internal fun rememberHabitWidgetInstallBannerVisible(
+internal fun rememberHabitsWidgetInstallBannerVisible(
     habitId: Uuid,
     premiumState: PremiumState,
 ): Boolean? {
@@ -60,7 +60,7 @@ internal fun rememberHabitWidgetInstallBannerVisible(
         AppDatabase.habitWidgetDao.habitWidgets()
     }.collectAsState(null)
     val dismissed by remember(habitId) {
-        AppDatabase.offerInfoDao.get(habitWidgetBannerKey(habitId))
+        AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId))
             .map { it != null }
     }.collectAsState(null)
     val loadedDismissed = dismissed
@@ -75,13 +75,13 @@ internal fun rememberHabitWidgetInstallBannerVisible(
 }
 
 @Composable
-internal fun HabitWidgetInstallSection(
+internal fun HabitsWidgetInstallSection(
     habitId: Uuid,
     isPremium: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val navBackStack = LocalNavBackStack.current
-    val onDismiss = rememberOfferDismissal(habitWidgetBannerKey(habitId))
+    val onDismiss = rememberOfferDismissal(habitsWidgetBannerKey(habitId))
     var showPinError by remember { mutableStateOf(false) }
     val pinAction = rememberAsyncAction(
         onError = { exception ->
@@ -92,7 +92,7 @@ internal fun HabitWidgetInstallSection(
         AppWidgetManager.requestPin(listOf(habitId))
     }
 
-    HabitWidgetInstallBanner(
+    HabitsWidgetInstallBanner(
         modifier = modifier,
         isPremium = isPremium,
         isInstalling = pinAction.isRunning,
@@ -100,21 +100,21 @@ internal fun HabitWidgetInstallSection(
             if (isPremium) {
                 pinAction.invoke()
             } else {
-                navBackStack.push(AppRoute.HabitWidgetPremium)
+                navBackStack.push(AppRoute.HabitsWidgetPremium)
             }
         },
         onDismiss = onDismiss,
     )
 
     if (showPinError) {
-        HabitWidgetAddErrorDialog(
+        HabitsWidgetAddErrorDialog(
             onDismiss = { showPinError = false },
         )
     }
 }
 
 @Composable
-internal fun HabitWidgetInstallBanner(
+internal fun HabitsWidgetInstallBanner(
     isPremium: Boolean,
     onInstall: () -> Unit,
     onDismiss: () -> Unit,
@@ -158,7 +158,7 @@ internal fun HabitWidgetInstallBanner(
                     )
                 }
             }
-            HabitWidgetInstallAction(
+            HabitsWidgetInstallAction(
                 modifier = Modifier
                     .align(Alignment.End)
                     .padding(end = 4.dp, bottom = 2.dp),
@@ -171,7 +171,7 @@ internal fun HabitWidgetInstallBanner(
 }
 
 @Composable
-private fun HabitWidgetInstallAction(
+private fun HabitsWidgetInstallAction(
     isPremium: Boolean,
     onInstall: () -> Unit,
     isInstalling: Boolean,
@@ -205,9 +205,9 @@ private fun HabitWidgetInstallAction(
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun HabitWidgetInstallBannerPreview() {
+private fun HabitsWidgetInstallBannerPreview() {
     PreviewTheme {
-        HabitWidgetInstallBanner(
+        HabitsWidgetInstallBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -222,9 +222,9 @@ private fun HabitWidgetInstallBannerPreview() {
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun HabitWidgetInstallBannerInstallingPreview() {
+private fun HabitsWidgetInstallBannerInstallingPreview() {
     PreviewTheme {
-        HabitWidgetInstallBanner(
+        HabitsWidgetInstallBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -239,9 +239,9 @@ private fun HabitWidgetInstallBannerInstallingPreview() {
 @Preview(locale = "en", fontScale = 2f)
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun HabitWidgetInstallBannerLargeFontPreview() {
+private fun HabitsWidgetInstallBannerLargeFontPreview() {
     PreviewTheme {
-        HabitWidgetInstallBanner(
+        HabitsWidgetInstallBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -256,9 +256,9 @@ private fun HabitWidgetInstallBannerLargeFontPreview() {
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun HabitWidgetInstallBannerNonPremiumPreview() {
+private fun HabitsWidgetInstallBannerNonPremiumPreview() {
     PreviewTheme {
-        HabitWidgetInstallBanner(
+        HabitsWidgetInstallBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),

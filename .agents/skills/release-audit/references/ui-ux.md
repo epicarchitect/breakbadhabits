@@ -166,7 +166,7 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
   + 3-button navigation; widget sizes.
 - **Scroll/state**: long lists (many habits/events), top/bottom padding, pull to end, scroll
   retained after opening details/paywall/settings and returning, after rotation and font change;
-  dashboard drag-reorder at edges; sheet scroll vs parent.
+  home drag-reorder at edges; sheet scroll vs parent.
 - **Lifecycle**: background/foreground, screen off/on, process death while on a nested screen
   (navigation restore), activity recreation ("Don't keep activities"), deep link cold/warm,
   dialogs across config changes.
@@ -174,7 +174,7 @@ need coverage rows, while a consciously excluded related dimension needs `N/A` w
   invalid calendar dates, time ranges crossing midnight/future time, duration
   counts max/min, double tap save/add, rapid back during animation/save, delete confirmation
   cancel/confirm, duplicate import, malformed backup file.
-- **States/cancellation**: empty dashboard, habit details with zero events (including the full offer
+- **States/cancellation**: empty home, habit details with zero events (including the full offer
   visibility matrix), premium offer cards, paywall available vs unavailable
   store, loading skeletons, error states where reachable, offline remote config (`$DEV network
   offline`), cancelled SAF file picker, denied/cancelled widget pin or store unavailable — no stuck

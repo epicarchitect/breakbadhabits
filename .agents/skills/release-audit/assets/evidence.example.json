@@ -3,7 +3,7 @@
     "C1": {
       "commands": ["maestro --udid emulator-5554 test --test-output-dir build/release-audit/<run-id>/maestro build/release-audit/<run-id>/flows/01-limit.yaml"],
       "artifacts": [
-        "screens/01-dashboard-3-habits.png",
+        "screens/01-home-3-habits.png",
         "screens/02-habit-limit-dialog.png",
         "ui/02-habit-limit-dialog.xml"
       ]

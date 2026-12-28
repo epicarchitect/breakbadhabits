@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.uuid.Uuid
 
-class HabitWidgetStateSaverTest {
+class HabitsWidgetStateSaverTest {
 
     private val scope = object : SaverScope {
         override fun canBeSaved(value: Any) = true

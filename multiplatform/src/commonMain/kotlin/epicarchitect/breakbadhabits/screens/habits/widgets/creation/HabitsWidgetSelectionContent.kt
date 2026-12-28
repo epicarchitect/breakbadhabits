@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
-internal fun HabitWidgetSelectionContent(
+internal fun HabitsWidgetSelectionContent(
     habits: List<HabitWithLastEvent>?,
     isLoaded: Boolean,
     selectedHabitIds: Set<Uuid>,
@@ -77,7 +77,7 @@ internal fun HabitWidgetSelectionContent(
     val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        HabitWidgetCreationTopBar(onCancel = onCancel)
+        HabitsWidgetCreationTopBar(onCancel = onCancel)
         AdaptiveContent(modifier = Modifier.weight(1f)) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -91,7 +91,7 @@ internal fun HabitWidgetSelectionContent(
                         HabitsWidgetCreationLoading(Modifier.fillMaxWidth().height(240.dp))
                     }
                 } else {
-                    habitWidgetCreationItems(
+                    habitsWidgetCreationItems(
                         habits = habits,
                         selectedHabitIds = selectedHabitIds,
                         isEditing = isEditing,
@@ -121,7 +121,7 @@ internal fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in th
 }
 
 @Composable
-private fun HabitWidgetCreationTopBar(onCancel: () -> Unit) {
+private fun HabitsWidgetCreationTopBar(onCancel: () -> Unit) {
     AppTopBar(
         title = stringResource(Res.string.habit_widget_creation_title),
         navigationIcon = {
@@ -135,7 +135,7 @@ private fun HabitWidgetCreationTopBar(onCancel: () -> Unit) {
     )
 }
 
-private fun LazyListScope.habitWidgetCreationItems(
+private fun LazyListScope.habitsWidgetCreationItems(
     habits: List<HabitWithLastEvent>,
     selectedHabitIds: Set<Uuid>,
     isEditing: Boolean,
@@ -169,7 +169,7 @@ private fun LazyListScope.habitWidgetCreationItems(
     }
 
     item(key = "cta") {
-        HabitWidgetCreationCta(
+        HabitsWidgetCreationCta(
             isEditing = isEditing,
             saveAction = saveAction,
             enabled = selectedHabitIds.isNotEmpty(),
@@ -178,7 +178,7 @@ private fun LazyListScope.habitWidgetCreationItems(
 }
 
 @Composable
-private fun HabitWidgetCreationCta(
+private fun HabitsWidgetCreationCta(
     isEditing: Boolean,
     saveAction: AsyncAction,
     enabled: Boolean,
@@ -347,10 +347,10 @@ private fun WidgetCreationComponentsPreview() {
 }
 
 @Composable
-private fun HabitWidgetSelectionContentPreviewContent(isEditing: Boolean) {
+private fun HabitsWidgetSelectionContentPreviewContent(isEditing: Boolean) {
     val firstHabitId = Uuid.parse("00000000-0000-0000-0000-000000000001")
     val secondHabitId = Uuid.parse("00000000-0000-0000-0000-000000000002")
-    HabitWidgetSelectionContent(
+    HabitsWidgetSelectionContent(
         habits = listOf(
             HabitWithLastEvent(
                 habit = Habit(id = firstHabitId, name = "Курение", iconId = 0),
@@ -378,18 +378,18 @@ private fun HabitWidgetSelectionContentPreviewContent(isEditing: Boolean) {
 @Preview(locale = "ru")
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun HabitWidgetSelectionContentPreview() {
+private fun HabitsWidgetSelectionContentPreview() {
     PreviewTheme {
-        HabitWidgetSelectionContentPreviewContent(isEditing = false)
+        HabitsWidgetSelectionContentPreviewContent(isEditing = false)
     }
 }
 
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun HabitWidgetSelectionContentEditingPreview() {
+private fun HabitsWidgetSelectionContentEditingPreview() {
     PreviewTheme {
-        HabitWidgetSelectionContentPreviewContent(isEditing = true)
+        HabitsWidgetSelectionContentPreviewContent(isEditing = true)
     }
 }
 
