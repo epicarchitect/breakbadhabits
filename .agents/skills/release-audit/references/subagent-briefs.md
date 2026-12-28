@@ -26,6 +26,10 @@ Return ONLY this structure in your final message (no code edits, no generic advi
      runtime scenario
 3. Needs runtime confirmation: observable behaviors/edge cases the main agent must test on emulator.
 4. Not checked / assumptions.
+Every factual premise ("ignored", "unused", "duplicate", "cannot happen", "hypothetical") must list
+the production call sites and all platform implementations checked; a proposed simplification must
+preserve observable behavior, ordering, waiting/suspend timing, cancellation and platform parity.
+If that proof is missing, put it under assumptions/open questions instead of findings.
 Rules: no edits, no git commands that change state, never print secret values, if the diff is empty
 or base is unclear report that instead of inventing scope. Do not report Detekt/rule-policy changes,
 missing tests or test infrastructure, IDE @Preview/preview-only code, or product trade-offs already
@@ -45,9 +49,13 @@ You are the independent Last Arch reviewer for repository <repo>.
 Read <repo>/AGENTS.md and <repo>/.agents/skills/lastarch-review/SKILL.md first.
 Scope: <exact base ref, commits and changed files including working-tree changes>.
 Review the actual complete diff and affected dependents. Follow the skill's entity-payload,
-changed-connection, direct-alternative and simplification rules. Return the skill's exact report
-structure with stable LA finding ids and a final status line. The main agent will persist the report
-to $AUDIT_OUT/reports/last-arch.txt and map violations to findings. Do not edit files, do not review
+changed-connection, direct-alternative and simplification rules. Before writing any "ignored",
+"unused", "duplicate" or "hypothetical" claim, check all production call sites, every platform
+implementation of the contract; do not flag synchronization or waiting that awaits a user result
+or keeps a shared suspend contract. Return the
+skill's exact report structure with stable LA finding ids and a final status line. The main agent
+will persist the report to $AUDIT_OUT/reports/last-arch.txt and map violations to findings. Do not
+edit files, do not review
 a remembered diff, and do not duplicate the broader architecture track.
 ```
 

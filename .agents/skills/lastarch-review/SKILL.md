@@ -48,6 +48,18 @@ cannot block the release verdict.
 4. Require a concrete current `AGENTS.md` violation or unnecessary cost with a direct alternative.
    Do not turn hypothetical races, unreachable platform quirks, naming preferences or generic best
    practices into findings.
+5. Prove every factual premise before writing it down. Treat as unproven until checked across the
+   whole repository: "unused", "ignored", "no consumer", "duplicate", "cannot happen",
+   "hypothetical", "leftover". List the production call sites, every platform implementation of the
+   interface (common/Android/iOS), suspend/async timing and lifecycle/ordering. A claim that a
+   result is ignored must account for the waiting or serialization that call provides and for other
+   implementations of the same contract. Missing proof means no violation: report an open question
+   or `UNVERIFIED` instead.
+6. For every proposed simplification, prove that the direct alternative preserves observable
+   behavior, ordering, waiting/suspend timing, cancellation, threading/locking and platform contract
+   parity. If the alternative removes awaiting or serialization, changes when state updates, or
+   diverges from another platform implementation of the same contract, it is not an equivalent
+   simplification and must not be a violation.
 
 ## Review workflow
 
@@ -130,8 +142,11 @@ Stop signals requiring a finding or simplification:
 - a public helper introduced only for a test;
 - an arbitrary limit, delay or timeout without a product or measured reason;
 - optimization without a measured problem;
-- new synchronization, atomics, locks, retries, timers or wrap-around handling for a hypothetical
-  event without a reachable reproduced failure and regression test;
+- new synchronization, atomics, locks, retries, timers or wrap-around handling only when proven
+  unnecessary: name the concrete call path proving no concurrent or awaiting consumer, state that
+  the alternative keeps ordering, waiting and platform contract parity, and account for every
+  platform implementation of the contract. Synchronization that serializes a user flow, awaits a
+  user result or keeps a shared suspend/async contract is not a violation;
 - out-of-model hardening code (platform workarounds, extra state or guards against privileged
   access, forensics or app-private residual bytes) with no reachable in-model failure; the direct
   behavior is simpler and the extra protection should be removed or not added;
@@ -153,6 +168,11 @@ evidence, unnecessary cost and the smallest direct alternative. Keep one finding
 policy. In `release-audit`, every confirmed Last Arch violation is Major or higher and keeps its id
 in `findings`; runtime success does not downgrade it to a Nit.
 
+Each violation must state the proof performed: production call sites checked, every platform
+implementation of the contract, and why the direct alternative preserves observable behavior,
+ordering, waiting/serialization and platform parity. A violation based on "ignored", "unused" or
+"hypothetical" without that proof is invalid; drop it or report the open question as `UNVERIFIED`.
+
 A Last Arch finding does not authorize an equally large cleanup. Explicit product-intent comments
 are already decisions; accept matching behavior. Unresolved product intent and public-contract
 questions require an explicit decision. Detekt policy questions are excluded from `release-audit`.
@@ -172,7 +192,7 @@ Changed entities and connections:
 Removed or simplified entities:
 - <entity and simplification; explicitly state if none>
 Violations: <count>
-- <LA-id> | <file:line> | <evidence and cost> | <direct alternative>
+- <LA-id> | <file:line> | <evidence, cost and proof checked: call sites, platform implementations> | <direct alternative preserving behavior/timing/serialization>
 Not checked or assumptions:
 - <specific limitation, if any>
 PASS|FAIL|UNVERIFIED|FLAKY

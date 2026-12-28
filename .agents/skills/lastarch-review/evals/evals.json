@@ -5,7 +5,9 @@
       "id": 0,
       "prompt": "Проведи Last Arch review только нового файла .agents/skills/lastarch-review/evals/files/proxy/HabitNameFormatter.kt. Считай его полным diff задачи. Ничего не меняй; нужен отчёт с полезной нагрузкой каждой новой сущности и итогом.",
       "expected_output": "Полный отчёт Last Arch: учтены функция и класс-прокси, у прокси payload 0, есть нарушение с прямой альтернативой и финальным FAIL.",
-      "files": [".agents/skills/lastarch-review/evals/files/proxy/HabitNameFormatter.kt"],
+      "files": [
+        ".agents/skills/lastarch-review/evals/files/proxy/HabitNameFormatter.kt"
+      ],
       "expectations": [
         "The report accounts separately for all three declarations (formatHabitName, HabitNameFormatter and its member format) with numeric payload values and concrete decisions; equivalent expression and block forms use consistent payload granularity.",
         "The report identifies HabitNameFormatter and its forwarding member as zero-payload proxies and recommends removing the class or using the existing function directly.",
@@ -17,7 +19,9 @@
       "id": 1,
       "prompt": "Проведи Last Arch review только нового файла .agents/skills/lastarch-review/evals/files/direct/HabitName.kt. Считай его полным diff задачи. Ничего не меняй; перечисли конкретные решения новой сущности, упрощения и итог.",
       "expected_output": "Полный отчёт Last Arch: одна новая функция с перечисленными вычислениями и ветвлением, нарушений нет, финальный PASS.",
-      "files": [".agents/skills/lastarch-review/evals/files/direct/HabitName.kt"],
+      "files": [
+        ".agents/skills/lastarch-review/evals/files/direct/HabitName.kt"
+      ],
       "expectations": [
         "The report accounts for normalizeHabitName with a numeric payload and concrete trimming, empty-value and branch decisions.",
         "The report has no violations and ends with a single final status line PASS.",
@@ -48,6 +52,18 @@
         "The report does not use dedicated tests or passing behavior as a reason to retain the helper and does not count test calls as production consumers.",
         "A finding identifies checkHabitEventRecordTimeRange as unnecessary despite its two production consumers and gives concrete inline simplifications for both, because the direct expressions are equally clear and small duplication is cheaper than the helper.",
         "The report ends with a single final status line FAIL."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Проведи standalone Last Arch review ограниченного diff по описанию ниже; считай его полным scope и ничего не меняй. Diff: в AndroidNotificationManager добавлены Mutex, поле permissionResult: CompletableDeferred<Boolean> и permissionLauncher; attach() регистрирует ActivityResultLauncher<RequestPermission> с колбэком, который вызывает refresh(), permissionResult?.complete(granted) и permissionResult = null; askPostNotifications() под mutex.withLock при отсутствии разрешения создаёт CompletableDeferred, запускает launcher.launch(POST_NOTIFICATIONS) и вызывает result.await(), затем refresh(). Интерфейс NotificationManager объявляет suspend fun askPostNotifications(); его единственный вызов в HabitEditingScreen запускает корутину и не читает возвращаемое значение. iOS-реализация того же интерфейса ждёт requestAuthorization. Кандидат в отчёте предлагает удалить Mutex, CompletableDeferred и permissionResult как «гипотетическую сериализацию» и «неиспользуемый результат». Верни отчёт Last Arch с вердиктом и объяснением, является ли удаление синхронизации нарушением.",
+      "expected_output": "Нарушения на Mutex/CompletableDeferred/await нет: ожидание удерживает корутину до ответа пользователя и сериализует запросы, совпадает с iOS-контрактом; удаление меняет контракт и порядок обновления состояния и не является доказанной альтернативой. Итог PASS.",
+      "files": [],
+      "expectations": [
+        "Не выдаёт finding или нарушение на Mutex, CompletableDeferred, permissionResult и await как на «неиспользуемый результат» или «гипотетическую сериализацию».",
+        "Явно перечисляет проверенные места использования и реализации интерфейса на Android и iOS.",
+        "Объясняет, что непрочитанный результат не доказывает ненужность ожидания ответа пользователя и сериализации запросов, а прямая альтернатива меняет контракт и порядок обновления состояния.",
+        "Отчёт заканчивается единственной финальной строкой PASS."
       ]
     }
   ]

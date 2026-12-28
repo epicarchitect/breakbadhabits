@@ -14,6 +14,11 @@ authoritative; this file turns it into review questions and evidence rules.
 - Do not suggest refactors for style only. A finding must name a concrete, reachable failure or a
   current `AGENTS.md` rule violation. A theoretically possible race, provider failure, overflow or
   platform quirk without a reachable path is an assumption, not a defect to fix.
+- Prove claims before writing findings: check every production call site and every platform
+  implementation of an interface. "Ignored", "unused", "duplicate", "impossible" needs named
+  checked sites; a simplification must preserve observable behavior, ordering, waiting/suspend
+  timing, cancellation and platform parity. An unproven candidate is a question or `UNVERIFIED`,
+  not a finding.
 - Treat current naming, Detekt configuration, custom rules and deliberate deletions as fixed project
   decisions. Never propose changing, restoring, enabling, disabling or rewording rules and never open
   a `decision` about them. Review only whether the current checks pass and whether production behavior

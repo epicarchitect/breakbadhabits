@@ -301,6 +301,14 @@ which findings still need runtime confirmation. Do not turn generic best practic
 platform quirks or hypothetical races into fixes. Each finding needs a reachable failure or a current
 project-rule violation; one finding covers one defect/policy, not a bundle of unrelated preferences.
 
+Prove every static finding's factual premises before promoting it: check all production call sites,
+every platform implementation of a shared contract (common/Android/iOS) and await/suspend timing.
+"Result ignored", "unused", "duplicate", "cannot happen" or "hypothetical" are not
+evidence by themselves: a finding that deletes synchronization, waiting, caching or a guard must
+show the concrete call path proving no consumer depends on its timing/serialization and that the
+alternative preserves observable behavior, ordering, waiting and platform parity. A candidate
+without that proof is a question or `UNVERIFIED`, not a finding; drop it from findings and fixes.
+
 Invoke `lastarch-review` as a distinct architecture pass over the complete release diff. Provide the
 exact scope and `AUDIT_OUT`; persist its output in `$AUDIT_OUT/reports/last-arch.txt` (Brief 1 in
 `references/subagent-briefs.md` is the read-only delegated form). Add a `Last Arch` row with
@@ -598,6 +606,10 @@ After the fixes, stop and let the user manually run the next full release audit.
 
 Execute only open `fix` tasks within their `allowed_paths`; `decision`, `tooling` and `optional`
 items require separate explicit commands. Reconfirm each defect against current code before editing.
+For a finding that simplifies or deletes synchronization, awaiting, caching, guards or shared
+contract behavior, verify the contract and every platform implementation (Android/iOS), and confirm
+the alternative preserves timing, ordering and contract; if it conflicts with the contract or
+removes waiting/serialization without proof, stop and report the conflict instead of editing.
 If it is not reproducible, needs an unlisted path, or forces a policy/product decision, stop that
 task and report the conflict instead of expanding scope.
 
