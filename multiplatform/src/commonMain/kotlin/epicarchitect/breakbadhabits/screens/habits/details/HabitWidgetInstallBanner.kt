@@ -21,13 +21,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
@@ -38,17 +36,14 @@ import epicarchitect.breakbadhabits.resources.habit_widget_banner_description
 import epicarchitect.breakbadhabits.resources.habit_widget_banner_title
 import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetAddErrorDialog
+import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
 import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.root.RootRoute
 import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 private const val HabitWidgetBannerKeyPrefix = "habit_widget_banner_"
@@ -86,7 +81,7 @@ internal fun HabitWidgetInstallSection(
     modifier: Modifier = Modifier,
 ) {
     val navBackStack = LocalNavBackStack.current
-    val onDismiss = rememberHabitWidgetBannerDismiss(habitId = habitId)
+    val onDismiss = rememberOfferDismissal(habitWidgetBannerKey(habitId))
     var showPinError by remember { mutableStateOf(false) }
     val pinAction = rememberAsyncAction(
         onError = { exception ->
@@ -115,25 +110,6 @@ internal fun HabitWidgetInstallSection(
         HabitWidgetAddErrorDialog(
             onDismiss = { showPinError = false },
         )
-    }
-}
-
-@Composable
-private fun rememberHabitWidgetBannerDismiss(habitId: Uuid): () -> Unit {
-    val scope = rememberCoroutineScope()
-    return remember(scope, habitId) {
-        {
-            scope.launch {
-                withContext(NonCancellable) {
-                    AppDatabase.offerInfoDao.save(
-                        OfferInfo(
-                            id = habitWidgetBannerKey(habitId),
-                            dismissTime = Clock.System.now(),
-                        ),
-                    )
-                }
-            }
-        }
     }
 }
 
