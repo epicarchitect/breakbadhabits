@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
+import epicarchitect.breakbadhabits.app.AppHost
 import epicarchitect.breakbadhabits.appupdate.AndroidAppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
@@ -18,7 +19,6 @@ import epicarchitect.breakbadhabits.notifications.AndroidNotificationManager
 import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.review.AndroidReviewPrompt
 import epicarchitect.breakbadhabits.screens.habits.details.parseHabitDetailsDeepLink
-import epicarchitect.breakbadhabits.screens.root.RootScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            RootScreen()
+            AppHost()
         }
     }
 

@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
 import epicarchitect.breakbadhabits.applyAppWindowChrome
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
-import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetCreationRoot
+import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetCreationHost
 import kotlinx.coroutines.launch
 
 class HabitsAppWidgetConfigActivity : ComponentActivity() {
@@ -35,7 +35,7 @@ class HabitsAppWidgetConfigActivity : ComponentActivity() {
         }
 
         setContent {
-            HabitWidgetCreationRoot(
+            HabitWidgetCreationHost(
                 systemWidgetId = systemWidgetId,
                 onDone = {
                     setResult(

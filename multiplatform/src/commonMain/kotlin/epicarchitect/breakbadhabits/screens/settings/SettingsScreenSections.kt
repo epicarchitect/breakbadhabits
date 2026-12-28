@@ -33,6 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.database.PremiumStatus
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
@@ -49,9 +52,6 @@ import epicarchitect.breakbadhabits.resources.settings_privacy_policy
 import epicarchitect.breakbadhabits.resources.settings_privacy_title
 import epicarchitect.breakbadhabits.resources.settings_terms_of_use
 import epicarchitect.breakbadhabits.resources.settings_title
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AppBackButton
 import epicarchitect.breakbadhabits.uikit.AppTopBar
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -76,7 +76,7 @@ internal fun SettingsTopBar() {
 @Composable
 private fun SettingsTopBarPreview() {
     PreviewTheme {
-        val navBackStack = remember { NavBackStack<NavKey>(RootRoute.Settings) }
+        val navBackStack = remember { NavBackStack<NavKey>(AppRoute.Settings) }
         CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
             SettingsTopBar()
         }
@@ -101,7 +101,7 @@ internal fun SettingsPremiumItem() {
                 if (activeStatus != null) {
                     manageStatus = activeStatus
                 } else {
-                    navBackStack.push(RootRoute.Paywall)
+                    navBackStack.push(AppRoute.Paywall)
                 }
             },
             leadingContent = {

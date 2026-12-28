@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.root
+package epicarchitect.breakbadhabits.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,9 +14,9 @@ internal fun ReviewPromptHandleEffect() {
     LaunchedEffect(Unit) {
         var previousRoute: NavKey? = null
         snapshotFlow { navBackStack.lastOrNull() }.collect { route ->
-            if (previousRoute is RootRoute.HabitDetails && route is RootRoute.Dashboard) {
+            if (previousRoute is AppRoute.HabitDetails && route is AppRoute.Home) {
                 delay(200.milliseconds)
-                if (navBackStack.lastOrNull() is RootRoute.Dashboard) {
+                if (navBackStack.lastOrNull() is AppRoute.Home) {
                     ReviewPrompter.requestReview()
                 }
             }

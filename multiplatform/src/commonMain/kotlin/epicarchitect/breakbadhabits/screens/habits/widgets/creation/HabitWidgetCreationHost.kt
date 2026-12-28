@@ -11,8 +11,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.uikit.AppTheme
 import epicarchitect.breakbadhabits.uikit.appNavTransition
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -40,7 +40,7 @@ private val widgetCreationSavedStateConfiguration = SavedStateConfiguration {
 }
 
 @Composable
-fun HabitWidgetCreationRoot(
+fun HabitWidgetCreationHost(
     systemWidgetId: Int,
     onDone: () -> Unit,
     onCancel: () -> Unit,

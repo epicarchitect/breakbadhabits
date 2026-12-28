@@ -2,6 +2,7 @@ package epicarchitect.breakbadhabits
 
 import androidx.compose.ui.window.ComposeUIViewController
 import epicarchitect.breakbadhabits.analytics.IosAnalytics
+import epicarchitect.breakbadhabits.app.AppHost
 import epicarchitect.breakbadhabits.appupdate.UnavailableAppUpdateHandler
 import epicarchitect.breakbadhabits.database.IosAppDatabaseFactory
 import epicarchitect.breakbadhabits.export.IosDataExporter
@@ -17,7 +18,6 @@ import epicarchitect.breakbadhabits.infrastructure.ReviewPrompter
 import epicarchitect.breakbadhabits.notifications.observeProgressNotifications
 import epicarchitect.breakbadhabits.premium.UnavailablePremiumStore
 import epicarchitect.breakbadhabits.review.UnavailableReviewPrompt
-import epicarchitect.breakbadhabits.screens.root.RootScreen
 import epicarchitect.breakbadhabits.widget.UnavailableAppWidgetManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,5 +47,5 @@ class IosAppInitializer {
 
 @Suppress("unused")
 fun createAppViewController(): UIViewController = ComposeUIViewController {
-    RootScreen()
+    AppHost()
 }

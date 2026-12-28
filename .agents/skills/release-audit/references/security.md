@@ -28,7 +28,7 @@ Project surface:
 - `MainActivity` (`exported=true`, `singleTop`, `adjustResize`, recents preview protection).
 - Widget config activity + receiver (`exported=true`), `HabitWidgetPinReceiver` (`exported=false`),
   `FileProvider`, `res/xml/file_paths.xml`, `data_extraction_rules.xml`, `locales_config.xml`.
-- Shared code: `MainActivity.handleDeepLink`, `RootScreen` deep-link handling, `BackupCodec`,
+- Shared code: `MainActivity.handleDeepLink`, `AppHost` deep-link handling, `BackupCodec`,
   `BackupTransfer`, `AndroidDataExporter`, `RemoteConfigStore`, `HttpClient`, `PurchasePlatform`,
   `ReviewPlatform`, analytics.
 - Both flavors: `android-app/src/googleplay`, `android-app/src/rustore`, manifest placeholders.

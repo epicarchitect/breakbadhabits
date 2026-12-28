@@ -80,7 +80,7 @@ ledger and simplification findings there; this reference covers the broader arch
   light theme; standard Material components; wrappers only with own logic.
 
 ### Navigation and state restoration
-- Navigation3 `NavBackStack` with `RootRoute` serialization: pushing the same route guard, back
+- Navigation3 `NavBackStack` with `AppRoute` serialization: pushing the same route guard, back
   stack behavior, predictive back, deep link routing when habit is missing or deleted, process
   restoration of saved state.
 - Screen state after returning from details/editing/paywall: scroll position, selection, focus,

@@ -23,10 +23,10 @@ import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.dashboard_analytics_description
-import epicarchitect.breakbadhabits.resources.dashboard_analytics_enable
-import epicarchitect.breakbadhabits.resources.dashboard_analytics_not_now
-import epicarchitect.breakbadhabits.resources.dashboard_analytics_title
+import epicarchitect.breakbadhabits.resources.home_analytics_description
+import epicarchitect.breakbadhabits.resources.home_analytics_enable
+import epicarchitect.breakbadhabits.resources.home_analytics_not_now
+import epicarchitect.breakbadhabits.resources.home_analytics_title
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -55,14 +55,14 @@ fun AnalyticsOfferCard(modifier: Modifier = Modifier) {
                 .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 6.dp),
         ) {
             Text(
-                text = stringResource(Res.string.dashboard_analytics_title),
+                text = stringResource(Res.string.home_analytics_title),
                 style = MaterialTheme.typography.titleSmall,
             )
 
             Spacer(Modifier.height(5.dp))
 
             Text(
-                text = stringResource(Res.string.dashboard_analytics_description),
+                text = stringResource(Res.string.home_analytics_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -91,7 +91,7 @@ private fun AnalyticsOfferActions() {
             ),
         ) {
             Text(
-                text = stringResource(Res.string.dashboard_analytics_not_now),
+                text = stringResource(Res.string.home_analytics_not_now),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -104,7 +104,7 @@ private fun AnalyticsOfferActions() {
             ),
         ) {
             Text(
-                text = stringResource(Res.string.dashboard_analytics_enable),
+                text = stringResource(Res.string.home_analytics_enable),
                 style = MaterialTheme.typography.labelLarge,
             )
         }

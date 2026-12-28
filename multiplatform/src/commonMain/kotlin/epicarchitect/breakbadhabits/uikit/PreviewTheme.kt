@@ -5,11 +5,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.config.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.TargetStore
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 
 @Composable
 expect fun PreviewTheme(content: @Composable () -> Unit)

@@ -26,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
@@ -35,9 +38,6 @@ import epicarchitect.breakbadhabits.screens.offers.PremiumOfferHistogramKey
 import epicarchitect.breakbadhabits.screens.offers.PremiumOfferRiskMapKey
 import epicarchitect.breakbadhabits.screens.offers.RiskMapOfferCard
 import epicarchitect.breakbadhabits.screens.offers.rememberPremiumOfferCanBeShown
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton
@@ -66,7 +66,7 @@ fun HabitDetailsScreen(
                 HabitDetailsEmptyContent(
                     state = state,
                     onBack = { navBackStack.removeLastOrNull() },
-                    onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                    onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
                 )
             } else {
@@ -76,9 +76,9 @@ fun HabitDetailsScreen(
                     riskMapCanBeShown = riskMapCanBeShown,
                     histogramCanBeShown = histogramCanBeShown,
                     onBack = { navBackStack.removeLastOrNull() },
-                    onEdit = { navBackStack.push(RootRoute.HabitEditing(habitId)) },
+                    onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
                     onRecordSlip = { showCreation = true },
-                    onOpenPaywall = { navBackStack.push(RootRoute.Paywall) },
+                    onOpenPaywall = { navBackStack.push(AppRoute.Paywall) },
                 )
             }
             if (showCreation) {

@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
-class DashboardScreenStateTest {
+class HomeScreenStateTest {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val hapticFeedback = object : HapticFeedback {
@@ -25,7 +25,7 @@ class DashboardScreenStateTest {
         val second = habit("second")
         val third = habit("third")
         var savedOrder: List<String>? = null
-        val state = DashboardScreenState(
+        val state = HomeScreenState(
             initialHabits = listOf(first, second, third),
             coroutineScope = scope,
             hapticFeedback = hapticFeedback,

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.room3.withWriteTransaction
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
@@ -76,7 +77,6 @@ import epicarchitect.breakbadhabits.resources.habit_template_shopping
 import epicarchitect.breakbadhabits.resources.habit_template_smoking
 import epicarchitect.breakbadhabits.resources.habit_template_social
 import epicarchitect.breakbadhabits.resources.habit_template_sweets
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppBackButton

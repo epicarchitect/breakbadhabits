@@ -87,6 +87,7 @@ class PreviewRequired(config: Config) : Rule(
         private val wrapperSuffixes = listOf(
             "Screen",
             "Root",
+            "Host",
             "Route",
             "Theme",
         )

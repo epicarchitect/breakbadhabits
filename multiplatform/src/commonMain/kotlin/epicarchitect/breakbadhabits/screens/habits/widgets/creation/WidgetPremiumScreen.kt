@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
@@ -46,9 +49,6 @@ import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_smoking
 import epicarchitect.breakbadhabits.resources.habit_widget_preview_habit_sweets
 import epicarchitect.breakbadhabits.resources.habit_widget_preview_label
 import epicarchitect.breakbadhabits.resources.habit_widget_screen_title
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.AppTopBar
@@ -100,7 +100,7 @@ internal fun HabitWidgetPremiumScreen() {
         onBack = { navBackStack.removeLastOrNull() },
         onOpenPremium = {
             navBackStack.removeLastOrNull()
-            navBackStack.push(RootRoute.Paywall)
+            navBackStack.push(AppRoute.Paywall)
         },
     )
 }

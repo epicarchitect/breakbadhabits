@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.root
+package epicarchitect.breakbadhabits.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +11,7 @@ internal fun DeepLinksHandleEffect() {
     val navBackStack = LocalNavBackStack.current
     LaunchedEffect(Unit) {
         for (deepLink in DeepLinkChannel) {
-            if (deepLink is RootRoute.HabitDetails &&
+            if (deepLink is AppRoute.HabitDetails &&
                 AppDatabase.habitsDao.habitById(deepLink.habitId).first() == null
             ) {
                 // A link to a missing habit is ignored so it never closes the current screen or draft.

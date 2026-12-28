@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -28,7 +28,7 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun DashboardTopBar(
+internal fun HomeTopBar(
     showEmptyState: Boolean,
     onAddHabit: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -118,9 +118,9 @@ private fun Modifier.addHabitPulse(
 @Preview(locale = "en")
 @Preview(locale = "ru")
 @Composable
-private fun DashboardTopBarPreview() {
+private fun HomeTopBarPreview() {
     PreviewTheme {
-        DashboardTopBar(
+        HomeTopBar(
             showEmptyState = false,
             onAddHabit = {},
             onOpenSettings = {},

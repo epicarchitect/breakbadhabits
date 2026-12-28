@@ -17,14 +17,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.datetime.toDateSet
 import epicarchitect.breakbadhabits.datetime.toMonthOfYear
 import epicarchitect.breakbadhabits.format.formatted
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habit_details_show_all_events
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.calendar.compose.basis.config.LocalBasisEpicCalendarConfig
 import epicarchitect.calendar.compose.basis.contains
@@ -121,7 +121,7 @@ private fun ShowAllEventsRow(habitId: Uuid) {
             .height(48.dp)
             .clickable {
                 navBackStack.push(
-                    RootRoute.HabitEventRecordsDetails(habitId = habitId),
+                    AppRoute.HabitEventRecordsDetails(habitId = habitId),
                 )
             },
     ) {

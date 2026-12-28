@@ -90,6 +90,21 @@ class PreviewRequiredTest {
     }
 
     @Test
+    fun `does not report host wrapper`() {
+        assertEquals(
+            0,
+            rule.lint(
+                """
+                @Composable
+                fun AppHost() {
+                    Text("Hello")
+                }
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
     fun `does not report theme`() {
         assertEquals(
             0,

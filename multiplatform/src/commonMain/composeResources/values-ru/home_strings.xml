@@ -1,0 +1,8 @@
+<resources>
+    <string name="home_empty_title">У вас нет плохих привычек!.. Или есть?</string>
+    <string name="home_empty_hint">Чтобы добавить привычку, нажмите кнопку «+» в левом верхнем углу.</string>
+    <string name="home_analytics_title">Помогите сделать приложение стабильнее</string>
+    <string name="home_analytics_description">Разрешите отправлять отчёты об ошибках, сбоях и использовании приложения.</string>
+    <string name="home_analytics_enable">Разрешить</string>
+    <string name="home_analytics_not_now">Не сейчас</string>
+</resources>

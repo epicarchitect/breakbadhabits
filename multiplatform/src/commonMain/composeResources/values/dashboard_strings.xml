@@ -1,8 +1,0 @@
-<resources>
-    <string name="dashboard_empty_title">You have no bad habits!.. Or do you?</string>
-    <string name="dashboard_empty_hint">To add a habit, tap the “+” button in the top left corner.</string>
-    <string name="dashboard_analytics_title">Help make the app more stable</string>
-    <string name="dashboard_analytics_description">Allow sending error, crash and usage reports.</string>
-    <string name="dashboard_analytics_enable">Allow</string>
-    <string name="dashboard_analytics_not_now">Not now</string>
-</resources>

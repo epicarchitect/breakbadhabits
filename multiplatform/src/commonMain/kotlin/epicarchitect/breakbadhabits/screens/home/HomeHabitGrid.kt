@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,8 +42,8 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyGridState
 
 @Composable
-internal fun DashboardHabitGrid(
-    state: DashboardScreenState,
+internal fun HomeHabitGrid(
+    state: HomeScreenState,
     lazyGridState: LazyGridState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
@@ -103,7 +103,7 @@ internal fun DashboardHabitGrid(
             key = { habit -> habit.habit.id.toString() },
             contentType = { "habit" },
         ) { habit ->
-            DashboardHabitGridItem(
+            HomeHabitGridItem(
                 habit = habit,
                 state = state,
                 reorderableState = reorderableState,
@@ -114,9 +114,9 @@ internal fun DashboardHabitGrid(
 }
 
 @Composable
-private fun LazyGridItemScope.DashboardHabitGridItem(
+private fun LazyGridItemScope.HomeHabitGridItem(
     habit: HabitWithLastEvent,
-    state: DashboardScreenState,
+    state: HomeScreenState,
     reorderableState: ReorderableLazyGridState,
     onHabitClick: (HabitWithLastEvent) -> Unit,
 ) {

@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement

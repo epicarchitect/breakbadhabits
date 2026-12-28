@@ -1,6 +1,6 @@
 package epicarchitect.breakbadhabits.screens.habits.details
 
-import epicarchitect.breakbadhabits.screens.root.RootRoute
+import epicarchitect.breakbadhabits.app.AppRoute
 import kotlin.uuid.Uuid
 
 fun parseHabitDetailsDeepLink(rawHabitId: String?) = rawHabitId
@@ -11,4 +11,4 @@ fun parseHabitDetailsDeepLink(rawHabitId: String?) = rawHabitId
             null
         }
     }
-    ?.let(RootRoute::HabitDetails)
+    ?.let(AppRoute::HabitDetails)

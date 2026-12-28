@@ -1,7 +1,7 @@
 package epicarchitect.breakbadhabits.notifications
 
+import epicarchitect.breakbadhabits.app.AppRoute
 import epicarchitect.breakbadhabits.infrastructure.DeepLinkChannel
-import epicarchitect.breakbadhabits.screens.root.RootRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -16,7 +16,7 @@ class NotificationTapHandlerTest {
 
         handleNotificationTap(habitId.toString())
 
-        val route = assertIs<RootRoute.HabitDetails>(DeepLinkChannel.tryReceive().getOrNull())
+        val route = assertIs<AppRoute.HabitDetails>(DeepLinkChannel.tryReceive().getOrNull())
         assertEquals(expected = habitId, actual = route.habitId)
     }
 

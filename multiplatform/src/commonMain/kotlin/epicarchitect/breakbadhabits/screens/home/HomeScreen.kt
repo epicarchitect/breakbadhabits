@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,12 +29,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.resources.Res
-import epicarchitect.breakbadhabits.resources.dashboard_empty_hint
-import epicarchitect.breakbadhabits.resources.dashboard_empty_title
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
+import epicarchitect.breakbadhabits.resources.home_empty_hint
+import epicarchitect.breakbadhabits.resources.home_empty_title
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 import epicarchitect.breakbadhabits.uikit.AdaptiveContentWidth
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -44,9 +44,9 @@ import sh.calvin.reorderable.ReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 @Composable
-fun DashboardScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(modifier: Modifier = Modifier) {
     val navBackStack = LocalNavBackStack.current
-    val state = rememberDashboardScreenState() ?: return
+    val state = rememberHomeScreenState() ?: return
     val lazyGridState = rememberLazyGridState()
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
         state.move(fromKey = from.key, toKey = to.key)
@@ -56,14 +56,14 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        DashboardTopBar(
+        HomeTopBar(
             showEmptyState = state.habits.isEmpty(),
             onAddHabit = {
-                navBackStack.push(RootRoute.HabitEditing(habitId = null))
+                navBackStack.push(AppRoute.HabitEditing(habitId = null))
             },
-            onOpenSettings = { navBackStack.push(RootRoute.Settings) },
+            onOpenSettings = { navBackStack.push(AppRoute.Settings) },
         )
-        DashboardContent(
+        HomeContent(
             state = state,
             lazyGridState = lazyGridState,
             reorderableState = reorderableState,
@@ -72,8 +72,8 @@ fun DashboardScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ColumnScope.DashboardContent(
-    state: DashboardScreenState,
+private fun ColumnScope.HomeContent(
+    state: HomeScreenState,
     lazyGridState: LazyGridState,
     reorderableState: ReorderableLazyGridState,
 ) {
@@ -93,7 +93,7 @@ private fun ColumnScope.DashboardContent(
         width = AdaptiveContentWidth.Wide,
     ) {
         if (state.habits.isEmpty()) {
-            DashboardEmptyState(
+            HomeEmptyState(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
@@ -103,12 +103,12 @@ private fun ColumnScope.DashboardContent(
                     ),
             )
         } else {
-            DashboardHabitGrid(
+            HomeHabitGrid(
                 state = state,
                 lazyGridState = lazyGridState,
                 reorderableState = reorderableState,
                 onHabitClick = { habit ->
-                    navBackStack.push(RootRoute.HabitDetails(habit.habit.id))
+                    navBackStack.push(AppRoute.HabitDetails(habit.habit.id))
                 },
             )
         }
@@ -116,7 +116,7 @@ private fun ColumnScope.DashboardContent(
 }
 
 @Composable
-private fun DashboardEmptyState(modifier: Modifier = Modifier) {
+private fun HomeEmptyState(modifier: Modifier = Modifier) {
     val glowColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier.drawWithCache {
@@ -145,13 +145,13 @@ private fun DashboardEmptyState(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = stringResource(Res.string.dashboard_empty_title),
+                text = stringResource(Res.string.home_empty_title),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                text = stringResource(Res.string.dashboard_empty_hint),
+                text = stringResource(Res.string.home_empty_hint),
                 modifier = Modifier.widthIn(max = 250.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -166,14 +166,14 @@ private fun DashboardEmptyState(modifier: Modifier = Modifier) {
 @Preview(locale = "en", fontScale = 2f)
 @Preview(locale = "ru", fontScale = 2f)
 @Composable
-private fun DashboardEmptyStatePreview() {
+private fun HomeEmptyStatePreview() {
     PreviewTheme {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            DashboardEmptyState(modifier = Modifier.fillMaxSize())
+            HomeEmptyState(modifier = Modifier.fillMaxSize())
         }
     }
 }

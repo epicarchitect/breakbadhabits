@@ -24,9 +24,9 @@
         "После Premium привычка добавляется без диалога."
       ],
       "technical": [
-        "screens/dashboard/DashboardScreen.kt:63",
+        "screens/home/HomeScreen.kt:63",
         "screens/offers/HabitLimitOfferCard.kt:30",
-        "screens/dashboard/HabitLimitPremiumDialog.kt:26"
+        "screens/home/HabitLimitPremiumDialog.kt:26"
       ],
       "screens": [
         {
@@ -112,8 +112,8 @@
       "fix": "Увеличить область нажатия кнопки закрытия до 48 dp.",
       "test": "Добавить проверку минимальной области нажатия кнопки закрытия при шрифте 150%.",
       "allowed_paths": [
-        "multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/dashboard/HabitLimitPremiumDialog.kt",
-        "multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/screens/dashboard/"
+        "multiplatform/src/commonMain/kotlin/epicarchitect/breakbadhabits/screens/home/HabitLimitPremiumDialog.kt",
+        "multiplatform/src/commonTest/kotlin/epicarchitect/breakbadhabits/screens/home/"
       ],
       "non_goals": [
         "Не менять публичный контракт диалога и правила показа Premium."

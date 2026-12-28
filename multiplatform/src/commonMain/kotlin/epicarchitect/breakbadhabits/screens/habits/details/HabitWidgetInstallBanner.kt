@@ -26,6 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
@@ -37,9 +40,6 @@ import epicarchitect.breakbadhabits.resources.habit_widget_banner_title
 import epicarchitect.breakbadhabits.resources.habit_widget_premium_open
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.coroutines.flow.map
@@ -100,7 +100,7 @@ internal fun HabitWidgetInstallSection(
             if (isPremium) {
                 pinAction.invoke()
             } else {
-                navBackStack.push(RootRoute.HabitWidgetPremium)
+                navBackStack.push(AppRoute.HabitWidgetPremium)
             }
         },
         onDismiss = onDismiss,

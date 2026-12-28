@@ -21,7 +21,7 @@ Project UI facts:
 - Locales: EN/RU; `composeResources/values*`; `LocalizationResourcesTest` checks key/placeholder/
   plural parity. Russian expansion must be checked visually.
 - Screen map for scenario selection:
-  - Dashboard: top bar add/settings, empty state, habit grid, reorder drag.
+  - Home: top bar add/settings, empty state, habit grid, reorder drag.
   - Habit editing/creation: name input, icon picker, templates, last event date, validation, delete dialog.
   - Habit details: stage, progress, calendar, histogram, risk map, widget install banner, premium offer cards.
   - Event records details + event record bottom sheet: add/edit/delete, date/time chips/pickers, custom duration, comment input, validation, saving.

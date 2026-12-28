@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.root
+package epicarchitect.breakbadhabits.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,12 +13,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
-import epicarchitect.breakbadhabits.screens.dashboard.DashboardScreen
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPinScreen
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitWidgetPremiumScreen
+import epicarchitect.breakbadhabits.screens.home.HomeScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
 import epicarchitect.breakbadhabits.uikit.AppTheme
@@ -37,17 +37,17 @@ fun NavBackStack<NavKey>.push(route: NavKey) {
 }
 
 @OptIn(ExperimentalSerializationApi::class)
-private val rootSavedStateConfiguration = SavedStateConfiguration {
+private val appSavedStateConfiguration = SavedStateConfiguration {
     serializersModule += SerializersModule {
         polymorphic(NavKey::class) {
-            subclassesOfSealed<RootRoute>()
+            subclassesOfSealed<AppRoute>()
         }
     }
 }
 
 @Composable
-fun RootScreen(modifier: Modifier = Modifier) {
-    val navBackStack = rememberNavBackStack(rootSavedStateConfiguration, RootRoute.Dashboard)
+fun AppHost(modifier: Modifier = Modifier) {
+    val navBackStack = rememberNavBackStack(appSavedStateConfiguration, AppRoute.Home)
 
     CompositionLocalProvider(LocalNavBackStack provides navBackStack) {
         DeepLinksHandleEffect()
@@ -69,32 +69,32 @@ fun RootScreen(modifier: Modifier = Modifier) {
                     appNavTransition()
                 },
                 entryProvider = entryProvider {
-                    entry<RootRoute.Dashboard> {
-                        DashboardScreen()
+                    entry<AppRoute.Home> {
+                        HomeScreen()
                     }
-                    entry<RootRoute.Settings> {
+                    entry<AppRoute.Settings> {
                         SettingsScreen()
                     }
-                    entry<RootRoute.HabitDetails> {
+                    entry<AppRoute.HabitDetails> {
                         HabitDetailsScreen(it.habitId)
                     }
-                    entry<RootRoute.Paywall> {
+                    entry<AppRoute.Paywall> {
                         PaywallScreen()
                     }
-                    entry<RootRoute.HabitEditing> {
+                    entry<AppRoute.HabitEditing> {
                         HabitEditingScreen(it.habitId)
                     }
-                    entry<RootRoute.HabitEventRecordsDetails> {
+                    entry<AppRoute.HabitEventRecordsDetails> {
                         HabitEventRecordsDetailsScreen(it.habitId)
                     }
-                    entry<RootRoute.HabitWidgetPin> {
+                    entry<AppRoute.HabitWidgetPin> {
                         HabitWidgetPinScreen(
                             onDone = { navBackStack.removeLastOrNull() },
                             onCancel = { navBackStack.removeLastOrNull() },
-                            onOpenPremium = { navBackStack.push(RootRoute.Paywall) },
+                            onOpenPremium = { navBackStack.push(AppRoute.Paywall) },
                         )
                     }
-                    entry<RootRoute.HabitWidgetPremium> {
+                    entry<AppRoute.HabitWidgetPremium> {
                         HabitWidgetPremiumScreen()
                     }
                 },

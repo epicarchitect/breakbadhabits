@@ -17,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import epicarchitect.breakbadhabits.app.AppRoute
+import epicarchitect.breakbadhabits.app.LocalNavBackStack
+import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.appupdate.AppUpdateOfferCard
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
@@ -24,9 +27,6 @@ import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
-import epicarchitect.breakbadhabits.screens.root.LocalNavBackStack
-import epicarchitect.breakbadhabits.screens.root.RootRoute
-import epicarchitect.breakbadhabits.screens.root.push
 import epicarchitect.breakbadhabits.uikit.AdaptiveContent
 
 @Composable
@@ -79,9 +79,9 @@ private fun SettingsScreenContent() {
             onClick = {
                 when {
                     premiumState == PremiumState.Loading -> Unit
-                    widgetAvailable -> navBackStack.push(RootRoute.HabitWidgetPin)
+                    widgetAvailable -> navBackStack.push(AppRoute.HabitWidgetPin)
                     premiumState is PremiumState.Active -> showManualWidgetAddDialog = true
-                    else -> navBackStack.push(RootRoute.HabitWidgetPremium)
+                    else -> navBackStack.push(AppRoute.HabitWidgetPremium)
                 }
             },
         )

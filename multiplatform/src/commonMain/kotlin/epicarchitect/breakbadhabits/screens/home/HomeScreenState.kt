@@ -1,4 +1,4 @@
-package epicarchitect.breakbadhabits.screens.dashboard
+package epicarchitect.breakbadhabits.screens.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private val ClickSuppressionDuration = 150.milliseconds
 
 @Stable
-class DashboardScreenState(
+class HomeScreenState(
     initialHabits: List<HabitWithLastEvent>,
     private val coroutineScope: CoroutineScope,
     private val hapticFeedback: HapticFeedback,
@@ -80,7 +80,7 @@ class DashboardScreenState(
 }
 
 @Composable
-fun rememberDashboardScreenState(): DashboardScreenState? {
+fun rememberHomeScreenState(): HomeScreenState? {
     val habits = remember {
         AppDatabase.habitsDao.habitsWithLastEvent()
     }.collectAsState(null).value
@@ -99,7 +99,7 @@ fun rememberDashboardScreenState(): DashboardScreenState? {
     val coroutineScope = rememberCoroutineScope()
     val latestSettings = rememberUpdatedState(settings)
     val state = remember(coroutineScope, hapticFeedback) {
-        DashboardScreenState(
+        HomeScreenState(
             initialHabits = orderedHabits,
             coroutineScope = coroutineScope,
             hapticFeedback = hapticFeedback,
