@@ -53,20 +53,22 @@ internal val PremiumOfferCooldown = 7.days
 @Composable
 internal fun rememberOfferInfo(key: String): OfferInfo? {
     val info by remember(key) {
-        AppDatabase.offerInfoDao.get(key)
-            .map { it ?: OfferInfo(id = key, dismissTime = null) }
+        AppDatabase.offerInfoDao.get(key).map {
+            it ?: OfferInfo(id = key, dismissTime = null)
+        }
     }.collectAsState(initial = null)
     return info
 }
 
 @Composable
 internal fun rememberPremiumOfferCanBeShown(key: String): Boolean? {
-    val info = rememberOfferInfo(key)
+    if (!PremiumStore.purchasesAvailable) return false
     val premiumState by PremiumStore.premiumState.collectAsState()
-    if (info == null || premiumState == PremiumState.Loading) return null
-    val dismissTime = info.dismissTime
-    return premiumState !is PremiumState.Active &&
-        (dismissTime == null || Clock.System.now() >= dismissTime + PremiumOfferCooldown)
+    if (premiumState == PremiumState.Loading) return null
+    if (premiumState is PremiumState.Active) return false
+    val info = rememberOfferInfo(key) ?: return null
+    val dismissTime = info.dismissTime ?: return true
+    return Clock.System.now() >= dismissTime + PremiumOfferCooldown
 }
 
 @Composable

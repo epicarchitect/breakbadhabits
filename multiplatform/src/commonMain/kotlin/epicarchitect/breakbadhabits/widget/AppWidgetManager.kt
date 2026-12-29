@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 interface AppWidgetManager {
-    val isAvailable: StateFlow<Boolean>
+    val isRequestPinAppWidgetSupported: StateFlow<Boolean>
 
     fun refresh()
 

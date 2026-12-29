@@ -16,18 +16,18 @@ class AndroidAppWidgetManager(
 
     private val systemManager = SystemAppWidgetManager.getInstance(context)
 
-    override val isAvailable: StateFlow<Boolean>
-        field = MutableStateFlow(isRequestPinAppWidgetSupported())
+    override val isRequestPinAppWidgetSupported: StateFlow<Boolean>
+        field = MutableStateFlow(isPinSupported())
 
     override fun refresh() {
-        isAvailable.value = isRequestPinAppWidgetSupported()
+        isRequestPinAppWidgetSupported.value = isPinSupported()
     }
 
-    private fun isRequestPinAppWidgetSupported(): Boolean =
+    private fun isPinSupported(): Boolean =
         systemManager.isRequestPinAppWidgetSupported && !isMiuiPinningBlocked(context)
 
     override fun requestPin(habitIds: List<Uuid>) {
-        check(isAvailable.value) { "Widget pinning is not supported" }
+        check(isRequestPinAppWidgetSupported.value) { "Widget pinning is not supported" }
 
         val successCallback = PendingIntent.getBroadcast(
             context,

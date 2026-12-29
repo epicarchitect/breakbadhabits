@@ -32,6 +32,7 @@ import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
+import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
 import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.habits_widget_add
@@ -55,23 +56,17 @@ internal fun rememberHabitsWidgetInstallBannerVisible(
     habitId: Uuid,
     premiumState: PremiumState,
 ): Boolean? {
-    val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
-    val widgets by remember {
+    if (!PremiumStore.purchasesAvailable && premiumState !is PremiumState.Active) return false
+    if (premiumState == PremiumState.Loading) return null
+    val pinSupported by AppWidgetManager.isRequestPinAppWidgetSupported.collectAsState()
+    if (!pinSupported) return false
+    val widgets = remember {
         AppDatabase.habitsWidgetDao.habitsWidgets()
-    }.collectAsState(null)
-    val dismissed by remember(habitId) {
-        AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId))
-            .map { it != null }
-    }.collectAsState(null)
-    val loadedDismissed = dismissed
-    val loadedWidgets = widgets
-    return if (premiumState == PremiumState.Loading || loadedDismissed == null || loadedWidgets == null) {
-        null
-    } else {
-        widgetAvailable &&
-            loadedDismissed.not() &&
-            loadedWidgets.none { habitId in it.habitIds }
-    }
+    }.collectAsState(null).value ?: return null
+    val dismissed = remember(habitId) {
+        AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId)).map { it != null }
+    }.collectAsState(null).value ?: return null
+    return dismissed.not() && widgets.none { habitId in it.habitIds }
 }
 
 @Composable

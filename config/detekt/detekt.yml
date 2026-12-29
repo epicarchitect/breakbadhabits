@@ -51,6 +51,9 @@ standard-library:
 style:
   MagicNumber:
     active: false
+  ReturnCount:
+    active: true
+    excludeGuardClauses: true
   UnnecessaryFullyQualifiedName:
     active: true
   UnusedPrivateFunction:

@@ -60,7 +60,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 private fun SettingsScreenContent() {
     val navBackStack = LocalNavBackStack.current
     val appUpdateCanBeShown by AppUpdateHandler.updateAvailable.collectAsState()
-    val widgetAvailable by AppWidgetManager.isAvailable.collectAsState()
+    val pinSupported by AppWidgetManager.isRequestPinAppWidgetSupported.collectAsState()
     val premiumState by PremiumStore.premiumState.collectAsState()
     var showManualWidgetAddDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -74,12 +74,14 @@ private fun SettingsScreenContent() {
                 .padding(start = 16.dp, top = 8.dp, end = 16.dp),
         )
     }
-    if (AppBuildConfig.platform != AppPlatform.Ios) {
+    if (AppBuildConfig.platform != AppPlatform.Ios &&
+        (PremiumStore.purchasesAvailable || premiumState is PremiumState.Active)
+    ) {
         SettingsWidgetsSection(
             onClick = {
                 when {
                     premiumState == PremiumState.Loading -> Unit
-                    widgetAvailable -> navBackStack.push(AppRoute.HabitsWidgetPin)
+                    pinSupported -> navBackStack.push(AppRoute.HabitsWidgetPin)
                     premiumState is PremiumState.Active -> showManualWidgetAddDialog = true
                     else -> navBackStack.push(AppRoute.HabitsWidgetPremium)
                 }

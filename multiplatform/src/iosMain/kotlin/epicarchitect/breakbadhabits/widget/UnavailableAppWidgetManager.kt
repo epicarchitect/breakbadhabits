@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 object UnavailableAppWidgetManager : AppWidgetManager {
-    override val isAvailable: StateFlow<Boolean> = MutableStateFlow(false)
+    override val isRequestPinAppWidgetSupported: StateFlow<Boolean> = MutableStateFlow(false)
 
     override fun requestPin(habitIds: List<Uuid>) = Unit
 
