@@ -32,8 +32,8 @@ internal fun HabitsWidgetPinScreen(
     }
     var pinStarted by rememberSaveable { mutableStateOf(false) }
     var pinBaseline by rememberSaveable { mutableStateOf(intArrayOf()) }
-    var pinHabitIds by rememberSaveable(stateSaver = HabitIdListSaver) {
-        mutableStateOf(emptyList())
+    var pinHabitIds by rememberSaveable(stateSaver = HabitIdSetSaver) {
+        mutableStateOf(emptySet())
     }
     var showPinError by rememberSaveable { mutableStateOf(false) }
 
@@ -82,7 +82,7 @@ internal fun HabitsWidgetPinScreen(
 private fun rememberHabitsWidgetPinAction(
     habits: List<HabitWithLastEvent>?,
     selectedHabitIds: Set<Uuid>,
-    onPinStart: (Set<Int>, List<Uuid>) -> Unit,
+    onPinStart: (Set<Int>, Set<Uuid>) -> Unit,
     onPinError: () -> Unit,
 ): AsyncAction = rememberAsyncAction(
     onError = { exception ->
@@ -99,13 +99,13 @@ private fun rememberHabitsWidgetPinAction(
         .orEmpty()
 
     AppWidgetManager.requestPin(habitIds)
-    onPinStart(widgetIdsBeforePin, habitIds)
+    onPinStart(widgetIdsBeforePin, habitIds.toSet())
 }
 
 @Composable
 private fun HabitsWidgetPinSuccessWatcher(
     widgetIdsBeforePin: Set<Int>?,
-    habitIds: List<Uuid>?,
+    habitIds: Set<Uuid>?,
     onPinSuccess: () -> Unit,
 ) {
     val currentOnPinSuccess by rememberUpdatedState(onPinSuccess)
@@ -118,7 +118,7 @@ private fun HabitsWidgetPinSuccessWatcher(
             .first { widgets ->
                 widgets.any { widget ->
                     widget.systemId !in baseline &&
-                        widget.habitIds.toSet() == expectedHabitIds.toSet()
+                        widget.habitIds.toSet() == expectedHabitIds
                 }
             }
         currentOnPinSuccess()

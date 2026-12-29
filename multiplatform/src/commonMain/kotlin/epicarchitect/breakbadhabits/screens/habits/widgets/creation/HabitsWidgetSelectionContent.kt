@@ -109,11 +109,6 @@ internal val HabitIdSetSaver = Saver<Set<Uuid>, ArrayList<String>>(
     restore = { ids -> ids.mapTo(destination = mutableSetOf(), transform = Uuid::parse) },
 )
 
-internal val HabitIdListSaver = Saver<List<Uuid>, ArrayList<String>>(
-    save = { ids -> ArrayList(ids.map(Uuid::toString)) },
-    restore = { ids -> ids.map(Uuid::parse) },
-)
-
 internal fun Set<Uuid>.toggleHabit(habitId: Uuid): Set<Uuid> = if (habitId in this) {
     this - habitId
 } else {

@@ -20,13 +20,4 @@ class HabitsWidgetStateSaverTest {
 
         assertEquals(ids, HabitIdSetSaver.restore(assertNotNull(saved)))
     }
-
-    @Test
-    fun restoresPinnedHabitIdsInOrder() {
-        val ids = listOf(Uuid.random(), Uuid.random())
-
-        val saved = with(HabitIdListSaver) { scope.save(ids) }
-
-        assertEquals(ids, HabitIdListSaver.restore(assertNotNull(saved)))
-    }
 }
