@@ -134,7 +134,7 @@ internal fun PaywallPurchaseDialog(
 }
 
 @Composable
-private fun PaywallDialogContent(
+internal fun PaywallDialogContent(
     title: String,
     message: String,
     loading: Boolean,

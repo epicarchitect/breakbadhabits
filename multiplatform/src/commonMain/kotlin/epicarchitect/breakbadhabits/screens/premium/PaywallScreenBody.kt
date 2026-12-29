@@ -49,6 +49,7 @@ internal fun PaywallScreenBody(
     state: PaywallScreenState,
     targetStore: TargetStore,
     contentAlphaProvider: () -> Float,
+    onFeatureClick: (PaywallFeature) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -74,30 +75,39 @@ internal fun PaywallScreenBody(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
                 .graphicsLayer { alpha = contentAlphaProvider() },
         ) {
-            PaywallBrandHeader(onClose = onClose)
+            PaywallBrandHeader(
+                onClose = onClose,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState()),
             ) {
                 PaywallFeatureList(
+                    onFeatureClick = onFeatureClick,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 PaywallPlans(
                     state = state,
                     targetStore = targetStore,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                 )
             }
             PaywallCta(
                 state = state,
                 selectedProduct = selectedProduct,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
             if (state.purchasesAvailable) {
-                PaywallFooterSection(state = state)
+                PaywallFooterSection(
+                    state = state,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
             Spacer(Modifier.height(20.dp + screenBottom))
         }
@@ -105,8 +115,12 @@ internal fun PaywallScreenBody(
 }
 
 @Composable
-private fun PaywallFooterSection(state: PaywallScreenState) {
+private fun PaywallFooterSection(
+    state: PaywallScreenState,
+    modifier: Modifier = Modifier,
+) {
     AnimatedContent(
+        modifier = modifier.fillMaxWidth(),
         targetState = state.productsState,
         transitionSpec = { paywallContentTransition() },
         contentAlignment = Alignment.TopCenter,
@@ -148,11 +162,14 @@ private fun PaywallCloseButton(
 }
 
 @Composable
-private fun PaywallBrandHeader(onClose: () -> Unit) {
+private fun PaywallBrandHeader(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     val iconShape = MaterialTheme.shapes.medium
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

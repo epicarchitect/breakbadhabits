@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 const val PremiumOfferRiskMapKey = "risk_map"
 
-private val RiskMapOfferData = RiskMapData(
+internal val RiskMapOfferData = RiskMapData(
     highlightedCells = mapOf(
         0 to 4,
         1 to 2,

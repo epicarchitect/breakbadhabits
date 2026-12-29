@@ -44,9 +44,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PaywallCta(
     state: PaywallScreenState,
     selectedProduct: StoreProduct?,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(top = 16.dp),
     ) {

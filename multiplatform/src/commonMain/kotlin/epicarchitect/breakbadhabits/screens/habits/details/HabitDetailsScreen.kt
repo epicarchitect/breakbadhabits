@@ -207,20 +207,20 @@ private fun HabitDetailsRecordsBody(
             )
             Spacer(Modifier.height(12.dp))
 
+            if (state.failedRanges.size > 2) {
+                HabitDetailsHistogramSection(
+                    state = state,
+                    isPremium = isPremium,
+                    offerCanBeShown = histogramCanBeShown,
+                    onOpenPaywall = onOpenPaywall,
+                )
+            }
             val riskMap = state.riskMap
             if (riskMap != null) {
                 HabitDetailsRiskMapSection(
                     riskMap = riskMap,
                     isPremium = isPremium,
                     offerCanBeShown = riskMapCanBeShown,
-                    onOpenPaywall = onOpenPaywall,
-                )
-            }
-            if (state.failedRanges.size > 2) {
-                HabitDetailsHistogramSection(
-                    state = state,
-                    isPremium = isPremium,
-                    offerCanBeShown = histogramCanBeShown,
                     onOpenPaywall = onOpenPaywall,
                 )
             }

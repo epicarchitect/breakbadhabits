@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +74,7 @@ internal fun PaywallScreenContent(
     val holdOpen = state.actionState.isInProgress()
     val shouldClose = isPremium && !state.restoreFlowActive && !holdOpen
     val contentAlpha = rememberPaywallContentAlpha()
+    var selectedFeature by rememberSaveable { mutableStateOf<PaywallFeature?>(null) }
 
     SideEffect(shouldClose) {
         if (shouldClose) onClose()
@@ -82,9 +84,16 @@ internal fun PaywallScreenContent(
         state = state,
         targetStore = targetStore,
         contentAlphaProvider = contentAlpha,
+        onFeatureClick = { selectedFeature = it },
         onClose = onClose,
         modifier = modifier,
     )
+    selectedFeature?.let { feature ->
+        PaywallFeatureExampleDialog(
+            feature = feature,
+            onDismiss = { selectedFeature = null },
+        )
+    }
     state.restoreOutcome?.let { outcome ->
         PaywallRestoreResultDialog(
             outcome = outcome,

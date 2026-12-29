@@ -20,7 +20,7 @@ import kotlin.time.Duration.Companion.hours
 
 const val PremiumOfferHistogramKey = "histogram"
 
-private val HistogramOfferValues = listOf(3, 8, 5, 10, 7, 4, 9, 12, 6)
+internal val HistogramOfferValues = listOf(3, 8, 5, 10, 7, 4, 9, 12, 6)
     .map { it.hours.inWholeSeconds.toFloat() }
 
 @Composable

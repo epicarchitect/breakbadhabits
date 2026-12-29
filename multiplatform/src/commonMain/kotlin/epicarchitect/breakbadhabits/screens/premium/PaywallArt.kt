@@ -1,6 +1,7 @@
 package epicarchitect.breakbadhabits.screens.premium
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,8 +45,17 @@ private val HeatLevels = listOf(
 private val BarHeights = listOf(0.20f, 0.38f, 0.27f, 0.56f, 0.92f, 0.48f, 0.35f)
 private val PaywallFeatureRowMinHeight = 74.dp
 
+internal enum class PaywallFeature {
+    Histogram,
+    RiskMap,
+    Widget,
+}
+
 @Composable
-internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
+internal fun PaywallFeatureList(
+    onFeatureClick: (PaywallFeature) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -54,11 +64,13 @@ internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = PaywallFeatureRowMinHeight),
-            title = stringResource(Res.string.paywall_feature_risk_title),
-            subtitle = stringResource(Res.string.paywall_feature_risk_subtitle),
-            visual = { RiskHeatmap() },
+            title = stringResource(Res.string.paywall_feature_histogram_title),
+            subtitle = stringResource(Res.string.paywall_feature_histogram_subtitle),
+            onClick = { onFeatureClick(PaywallFeature.Histogram) },
+            visual = { AbstinenceBars() },
         )
         HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
             color = scheme.outlineVariant.copy(alpha = 0.50f),
             thickness = 1.dp,
         )
@@ -66,11 +78,13 @@ internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = PaywallFeatureRowMinHeight),
-            title = stringResource(Res.string.paywall_feature_histogram_title),
-            subtitle = stringResource(Res.string.paywall_feature_histogram_subtitle),
-            visual = { AbstinenceBars() },
+            title = stringResource(Res.string.paywall_feature_risk_title),
+            subtitle = stringResource(Res.string.paywall_feature_risk_subtitle),
+            onClick = { onFeatureClick(PaywallFeature.RiskMap) },
+            visual = { RiskHeatmap() },
         )
         HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
             color = scheme.outlineVariant.copy(alpha = 0.50f),
             thickness = 1.dp,
         )
@@ -80,6 +94,7 @@ internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
                 .heightIn(min = PaywallFeatureRowMinHeight),
             title = stringResource(Res.string.paywall_feature_widget_title),
             subtitle = stringResource(Res.string.paywall_feature_widget_subtitle),
+            onClick = { onFeatureClick(PaywallFeature.Widget) },
             visual = { WidgetMini() },
         )
     }
@@ -89,6 +104,7 @@ internal fun PaywallFeatureList(modifier: Modifier = Modifier) {
 private fun PaywallFeatureRow(
     title: String,
     subtitle: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     visual: @Composable () -> Unit,
 ) {
@@ -96,7 +112,8 @@ private fun PaywallFeatureRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {

@@ -56,11 +56,6 @@ import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
 import epicarchitect.breakbadhabits.uikit.roundedCornerBottomExtraPadding
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-
-private val PreviewSmokingDuration = 34.days + 4.hours
-private val PreviewSweetsDuration = 18.days + 7.hours
 
 @Composable
 internal fun HabitsWidgetPremiumGate(
@@ -176,7 +171,7 @@ private fun WidgetPreviewCard() {
         ) {
             HabitsWidgetPreview(
                 name = stringResource(Res.string.habits_widget_preview_habit_smoking),
-                duration = PreviewSmokingDuration,
+                duration = WidgetPreviewSmokingDuration,
             )
         }
         HorizontalDivider(
@@ -189,7 +184,7 @@ private fun WidgetPreviewCard() {
         ) {
             HabitsWidgetPreview(
                 name = stringResource(Res.string.habits_widget_preview_habit_sweets),
-                duration = PreviewSweetsDuration,
+                duration = WidgetPreviewSweetsDuration,
             )
         }
     }

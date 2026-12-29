@@ -40,6 +40,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
+internal val WidgetPreviewSmokingDuration = 34.days + 4.hours
+internal val WidgetPreviewSweetsDuration = 18.days + 7.hours
+
 @Composable
 internal fun HabitsWidgetPreview(
     name: String,
@@ -181,7 +184,7 @@ private fun HabitsWidgetPreviewPreview() {
         ) {
             HabitsWidgetPreview(
                 name = "Курение",
-                duration = 34.days + 4.hours,
+                duration = WidgetPreviewSmokingDuration,
             )
         }
     }
