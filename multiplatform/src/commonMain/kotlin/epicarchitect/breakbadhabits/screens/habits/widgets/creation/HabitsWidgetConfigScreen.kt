@@ -2,10 +2,8 @@ package epicarchitect.breakbadhabits.screens.habits.widgets.creation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
@@ -14,6 +12,7 @@ import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlin.uuid.Uuid
 
 @Composable
@@ -23,9 +22,9 @@ internal fun HabitsWidgetConfigScreen(
     onCancel: () -> Unit,
     onOpenPremium: () -> Unit,
 ) {
-    val habitsWithLastEvent by remember {
+    val habitsWithLastEvent = retain {
         AppDatabase.habitsDao.habitsWithLastEvent()
-    }.collectAsState(null)
+    }
     var selectedHabitIds by rememberSaveable(stateSaver = HabitIdSetSaver) {
         mutableStateOf(emptySet())
     }

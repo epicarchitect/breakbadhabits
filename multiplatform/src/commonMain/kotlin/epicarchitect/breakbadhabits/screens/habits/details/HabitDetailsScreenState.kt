@@ -2,7 +2,6 @@ package epicarchitect.breakbadhabits.screens.habits.details
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
@@ -14,6 +13,7 @@ import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.math.ranges.ascended
 import epicarchitect.breakbadhabits.uikit.RiskMapData
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -31,16 +31,12 @@ data class HabitDetailsScreenState(
 
 @Composable
 fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
-    val habitState = remember(habitId) {
+    val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }.collectAsState(null)
-
-    val eventRecordsState = remember(habitId) {
+    }
+    val eventRecords = retain(habitId) {
         AppDatabase.habitEventRecordsDao.recordsByHabitId(habitId)
-    }.collectAsState(null)
-
-    val habit = habitState.value
-    val eventRecords = eventRecordsState.value
+    }
     if (habit == null || eventRecords == null) return null
 
     val failedRanges = remember(eventRecords) { eventRecords.failedRanges() }

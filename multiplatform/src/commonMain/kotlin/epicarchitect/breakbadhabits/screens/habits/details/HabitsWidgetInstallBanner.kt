@@ -43,6 +43,7 @@ import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidget
 import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
@@ -60,12 +61,12 @@ internal fun rememberHabitsWidgetInstallBannerVisible(
     if (premiumState == PremiumState.Loading) return null
     val pinSupported by AppWidgetManager.isRequestPinAppWidgetSupported.collectAsState()
     if (!pinSupported) return false
-    val widgets = remember {
+    val widgets = retain(habitId) {
         AppDatabase.habitsWidgetDao.habitsWidgets()
-    }.collectAsState(null).value ?: return null
-    val dismissed = remember(habitId) {
+    } ?: return null
+    val dismissed = retain(habitId) {
         AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId)).map { it != null }
-    }.collectAsState(null).value ?: return null
+    } ?: return null
     return dismissed.not() && widgets.none { habitId in it.habitIds }
 }
 

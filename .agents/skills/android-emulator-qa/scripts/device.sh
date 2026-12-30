@@ -23,7 +23,7 @@ Usage: device.sh <command> [args]
 
 Commands:
   doctor                     Check SDK, adb, emulator, AVDs, Maestro, APK
-  boot [AVD]                 Boot headless emulator (default $DEFAULT_AVD) or reuse connected device
+  boot [AVD]                 Boot headless emulator (default $DEFAULT_AVD) or reuse connected emulator
   stop                       Kill connected emulator(s)
   install [flavor|apk]       Install newest debug APK for flavor (default googleplay) or given APK
   reset                      Force-stop and clear app data
@@ -46,7 +46,7 @@ Commands:
   status                     Print device/app state summary
 
 Env: AUDIT_OUT (default: $ROOT/build/android-emulator-qa/current)
-     ANDROID_SERIAL (optional device serial)
+     ANDROID_SERIAL (optional emulator serial; non-emulator devices are rejected)
 EOF
 }
 
@@ -55,24 +55,24 @@ require_adb() {
 }
 
 device_serial() {
+    local serial
     if [ -n "${ANDROID_SERIAL:-}" ]; then
+        case "$ANDROID_SERIAL" in
+            emulator-*) ;;
+            *) die "refusing non-emulator ANDROID_SERIAL='$ANDROID_SERIAL'; this helper only targets emulator-* devices" ;;
+        esac
         printf '%s\n' "$ANDROID_SERIAL"
         return 0
     fi
     [ -x "$ADB" ] || return 1
-    local serial
     serial="$("$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1}' | awk '/^emulator-/{print; exit}')"
-    if [ -z "$serial" ]; then
-        serial="$("$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')"
-    fi
     [ -n "$serial" ] || return 1
     printf '%s\n' "$serial"
 }
 
 require_device() {
     local serial
-    serial="$(device_serial 2>/dev/null || true)"
-    [ -n "$serial" ] || die "no connected device; run: $0 boot [AVD]"
+    serial="$(device_serial)" || die "no connected emulator; run: $0 boot [AVD]"
     printf '%s\n' "$serial"
 }
 
@@ -151,16 +151,34 @@ device_ready() {
     READY_STAGE="ready"
 }
 
+set_emulator_animations() {
+    local serial="$1"
+    case "$serial" in
+        emulator-*) ;;
+        *) die "refusing to change animation scales on non-emulator device '$serial'" ;;
+    esac
+    local scale
+    for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+        "$ADB" -s "$serial" shell settings put global "$scale" 1 >/dev/null
+    done
+}
+
 cmd_boot() {
     require_adb
     local avd="${1:-$DEFAULT_AVD}"
     local serial="" connected_serial="" ready="" waited=0
     local preexisting_serials="" candidate="" listed=""
     READY_STAGE=""
+    if [ -n "${ANDROID_SERIAL:-}" ]; then
+        case "$ANDROID_SERIAL" in
+            emulator-*) ;;
+            *) die "refusing non-emulator ANDROID_SERIAL='$ANDROID_SERIAL'; boot only targets emulator-* devices" ;;
+        esac
+    fi
     serial="$(device_serial 2>/dev/null || true)"
     if [ -n "$serial" ]; then
         connected_serial="$serial"
-        echo "waiting for connected device $serial..."
+        echo "waiting for connected emulator $serial..."
         while [ "$waited" -lt "$WAIT_BOOT_SECONDS" ]; do
             if ! "$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1}' | grep -Fxq "$serial"; then
                 READY_STAGE="adb device disconnected"
@@ -175,14 +193,12 @@ cmd_boot() {
             waited=$((waited + 2))
         done
         if [ "$ready" = "1" ]; then
-            "$ADB" -s "$serial" shell settings put global window_animation_scale 0 >/dev/null
-            "$ADB" -s "$serial" shell settings put global transition_animation_scale 0 >/dev/null
-            "$ADB" -s "$serial" shell settings put global animator_duration_scale 0 >/dev/null
+            set_emulator_animations "$serial"
             "$ADB" -s "$serial" shell wm dismiss-keyguard >/dev/null 2>&1 || true
-            echo "using connected device: $serial"
+            echo "using connected emulator: $serial (animations enabled)"
             return 0
         fi
-        die "connected device $connected_serial did not become ready in ${WAIT_BOOT_SECONDS}s (last check: ${READY_STAGE:-unknown})"
+        die "connected emulator $connected_serial did not become ready in ${WAIT_BOOT_SECONDS}s (last check: ${READY_STAGE:-unknown})"
     fi
     [ -x "$EMULATOR" ] || die "emulator not found at $EMULATOR"
     "$EMULATOR" -list-avds | grep -Fxq "$avd" || die "unknown AVD '$avd'; available: $("$EMULATOR" -list-avds | tr '\n' ' ')"
@@ -224,11 +240,9 @@ cmd_boot() {
         tail -20 "$log" >&2 || true
         die "emulator did not become ready in ${WAIT_BOOT_SECONDS}s (last check: ${READY_STAGE:-adb device})"
     fi
-    "$ADB" -s "$serial" shell settings put global window_animation_scale 0 >/dev/null
-    "$ADB" -s "$serial" shell settings put global transition_animation_scale 0 >/dev/null
-    "$ADB" -s "$serial" shell settings put global animator_duration_scale 0 >/dev/null
+    set_emulator_animations "$serial"
     "$ADB" -s "$serial" shell wm dismiss-keyguard >/dev/null 2>&1 || true
-    echo "booted $serial in ~${waited}s (animations disabled; use adb settings to restore for motion checks)"
+    echo "booted $serial in ~${waited}s (animations enabled)"
 }
 
 cmd_stop() {
@@ -558,6 +572,7 @@ cmd_status() {
     echo "serial: $serial"
     echo "foreground: $(d_adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')"
     echo "font_scale: $(d_adb shell settings get system font_scale | tr -d '\r')"
+    echo "animations: window=$(d_adb shell settings get global window_animation_scale | tr -d '\r') transition=$(d_adb shell settings get global transition_animation_scale | tr -d '\r') animator=$(d_adb shell settings get global animator_duration_scale | tr -d '\r')"
     echo "app locales: $(d_adb shell cmd locale get-app-locales "$PKG" | tr -d '\r')"
     echo "network: airplane-mode=$(d_adb shell cmd connectivity airplane-mode | tr -d '\r')"
     echo "rotation: $(d_adb shell wm user-rotation | tr -d '\r' | head -1)"

@@ -40,6 +40,7 @@ import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.premium_offer_sample_data
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -51,13 +52,10 @@ import kotlin.time.Duration.Companion.days
 internal val PremiumOfferCooldown = 7.days
 
 @Composable
-internal fun rememberOfferInfo(key: String): OfferInfo? {
-    val info by remember(key) {
-        AppDatabase.offerInfoDao.get(key).map {
-            it ?: OfferInfo(id = key, dismissTime = null)
-        }
-    }.collectAsState(initial = null)
-    return info
+internal fun rememberOfferInfo(key: String): OfferInfo? = retain(key) {
+    AppDatabase.offerInfoDao.get(key).map {
+        it ?: OfferInfo(id = key, dismissTime = null)
+    }
 }
 
 @Composable

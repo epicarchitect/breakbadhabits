@@ -1,8 +1,5 @@
 package epicarchitect.breakbadhabits.app
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -11,7 +8,6 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
@@ -20,8 +16,8 @@ import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidget
 import epicarchitect.breakbadhabits.screens.home.HomeScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
 import epicarchitect.breakbadhabits.screens.settings.SettingsScreen
+import epicarchitect.breakbadhabits.uikit.AppNavDisplay
 import epicarchitect.breakbadhabits.uikit.AppTheme
-import epicarchitect.breakbadhabits.uikit.appNavTransition
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.plus
@@ -52,21 +48,10 @@ fun AppHost(modifier: Modifier = Modifier) {
         DeepLinksEffect()
         ReviewPromptEffect()
         AppTheme {
-            NavDisplay(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+            AppNavDisplay(
+                modifier = modifier,
                 backStack = navBackStack,
                 onBack = navBackStack::removeLastOrNull,
-                transitionSpec = {
-                    appNavTransition()
-                },
-                popTransitionSpec = {
-                    appNavTransition()
-                },
-                predictivePopTransitionSpec = {
-                    appNavTransition()
-                },
                 entryProvider = entryProvider {
                     entry<AppRoute.Home> {
                         HomeScreen()

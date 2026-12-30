@@ -1,11 +1,9 @@
 package epicarchitect.breakbadhabits.screens.habits.eventRecords.editing
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -13,6 +11,7 @@ import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -34,9 +33,9 @@ fun rememberHabitEventRecordEditingState(
     eventRecordId: Uuid?,
     habitId: Uuid,
 ): HabitEventRecordEditingScreenState? {
-    val habit = remember {
+    val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }.collectAsState(null).value ?: return null
+    } ?: return null
 
     return when {
         eventRecordId == null -> rememberSaveable(
@@ -55,10 +54,9 @@ fun rememberHabitEventRecordEditingState(
         }
 
         else -> {
-            val eventRecordState = remember {
+            val eventRecord = retain(habitId, eventRecordId) {
                 AppDatabase.habitEventRecordsDao.recordById(eventRecordId)
-            }.collectAsState(null)
-            val eventRecord = eventRecordState.value
+            }
 
             if (eventRecord == null) {
                 null

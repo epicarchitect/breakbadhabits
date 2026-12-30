@@ -1,20 +1,16 @@
 package epicarchitect.breakbadhabits.screens.habits.widgets.creation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
+import epicarchitect.breakbadhabits.uikit.AppNavDisplay
 import epicarchitect.breakbadhabits.uikit.AppTheme
-import epicarchitect.breakbadhabits.uikit.appNavTransition
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -55,10 +51,8 @@ fun HabitsWidgetCreationHost(
         CompositionLocalProvider(
             LocalNavBackStack provides navBackStack,
         ) {
-            NavDisplay(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+            AppNavDisplay(
+                modifier = modifier,
                 backStack = navBackStack,
                 onBack = {
                     if (navBackStack.size > 1) {
@@ -66,15 +60,6 @@ fun HabitsWidgetCreationHost(
                     } else {
                         onCancel()
                     }
-                },
-                transitionSpec = {
-                    appNavTransition()
-                },
-                popTransitionSpec = {
-                    appNavTransition()
-                },
-                predictivePopTransitionSpec = {
-                    appNavTransition()
                 },
                 entryProvider = entryProvider {
                     entry<WidgetCreationRoute.Config> { route ->

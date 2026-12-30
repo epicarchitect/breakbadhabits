@@ -61,11 +61,11 @@ in the same exported shell group.
 (`pm path android`), activity manager responds (`am get-current-user`), a focused window exists,
 and `uiautomator dump` succeeds. It uses the existing `WAIT_BOOT_SECONDS` budget and fails
 explicitly with the last readiness stage; this avoids immediate install/uiautomator errors while
-the system is still starting. `boot` then disables window/transition/animator scales for
-deterministic flows. For motion/animation review or realistic frame stats restore scales manually
-(`adb shell settings put global window_animation_scale 1`, `transition_animation_scale 1`,
-`animator_duration_scale 1`) and use release build/physical device where possible; otherwise note
-the limitation.
+the system is still starting. `boot` only targets `emulator-*` serials: it never auto-selects or
+changes settings on a non-emulator device, and refuses a non-emulator `ANDROID_SERIAL`. After boot
+or reuse it sets window/transition/animator scales to `1`, so transitions, Compose animations and
+motion checks run with real animation timing by default. If a deterministic non-motion flow needs
+animations off temporarily, set the three scales to `0` and restore them to `1` before finishing.
 
 `screenshot` captures the active built-in display: when `screencap -d` is supported it resolves a
 physical display id from `dumpsys SurfaceFlinger --display-id` (needed on foldables, where plain
@@ -87,9 +87,9 @@ Always restore device state at the end in this order, save the status after rese
 "$DEV" stop
 ```
 
-`status` includes font scale, app locale, network (`airplane-mode`), rotation, IME and
-display size/density; the saved `status-after-reset.txt` is cleanup evidence that online/locale/
-rotation/font/size were restored before shutdown.
+`status` includes font scale, animation scales, app locale, network (`airplane-mode`), rotation,
+IME and display size/density; the saved `status-after-reset.txt` is cleanup evidence that
+online/locale/rotation/font/size were restored before shutdown and animations remain enabled.
 
 `doctor` prints each AVD's API level. Project `minSdk=31`, local AVDs are API 36/37: for release
 coverage (or any API 31 request) test once on an API 31 device/AVD if available, otherwise mark API

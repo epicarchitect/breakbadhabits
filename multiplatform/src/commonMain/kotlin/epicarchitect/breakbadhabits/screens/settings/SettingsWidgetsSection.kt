@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,13 +26,14 @@ import epicarchitect.breakbadhabits.resources.settings_widgets_title
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
+import epicarchitect.breakbadhabits.uikit.retain
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun rememberSettingsWidgetsSectionCanBeShown(): Boolean {
-    val habits by remember {
+    val habits = retain {
         AppDatabase.habitsDao.habitsWithLastEvent()
-    }.collectAsState(null)
+    }
     val premiumState by PremiumStore.premiumState.collectAsState()
     val widgetsAvailable = AppBuildConfig.platform != AppPlatform.Ios &&
         (PremiumStore.purchasesAvailable || premiumState is PremiumState.Active)

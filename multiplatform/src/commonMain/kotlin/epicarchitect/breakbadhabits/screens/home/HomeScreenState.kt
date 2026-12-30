@@ -3,7 +3,6 @@ package epicarchitect.breakbadhabits.screens.home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,6 +14,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -81,12 +81,12 @@ class HomeScreenState(
 
 @Composable
 fun rememberHomeScreenState(): HomeScreenState? {
-    val habits = remember {
+    val habits = retain {
         AppDatabase.habitsDao.habitsWithLastEvent()
-    }.collectAsState(null).value
-    val settings = remember {
+    }
+    val settings = retain {
         AppDatabase.appSettingsDao.appSettings()
-    }.collectAsState(null).value
+    }
     if (habits == null || settings == null) return null
 
     val hapticFeedback = LocalHapticFeedback.current

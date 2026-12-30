@@ -2,7 +2,6 @@ package epicarchitect.breakbadhabits.screens.habits.eventRecords.details
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
@@ -14,6 +13,7 @@ import epicarchitect.breakbadhabits.habits.timeRange
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.math.ranges.ascended
+import epicarchitect.breakbadhabits.uikit.retain
 import epicarchitect.calendar.compose.pager.state.EpicCalendarPagerState
 import epicarchitect.calendar.compose.pager.state.rememberEpicCalendarPagerState
 import kotlinx.datetime.LocalDate
@@ -34,16 +34,12 @@ internal fun Iterable<HabitEventRecord>.sortedForDisplay() = sortedWith(
 
 @Composable
 fun rememberHabitEventRecordsDetailsScreenState(habitId: Uuid): HabitEventRecordsDetailsScreenState? {
-    val habitState = remember {
+    val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }.collectAsState(null)
-
-    val recordsState = remember(habitId) {
+    }
+    val records = retain(habitId) {
         AppDatabase.habitEventRecordsDao.recordsByHabitId(habitId)
-    }.collectAsState(null)
-
-    val habit = habitState.value
-    val records = recordsState.value
+    }
     if (habit == null || records == null) return null
 
     val epicCalendarState = rememberEpicCalendarPagerState()

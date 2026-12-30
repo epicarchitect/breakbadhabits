@@ -30,6 +30,9 @@ and per-case output fields.
   fix them in this skill.
 - No git-mutating commands. Never read or print `secrets.properties`, `local.properties`, `.env*` or
   keystores. Use synthetic data only; never confirm real purchases or store uploads.
+- Use only `emulator-*` devices by default: `device.sh` never auto-selects a connected phone, and
+  `boot` refuses non-emulator `ANDROID_SERIAL`. Keep window/transition/animator scales at `1` so
+  motion and navigation transitions are verified with real animation timing.
 - Never fake a visual, runtime, manual, account/store or API 31 check. The provided Premium mock is
   a real app-side runtime check with an explicit test double: execute it for premium behavior, label
   it as a test store, and never present it as an actual store/account transaction. Inspect screenshots

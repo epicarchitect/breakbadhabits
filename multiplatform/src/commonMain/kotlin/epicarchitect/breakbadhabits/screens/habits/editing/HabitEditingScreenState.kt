@@ -1,11 +1,9 @@
 package epicarchitect.breakbadhabits.screens.habits.editing
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -15,6 +13,7 @@ import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
+import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -71,12 +70,12 @@ fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = 
         )
     }
 } else {
-    val habit = remember {
+    val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }.collectAsState(null).value
-    val settings = remember {
+    }
+    val settings = retain(habitId) {
         AppDatabase.appSettingsDao.appSettings()
-    }.collectAsState(null).value
+    }
     if (habit == null || settings == null) {
         null
     } else {

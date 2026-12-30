@@ -93,11 +93,14 @@ class DeviceScriptTest(unittest.TestCase):
             env.pop(name, None)
         return env
 
-    def run_device(self, *args):
+    def run_device(self, *args, extra_env=None):
+        env = self.device_env()
+        if extra_env:
+            env.update(extra_env)
         return subprocess.run(
             ["bash", self.device_script, *args],
             cwd=self.cwd,
-            env=self.device_env(),
+            env=env,
             capture_output=True,
             text=True,
         )
@@ -125,9 +128,9 @@ class DeviceScriptTest(unittest.TestCase):
                     "stdout": "mCurrentFocus=Window{abc u0 com.android.launcher/.Launcher}\n"
                 },
                 "shell rm -f /sdcard/release_audit_ready.xml": {"stdout": ""},
-                "shell settings put global window_animation_scale 0": {"stdout": ""},
-                "shell settings put global transition_animation_scale 0": {"stdout": ""},
-                "shell settings put global animator_duration_scale 0": {"stdout": ""},
+                "shell settings put global window_animation_scale 1": {"stdout": ""},
+                "shell settings put global transition_animation_scale 1": {"stdout": ""},
+                "shell settings put global animator_duration_scale 1": {"stdout": ""},
                 "shell wm dismiss-keyguard": {"stdout": ""},
             },
             sequences={
@@ -144,7 +147,7 @@ class DeviceScriptTest(unittest.TestCase):
         result = self.run_device("boot")
 
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertIn("using connected device: emulator-5554", result.stdout)
+        self.assertIn("using connected emulator: emulator-5554", result.stdout)
         calls = self.calls()
         self.assertIn("shell pm path android", "\n".join(calls))
         self.assertIn("shell am get-current-user", "\n".join(calls))
@@ -156,7 +159,7 @@ class DeviceScriptTest(unittest.TestCase):
         settings = next(
             i
             for i, call in enumerate(calls)
-            if "shell settings put global window_animation_scale 0" in call
+            if "shell settings put global window_animation_scale 1" in call
         )
         self.assertLess(dumps[-1], settings)
         self.assertTrue(any("shell rm -f /sdcard/release_audit_ready.xml" in c for c in calls))
@@ -182,7 +185,7 @@ class DeviceScriptTest(unittest.TestCase):
         result = self.run_device("boot")
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("connected device emulator-5554", result.stderr)
+        self.assertIn("connected emulator emulator-5554", result.stderr)
         self.assertIn("last check: package manager", result.stderr)
         self.assertFalse((self.root / "emulator.log").exists())
 
@@ -238,9 +241,9 @@ class DeviceScriptTest(unittest.TestCase):
                     "stdout": "UI hierarchy dumped to: /sdcard/release_audit_ready.xml\n"
                 },
                 "shell rm -f /sdcard/release_audit_ready.xml": {"stdout": ""},
-                "shell settings put global window_animation_scale 0": {"stdout": ""},
-                "shell settings put global transition_animation_scale 0": {"stdout": ""},
-                "shell settings put global animator_duration_scale 0": {"stdout": ""},
+                "shell settings put global window_animation_scale 1": {"stdout": ""},
+                "shell settings put global transition_animation_scale 1": {"stdout": ""},
+                "shell settings put global animator_duration_scale 1": {"stdout": ""},
                 "shell wm dismiss-keyguard": {"stdout": ""},
             },
             sequences={
@@ -266,6 +269,93 @@ class DeviceScriptTest(unittest.TestCase):
         )
         self.assertFalse(any("-s emulator-5554" in c for c in calls))
         self.assertFalse(any("-s OTHER123" in c for c in calls))
+
+    def test_boot_ignores_connected_physical_device_and_launches_emulator(self):
+        emulator = self.root / "missing-emulator"
+        emulator.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = "-list-avds" ]; then echo Pixel_7_Concept; exit 0; fi\n'
+            'echo "$*" > "$FAKE_ADB_ROOT/emulator.started"\n'
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        emulator.chmod(0o755)
+        sleep = self.bin / "sleep"
+        sleep.write_text(
+            "#!/bin/sh\n"
+            "i=0\n"
+            'while [ ! -f "$FAKE_ADB_ROOT/emulator.started" ] && [ "$i" -lt 100 ]; do\n'
+            "  /bin/sleep 0.01\n"
+            "  i=$((i + 1))\n"
+            "done\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        sleep.chmod(0o755)
+        physical = "List of devices attached\nf0bbbea9\tdevice\n"
+        with_emulator = physical + "emulator-5556\tdevice\n"
+        self.configure(
+            responses={
+                "shell getprop sys.boot_completed": {"stdout": "1\n"},
+                "shell pm path android": {
+                    "stdout": "package:/system/framework/framework-res.apk\n"
+                },
+                "shell am get-current-user": {"stdout": "0\n"},
+                "shell dumpsys window": {
+                    "stdout": "mCurrentFocus=Window{abc u0 com.android.launcher/.Launcher}\n"
+                },
+                "shell uiautomator dump /sdcard/release_audit_ready.xml": {
+                    "stdout": "UI hierarchy dumped to: /sdcard/release_audit_ready.xml\n"
+                },
+                "shell rm -f /sdcard/release_audit_ready.xml": {"stdout": ""},
+                "shell settings put global window_animation_scale 1": {"stdout": ""},
+                "shell settings put global transition_animation_scale 1": {"stdout": ""},
+                "shell settings put global animator_duration_scale 1": {"stdout": ""},
+                "shell wm dismiss-keyguard": {"stdout": ""},
+            },
+            sequences={
+                "devices": [
+                    {"stdout": physical},
+                    {"stdout": physical},
+                    {"stdout": with_emulator},
+                ]
+            },
+        )
+
+        result = self.run_device("boot", "Pixel_7_Concept")
+
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertIn("booted emulator-5556", result.stdout)
+        self.assertTrue((self.root / "emulator.started").exists())
+        calls = self.calls()
+        self.assertFalse(any("-s f0bbbea9" in c for c in calls))
+        self.assertTrue(any("-s emulator-5556 shell settings put global window_animation_scale 1" in c for c in calls))
+
+    def test_no_emulator_does_not_fall_back_to_physical_device(self):
+        self.configure(
+            responses={
+                "devices": {"stdout": "List of devices attached\nf0bbbea9\tdevice\n"},
+            }
+        )
+
+        result = self.run_device("status")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no connected emulator", result.stderr)
+        self.assertFalse(any("-s f0bbbea9" in c for c in self.calls()))
+
+    def test_boot_rejects_non_emulator_android_serial(self):
+        self.configure(
+            responses={
+                "devices": {"stdout": "List of devices attached\nf0bbbea9\tdevice\n"},
+            }
+        )
+
+        result = self.run_device("boot", extra_env={"ANDROID_SERIAL": "f0bbbea9"})
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("refusing non-emulator ANDROID_SERIAL", result.stderr)
+        self.assertEqual(self.calls(), [])
 
     def test_screenshot_selects_physical_display_and_writes_valid_png(self):
         self.configure(
