@@ -84,7 +84,7 @@ internal fun HabitsWidgetInstallSection(
             showPinError = true
         },
     ) {
-        AppWidgetManager.requestPin(listOf(habitId))
+        AppWidgetManager.requestPinHabitsWidget()
     }
 
     HabitsWidgetInstallBanner(

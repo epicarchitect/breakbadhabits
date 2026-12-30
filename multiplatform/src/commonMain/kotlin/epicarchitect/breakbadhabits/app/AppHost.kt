@@ -16,7 +16,6 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import epicarchitect.breakbadhabits.screens.habits.details.HabitDetailsScreen
 import epicarchitect.breakbadhabits.screens.habits.editing.HabitEditingScreen
 import epicarchitect.breakbadhabits.screens.habits.eventRecords.details.HabitEventRecordsDetailsScreen
-import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetPinScreen
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetPremiumScreen
 import epicarchitect.breakbadhabits.screens.home.HomeScreen
 import epicarchitect.breakbadhabits.screens.premium.PaywallScreen
@@ -86,13 +85,6 @@ fun AppHost(modifier: Modifier = Modifier) {
                     }
                     entry<AppRoute.HabitEventRecordsDetails> {
                         HabitEventRecordsDetailsScreen(it.habitId)
-                    }
-                    entry<AppRoute.HabitsWidgetPin> {
-                        HabitsWidgetPinScreen(
-                            onDone = { navBackStack.removeLastOrNull() },
-                            onCancel = { navBackStack.removeLastOrNull() },
-                            onOpenPremium = { navBackStack.push(AppRoute.Paywall) },
-                        )
                     }
                     entry<AppRoute.HabitsWidgetPremium> {
                         HabitsWidgetPremiumScreen()

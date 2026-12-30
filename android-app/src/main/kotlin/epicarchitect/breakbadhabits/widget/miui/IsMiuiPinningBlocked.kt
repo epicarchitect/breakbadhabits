@@ -10,6 +10,9 @@ import android.util.Log
 private const val MiuiLauncherPackage = "com.miui.home"
 private const val MiuiShortcutOp = 10017
 
+// MIUI's hidden MODE_ASK (5): requestPinAppWidget shows the system permission dialog.
+private const val MiuiModeAsk = 5
+
 internal fun isMiuiPinningBlocked(context: Context): Boolean = try {
     val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
     val launcherPackage = context.packageManager.resolveActivity(
@@ -30,7 +33,15 @@ internal fun isMiuiPinningBlocked(context: Context): Boolean = try {
             Process.myUid(),
             context.packageName,
         ) as Int
-        mode != AppOpsManager.MODE_ALLOWED && mode != AppOpsManager.MODE_FOREGROUND
+        when (mode) {
+            AppOpsManager.MODE_ALLOWED,
+            AppOpsManager.MODE_FOREGROUND,
+            AppOpsManager.MODE_DEFAULT,
+            MiuiModeAsk,
+            -> false
+
+            else -> true
+        }
     } else {
         false
     }
