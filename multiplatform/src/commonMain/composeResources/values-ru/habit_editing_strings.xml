@@ -26,7 +26,7 @@
     <string name="habit_editing_apply">Применить</string>
     <string name="habit_editing_last_event_date">Дата</string>
     <string name="habit_editing_notifications_title">Уведомления о прогрессе</string>
-    <string name="habit_editing_notifications_description">Когда начнётся новый этап или будет достигнута цель, вы получите уведомление.</string>
+    <string name="habit_editing_notifications_description">О новом этапе и достижении цели.</string>
     <string name="habit_editing_notifications_disabled">Уведомления отключены в системе</string>
     <string name="habit_editing_notifications_open_settings">Открыть настройки</string>
 </resources>
