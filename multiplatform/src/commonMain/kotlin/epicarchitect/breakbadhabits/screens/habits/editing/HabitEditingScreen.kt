@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.database.Habit
+import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.habits.HabitIcon
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.habits.HabitsRules
@@ -363,10 +364,12 @@ private fun rememberHabitEditingSaveAction(
     val habitId = state.initialHabit?.id ?: Uuid.generateV7()
     if (state.initialHabit != null) {
         AppDatabase.withWriteTransaction {
-            AppDatabase.habitsDao.update(
-                id = habitId,
-                name = state.habitName.trim(),
-                iconId = state.selectedIconId,
+            AppDatabase.habitsDao.save(
+                Habit(
+                    id = habitId,
+                    name = state.habitName.trim(),
+                    iconId = state.selectedIconId,
+                ),
             )
             updateProgressNotificationsEnabled(
                 habitId = habitId,
@@ -375,19 +378,23 @@ private fun rememberHabitEditingSaveAction(
         }
     } else {
         AppDatabase.withWriteTransaction {
-            AppDatabase.habitsDao.insert(
-                id = habitId,
-                name = state.habitName.trim(),
-                iconId = state.selectedIconId,
+            AppDatabase.habitsDao.save(
+                Habit(
+                    id = habitId,
+                    name = state.habitName.trim(),
+                    iconId = state.selectedIconId,
+                ),
             )
             eventTime?.let { time ->
-                AppDatabase.habitEventRecordsDao.insert(
-                    id = Uuid.generateV7(),
-                    habitId = habitId,
-                    startTime = time,
-                    endTime = time,
-                    eventCount = 1,
-                    comment = "",
+                AppDatabase.habitEventRecordsDao.save(
+                    HabitEventRecord(
+                        id = Uuid.generateV7(),
+                        habitId = habitId,
+                        startTime = time,
+                        endTime = time,
+                        eventCount = 1,
+                        comment = "",
+                    ),
                 )
             }
             updateProgressNotificationsEnabled(

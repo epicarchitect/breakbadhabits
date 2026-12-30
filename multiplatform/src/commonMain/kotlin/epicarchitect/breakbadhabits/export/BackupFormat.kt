@@ -27,7 +27,6 @@ internal data class BackupFile(
 internal data class BackupData(
     val habits: List<BackupHabit> = emptyList(),
     val events: List<BackupEvent> = emptyList(),
-    val settings: BackupSettings? = null,
 )
 
 @Serializable
@@ -46,9 +45,6 @@ internal data class BackupEvent(
     val eventCount: Int,
     val comment: String,
 )
-
-@Serializable
-internal data class BackupSettings(val habitOrder: List<String> = emptyList())
 
 internal sealed interface BackupResult {
     data class Ready(

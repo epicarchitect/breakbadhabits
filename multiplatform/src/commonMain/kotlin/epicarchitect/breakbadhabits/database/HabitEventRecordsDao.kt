@@ -2,8 +2,8 @@ package epicarchitect.breakbadhabits.database
 
 import androidx.room3.Dao
 import androidx.room3.Query
+import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Dao
@@ -20,30 +20,8 @@ interface HabitEventRecordsDao {
     @Query("SELECT * FROM habit_event_records WHERE id = :id")
     fun recordById(id: Uuid): Flow<HabitEventRecord?>
 
-    @Query(
-        "INSERT INTO habit_event_records (id, habitId, startTime, endTime, eventCount, comment) " +
-            "VALUES (:id, :habitId, :startTime, :endTime, :eventCount, :comment)",
-    )
-    suspend fun insert(
-        id: Uuid,
-        habitId: Uuid,
-        startTime: Instant,
-        endTime: Instant,
-        eventCount: Int,
-        comment: String,
-    )
-
-    @Query(
-        "UPDATE habit_event_records SET startTime = :startTime, endTime = :endTime, " +
-            "eventCount = :eventCount, comment = :comment WHERE id = :id",
-    )
-    suspend fun update(
-        id: Uuid,
-        startTime: Instant,
-        endTime: Instant,
-        eventCount: Int,
-        comment: String,
-    )
+    @Upsert
+    suspend fun save(record: HabitEventRecord)
 
     @Query("DELETE FROM habit_event_records WHERE id = :id")
     suspend fun deleteById(id: Uuid)

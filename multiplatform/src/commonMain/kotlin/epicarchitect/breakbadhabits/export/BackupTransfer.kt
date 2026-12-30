@@ -3,6 +3,8 @@ package epicarchitect.breakbadhabits.export
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import epicarchitect.breakbadhabits.database.AppSettings
+import epicarchitect.breakbadhabits.database.Habit
+import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
@@ -22,7 +24,6 @@ internal suspend fun exportBackup() {
     val backup = AppDatabase.withReadTransaction {
         val habits = AppDatabase.habitsDao.all()
         val eventRecords = AppDatabase.habitEventRecordsDao.records()
-        val settings = AppDatabase.appSettingsDao.get()
 
         BackupFile(
             format = BackupFormat,
@@ -48,7 +49,6 @@ internal suspend fun exportBackup() {
                         comment = record.comment,
                     )
                 },
-                settings = BackupSettings(habitOrder = settings.habitOrder),
             ),
         )
     }
@@ -78,47 +78,40 @@ internal suspend fun restoreBackup(backup: BackupFile): BackupResult = try {
 }
 
 private suspend fun replaceBackup(backup: BackupFile): BackupResult {
-    val habitIds = backup.data.habits.mapTo(mutableSetOf()) { it.id }
-
     AppDatabase.habitEventRecordsDao.deleteAll()
     AppDatabase.habitsDao.deleteAll()
     AppDatabase.habitsWidgetDao.deleteAll()
 
     backup.data.habits.forEach { habit ->
-        AppDatabase.habitsDao.insert(
-            id = Uuid.parse(habit.id),
-            name = habit.name,
-            iconId = habit.iconId,
+        AppDatabase.habitsDao.save(
+            Habit(
+                id = Uuid.parse(habit.id),
+                name = habit.name,
+                iconId = habit.iconId,
+            ),
         )
     }
     backup.data.events.forEach { event ->
-        AppDatabase.habitEventRecordsDao.insert(
-            id = Uuid.parse(event.id),
-            habitId = Uuid.parse(event.habitId),
-            startTime = Instant.fromEpochSeconds(event.startTime),
-            endTime = Instant.fromEpochSeconds(event.endTime),
-            eventCount = event.eventCount,
-            comment = event.comment,
+        AppDatabase.habitEventRecordsDao.save(
+            HabitEventRecord(
+                id = Uuid.parse(event.id),
+                habitId = Uuid.parse(event.habitId),
+                startTime = Instant.fromEpochSeconds(event.startTime),
+                endTime = Instant.fromEpochSeconds(event.endTime),
+                eventCount = event.eventCount,
+                comment = event.comment,
+            ),
         )
     }
-    saveSettings(settings = backup.data.settings, knownHabitIds = habitIds)
-
-    return BackupResult.Restored
-}
-
-private suspend fun saveSettings(
-    settings: BackupSettings?,
-    knownHabitIds: Set<String>,
-) {
     AppDatabase.appSettingsDao.save(
         AppSettings(
             id = 0,
-            habitOrder = settings?.habitOrder.orEmpty()
-                .filter { it in knownHabitIds }
-                .distinct(),
+            habitOrder = emptyList(),
             habitsWithNotificationsEnabled = emptyList(),
         ),
     )
+
+    return BackupResult.Restored
 }
 
 private fun fileDate(timeZone: TimeZone): String {

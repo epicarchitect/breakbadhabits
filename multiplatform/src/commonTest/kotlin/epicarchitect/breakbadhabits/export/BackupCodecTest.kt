@@ -3,6 +3,7 @@ package epicarchitect.breakbadhabits.export
 import epicarchitect.breakbadhabits.habits.HabitsRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -29,12 +30,18 @@ class BackupCodecTest {
     }
 
     @Test
-    fun backupWithoutSettingsIsValid() {
-        val backup = validBackup().copy(
-            data = validBackup().data.copy(settings = null),
+    fun legacySettingsInBackupAreIgnored() {
+        val json = BackupJson.encodeToString(validBackup()).replace(
+            oldValue = """"data": {""",
+            newValue = """"data": {
+    "settings": {
+      "habitOrder": [
+        "$habitId"
+      ]
+    },""",
         )
 
-        assertIs<BackupResult.Ready>(decodeBackup(text = BackupJson.encodeToString(backup), fileName = ""))
+        assertIs<BackupResult.Ready>(decodeBackup(text = json, fileName = ""))
     }
 
     @Test
@@ -142,6 +149,7 @@ class BackupCodecTest {
 
         assertTrue(json.contains(""""format": "$BackupFormat""""))
         assertTrue(json.contains("\"formatVersion\": $BackupFormatVersion"))
+        assertFalse(json.contains("\"settings\""))
     }
 
     @Test
@@ -216,9 +224,6 @@ class BackupCodecTest {
                     eventCount = 2,
                     comment = "Comment",
                 ),
-            ),
-            settings = BackupSettings(
-                habitOrder = listOf(habitId.toString()),
             ),
         ),
     )
