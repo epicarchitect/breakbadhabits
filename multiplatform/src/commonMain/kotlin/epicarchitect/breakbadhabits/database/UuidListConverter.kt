@@ -3,7 +3,7 @@ package epicarchitect.breakbadhabits.database
 import androidx.room3.ColumnTypeConverter
 import kotlin.uuid.Uuid
 
-class HabitIdsConverter {
+class UuidListConverter {
     @ColumnTypeConverter
     fun habitIdsToString(value: List<Uuid>) = value.joinToString(separator = ",")
 

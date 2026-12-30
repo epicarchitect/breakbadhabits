@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
-import epicarchitect.breakbadhabits.database.saveWidget
+import epicarchitect.breakbadhabits.database.HabitsWidget
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.uikit.AsyncAction
@@ -100,9 +100,11 @@ private fun rememberHabitsWidgetConfigSaveAction(
         ?.filter { it in selectedHabitIds }
         .orEmpty()
 
-    AppDatabase.habitsWidgetDao.saveWidget(
-        systemId = systemWidgetId,
-        habitIds = habitIds,
+    AppDatabase.habitsWidgetDao.save(
+        HabitsWidget(
+            systemId = systemWidgetId,
+            habitIds = habitIds,
+        ),
     )
     onDone()
 }

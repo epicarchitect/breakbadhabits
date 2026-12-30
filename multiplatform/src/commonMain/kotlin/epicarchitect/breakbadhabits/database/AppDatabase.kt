@@ -16,13 +16,12 @@ import androidx.room3.RoomDatabaseConstructor
         HabitsWidget::class,
         AppSettings::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @ColumnTypeConverters(
     InstantConverter::class,
-    UuidConverter::class,
-    HabitIdsConverter::class,
+    UuidListConverter::class,
     HabitOrderConverter::class,
 )
 abstract class AppDatabase : RoomDatabase() {
