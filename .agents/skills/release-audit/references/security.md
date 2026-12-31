@@ -67,8 +67,8 @@ Project surface:
   URI permission is temporary, cache files are cleaned up, no directory traversal on import.
 - Implicit intents / chooser (`AndroidDataExporter`): only file picker/chooser with granted URI,
   no arbitrary URI from untrusted source.
-- `enableOnBackInvokedCallback=false` is a current product/platform choice. Check back behavior
-  separately in the UI track and respect any nearby intent comment; it has no security impact by itself.
+- `enableOnBackInvokedCallback=true` enables predictive back. Check back behavior separately in the
+  UI track; it has no security impact by itself.
 
 ## 2. Storage and privacy (MASVS-STORAGE / PRIVACY)
 

@@ -69,3 +69,6 @@ internal fun roundedCornerBottomClearance(
 
 @Composable
 internal expect fun bottomDisplayCornerRadius(): Dp
+
+@Composable
+internal expect fun displayCornerRadius(): Dp
