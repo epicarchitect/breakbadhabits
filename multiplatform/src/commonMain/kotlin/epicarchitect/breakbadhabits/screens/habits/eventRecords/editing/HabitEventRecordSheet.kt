@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.breakbadhabits.database.Habit
+import epicarchitect.breakbadhabits.database.HabitEventRecord
 import epicarchitect.breakbadhabits.habits.HabitsRules
+import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.infrastructure.rememberTicksState
 import epicarchitect.breakbadhabits.resources.Res
@@ -33,6 +35,7 @@ import epicarchitect.breakbadhabits.uikit.AppModalBottomSheet
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
+import epicarchitect.breakbadhabits.uikit.rememberAppModalBottomSheetState
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -56,20 +59,30 @@ fun HabitEventRecordSheet(
         habitId = habitId,
     )
     if (state != null) {
+        val sheetState = rememberAppModalBottomSheetState()
         val saveAction = rememberAsyncAction {
-            saveHabitEventRecord(state)
-            onDismiss()
+            val comment = state.comment.trim().take(HabitsRules.MaxEventCommentLength)
+            AppDatabase.habitEventRecordsDao.save(
+                HabitEventRecord(
+                    id = state.initialRecord?.id ?: Uuid.generateV7(),
+                    habitId = state.habit.id,
+                    startTime = state.timeRange.start,
+                    endTime = state.timeRange.endInclusive,
+                    eventCount = state.eventCount,
+                    comment = comment,
+                ),
+            )
+            sheetState.dismiss()
         }
-        val onDismissRequest = {
-            if (!saveAction.isRunning) onDismiss()
-        }
-
-        AppModalBottomSheet(onDismissRequest = onDismissRequest) {
+        AppModalBottomSheet(
+            state = sheetState,
+            onDismissRequest = onDismiss,
+        ) {
             HabitEventRecordSheetContent(
                 state = state,
                 timeZone = AppTimeZone,
                 saveAction = saveAction,
-                onDismiss = onDismiss,
+                onDismiss = sheetState::dismiss,
             )
         }
     }

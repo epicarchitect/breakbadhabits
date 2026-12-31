@@ -12,8 +12,11 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -23,27 +26,62 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 private val BottomSheetPredictiveBackShift = 24.dp
 
+@Stable
+@OptIn(ExperimentalMaterial3Api::class)
+internal class AppModalBottomSheetState internal constructor(
+    internal val sheetState: SheetState,
+    private val scope: CoroutineScope,
+) {
+    fun dismiss() {
+        scope.launch { sheetState.hide() }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AppModalBottomSheet(
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+internal fun rememberAppModalBottomSheetState(): AppModalBottomSheetState {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
+    val scope = rememberCoroutineScope()
+    return remember(sheetState, scope) {
+        AppModalBottomSheetState(sheetState = sheetState, scope = scope)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppModalBottomSheet(
+    state: AppModalBottomSheetState,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val predictiveBackShift = remember { Animatable(0f) }
     val shiftPx = with(LocalDensity.current) { BottomSheetPredictiveBackShift.toPx() }
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+
+    LaunchedEffect(state) {
+        var shown = false
+        snapshotFlow {
+            state.sheetState.targetValue to state.sheetState.currentValue
+        }.collect { [target, current] ->
+            if (target == SheetValue.Expanded) shown = true
+            if (shown && target == SheetValue.Hidden && current == SheetValue.Hidden) {
+                currentOnDismissRequest()
+            }
+        }
+    }
 
     ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
+        onDismissRequest = {},
+        sheetState = state.sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = null,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
@@ -52,18 +90,15 @@ internal fun AppModalBottomSheet(
         },
     ) {
         BottomSheetPredictiveBackEffect(
-            sheetState = sheetState,
             shift = predictiveBackShift,
-            onDismiss = onDismissRequest,
+            onDismiss = state::dismiss,
         )
         content()
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BottomSheetPredictiveBackEffect(
-    sheetState: SheetState,
     shift: Animatable<Float, AnimationVector1D>,
     onDismiss: () -> Unit,
 ) {
@@ -77,15 +112,7 @@ private fun BottomSheetPredictiveBackEffect(
                 shift.animateTo(targetValue = 0f)
             }
         },
-        onBackCompleted = {
-            scope
-                .launch { sheetState.hide() }
-                .invokeOnCompletion {
-                    if (!sheetState.isVisible) {
-                        onDismiss()
-                    }
-                }
-        },
+        onBackCompleted = onDismiss,
     )
     LaunchedEffect(backState) {
         snapshotFlow { backState.transitionState }.collect { transitionState ->

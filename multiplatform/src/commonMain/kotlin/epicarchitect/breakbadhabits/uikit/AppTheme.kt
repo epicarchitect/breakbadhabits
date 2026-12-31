@@ -2,7 +2,9 @@ package epicarchitect.breakbadhabits.uikit
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -136,8 +138,9 @@ private val AppMaterialShapes = Shapes(
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = AppDarkColorScheme,
+        motionScheme = MotionScheme.expressive(),
         typography = AppTypography,
         shapes = AppMaterialShapes,
     ) {
