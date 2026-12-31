@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -30,6 +32,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,7 +44,12 @@ internal class AppNavGestures {
     var active by mutableStateOf(false)
     var progress by mutableFloatStateOf(0f)
     var direction by mutableIntStateOf(1)
-    var departingContentKey: Any? = null
+    var departingContentKey by mutableStateOf<Any?>(null)
+
+    var handledTopKey: Any? = null
+    var previousStackSize = 0
+    var hasNavigated = false
+    var pendingEnter = false
 
     val results = MutableSharedFlow<AppNavGestureResult>(
         extraBufferCapacity = 1,
@@ -51,7 +59,7 @@ internal class AppNavGestures {
 
 @Composable
 internal fun AppNavDisplay(
-    backStack: List<NavKey>,
+    backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
@@ -87,17 +95,14 @@ internal fun AppNavDisplay(
         },
         onBackCompleted = {
             focusManager.clearFocus()
-            val popCount = entries.size - previousEntriesSize
-            val commitDelayMillis = predictiveBackCommitDelayMillis(progress = gestures.progress)
-            gestures.results.tryEmit(AppNavGestureResult.Committed)
-            if (commitDelayMillis <= 0) {
-                repeat(popCount) { onBack() }
-            } else {
-                coroutineScope.launch {
-                    delay(commitDelayMillis.toLong())
-                    repeat(popCount) { onBack() }
-                }
-            }
+            commitPredictiveBack(
+                gestures = gestures,
+                backStack = backStack,
+                departingRoute = backStack.lastOrNull(),
+                popCount = entries.size - previousEntriesSize,
+                onBack = onBack,
+                scope = coroutineScope,
+            )
         },
     )
     LaunchedEffect(gestureState) {
@@ -114,7 +119,14 @@ internal fun AppNavDisplay(
             }
         }
     }
-    gestures.departingContentKey = entries.lastOrNull()?.contentKey
+    val departingContentKey = entries.lastOrNull()?.contentKey
+    if (departingContentKey != gestures.handledTopKey) {
+        gestures.handledTopKey = departingContentKey
+        gestures.pendingEnter = gestures.hasNavigated && backStack.size > gestures.previousStackSize
+        gestures.previousStackSize = backStack.size
+        gestures.hasNavigated = true
+    }
+    SideEffect { gestures.departingContentKey = departingContentKey }
     NavDisplay(
         sceneState = sceneState,
         navigationEventState = gestureState,
@@ -125,6 +137,34 @@ internal fun AppNavDisplay(
         popTransitionSpec = rememberPopSpec(),
         predictivePopTransitionSpec = rememberPredictivePopSpec(),
     )
+}
+
+private fun commitPredictiveBack(
+    gestures: AppNavGestures,
+    backStack: NavBackStack<NavKey>,
+    departingRoute: NavKey?,
+    popCount: Int,
+    onBack: () -> Unit,
+    scope: CoroutineScope,
+) {
+    val commitDelayMillis = predictiveBackCommitDelayMillis(progress = gestures.progress)
+    gestures.active = false
+    gestures.results.tryEmit(AppNavGestureResult.Committed)
+    val pop = {
+        if (popCount == 1) {
+            departingRoute?.let { route -> backStack.removeAll { it == route } }
+        } else {
+            repeat(popCount) { onBack() }
+        }
+    }
+    if (commitDelayMillis <= 0) {
+        pop()
+    } else {
+        scope.launch {
+            delay(commitDelayMillis.toLong())
+            pop()
+        }
+    }
 }
 
 @Composable

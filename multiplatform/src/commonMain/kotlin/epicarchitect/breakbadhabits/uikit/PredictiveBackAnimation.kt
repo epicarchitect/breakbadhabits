@@ -11,11 +11,17 @@ internal object PredictiveBackAnimation {
     const val CancelScaleVisibilityThreshold = 0.001f
     const val CancelTranslationVisibilityThreshold = 0.5f
     const val CommitDragMs = BaseMs * 3 / 2
-    const val ScaleReduction = 0.25f
-    const val EdgeGapDp = 15
+    const val NavEnterSlideDp = 30
+    const val NavEnterMs = 300
+    const val NavExitFadeMs = 100
+    const val PredictiveSeekMs = CommitDragMs * 2
+    const val ScaleReduction = 0.10f
     const val ExitSlideFraction = 0.85f
     const val FadeHoldFraction = 0.7f
-    const val FollowFactor = 0.25f
+    const val FollowFactor = 0.028f
+    const val DownShiftDp = 10
+    const val ScrimAlpha = 0.38f
+    const val CardCornerRadiusDp = 28
     const val FollowCapPx = 240f
 
     val cancelScaleSpring: SpringSpec<Float> = spring(
@@ -59,16 +65,11 @@ internal fun appNavPredictiveScale(progress: Float): Float =
 internal fun appNavPredictiveFollowPx(
     progress: Float,
     widthPx: Float,
-    edgeGapPx: Float,
-): Float {
-    val clampedProgress = progress.coerceIn(minimumValue = 0f, maximumValue = 1f)
-    val scaledWidth = widthPx * appNavPredictiveScale(progress = clampedProgress)
-    val maxFollow = ((widthPx - scaledWidth) / 2f - edgeGapPx).coerceAtLeast(minimumValue = 0f)
-    val follow = minOf(
-        a = clampedProgress * widthPx * PredictiveBackAnimation.FollowFactor,
-        b = PredictiveBackAnimation.FollowCapPx,
-    )
-    return minOf(a = follow, b = maxFollow)
-}
+): Float = minOf(
+    a = progress.coerceIn(minimumValue = 0f, maximumValue = 1f) *
+        widthPx *
+        PredictiveBackAnimation.FollowFactor,
+    b = PredictiveBackAnimation.FollowCapPx,
+)
 
 internal expect fun predictiveBackCommitDelayMillis(progress: Float): Int

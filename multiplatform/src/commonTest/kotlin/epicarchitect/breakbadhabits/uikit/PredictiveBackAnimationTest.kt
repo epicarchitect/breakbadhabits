@@ -50,27 +50,27 @@ class PredictiveBackAnimationTest {
     }
 
     @Test
-    fun holdScaleAndFollowKeepScaledScreenInsideEdgeGap() {
+    fun holdScaleAndFollowMatchTelegramMargins() {
         assertEquals(expected = 1f, actual = appNavPredictiveScale(progress = 0f))
-        assertEquals(expected = 0.75f, actual = appNavPredictiveScale(progress = 1f))
+        assertEquals(expected = 0.9f, actual = appNavPredictiveScale(progress = 1f))
 
         val widthPx = 1080f
-        val edgeGapPx = 39.375f
-        val fullProgressFollow = appNavPredictiveFollowPx(
-            progress = 1f,
-            widthPx = widthPx,
-            edgeGapPx = edgeGapPx,
-        )
-        val scaledMargin = widthPx * PredictiveBackAnimation.ScaleReduction / 2f
-        assertTrue(actual = fullProgressFollow <= scaledMargin - edgeGapPx)
-
         assertEquals(
             expected = 0f,
-            actual = appNavPredictiveFollowPx(
-                progress = 0f,
-                widthPx = widthPx,
-                edgeGapPx = edgeGapPx,
-            ),
+            actual = appNavPredictiveFollowPx(progress = 0f, widthPx = widthPx),
         )
+        val fullProgressFollow = appNavPredictiveFollowPx(progress = 1f, widthPx = widthPx)
+        val scaledMargin = widthPx * PredictiveBackAnimation.ScaleReduction / 2f
+        assertEquals(
+            expected = 0.022f * widthPx,
+            actual = scaledMargin - fullProgressFollow,
+            absoluteTolerance = 0.001f,
+        )
+        assertEquals(
+            expected = 0.078f * widthPx,
+            actual = scaledMargin + fullProgressFollow,
+            absoluteTolerance = 0.001f,
+        )
+        assertTrue(actual = fullProgressFollow > 0f)
     }
 }
