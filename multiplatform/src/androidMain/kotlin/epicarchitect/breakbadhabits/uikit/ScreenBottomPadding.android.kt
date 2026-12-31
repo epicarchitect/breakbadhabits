@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal actual fun bottomDisplayCornerRadius(): Dp {
@@ -29,20 +28,6 @@ internal actual fun bottomDisplayCornerRadius(): Dp {
             view.removeOnLayoutChangeListener(listener)
         }
     }
-    return with(density) { radiusPx.toDp() }
-}
-
-@Composable
-internal actual fun displayCornerRadius(): Dp {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    val display = view.display ?: return 0.dp
-    val radiusPx = listOf(
-        RoundedCorner.POSITION_TOP_LEFT,
-        RoundedCorner.POSITION_TOP_RIGHT,
-        RoundedCorner.POSITION_BOTTOM_LEFT,
-        RoundedCorner.POSITION_BOTTOM_RIGHT,
-    ).maxOf { display.getRoundedCorner(it)?.radius ?: 0 }
     return with(density) { radiusPx.toDp() }
 }
 

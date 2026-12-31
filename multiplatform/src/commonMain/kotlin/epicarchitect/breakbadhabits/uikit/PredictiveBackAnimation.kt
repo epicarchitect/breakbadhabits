@@ -1,14 +1,7 @@
 package epicarchitect.breakbadhabits.uikit
 
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.navigationevent.NavigationEvent
 
 internal object PredictiveBackAnimation {
     const val BaseMs = 180
@@ -78,14 +71,4 @@ internal fun appNavPredictiveFollowPx(
     return minOf(a = follow, b = maxFollow)
 }
 
-internal fun appNavPredictivePopTransition(swipeEdge: Int): ContentTransform {
-    val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
-    // 1px shift only carries the transition duration; predictive visuals are driven in AppNavScene.
-    return EnterTransition.None togetherWith slideOutHorizontally(
-        animationSpec = tween(
-            durationMillis = PredictiveBackAnimation.CommitDragMs,
-            easing = LinearEasing,
-        ),
-        targetOffsetX = { direction },
-    )
-}
+internal expect fun predictiveBackCommitDelayMillis(progress: Float): Int

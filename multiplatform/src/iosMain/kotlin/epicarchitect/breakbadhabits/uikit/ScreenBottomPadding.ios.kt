@@ -6,6 +6,3 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal actual fun bottomDisplayCornerRadius(): Dp = 0.dp
-
-@Composable
-internal actual fun displayCornerRadius(): Dp = 0.dp

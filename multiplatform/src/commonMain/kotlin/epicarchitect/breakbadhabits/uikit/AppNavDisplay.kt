@@ -1,12 +1,8 @@
 package epicarchitect.breakbadhabits.uikit
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,18 +12,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SceneInfo
@@ -40,7 +31,6 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -59,18 +49,12 @@ internal class AppNavGestures {
     )
 }
 
-private val AppNavFadeHoldEasing = Easing { fraction ->
-    val fadeProgress = fraction - PredictiveBackAnimation.FadeHoldFraction
-    (fadeProgress / (1f - PredictiveBackAnimation.FadeHoldFraction))
-        .coerceIn(minimumValue = 0f, maximumValue = 1f)
-}
-
 @Composable
-internal fun <T : Any> AppNavDisplay(
-    backStack: List<T>,
+internal fun AppNavDisplay(
+    backStack: List<NavKey>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    entryProvider: (T) -> NavEntry<T>,
+    entryProvider: (NavKey) -> NavEntry<NavKey>,
 ) {
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
@@ -84,7 +68,7 @@ internal fun <T : Any> AppNavDisplay(
         ),
         entryProvider = entryProvider,
     )
-    val sceneStrategies = remember { listOf<SceneStrategy<T>>(SinglePaneSceneStrategy()) }
+    val sceneStrategies = remember { listOf<SceneStrategy<NavKey>>(SinglePaneSceneStrategy()) }
     val sceneState = rememberSceneState(
         entries = entries,
         sceneStrategies = sceneStrategies,
@@ -104,11 +88,15 @@ internal fun <T : Any> AppNavDisplay(
         onBackCompleted = {
             focusManager.clearFocus()
             val popCount = entries.size - previousEntriesSize
-            val commitDurationMillis = appNavPredictiveCommitDurationMs(progress = gestures.progress)
+            val commitDelayMillis = predictiveBackCommitDelayMillis(progress = gestures.progress)
             gestures.results.tryEmit(AppNavGestureResult.Committed)
-            coroutineScope.launch {
-                delay(commitDurationMillis.toLong())
+            if (commitDelayMillis <= 0) {
                 repeat(popCount) { onBack() }
+            } else {
+                coroutineScope.launch {
+                    delay(commitDelayMillis.toLong())
+                    repeat(popCount) { onBack() }
+                }
             }
         },
     )
@@ -133,26 +121,23 @@ internal fun <T : Any> AppNavDisplay(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        transitionSpec = rememberPushSpec<T>(),
-        popTransitionSpec = rememberPopSpec<T>(),
-        predictivePopTransitionSpec = { swipeEdge ->
-            appNavPredictivePopTransition(swipeEdge = swipeEdge)
-        },
+        transitionSpec = rememberPushSpec(),
+        popTransitionSpec = rememberPopSpec(),
+        predictivePopTransitionSpec = rememberPredictivePopSpec(),
     )
 }
 
 @Composable
-private fun <T : Any> rememberAppNavSceneDecorator(gestures: AppNavGestures): NavEntryDecorator<T> =
-    remember(gestures) {
-        NavEntryDecorator { entry ->
-            AppNavScene(
-                gestures = gestures,
-                entryKey = entry.contentKey,
-            ) {
-                entry.Content()
-            }
+private fun rememberAppNavSceneDecorator(gestures: AppNavGestures): NavEntryDecorator<NavKey> = remember(gestures) {
+    NavEntryDecorator { entry ->
+        AppNavScene(
+            gestures = gestures,
+            entryKey = entry.contentKey,
+        ) {
+            entry.Content()
         }
     }
+}
 
 @Composable
 private fun AppNavScene(
@@ -160,91 +145,8 @@ private fun AppNavScene(
     entryKey: Any,
     content: @Composable () -> Unit,
 ) {
-    val density = LocalDensity.current
-    val currentEdgeGapPx by rememberUpdatedState(
-        with(density) { PredictiveBackAnimation.EdgeGapDp.dp.toPx() },
-    )
-    val currentWidthPx by rememberUpdatedState(
-        LocalWindowInfo.current.containerSize.width.toFloat(),
-    )
-    val entryScale = remember { Animatable(1f) }
-    val entryTranslation = remember { Animatable(0f) }
-    val entryAlpha = remember { Animatable(1f) }
-    var transformed by remember { mutableStateOf(false) }
-
-    LaunchedEffect(gestures, entryKey) {
-        snapshotFlow { gestures.active to gestures.progress }.collect { _ ->
-            if (gestures.active && entryKey == gestures.departingContentKey) {
-                transformed = true
-                entryScale.snapTo(appNavPredictiveScale(progress = gestures.progress))
-                entryTranslation.snapTo(
-                    appNavPredictiveFollowPx(
-                        progress = gestures.progress,
-                        widthPx = currentWidthPx,
-                        edgeGapPx = currentEdgeGapPx,
-                    ) * gestures.direction,
-                )
-                entryAlpha.snapTo(1f)
-            }
-        }
-    }
-    LaunchedEffect(gestures, entryKey) {
-        gestures.results.collect { result ->
-            if (result == AppNavGestureResult.Cancelled && transformed) {
-                transformed = false
-                coroutineScope {
-                    launch {
-                        entryScale.animateTo(
-                            targetValue = 1f,
-                            animationSpec = PredictiveBackAnimation.cancelScaleSpring,
-                        )
-                    }
-                    launch {
-                        entryTranslation.animateTo(
-                            targetValue = 0f,
-                            animationSpec = PredictiveBackAnimation.cancelTranslationSpring,
-                        )
-                    }
-                }
-            } else if (result == AppNavGestureResult.Committed && transformed) {
-                transformed = false
-                val commitDurationMillis = appNavPredictiveCommitDurationMs(progress = gestures.progress)
-                val exitTranslationPx = currentWidthPx *
-                    PredictiveBackAnimation.ExitSlideFraction *
-                    gestures.direction
-                coroutineScope {
-                    launch {
-                        entryTranslation.animateTo(
-                            targetValue = exitTranslationPx,
-                            animationSpec = tween(durationMillis = commitDurationMillis),
-                        )
-                    }
-                    launch {
-                        entryAlpha.animateTo(
-                            targetValue = 0f,
-                            animationSpec = tween(
-                                durationMillis = commitDurationMillis,
-                                easing = AppNavFadeHoldEasing,
-                            ),
-                        )
-                    }
-                }
-            }
-        }
-    }
-    val cornerRadius = displayCornerRadius()
-    val clipShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                alpha = entryAlpha.value
-                scaleX = entryScale.value
-                scaleY = entryScale.value
-                translationX = entryTranslation.value
-            }
-            .clip(clipShape),
-    ) {
+    val transform = rememberPredictiveBackTransform(gestures = gestures, entryKey = entryKey)
+    Box(modifier = Modifier.fillMaxSize().then(transform)) {
         content()
     }
 }

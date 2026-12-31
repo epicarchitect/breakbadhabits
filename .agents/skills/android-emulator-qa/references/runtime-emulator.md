@@ -228,10 +228,11 @@ high-risk checks, and record coverage explicitly:
   scales the current screen down with rounded corners and a small follow shift over the visible
   previous screen and keeps it visible even when the gesture is dragged to the end, cancels back to
   the current screen when released early, and slides the current screen out with a short fade only
-  after release; push/pop use the shared-axis transition on Android (300 ms slide of 30 dp with
-  fade-out 100 ms and fade-in 255 ms after a 45 ms delay) and Navigation 3 defaults on iOS; on
-  API 33 verify back still works without an in-app preview; 3-button back uses the same pop
-  transition.
+  after release; on iOS the predictive back uses the Navigation 3 default slide-out (system-style
+  swipe of the departing screen without scaling, clipping or corner rounding); push/pop use the
+  shared-axis transition on Android (300 ms slide of 30 dp with fade-out 100 ms and fade-in
+  255 ms after a 45 ms delay) and Navigation 3 defaults on iOS; on API 33 verify back still works
+  without an in-app preview; 3-button back uses the same pop transition.
 - Network/offline: `"$DEV" network offline` (airplane mode) before cold start, during a flow and
   for remote-config refresh; verify startup does not block/crash, offline/error states are honest,
   unsent actions don't corrupt data, and restore/retry works after `"$DEV" network online`.
