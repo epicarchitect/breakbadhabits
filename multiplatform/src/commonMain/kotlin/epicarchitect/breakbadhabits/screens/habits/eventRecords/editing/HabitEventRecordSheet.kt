@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -34,6 +29,7 @@ import epicarchitect.breakbadhabits.resources.event_record_editing_title_editing
 import epicarchitect.breakbadhabits.resources.event_record_editing_title_new
 import epicarchitect.breakbadhabits.resources.event_record_save_short
 import epicarchitect.breakbadhabits.screens.habits.details.previewHabitState
+import epicarchitect.breakbadhabits.uikit.AppModalBottomSheet
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.Dialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
@@ -49,7 +45,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HabitEventRecordSheet(
     habitId: Uuid,
@@ -61,23 +56,15 @@ fun HabitEventRecordSheet(
         habitId = habitId,
     )
     if (state != null) {
-        val sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
         val saveAction = rememberAsyncAction {
             saveHabitEventRecord(state)
             onDismiss()
         }
+        val onDismissRequest = {
+            if (!saveAction.isRunning) onDismiss()
+        }
 
-        ModalBottomSheet(
-            onDismissRequest = {
-                if (!saveAction.isRunning) onDismiss()
-            },
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            dragHandle = null,
-        ) {
+        AppModalBottomSheet(onDismissRequest = onDismissRequest) {
             HabitEventRecordSheetContent(
                 state = state,
                 timeZone = AppTimeZone,
