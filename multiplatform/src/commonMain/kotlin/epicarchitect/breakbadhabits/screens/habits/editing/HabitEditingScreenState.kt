@@ -74,24 +74,20 @@ fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = 
 } else {
     val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }
+    } ?: return null
     val settings = AppSettingsStateHolder.appSettings.collectAsStateWithLifecycle().value
-    if (habit == null) {
-        null
-    } else {
-        val initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled
-        rememberSaveable(
-            habit,
-            saver = habitEditingScreenStateSaver(
-                initialHabit = habit,
-                initialNotificationsEnabled = initialNotificationsEnabled,
-            ),
-        ) {
-            HabitEditingScreenState(
-                initialHabit = habit,
-                initialNotificationsEnabled = initialNotificationsEnabled,
-            )
-        }
+    val initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled
+    rememberSaveable(
+        habit,
+        saver = habitEditingScreenStateSaver(
+            initialHabit = habit,
+            initialNotificationsEnabled = initialNotificationsEnabled,
+        ),
+    ) {
+        HabitEditingScreenState(
+            initialHabit = habit,
+            initialNotificationsEnabled = initialNotificationsEnabled,
+        )
     }
 }
 

@@ -33,11 +33,10 @@ data class HabitDetailsScreenState(
 fun rememberHabitDetailsScreenState(habitId: Uuid): HabitDetailsScreenState? {
     val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
-    }
+    } ?: return null
     val eventRecords = retain(habitId) {
         AppDatabase.habitEventRecordsDao.recordsByHabitId(habitId)
-    }
-    if (habit == null || eventRecords == null) return null
+    } ?: return null
 
     val failedRanges = remember(eventRecords) { eventRecords.failedRanges() }
     val lastEventEndTime = remember(eventRecords) { eventRecords.maxOfOrNull { it.endTime } }
