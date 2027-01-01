@@ -70,12 +70,16 @@ internal fun AppModalBottomSheet(
     LaunchedEffect(state) {
         var shown = false
         snapshotFlow {
-            state.sheetState.targetValue to state.sheetState.currentValue
-        }.collect { [target, current] ->
+            val sheet = state.sheetState
+            Triple(
+                first = sheet.targetValue,
+                second = sheet.currentValue,
+                third = sheet.isAnimationRunning,
+            )
+        }.collect { (target, current, running) ->
             if (target == SheetValue.Expanded) shown = true
-            if (shown && target == SheetValue.Hidden && current == SheetValue.Hidden) {
-                currentOnDismissRequest()
-            }
+            if (running || !shown || target != SheetValue.Hidden) return@collect
+            if (current == SheetValue.Hidden) currentOnDismissRequest()
         }
     }
 
