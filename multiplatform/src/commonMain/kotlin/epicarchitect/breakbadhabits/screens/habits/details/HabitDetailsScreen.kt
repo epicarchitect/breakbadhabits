@@ -126,8 +126,8 @@ private fun HabitDetailsEmptyContent(
 private fun HabitDetailsRecordsContent(
     state: HabitDetailsScreenState,
     premiumState: PremiumState,
-    riskMapCanBeShown: Boolean?,
-    histogramCanBeShown: Boolean?,
+    riskMapCanBeShown: Boolean,
+    histogramCanBeShown: Boolean,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onRecordSlip: () -> Unit,
@@ -172,8 +172,8 @@ private fun HabitDetailsRecordsContent(
 private fun HabitDetailsRecordsBody(
     state: HabitDetailsScreenState,
     premiumState: PremiumState,
-    riskMapCanBeShown: Boolean?,
-    histogramCanBeShown: Boolean?,
+    riskMapCanBeShown: Boolean,
+    histogramCanBeShown: Boolean,
     onRecordSlip: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
@@ -225,7 +225,7 @@ private fun HabitDetailsRecordsBody(
                 )
             }
 
-            if (widgetInstallBannerVisible == true) {
+            if (widgetInstallBannerVisible) {
                 HabitsWidgetInstallSection(
                     habitId = state.habit.id,
                     isPremium = isPremium,
@@ -244,7 +244,7 @@ private fun HabitDetailsRecordsBody(
 private fun ColumnScope.HabitDetailsRiskMapSection(
     riskMap: RiskMapData,
     isPremium: Boolean,
-    offerCanBeShown: Boolean?,
+    offerCanBeShown: Boolean,
     onOpenPaywall: () -> Unit,
 ) {
     if (isPremium) {
@@ -255,7 +255,7 @@ private fun ColumnScope.HabitDetailsRiskMapSection(
             riskMap = riskMap,
         )
         Spacer(Modifier.height(12.dp))
-    } else if (offerCanBeShown == true) {
+    } else if (offerCanBeShown) {
         RiskMapOfferCard(
             onClick = onOpenPaywall,
             modifier = Modifier
@@ -270,7 +270,7 @@ private fun ColumnScope.HabitDetailsRiskMapSection(
 private fun ColumnScope.HabitDetailsHistogramSection(
     state: HabitDetailsScreenState,
     isPremium: Boolean,
-    offerCanBeShown: Boolean?,
+    offerCanBeShown: Boolean,
     onOpenPaywall: () -> Unit,
 ) {
     if (isPremium) {
@@ -281,7 +281,7 @@ private fun ColumnScope.HabitDetailsHistogramSection(
             state = state,
         )
         Spacer(Modifier.height(12.dp))
-    } else if (offerCanBeShown == true) {
+    } else if (offerCanBeShown) {
         HistogramOfferCard(
             onClick = onOpenPaywall,
             modifier = Modifier

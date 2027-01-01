@@ -57,10 +57,10 @@ internal fun rememberOfferInfo(key: String): OfferInfo {
 }
 
 @Composable
-internal fun rememberPremiumOfferCanBeShown(key: String): Boolean? {
+internal fun rememberPremiumOfferCanBeShown(key: String): Boolean {
     if (!PremiumStore.purchasesAvailable) return false
     val premiumState by PremiumStore.premiumState.collectAsState()
-    if (premiumState == PremiumState.Loading) return null
+    if (premiumState == PremiumState.Loading) return false
     if (premiumState is PremiumState.Active) return false
     val info = rememberOfferInfo(key)
     val dismissTime = info.dismissTime ?: return true

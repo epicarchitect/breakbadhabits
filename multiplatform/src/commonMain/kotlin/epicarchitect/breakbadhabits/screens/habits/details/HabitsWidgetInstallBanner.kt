@@ -56,9 +56,9 @@ internal fun habitsWidgetBannerKey(habitId: Uuid): String = HabitsWidgetBannerKe
 internal fun rememberHabitsWidgetInstallBannerVisible(
     habitId: Uuid,
     premiumState: PremiumState,
-): Boolean? {
+): Boolean {
     if (!PremiumStore.purchasesAvailable && premiumState !is PremiumState.Active) return false
-    if (premiumState == PremiumState.Loading) return null
+    if (premiumState == PremiumState.Loading) return false
     val pinSupported by AppWidgetManager.isRequestPinAppWidgetSupported.collectAsState()
     if (!pinSupported) return false
     val widgets = HabitsWidgetsStateHolder.habitsWidgets.collectAsStateWithLifecycle().value
