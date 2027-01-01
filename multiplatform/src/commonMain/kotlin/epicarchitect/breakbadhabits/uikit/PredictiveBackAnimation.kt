@@ -13,7 +13,7 @@ internal object PredictiveBackAnimation {
     const val CommitDragMs = BaseMs * 3 / 2
     const val NavEnterSlideDp = 30
     const val NavEnterMs = 300
-    const val NavExitFadeMs = 100
+    const val NavExitFadeMs = 300
     const val PredictiveSeekMs = CommitDragMs * 2
     const val ScaleReduction = 0.10f
     const val ExitSlideFraction = 0.85f

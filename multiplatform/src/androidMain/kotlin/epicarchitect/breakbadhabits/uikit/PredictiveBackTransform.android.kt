@@ -49,17 +49,18 @@ internal actual fun rememberPredictiveBackTransform(
     val entryScale = remember { Animatable(1f) }
     val entryTranslation = remember { Animatable(if (entering) enterSlidePx else 0f) }
     val entryDownShift = remember { Animatable(0f) }
-    val entryAlpha = remember { Animatable(1f) }
+    val entryAlpha = remember { Animatable(if (entering) 0f else 1f) }
     val scrimAlpha = remember { Animatable(0f) }
 
     LaunchedEffect(entering) {
         if (entering) {
-            entryTranslation.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(
-                    durationMillis = PredictiveBackAnimation.NavEnterMs,
-                    easing = FastOutSlowInEasing,
-                ),
+            enterScene(
+                gestures = gestures,
+                scale = entryScale,
+                translation = entryTranslation,
+                downShift = entryDownShift,
+                alpha = entryAlpha,
+                enterSlidePx = enterSlidePx,
             )
         }
     }
@@ -168,8 +169,9 @@ private fun NavArrivalEffect(
     val currentEnterSlidePx by rememberUpdatedState(
         with(LocalDensity.current) { PredictiveBackAnimation.NavEnterSlideDp.dp.toPx() },
     )
+    val initiallyTop = remember { entryKey == gestures.handledTopKey }
     LaunchedEffect(gestures, entryKey) {
-        var wasTop = false
+        var wasTop = initiallyTop
         snapshotFlow { entryKey == gestures.departingContentKey }.collect { isTop ->
             val arrivedToTop = isTop && !wasTop
             wasTop = isTop
@@ -202,19 +204,33 @@ private suspend fun enterScene(
 ) {
     scale.snapTo(1f)
     downShift.snapTo(0f)
-    alpha.snapTo(1f)
     if (!gestures.pendingEnter) {
         translation.snapTo(0f)
+        alpha.snapTo(1f)
         return
     }
+    alpha.snapTo(0f)
     translation.snapTo(enterSlidePx)
-    translation.animateTo(
-        targetValue = 0f,
-        animationSpec = tween(
-            durationMillis = PredictiveBackAnimation.NavEnterMs,
-            easing = FastOutSlowInEasing,
-        ),
-    )
+    coroutineScope {
+        launch {
+            translation.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(
+                    durationMillis = PredictiveBackAnimation.NavEnterMs,
+                    easing = FastOutSlowInEasing,
+                ),
+            )
+        }
+        launch {
+            alpha.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = PredictiveBackAnimation.NavEnterMs,
+                    easing = FastOutSlowInEasing,
+                ),
+            )
+        }
+    }
 }
 
 @Composable
