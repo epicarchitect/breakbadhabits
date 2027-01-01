@@ -13,7 +13,6 @@ struct BreakBadHabitsApp: App {
             AppView()
                 .ignoresSafeArea()
                 .preferredColorScheme(.dark)
-                .hidesWhenInactive()
         }
     }
 }

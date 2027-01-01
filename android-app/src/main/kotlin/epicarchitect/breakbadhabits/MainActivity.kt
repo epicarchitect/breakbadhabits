@@ -1,9 +1,7 @@
 package epicarchitect.breakbadhabits
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
@@ -26,7 +24,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyAppWindowChrome()
-        protectRecentAppsPreview()
         (NotificationManager as AndroidNotificationManager).attach(this)
 
         if (savedInstanceState == null) {
@@ -64,14 +61,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         (NotificationManager as AndroidNotificationManager).detach()
         super.onDestroy()
-    }
-
-    private fun protectRecentAppsPreview() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            setRecentsScreenshotEnabled(false)
-        } else {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
     }
 
     override fun onNewIntent(intent: Intent) {

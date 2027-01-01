@@ -25,7 +25,7 @@ platform workaround, extra state or extra code, do not turn it into a `fix` find
 
 Project surface:
 - `AndroidManifest.xml` (main, `rustore` overlay), merged manifest per flavor.
-- `MainActivity` (`exported=true`, `singleTop`, `adjustResize`, recents preview protection).
+- `MainActivity` (`exported=true`, `singleTop`, `adjustResize`).
 - Widget config activity + receiver (`exported=true`), `HabitsAppWidgetPinReceiver` (`exported=false`),
   `FileProvider`, `res/xml/file_paths.xml`, `data_extraction_rules.xml`, `locales_config.xml`.
 - Shared code: `MainActivity.handleDeepLink`, `AppHost` deep-link handling, `BackupCodec`,
@@ -78,9 +78,9 @@ Project surface:
 - Data stored locally: Room DB (`breakbadhabits.db`), app widget data/settings, DataStore/prefs,
   analytics identifier. Determine what is sensitive (habit names, event comments, times) and
   whether it is logged, exported, or visible outside the app (widgets, recents).
-- Recents preview protection: verify `protectRecentAppsPreview()` covers all supported API levels
-  (minSdk 31) and does not regress; check no screenshots in logs/artifacts contain private data
-  beyond what's needed for the audit.
+- Recents preview protection is intentionally absent (product decision); do not report it as a
+  defect. Check no screenshots in logs/artifacts contain private data beyond what's needed for
+  the audit.
 - Export/import: `BackupCodec` size limit, BOM/empty/whitespace, malformed JSON, unknown keys,
   format version older/newer, truncated names/comments, duplicate habit/event ids, orphan events,
   invalid ranges/counts and invalid UUIDs that a realistic file can contain; `BackupTransfer`

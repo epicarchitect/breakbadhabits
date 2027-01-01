@@ -77,7 +77,7 @@ Keep the report focused on shipping the production app. Do not create `fix`, `de
 - **IDE previews.** Ignore missing, incomplete, untranslated or architecturally imperfect Compose
   `@Preview` functions, `PreviewTheme`, preview fixtures and preview-only wrappers. Exclude them
   from findings and from the release Last Arch ledger. Android widget-picker `previewLayout` /
-  `previewImage` and recents screenshot privacy are production surfaces, so keep those checks.
+  `previewImage` are production surfaces, so keep those checks.
 - **Already decided product behavior.** Before judging a conditional state, layout, store choice,
   clipping or other trade-off, read nearby source/resource comments and the commit rationale. An
   explicit comment documenting intentional product behavior is valid product evidence. If the
