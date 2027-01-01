@@ -6,13 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
 import epicarchitect.breakbadhabits.database.HabitsWidget
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.uikit.AsyncAction
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import epicarchitect.breakbadhabits.uikit.retain
 import kotlin.uuid.Uuid
 
 @Composable
@@ -22,9 +23,7 @@ internal fun HabitsWidgetConfigScreen(
     onCancel: () -> Unit,
     onOpenPremium: () -> Unit,
 ) {
-    val habitsWithLastEvent = retain {
-        AppDatabase.habitsDao.habitsWithLastEvent()
-    }
+    val habitsWithLastEvent = HabitsStateHolder.habitsWithLastEvent.collectAsStateWithLifecycle().value
     var selectedHabitIds by rememberSaveable(stateSaver = HabitIdSetSaver) {
         mutableStateOf(emptySet())
     }
@@ -41,11 +40,10 @@ internal fun HabitsWidgetConfigScreen(
     )
 
     LaunchedEffect(systemWidgetId, habitsWithLastEvent, isLoaded) {
-        val habits = habitsWithLastEvent ?: return@LaunchedEffect
         if (isLoaded) return@LaunchedEffect
 
         val existingWidget = AppDatabase.habitsWidgetDao.widgetBySystemId(systemWidgetId)
-        val existingHabitIds = habits.mapTo(mutableSetOf()) { it.habit.id }
+        val existingHabitIds = habitsWithLastEvent.mapTo(mutableSetOf()) { it.habit.id }
         isEditing = existingWidget != null
         selectedHabitIds = existingWidget?.habitIds
             ?.filter { it in existingHabitIds }

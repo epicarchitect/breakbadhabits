@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OfferInfoDao {
-    @Query("SELECT * FROM offer_info WHERE id = :id")
-    fun get(id: String): Flow<OfferInfo?>
+    @Query("SELECT * FROM offer_info")
+    fun all(): Flow<List<OfferInfo>>
 
     @Upsert
     suspend fun save(info: OfferInfo)

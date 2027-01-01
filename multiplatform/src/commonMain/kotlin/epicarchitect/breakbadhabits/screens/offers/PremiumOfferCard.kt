@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.OfferInfo
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
@@ -40,9 +41,7 @@ import epicarchitect.breakbadhabits.resources.Res
 import epicarchitect.breakbadhabits.resources.premium_offer_sample_data
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.PrimaryButton
-import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -52,10 +51,9 @@ import kotlin.time.Duration.Companion.days
 internal val PremiumOfferCooldown = 7.days
 
 @Composable
-internal fun rememberOfferInfo(key: String): OfferInfo? = retain(key) {
-    AppDatabase.offerInfoDao.get(key).map {
-        it ?: OfferInfo(id = key, dismissTime = null)
-    }
+internal fun rememberOfferInfo(key: String): OfferInfo {
+    val offerInfos = OfferInfosStateHolder.offerInfos.collectAsStateWithLifecycle().value
+    return offerInfos.firstOrNull { it.id == key } ?: OfferInfo(id = key, dismissTime = null)
 }
 
 @Composable
@@ -64,7 +62,7 @@ internal fun rememberPremiumOfferCanBeShown(key: String): Boolean? {
     val premiumState by PremiumStore.premiumState.collectAsState()
     if (premiumState == PremiumState.Loading) return null
     if (premiumState is PremiumState.Active) return false
-    val info = rememberOfferInfo(key) ?: return null
+    val info = rememberOfferInfo(key)
     val dismissTime = info.dismissTime ?: return true
     return Clock.System.now() >= dismissTime + PremiumOfferCooldown
 }

@@ -12,9 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.uikit.retain
+import epicarchitect.breakbadhabits.settings.AppSettingsStateHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -80,14 +82,9 @@ class HomeScreenState(
 }
 
 @Composable
-fun rememberHomeScreenState(): HomeScreenState? {
-    val habits = retain {
-        AppDatabase.habitsDao.habitsWithLastEvent()
-    }
-    val settings = retain {
-        AppDatabase.appSettingsDao.appSettings()
-    }
-    if (habits == null || settings == null) return null
+fun rememberHomeScreenState(): HomeScreenState {
+    val habits = HabitsStateHolder.habitsWithLastEvent.collectAsStateWithLifecycle().value
+    val settings = AppSettingsStateHolder.appSettings.collectAsStateWithLifecycle().value
 
     val hapticFeedback = LocalHapticFeedback.current
     val orderedHabits = remember(habits, settings.habitOrder) {

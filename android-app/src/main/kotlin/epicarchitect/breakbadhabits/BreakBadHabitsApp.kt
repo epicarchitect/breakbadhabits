@@ -5,10 +5,10 @@ import epicarchitect.breakbadhabits.analytics.AppMetricaAnalyticsOperator
 import epicarchitect.breakbadhabits.appupdate.AppUpdateHandlerImpl
 import epicarchitect.breakbadhabits.database.AndroidAppDatabaseFactory
 import epicarchitect.breakbadhabits.export.AndroidDataExporter
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AndroidAppBuildConfig
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppDatabaseFactory
 import epicarchitect.breakbadhabits.infrastructure.AppUpdateHandler
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
@@ -25,6 +25,7 @@ import epicarchitect.breakbadhabits.premium.PurchasePlatform
 import epicarchitect.breakbadhabits.remoteconfig.RemoteConfigStore
 import epicarchitect.breakbadhabits.review.ReviewPlatform
 import epicarchitect.breakbadhabits.widget.AndroidAppWidgetManager
+import epicarchitect.breakbadhabits.widget.HabitsWidgetsStateHolder
 import epicarchitect.breakbadhabits.widget.updateHabitsAppWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,8 +77,8 @@ class BreakBadHabitsApp : Application() {
 
     private fun observeHabitsWidgets() {
         combine(
-            AppDatabase.habitsWidgetDao.habitsWidgets(),
-            AppDatabase.habitsDao.habitsWithLastEvent(),
+            HabitsWidgetsStateHolder.habitsWidgets,
+            HabitsStateHolder.habitsWithLastEvent,
             PremiumStore.premiumState,
         ) { widgets, habits, premiumState ->
             if (premiumState !is PremiumState.Loading) {

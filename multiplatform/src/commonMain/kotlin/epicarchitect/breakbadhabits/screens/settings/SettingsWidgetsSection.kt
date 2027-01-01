@@ -9,12 +9,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.app.AppRoute
 import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.app.push
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
 import epicarchitect.breakbadhabits.infrastructure.AppBuildConfig
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppPlatform
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
@@ -26,18 +27,15 @@ import epicarchitect.breakbadhabits.resources.settings_widgets_title
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetAddErrorDialog
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import epicarchitect.breakbadhabits.uikit.retain
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun rememberSettingsWidgetsSectionCanBeShown(): Boolean {
-    val habits = retain {
-        AppDatabase.habitsDao.habitsWithLastEvent()
-    }
     val premiumState by PremiumStore.premiumState.collectAsState()
     val widgetsAvailable = AppBuildConfig.platform != AppPlatform.Ios &&
         (PremiumStore.purchasesAvailable || premiumState is PremiumState.Active)
-    val hasHabits = habits?.isNotEmpty() == true
+    val habits = HabitsStateHolder.habitsWithLastEvent.collectAsStateWithLifecycle().value
+    val hasHabits = habits.isNotEmpty()
 
     return widgetsAvailable && hasHabits
 }

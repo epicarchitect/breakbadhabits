@@ -26,11 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.app.AppRoute
 import epicarchitect.breakbadhabits.app.LocalNavBackStack
 import epicarchitect.breakbadhabits.app.push
 import epicarchitect.breakbadhabits.infrastructure.AnalyticsOperator
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppWidgetManager
 import epicarchitect.breakbadhabits.infrastructure.PremiumStore
 import epicarchitect.breakbadhabits.premium.PremiumState
@@ -40,11 +40,11 @@ import epicarchitect.breakbadhabits.resources.habits_widget_banner_description
 import epicarchitect.breakbadhabits.resources.habits_widget_banner_title
 import epicarchitect.breakbadhabits.resources.habits_widget_premium_open
 import epicarchitect.breakbadhabits.screens.habits.widgets.creation.HabitsWidgetAddErrorDialog
+import epicarchitect.breakbadhabits.screens.offers.OfferInfosStateHolder
 import epicarchitect.breakbadhabits.screens.offers.rememberOfferDismissal
 import epicarchitect.breakbadhabits.uikit.PreviewTheme
 import epicarchitect.breakbadhabits.uikit.rememberAsyncAction
-import epicarchitect.breakbadhabits.uikit.retain
-import kotlinx.coroutines.flow.map
+import epicarchitect.breakbadhabits.widget.HabitsWidgetsStateHolder
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
@@ -61,12 +61,9 @@ internal fun rememberHabitsWidgetInstallBannerVisible(
     if (premiumState == PremiumState.Loading) return null
     val pinSupported by AppWidgetManager.isRequestPinAppWidgetSupported.collectAsState()
     if (!pinSupported) return false
-    val widgets = retain(habitId) {
-        AppDatabase.habitsWidgetDao.habitsWidgets()
-    } ?: return null
-    val dismissed = retain(habitId) {
-        AppDatabase.offerInfoDao.get(habitsWidgetBannerKey(habitId)).map { it != null }
-    } ?: return null
+    val widgets = HabitsWidgetsStateHolder.habitsWidgets.collectAsStateWithLifecycle().value
+    val offerInfos = OfferInfosStateHolder.offerInfos.collectAsStateWithLifecycle().value
+    val dismissed = offerInfos.any { it.id == habitsWidgetBannerKey(habitId) }
     return dismissed.not() && widgets.none { habitId in it.habitIds }
 }
 

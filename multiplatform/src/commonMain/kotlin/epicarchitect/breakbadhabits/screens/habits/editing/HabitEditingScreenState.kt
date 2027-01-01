@@ -9,10 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcons
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
+import epicarchitect.breakbadhabits.settings.AppSettingsStateHolder
 import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -73,10 +75,8 @@ fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = 
     val habit = retain(habitId) {
         AppDatabase.habitsDao.habitById(habitId)
     }
-    val settings = retain(habitId) {
-        AppDatabase.appSettingsDao.appSettings()
-    }
-    if (habit == null || settings == null) {
+    val settings = AppSettingsStateHolder.appSettings.collectAsStateWithLifecycle().value
+    if (habit == null) {
         null
     } else {
         val initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled

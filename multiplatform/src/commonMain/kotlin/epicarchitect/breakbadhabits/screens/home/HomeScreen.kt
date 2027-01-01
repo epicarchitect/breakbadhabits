@@ -46,7 +46,7 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     val navBackStack = LocalNavBackStack.current
-    val state = rememberHomeScreenState() ?: return
+    val state = rememberHomeScreenState()
     val lazyGridState = rememberLazyGridState()
     val reorderableState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
         state.move(fromKey = from.key, toKey = to.key)

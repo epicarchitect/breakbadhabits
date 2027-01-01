@@ -40,9 +40,8 @@ private val AnalyticsOfferCooldown = 14.days
 fun rememberAnalyticsOfferCanBeShown(): Boolean {
     val info = rememberOfferInfo(AnalyticsOfferKey)
     val analyticsEnabled by AnalyticsOperator.isEnabled.collectAsState()
-    val dismissTime = info?.dismissTime
-    return info != null &&
-        AppBuildConfig.platform != AppPlatform.Ios && analyticsEnabled.not() &&
+    val dismissTime = info.dismissTime
+    return AppBuildConfig.platform != AppPlatform.Ios && analyticsEnabled.not() &&
         (dismissTime == null || Clock.System.now() >= dismissTime + AnalyticsOfferCooldown)
 }
 

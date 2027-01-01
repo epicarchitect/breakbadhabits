@@ -2,8 +2,10 @@ package epicarchitect.breakbadhabits.notifications
 
 import epicarchitect.breakbadhabits.database.AppSettings
 import epicarchitect.breakbadhabits.database.HabitWithLastEvent
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
 import epicarchitect.breakbadhabits.infrastructure.AppDatabase
 import epicarchitect.breakbadhabits.infrastructure.NotificationManager
+import epicarchitect.breakbadhabits.settings.AppSettingsStateHolder
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -17,8 +19,8 @@ private val rescheduleMutex = Mutex()
 
 suspend fun observeProgressNotifications() {
     combine(
-        AppDatabase.appSettingsDao.appSettings(),
-        AppDatabase.habitsDao.habitsWithLastEvent(),
+        AppSettingsStateHolder.appSettings,
+        HabitsStateHolder.habitsWithLastEvent,
         ::rescheduleProgressNotifications,
     ).collect()
 }
