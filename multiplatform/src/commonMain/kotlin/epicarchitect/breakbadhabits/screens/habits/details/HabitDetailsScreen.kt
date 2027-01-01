@@ -58,36 +58,34 @@ fun HabitDetailsScreen(
     val histogramCanBeShown = rememberPremiumOfferCanBeShown(PremiumOfferHistogramKey)
     var showCreation by rememberSaveable { mutableStateOf(false) }
 
-    if (state != null) {
-        Box(
-            modifier = modifier.fillMaxSize(),
-        ) {
-            if (state.habitEventRecords.isEmpty()) {
-                HabitDetailsEmptyContent(
-                    state = state,
-                    onBack = { navBackStack.removeLastOrNull() },
-                    onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
-                    onRecordSlip = { showCreation = true },
-                )
-            } else {
-                HabitDetailsRecordsContent(
-                    state = state,
-                    premiumState = premiumState,
-                    riskMapCanBeShown = riskMapCanBeShown,
-                    histogramCanBeShown = histogramCanBeShown,
-                    onBack = { navBackStack.removeLastOrNull() },
-                    onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
-                    onRecordSlip = { showCreation = true },
-                    onOpenPaywall = { navBackStack.push(AppRoute.Paywall) },
-                )
-            }
-            if (showCreation) {
-                HabitEventRecordSheet(
-                    habitId = habitId,
-                    eventRecordId = null,
-                    onDismiss = { showCreation = false },
-                )
-            }
+    Box(
+        modifier = modifier.fillMaxSize(),
+    ) {
+        if (state.habitEventRecords.isEmpty()) {
+            HabitDetailsEmptyContent(
+                state = state,
+                onBack = { navBackStack.removeLastOrNull() },
+                onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
+                onRecordSlip = { showCreation = true },
+            )
+        } else {
+            HabitDetailsRecordsContent(
+                state = state,
+                premiumState = premiumState,
+                riskMapCanBeShown = riskMapCanBeShown,
+                histogramCanBeShown = histogramCanBeShown,
+                onBack = { navBackStack.removeLastOrNull() },
+                onEdit = { navBackStack.push(AppRoute.HabitEditing(habitId)) },
+                onRecordSlip = { showCreation = true },
+                onOpenPaywall = { navBackStack.push(AppRoute.Paywall) },
+            )
+        }
+        if (showCreation) {
+            HabitEventRecordSheet(
+                habitId = habitId,
+                eventRecordId = null,
+                onDismiss = { showCreation = false },
+            )
         }
     }
 }

@@ -58,33 +58,31 @@ fun HabitEventRecordSheet(
         eventRecordId = eventRecordId,
         habitId = habitId,
     )
-    if (state != null) {
-        val sheetState = rememberAppModalBottomSheetState()
-        val saveAction = rememberAsyncAction {
-            val comment = state.comment.trim().take(HabitsRules.MaxEventCommentLength)
-            AppDatabase.habitEventRecordsDao.save(
-                HabitEventRecord(
-                    id = state.initialRecord?.id ?: Uuid.generateV7(),
-                    habitId = state.habit.id,
-                    startTime = state.timeRange.start,
-                    endTime = state.timeRange.endInclusive,
-                    eventCount = state.eventCount,
-                    comment = comment,
-                ),
-            )
-            sheetState.dismiss()
-        }
-        AppModalBottomSheet(
-            state = sheetState,
-            onDismissRequest = onDismiss,
-        ) {
-            HabitEventRecordSheetContent(
-                state = state,
-                timeZone = AppTimeZone,
-                saveAction = saveAction,
-                onDismiss = sheetState::dismiss,
-            )
-        }
+    val sheetState = rememberAppModalBottomSheetState()
+    val saveAction = rememberAsyncAction {
+        val comment = state.comment.trim().take(HabitsRules.MaxEventCommentLength)
+        AppDatabase.habitEventRecordsDao.save(
+            HabitEventRecord(
+                id = state.initialRecord?.id ?: Uuid.generateV7(),
+                habitId = state.habit.id,
+                startTime = state.timeRange.start,
+                endTime = state.timeRange.endInclusive,
+                eventCount = state.eventCount,
+                comment = comment,
+            ),
+        )
+        sheetState.dismiss()
+    }
+    AppModalBottomSheet(
+        state = sheetState,
+        onDismissRequest = onDismiss,
+    ) {
+        HabitEventRecordSheetContent(
+            state = state,
+            timeZone = AppTimeZone,
+            saveAction = saveAction,
+            onDismiss = sheetState::dismiss,
+        )
     }
 }
 

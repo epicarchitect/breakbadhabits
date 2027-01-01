@@ -63,54 +63,52 @@ fun HabitEventRecordsDetailsScreen(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberHabitEventRecordsDetailsScreenState(habitId)
-    if (state != null) {
-        val navBackStack = LocalNavBackStack.current
-        var showCreation by rememberSaveable { mutableStateOf(false) }
-        var editingRecordId by rememberSaveable { mutableStateOf<String?>(null) }
-        val listState = rememberLazyListState()
-        val rangeColor = MaterialTheme.colorScheme.primary
+    val navBackStack = LocalNavBackStack.current
+    var showCreation by rememberSaveable { mutableStateOf(false) }
+    var editingRecordId by rememberSaveable { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
+    val rangeColor = MaterialTheme.colorScheme.primary
 
-        AdaptiveContent(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            width = AdaptiveContentWidth.Wide,
+    AdaptiveContent(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        width = AdaptiveContentWidth.Wide,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                HabitEventRecordsTopBar(
-                    title = state.habit.name,
-                    onBack = { navBackStack.removeLastOrNull() },
-                    onAdd = { showCreation = true },
-                )
-                HabitEventRecordsCalendarCard(
-                    state = state,
-                    rangeColor = rangeColor,
-                )
-                HabitEventRecordsList(
-                    state = state,
-                    listState = listState,
-                    onRecordClick = { editingRecordId = it.id.toString() },
-                )
-            }
-        }
-
-        if (showCreation) {
-            HabitEventRecordSheet(
-                habitId = habitId,
-                eventRecordId = null,
-                onDismiss = { showCreation = false },
+            HabitEventRecordsTopBar(
+                title = state.habit.name,
+                onBack = { navBackStack.removeLastOrNull() },
+                onAdd = { showCreation = true },
+            )
+            HabitEventRecordsCalendarCard(
+                state = state,
+                rangeColor = rangeColor,
+            )
+            HabitEventRecordsList(
+                state = state,
+                listState = listState,
+                onRecordClick = { editingRecordId = it.id.toString() },
             )
         }
+    }
 
-        editingRecordId?.let { recordId ->
-            HabitEventRecordSheet(
-                habitId = habitId,
-                eventRecordId = Uuid.parse(recordId),
-                onDismiss = { editingRecordId = null },
-            )
-        }
+    if (showCreation) {
+        HabitEventRecordSheet(
+            habitId = habitId,
+            eventRecordId = null,
+            onDismiss = { showCreation = false },
+        )
+    }
+
+    editingRecordId?.let { recordId ->
+        HabitEventRecordSheet(
+            habitId = habitId,
+            eventRecordId = Uuid.parse(recordId),
+            onDismiss = { editingRecordId = null },
+        )
     }
 }
 

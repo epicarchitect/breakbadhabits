@@ -12,10 +12,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.habits.HabitIcons
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
+import epicarchitect.breakbadhabits.habits.rememberHabit
 import epicarchitect.breakbadhabits.infrastructure.AppTimeZone
 import epicarchitect.breakbadhabits.settings.AppSettingsStateHolder
-import epicarchitect.breakbadhabits.uikit.retain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -59,7 +58,7 @@ internal fun HabitEditingScreenState.resolveLastEventTime(now: Instant): Instant
 }
 
 @Composable
-fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = if (habitId == null) {
+fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState = if (habitId == null) {
     rememberSaveable(
         saver = habitEditingScreenStateSaver(
             initialHabit = null,
@@ -72,9 +71,7 @@ fun rememberHabitEditingScreenState(habitId: Uuid?): HabitEditingScreenState? = 
         )
     }
 } else {
-    val habit = retain(habitId) {
-        AppDatabase.habitsDao.habitById(habitId)
-    } ?: return null
+    val habit = rememberHabit(habitId)
     val settings = AppSettingsStateHolder.appSettings.collectAsStateWithLifecycle().value
     val initialNotificationsEnabled = habit.id in settings.habitsWithNotificationsEnabled
     rememberSaveable(

@@ -71,7 +71,6 @@ internal fun AppNavDisplay(
         backStack = backStack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
-            rememberRetainedValuesNavEntryDecorator(),
             rememberAppNavSceneDecorator(gestures = gestures),
         ),
         entryProvider = entryProvider,

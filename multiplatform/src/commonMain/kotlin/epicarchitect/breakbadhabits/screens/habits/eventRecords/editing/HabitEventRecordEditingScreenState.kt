@@ -4,14 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import epicarchitect.breakbadhabits.database.Habit
 import epicarchitect.breakbadhabits.database.HabitEventRecord
+import epicarchitect.breakbadhabits.habits.HabitsStateHolder
+import epicarchitect.breakbadhabits.habits.rememberHabit
 import epicarchitect.breakbadhabits.habits.timeRange
-import epicarchitect.breakbadhabits.infrastructure.AppDatabase
-import epicarchitect.breakbadhabits.uikit.retain
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -32,13 +34,12 @@ class HabitEventRecordEditingScreenState(
 fun rememberHabitEventRecordEditingState(
     eventRecordId: Uuid?,
     habitId: Uuid,
-): HabitEventRecordEditingScreenState? {
-    val habit = retain(habitId) {
-        AppDatabase.habitsDao.habitById(habitId)
-    } ?: return null
+): HabitEventRecordEditingScreenState {
+    val habit = rememberHabit(habitId)
+    val records = HabitsStateHolder.habitEventRecords.collectAsStateWithLifecycle().value
 
-    return when {
-        eventRecordId == null -> rememberSaveable(
+    return when (eventRecordId) {
+        null -> rememberSaveable(
             habit,
             saver = habitEventRecordEditingStateSaver(
                 habit = habit,
@@ -54,27 +55,22 @@ fun rememberHabitEventRecordEditingState(
         }
 
         else -> {
-            val eventRecord = retain(habitId, eventRecordId) {
-                AppDatabase.habitEventRecordsDao.recordById(eventRecordId)
+            val eventRecord = remember(eventRecordId) {
+                records.first { it.id == eventRecordId }
             }
-
-            if (eventRecord == null) {
-                null
-            } else {
-                rememberSaveable(
-                    habit,
-                    eventRecord,
-                    saver = habitEventRecordEditingStateSaver(
-                        habit = habit,
-                        initialRecord = eventRecord,
-                    ),
-                ) {
-                    HabitEventRecordEditingScreenState(
-                        initialRecord = eventRecord,
-                        habit = habit,
-                        defaultTimeRange = eventRecord.startTime..eventRecord.endTime,
-                    )
-                }
+            rememberSaveable(
+                habit,
+                eventRecord,
+                saver = habitEventRecordEditingStateSaver(
+                    habit = habit,
+                    initialRecord = eventRecord,
+                ),
+            ) {
+                HabitEventRecordEditingScreenState(
+                    initialRecord = eventRecord,
+                    habit = habit,
+                    defaultTimeRange = eventRecord.startTime..eventRecord.endTime,
+                )
             }
         }
     }

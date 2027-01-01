@@ -102,47 +102,45 @@ import kotlin.uuid.Uuid
 @Composable
 fun HabitEditingScreen(habitId: Uuid?) {
     val state = rememberHabitEditingScreenState(habitId)
-    if (state != null) {
-        val navBackStack = LocalNavBackStack.current
-        val canPostNotifications by NotificationManager.canPostNotifications.collectAsState()
-        val coroutineScope = rememberCoroutineScope()
-        var showDeletion by remember { mutableStateOf(false) }
-        val editingHabitId = state.initialHabit?.id
-        val saveAction = rememberHabitEditingSaveAction(
-            state = state,
-            onSave = { navBackStack.removeLastOrNull() },
-        )
-        if (showDeletion && editingHabitId != null) {
-            HabitDeletionDialog(
-                habitId = editingHabitId,
-                onDismiss = { showDeletion = false },
-                onDelete = {
-                    while (navBackStack.size > 1) navBackStack.removeLastOrNull()
-                },
-            )
-        }
-
-        HabitEditingScreenContent(
-            state = state,
-            saveAction = saveAction,
-            canPostNotifications = canPostNotifications,
-            onNotificationsEnabledChange = { enabled ->
-                state.notificationsEnabled = enabled
-                if (enabled) {
-                    coroutineScope.launch {
-                        NotificationManager.askPostNotifications()
-                    }
-                }
+    val navBackStack = LocalNavBackStack.current
+    val canPostNotifications by NotificationManager.canPostNotifications.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    var showDeletion by remember { mutableStateOf(false) }
+    val editingHabitId = state.initialHabit?.id
+    val saveAction = rememberHabitEditingSaveAction(
+        state = state,
+        onSave = { navBackStack.removeLastOrNull() },
+    )
+    if (showDeletion && editingHabitId != null) {
+        HabitDeletionDialog(
+            habitId = editingHabitId,
+            onDismiss = { showDeletion = false },
+            onDelete = {
+                while (navBackStack.size > 1) navBackStack.removeLastOrNull()
             },
-            onOpenNotificationSettings = {
-                coroutineScope.launch {
-                    NotificationManager.openNotificationSettings()
-                }
-            },
-            onBack = { navBackStack.removeLastOrNull() },
-            onDelete = { showDeletion = true },
         )
     }
+
+    HabitEditingScreenContent(
+        state = state,
+        saveAction = saveAction,
+        canPostNotifications = canPostNotifications,
+        onNotificationsEnabledChange = { enabled ->
+            state.notificationsEnabled = enabled
+            if (enabled) {
+                coroutineScope.launch {
+                    NotificationManager.askPostNotifications()
+                }
+            }
+        },
+        onOpenNotificationSettings = {
+            coroutineScope.launch {
+                NotificationManager.openNotificationSettings()
+            }
+        },
+        onBack = { navBackStack.removeLastOrNull() },
+        onDelete = { showDeletion = true },
+    )
 }
 
 @Composable
